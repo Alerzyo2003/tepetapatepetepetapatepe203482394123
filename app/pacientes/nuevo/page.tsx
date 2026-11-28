@@ -61,10 +61,14 @@ export default function NuevoPaciente() {
     e.preventDefault()
     if (cargando) return
     
-    if (!form.nombre || !form.apellido || (!form.rut && !esOtroDocumento) || !form.fecha_nacimiento) {
+    if (!form.nombre || !form.apellido || (!form.rut && !esOtroDocumento)) {
         toast.error("Faltan campos obligatorios", {
-            description: "Por favor completa Nombre, Apellido, Documento y Fecha de Nacimiento."
+            description: "Por favor completa Nombre, Apellido y Documento."
         })
+        return
+    }
+    if (form.email.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())) {
+        toast.error("El email no es válido", { description: "Revísalo o déjalo vacío." })
         return
     }
 
@@ -114,6 +118,8 @@ export default function NuevoPaciente() {
         .insert([{ 
           ...form, 
           rut: rutFinal,
+          fecha_nacimiento: form.fecha_nacimiento || null,
+          email: form.email.trim().toLowerCase() || null,
           nombre: form.nombre.toUpperCase().trim(),
           apellido: form.apellido.toUpperCase().trim(),
           extranjero: esOtroDocumento, // Marcamos si es extranjero según el checkbox
@@ -268,7 +274,7 @@ export default function NuevoPaciente() {
                   <AvisoRutRepetido rut={form.rut || ''} esOtroDocumento={esOtroDocumento} />
                 </div>
                 
-                <InputWithIcon icon={CalendarDays} type="date" label="Fecha Nacimiento *" value={form.fecha_nacimiento} onChange={(v:any) => setForm({...form, fecha_nacimiento: v})} required />
+                <InputWithIcon icon={CalendarDays} type="date" label="Fecha Nacimiento (opcional)" value={form.fecha_nacimiento} onChange={(v:any) => setForm({...form, fecha_nacimiento: v})} />
               </div>
             </motion.div>
 
@@ -292,7 +298,7 @@ export default function NuevoPaciente() {
                 <InputWithIcon icon={Building2} label="Ciudad" value={form.ciudad} onChange={(v:any) => setForm({...form, ciudad: v})} placeholder="Ej: Santiago" />
                 <InputWithIcon icon={Smartphone} label="WhatsApp / Celular" value={form.telefono} onChange={(v:any) => setForm({...form, telefono: v})} placeholder="+56 9 1234 5678" />
                 <InputWithIcon icon={Phone} label="Teléfono Fijo" value={form.telefono_fijo} onChange={(v:any) => setForm({...form, telefono_fijo: v})} placeholder="2 2345 6789" />
-                <InputWithIcon icon={Mail} label="Email" type="email" value={form.email} onChange={(v:any) => setForm({...form, email: v})} placeholder="correo@ejemplo.com" />
+                <InputWithIcon icon={Mail} label="Email (opcional)" type="email" value={form.email} onChange={(v:any) => setForm({...form, email: v})} placeholder="correo@ejemplo.com" />
               </div>
             </motion.div>
 

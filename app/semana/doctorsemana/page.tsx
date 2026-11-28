@@ -103,7 +103,7 @@ export default function DoctorSemanaPage() {
   const [horariosConfigurados, setHorariosConfigurados] = useState<any[]>([]);
 
   const [modoNuevoPaciente, setModoNuevoPaciente] = useState(false);
-  const [nuevoPaciente, setNuevoPaciente] = useState({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '' });
+  const [nuevoPaciente, setNuevoPaciente] = useState({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '' });
   const [busquedaPac, setBusquedaPac] = useState('');
   const [pacientesEncontrados, setPacientesEncontrados] = useState<any[]>([]);
   const [pacienteSeleccionado, setPacienteSeleccionado] = useState<any>(null);
@@ -453,6 +453,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
           // Este formulario no pide fecha ni sexo: se envían vacíos como null (un texto vacío hacía fallar el registro)
           fecha_nacimiento: nuevoPaciente.fecha_nacimiento || null,
           sexo: nuevoPaciente.sexo || null,
+          email: (nuevoPaciente.email || '').trim().toLowerCase() || null,
           activo: true,
         }]).select().single();
         if (pErr || !pNew) {
@@ -522,7 +523,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
     setCitasOcupadas([]); setCitaEnReprogramacion(null); setSemanaInicio(new Date(semanaInicio));
     setNuevoTratamientoNombre(''); setBloqueosSemana([]);
     setModoNuevoPaciente(false); setTratamientosPaciente([]); setTratamientoSeleccionadoId(null);
-    setNuevoPaciente({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '' }); setCargandoAccion(false);
+    setNuevoPaciente({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '' }); setCargandoAccion(false);
   };
 
   const navegarSemana = (sentido: 'atras' | 'adelante') => {
@@ -1016,6 +1017,11 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
                                 <input placeholder="RUT" className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.rut} onChange={e => setNuevoPaciente(prev => ({ ...prev, rut: e.target.value }))} />
                                 <AvisoRutRepetido rut={nuevoPaciente.rut} onUsarPaciente={usarPacienteDelRut} />
                                 <input placeholder="Teléfono" className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.telefono} onChange={e => setNuevoPaciente(prev => ({ ...prev, telefono: e.target.value }))} />
+                                <input type="email" placeholder="Email (opcional)" className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.email || ''} onChange={e => setNuevoPaciente(prev => ({ ...prev, email: e.target.value }))} />
+                                <div className="space-y-1">
+                                    <label className="text-[9px] font-black text-slate-400 uppercase ml-2">Fecha de nacimiento (opcional)</label>
+                                    <input type="date" className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.fecha_nacimiento} onChange={e => setNuevoPaciente(prev => ({ ...prev, fecha_nacimiento: e.target.value }))} />
+                                </div>
                               </div>
                             ) : (
                               <div className="space-y-4">
