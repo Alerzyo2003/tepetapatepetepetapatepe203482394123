@@ -142,11 +142,14 @@ export function plantillaConfirmacion(nombre: string, citas: CitaCorreo[]) {
     ${citas.map(tarjetaCita).join('')}
     ${bloqueDireccion()}
     <div style="height:20px;line-height:20px">&nbsp;</div>
-    ${parrafo(`El día antes te enviaremos un recordatorio para confirmar tu asistencia. Te recomendamos llegar 10 minutos antes.`, 'text-align:center')}
-    ${boton('Escríbenos por WhatsApp', CLINICA.whatsappLink, 'secundario')}`,
+    ${parrafo(`Por favor <b>confirma tu asistencia</b>. Si no puedes venir, avísanos para darle la hora a otro paciente. Te recomendamos llegar 10 minutos antes.`, 'text-align:center')}
+    ${citas.length === 1
+      ? boton('✓ Confirmar mi asistencia', `${CLINICA.urlConfirmar}/${citas[0].id}`)
+      : citas.map(c => `<div style="margin:0 0 10px">${boton(`✓ Confirmar ${fechaLargaES(c.inicio).split(',')[0]} ${horaHHMM(c.inicio)}`, `${CLINICA.urlConfirmar}/${c.id}`)}</div>`).join('')}
+    <p style="margin:18px 0 0;text-align:center;font-size:13px;color:${C.gris}">El día antes también te enviaremos un recordatorio. ¿Necesitas cambiar la hora? <a href="${CLINICA.whatsappLink}" style="color:${C.teal};font-weight:700;text-decoration:none">Escríbenos por WhatsApp</a></p>`,
     citas.length === 1 ? `${fechaLargaES(citas[0].inicio)} a las ${horaHHMM(citas[0].inicio)} hrs` : 'Tus horas quedaron agendadas')
   const texto = `Hola ${nombre}, tu hora en ${CLINICA.nombre} quedó agendada:\n` +
-    citas.map(c => `- ${fechaLargaES(c.inicio)} a las ${horaHHMM(c.inicio)} hrs con ${c.doctor}`).join('\n') +
+    citas.map(c => `- ${fechaLargaES(c.inicio)} a las ${horaHHMM(c.inicio)} hrs con ${c.doctor}. Confirma aquí: ${CLINICA.urlConfirmar}/${c.id}`).join('\n') +
     `\n\nDirección: ${CLINICA.direccion}. WhatsApp: ${CLINICA.whatsapp}`
   return { asunto, html, texto }
 }
