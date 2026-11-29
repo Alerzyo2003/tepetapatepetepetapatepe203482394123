@@ -3,9 +3,9 @@
 import { type CookieOptions, createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { supabaseAdmin } from '@/lib/admin'
-import { correoConfigurado, emailValido, enviarCorreo } from '@/lib/correo/enviar'
+import { automaticosActivos, correoConfigurado, emailValido, enviarCorreo, listaPrueba } from '@/lib/correo/enviar'
 import { plantillaDocumento, plantillaPrueba } from '@/lib/correo/plantillas'
-import { enviarConfirmacionCitas, registrarCorreo } from '@/lib/correo/citas'
+import { enviarConfirmacionCitas, enviarRecordatoriosDelDia, fechaChile, registrarCorreo } from '@/lib/correo/citas'
 
 const BUCKET = 'correos_adjuntos'
 const ROLES_EQUIPO = ['ADMIN', 'ASISTENTE', 'DENTISTA', 'RECEPCIONISTA']
@@ -28,13 +28,14 @@ async function usuarioActual() {
 
 export async function estadoCorreo() {
   await usuarioActual()
-  return { configurado: correoConfigurado(), casilla: process.env.SMTP_USER || null }
+  return { configurado: correoConfigurado(), casilla: process.env.SMTP_USER || null, automaticos: automaticosActivos(), soloA: listaPrueba() }
 }
 
 export async function enviarConfirmacionCita(citaIds: string[]) {
   try {
     const u = await usuarioActual()
     if (!correoConfigurado()) return { enviado: false, motivo: 'no_configurado' }
+    if (!automaticosActivos()) return { enviado: false, motivo: 'apagado' }
     return await enviarConfirmacionCitas(citaIds, u.id)
   } catch (e: any) {
     return { enviado: false, motivo: 'error', error: e?.message || String(e) }
@@ -111,6 +112,23 @@ export async function enviarCorreoPrueba(para: string) {
     }
     await registrarCorreo({ tipo: 'prueba', para, asunto, estado: 'enviado', enviado_por: u.id })
     return { ok: true }
+  } catch (e: any) {
+    return { ok: false, error: e?.message || String(e) }
+  }
+}
+
+// Ejecuta a mano el recordatorio de un día (para probar). Respeta el modo prueba (CORREO_SOLO_A).
+export async function ejecutarRecordatoriosAhora(fechaISO?: string) {
+  try {
+    const u = await usuarioActual()
+    if (u.rol !== 'ADMIN') return { ok: false, error: 'Solo administración.' }
+    if (!correoConfigurado()) return { ok: false, error: 'Faltan las variables SMTP en Vercel.' }
+    const fecha = /^\d{4}-\d{2}-\d{2}$/.test(fechaISO || '') ? fechaISO! : fechaChile(1)
+    if (!listaPrueba().length && !automaticosActivos()) {
+      return { ok: false, error: 'Por seguridad, a mano solo se puede ejecutar en modo prueba (CORREO_SOLO_A) o con los automáticos activados.' }
+    }
+    const r = await enviarRecordatoriosDelDia(fecha)
+    return { ok: true, ...r }
   } catch (e: any) {
     return { ok: false, error: e?.message || String(e) }
   }

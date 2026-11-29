@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { CheckCircle2, Loader2, Mail, RefreshCcw, Send, XCircle } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
-import { enviarCorreoPrueba, estadoCorreo } from '@/app/correo/actions'
+import { ejecutarRecordatoriosAhora, enviarCorreoPrueba, estadoCorreo } from '@/app/correo/actions'
 
 const TIPOS: Record<string, string> = {
   recordatorio: 'Recordatorio de cita', confirmacion: 'Confirmación de hora', presupuesto: 'Presupuesto',
@@ -13,7 +13,9 @@ const TIPOS: Record<string, string> = {
 const inputCls = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-[#C9A24B]'
 
 export default function CorreosPage() {
-  const [estado, setEstado] = useState<{ configurado: boolean; casilla: string | null } | null>(null)
+  const [estado, setEstado] = useState<{ configurado: boolean; casilla: string | null; automaticos: boolean; soloA: string[] } | null>(null)
+  const [fechaRec, setFechaRec] = useState(() => { const d = new Date(Date.now() + 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })
+  const [ejecutando, setEjecutando] = useState(false)
   const [filas, setFilas] = useState<any[]>([])
   const [pacientes, setPacientes] = useState<Record<string, string>>({})
   const [tipo, setTipo] = useState('')
@@ -37,7 +39,16 @@ export default function CorreosPage() {
     setCargando(false)
   }, [tipo])
 
-  useEffect(() => { estadoCorreo().then(setEstado).catch(() => setEstado({ configurado: false, casilla: null })) }, [])
+  useEffect(() => { estadoCorreo().then(setEstado).catch(() => setEstado({ configurado: false, casilla: null, automaticos: false, soloA: [] })) }, [])
+
+  const ejecutar = async () => {
+    setEjecutando(true)
+    const r: any = await ejecutarRecordatoriosAhora(fechaRec)
+    setEjecutando(false)
+    if (!r.ok) return toast.error('No se pudo ejecutar', { description: r.error })
+    toast.success(`Recordatorios del ${r.fecha}: ${r.enviados} enviado(s)`, { description: `${r.citas} citas · ${r.sinEmail} sin email · ${r.omitidosPrueba} omitidos por modo prueba · ${r.errores} con error`, duration: 12000 })
+    cargar()
+  }
   useEffect(() => { cargar() }, [cargar])
 
   const probar = async () => {
@@ -67,6 +78,14 @@ export default function CorreosPage() {
           ) : (
             <p className="mt-2 flex items-center gap-2 text-[13px] font-black text-rose-600"><XCircle size={16} /> No configurada (faltan las variables SMTP en Vercel)</p>
           )}
+          {estado && (
+            <div className="mt-3 space-y-1 text-[11px] font-bold">
+              <p className={estado.automaticos ? 'text-emerald-600' : 'text-amber-600'}>Automáticos (recordatorio diario y confirmación al agendar): {estado.automaticos ? 'ACTIVADOS' : 'APAGADOS'}</p>
+              {estado.soloA.length > 0
+                ? <p className="text-amber-600">Modo prueba: solo se envía a {estado.soloA.join(', ')}</p>
+                : <p className="text-slate-400">Sin modo prueba: se envía a todos los pacientes con email</p>}
+            </div>
+          )}
           <p className="mt-3 text-[11px] font-semibold text-slate-400">Enviados hoy: {hoy.filter(f => f.estado === 'enviado').length} · con error: {hoy.filter(f => f.estado === 'error').length}</p>
         </div>
         <div className="rounded-2xl border border-slate-100 bg-white p-5">
@@ -77,6 +96,17 @@ export default function CorreosPage() {
               {probando ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Probar
             </button>
           </div>
+        </div>
+      </div>
+
+      <div className="mt-3 rounded-2xl border border-slate-100 bg-white p-5">
+        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Probar el recordatorio de citas</p>
+        <p className="mt-1 text-[11px] font-semibold text-slate-400">Envía ahora el recordatorio de las citas del día elegido (igual que el envío automático de las 10:00). En modo prueba solo le llega a los correos de prueba.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <input type="date" value={fechaRec} onChange={e => setFechaRec(e.target.value)} className={`${inputCls} w-auto`} />
+          <button onClick={ejecutar} disabled={ejecutando || !estado?.configurado} className="inline-flex items-center gap-2 rounded-xl bg-[#0A111F] px-4 py-2.5 text-[11px] font-black uppercase tracking-widest text-white disabled:opacity-40">
+            {ejecutando ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Enviar recordatorios de ese día
+          </button>
         </div>
       </div>
 

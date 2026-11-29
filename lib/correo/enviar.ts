@@ -6,6 +6,9 @@
 //   SMTP_PASS   contraseña de la casilla
 //   SMTP_FROM   opcional, ej: "Clínica Dignidad <citas@clinicadignidad.cl>"
 //   SMTP_TLS_INSECURE  opcional, "1" solo si el certificado del servidor de correo da error
+// Interruptores:
+//   CORREOS_AUTOMATICOS  "1" activa el recordatorio diario y la confirmación al agendar. Sin esto, solo se envía a mano.
+//   CORREO_SOLO_A        modo prueba: lista de correos separados por coma. Si existe, NINGÚN correo sale a otra dirección.
 import nodemailer, { type Transporter } from 'nodemailer'
 
 let transporte: Transporter | null = null
@@ -36,9 +39,15 @@ export const remitente = () => process.env.SMTP_FROM || `Clínica Dignidad <${pr
 
 export const emailValido = (e?: string | null) => !!e && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.trim())
 
+export const automaticosActivos = () => process.env.CORREOS_AUTOMATICOS === '1'
+export const listaPrueba = () => (process.env.CORREO_SOLO_A || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean)
+// En modo prueba solo se permite enviar a los correos de la lista
+export const destinoPermitido = (email: string) => { const l = listaPrueba(); return !l.length || l.includes(email.trim().toLowerCase()) }
+
 export interface Adjunto { filename: string; content: Buffer; contentType?: string }
 
 export async function enviarCorreo(opts: { para: string; asunto: string; html: string; texto: string; adjuntos?: Adjunto[] }) {
+  if (!destinoPermitido(opts.para)) throw new Error(`Modo prueba: solo se permite enviar a ${listaPrueba().join(', ')}`)
   const t = obtenerTransporte()
   const info = await t.sendMail({
     from: remitente(),

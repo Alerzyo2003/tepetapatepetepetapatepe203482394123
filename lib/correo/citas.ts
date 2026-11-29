@@ -1,6 +1,6 @@
 // Lógica de servidor compartida por el recordatorio automático (cron) y la confirmación al agendar.
 import { supabaseAdmin } from '@/lib/admin'
-import { emailValido, enviarCorreo } from './enviar'
+import { destinoPermitido, emailValido, enviarCorreo } from './enviar'
 import { plantillaConfirmacion, plantillaRecordatorio, type CitaCorreo } from './plantillas'
 
 // Estados de cita que ya no necesitan aviso (incluye los nombres antiguos de Dentalink)
@@ -60,10 +60,11 @@ export async function enviarRecordatoriosDelDia(fechaISO = fechaChile(1)) {
   const doctores = await nombresDoctores(Array.from(new Set(vigentes.map((c: any) => c.profesional_id).filter(Boolean))))
   const grupos = agruparPorPaciente(vigentes.filter((c: any) => !yaEnviadas.has(c.id)))
 
-  const resumen = { fecha: fechaISO, citas: vigentes.length, enviados: 0, sinEmail: 0, errores: 0 }
+  const resumen = { fecha: fechaISO, citas: vigentes.length, enviados: 0, sinEmail: 0, omitidosPrueba: 0, errores: 0 }
   for (const g of grupos) {
     const email = String(g.paciente.email || '').trim()
     if (g.paciente.activo === false || !emailValido(email)) { resumen.sinEmail++; continue }
+    if (!destinoPermitido(email)) { resumen.omitidosPrueba++; continue }
     const citasCorreo: CitaCorreo[] = g.citas.map((c: any) => ({ id: c.id, inicio: c.inicio, doctor: doctores[c.profesional_id] || 'nuestro especialista' }))
     const { asunto, html, texto } = plantillaRecordatorio(nombrePila(g.paciente), fechaISO, citasCorreo)
     try {
@@ -93,6 +94,7 @@ export async function enviarConfirmacionCitas(citaIds: string[], enviadoPor?: st
   if (!g) return { enviado: false, motivo: 'sin_citas' as const }
   const email = String(g.paciente.email || '').trim()
   if (!emailValido(email)) return { enviado: false, motivo: 'sin_email' as const }
+  if (!destinoPermitido(email)) return { enviado: false, motivo: 'modo_prueba' as const }
   const doctores = await nombresDoctores(Array.from(new Set(g.citas.map((c: any) => c.profesional_id).filter(Boolean))))
   const { asunto, html, texto } = plantillaConfirmacion(nombrePila(g.paciente), g.citas.map((c: any) => ({ id: c.id, inicio: c.inicio, doctor: doctores[c.profesional_id] || 'nuestro especialista' })))
   try {
