@@ -8,6 +8,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Loader2, Target
 import { supabase } from '@/lib/supabase'
 import { useRole } from '@/app/hooks/useRole'
 import { RUTA_SIN_PERMISO } from '@/lib/permisos'
+import VistaMes from './_components/VistaMes'
 
 const clp = (n: number) => `$${Math.round(n || 0).toLocaleString('es-CL')}`
 const pct = (n: number) => `${Math.round((n || 0) * 100)}%`
@@ -40,6 +41,7 @@ export default function ProyeccionPage() {
   const [items, setItems] = useState<any[]>([])
   const [real, setReal] = useState<{ caja: number; venta: number } | null>(null)
   const [verOportunidades, setVerOportunidades] = useState<'pendientes' | 'por_aprobar'>('pendientes')
+  const [vista, setVista] = useState<'dia' | 'mes'>('dia')
 
   // Datos que no dependen del día (historia de los últimos 60 días)
   useEffect(() => {
@@ -118,6 +120,15 @@ export default function ProyeccionPage() {
     }
   }, [stats, clinica])
 
+  // Asistencia y ticket de un doctor (o el promedio de la clínica si tiene poca historia)
+  const paramsDoctor = useCallback((id: string) => {
+    const s = stats[id]
+    return s && s.atendidas >= MIN_ATENCIONES
+      ? { asistencia: s.atendidas / (s.atendidas + s.no_asiste), ticket: s.produccion / s.atendidas }
+      : { asistencia: prom.asistencia, ticket: prom.ticket }
+  }, [stats, prom])
+  const historiaLista = Object.keys(stats).length > 0 && !!clinica
+
   // Proyección por doctor
   const porDoctor = useMemo(() => {
     const g: Record<string, { id: string; nombre: string; citas: number; asistencia: number; ticket: number; esperadas: number; venta: number; estimadoGeneral: boolean }> = {}
@@ -181,11 +192,18 @@ export default function ProyeccionPage() {
       <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#C9A24B]">Reportes</p>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-black text-[#0A111F]">Proyección del día</h1>
+          <h1 className="font-serif text-3xl font-black text-[#0A111F]">{vista === 'dia' ? 'Proyección del día' : 'Proyección del mes'}</h1>
           <p className="mt-1 max-w-2xl text-[12px] font-semibold text-slate-500">
-            Estimación con las citas agendadas, la asistencia y el ticket promedio de cada doctor en los últimos {DIAS_HISTORIA} días.
+            {vista === 'dia' ? `Estimación con las citas agendadas, la asistencia y el ticket promedio de cada doctor en los últimos ${DIAS_HISTORIA} días.` : 'Lo real hasta hoy más lo estimado para los días que faltan del mes.'}
           </p>
         </div>
+        <div className="flex rounded-xl bg-slate-100 p-1 text-[11px] font-black uppercase tracking-widest">
+          <button onClick={() => setVista('dia')} className={`rounded-lg px-4 py-2 ${vista === 'dia' ? 'bg-white text-[#0A111F] shadow-sm' : 'text-slate-400'}`}>Día</button>
+          <button onClick={() => setVista('mes')} className={`rounded-lg px-4 py-2 ${vista === 'mes' ? 'bg-white text-[#0A111F] shadow-sm' : 'text-slate-400'}`}>Mes</button>
+        </div>
+      </div>
+      {vista === 'mes' ? (historiaLista ? <VistaMes paramsDoctor={paramsDoctor} promedios={{ cajaPorAtendida: prom.cajaPorAtendida }} /> : <p className="mt-8 flex items-center gap-2 text-sm font-semibold text-slate-400"><Loader2 size={16} className="animate-spin" /> Calculando…</p>) : (<>
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
         <div className="flex items-center gap-2">
           <button onClick={() => setFecha(sumarDias(fecha, -1))} className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-500 hover:border-[#C9A24B]"><ChevronLeft size={16} /></button>
           <input type="date" value={fecha} onChange={e => e.target.value && setFecha(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] font-bold text-slate-700 outline-none focus:border-[#C9A24B]" />
@@ -270,6 +288,7 @@ export default function ProyeccionPage() {
           </p>
         </>
       )}
+      </>)}
     </div>
   )
 }
