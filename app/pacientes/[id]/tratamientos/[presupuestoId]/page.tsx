@@ -12,7 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
-import { numerarPaginas, pdfDeElementoOculto } from '@/lib/correo/pdfCliente'
+import { numerarPaginas, pdfDeElementoAncho } from '@/lib/correo/pdfCliente'
 
 // DENTICIÓN PERMANENTE
 const c1 = [18, 17, 16, 15, 14, 13, 12, 11];
@@ -1995,7 +1995,7 @@ export default function DetalleTratamientoPage() {
               generarPdf={() => {
                 const el = document.getElementById('documento-presupuesto')
                 if (!el) throw new Error('No se encontró el documento del presupuesto')
-                return pdfDeElementoOculto(el, 780, { margin: [12, 12, 15, 12] }, numerarPaginas)
+                return pdfDeElementoAncho(el, 920, numerarPaginas)
               }}
             />
           )}
