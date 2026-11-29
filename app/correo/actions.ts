@@ -127,7 +127,8 @@ export async function ejecutarRecordatoriosAhora(fechaISO?: string) {
     if (!listaPrueba().length && !automaticosActivos()) {
       return { ok: false, error: 'Por seguridad, a mano solo se puede ejecutar en modo prueba (CORREO_SOLO_A) o con los automáticos activados.' }
     }
-    const r = await enviarRecordatoriosDelDia(fecha)
+    // A mano: tanda corta para que la página no espere demasiado (lo que falte sale en la próxima tanda)
+    const r = await enviarRecordatoriosDelDia(fecha, { max: 8, pausaMs: 3000 })
     return { ok: true, ...r }
   } catch (e: any) {
     return { ok: false, error: e?.message || String(e) }

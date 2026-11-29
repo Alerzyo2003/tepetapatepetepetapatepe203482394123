@@ -46,7 +46,7 @@ export default function CorreosPage() {
     const r: any = await ejecutarRecordatoriosAhora(fechaRec)
     setEjecutando(false)
     if (!r.ok) return toast.error('No se pudo ejecutar', { description: r.error })
-    toast.success(`Recordatorios del ${r.fecha}: ${r.enviados} enviado(s)`, { description: `${r.citas} citas · ${r.sinEmail} sin email · ${r.omitidosPrueba} omitidos por modo prueba · ${r.errores} con error`, duration: 12000 })
+    toast.success(`Recordatorios del ${r.fecha}: ${r.enviados} enviado(s)`, { description: `${r.citas} citas · ${r.sinEmail} sin email · ${r.omitidosPrueba} omitidos por modo prueba · ${r.errores} con error${r.pendientes ? ` · ${r.pendientes} quedan para la próxima tanda` : ''}`, duration: 12000 })
     cargar()
   }
   useEffect(() => { cargar() }, [cargar])
@@ -66,7 +66,7 @@ export default function CorreosPage() {
       <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#C9A24B]">Administración</p>
       <h1 className="font-serif text-3xl font-black text-[#0A111F]">Correos automáticos</h1>
       <p className="mt-1 max-w-2xl text-[12px] font-semibold text-slate-500">
-        Se envían desde la casilla de la clínica: recordatorio de cita (todos los días a las 10:00 para las citas de mañana), confirmación al agendar, y presupuestos, recetas y comprobantes cuando se apreta “Enviar por correo”.
+        Se envían desde la casilla de la clínica: recordatorio de cita (todos los días desde las 10:00 para las citas de mañana, de a poco), confirmación al agendar, y presupuestos, recetas y comprobantes cuando se apreta “Enviar por correo”.
         Solo llegan a pacientes con correo en su ficha.
       </p>
 
@@ -101,7 +101,7 @@ export default function CorreosPage() {
 
       <div className="mt-3 rounded-2xl border border-slate-100 bg-white p-5">
         <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Probar el recordatorio de citas</p>
-        <p className="mt-1 text-[11px] font-semibold text-slate-400">Envía ahora el recordatorio de las citas del día elegido (igual que el envío automático de las 10:00). En modo prueba solo le llega a los correos de prueba.</p>
+        <p className="mt-1 text-[11px] font-semibold text-slate-400">Envía ahora el recordatorio de las citas del día elegido, hasta 8 por vez. El envío automático sale de a poco en 3 tandas (10:00, 11:00 y 12:00). En modo prueba solo le llega a los correos de prueba.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <input type="date" value={fechaRec} onChange={e => setFechaRec(e.target.value)} className={`${inputCls} w-auto`} />
           <button onClick={ejecutar} disabled={ejecutando || !estado?.configurado} className="inline-flex items-center gap-2 rounded-xl bg-[#0A111F] px-4 py-2.5 text-[11px] font-black uppercase tracking-widest text-white disabled:opacity-40">

@@ -43,7 +43,11 @@ function agruparPorPaciente(citas: any[]): Grupo[] {
 const nombrePila = (p: any) => String(p?.nombre || '').trim().split(/\s+/)[0] || 'paciente'
 
 // Recordatorio de las citas de un día (por defecto, mañana). No repite: cada cita recibe un solo recordatorio exitoso.
-export async function enviarRecordatoriosDelDia(fechaISO = fechaChile(1)) {
+// Se envían de a poco: una pausa entre cada correo y un máximo por tanda. Lo que no alcanza a salir
+// se envía en la siguiente tanda (hay varias tandas en la mañana, ver vercel.json); nunca se repite.
+export async function enviarRecordatoriosDelDia(fechaISO = fechaChile(1), opciones: { max?: number; pausaMs?: number } = {}) {
+  const max = opciones.max ?? 35
+  const pausaMs = opciones.pausaMs ?? 6000
   const { data, error } = await supabaseAdmin
     .from('citas')
     .select('id, inicio, estado, estado_confirmacion, motivo, paciente_id, profesional_id, pacientes(id, nombre, apellido, email, activo)')
@@ -60,11 +64,15 @@ export async function enviarRecordatoriosDelDia(fechaISO = fechaChile(1)) {
   const doctores = await nombresDoctores(Array.from(new Set(vigentes.map((c: any) => c.profesional_id).filter(Boolean))))
   const grupos = agruparPorPaciente(vigentes.filter((c: any) => !yaEnviadas.has(c.id)))
 
-  const resumen = { fecha: fechaISO, citas: vigentes.length, enviados: 0, sinEmail: 0, omitidosPrueba: 0, errores: 0 }
+  const resumen = { fecha: fechaISO, citas: vigentes.length, enviados: 0, sinEmail: 0, omitidosPrueba: 0, errores: 0, pendientes: 0 }
+  let intentos = 0
   for (const g of grupos) {
     const email = String(g.paciente.email || '').trim()
     if (g.paciente.activo === false || !emailValido(email)) { resumen.sinEmail++; continue }
     if (!destinoPermitido(email)) { resumen.omitidosPrueba++; continue }
+    if (intentos >= max) { resumen.pendientes++; continue }
+    if (intentos > 0) await new Promise(r => setTimeout(r, pausaMs))
+    intentos++
     const citasCorreo: CitaCorreo[] = g.citas.map((c: any) => ({ id: c.id, inicio: c.inicio, doctor: doctores[c.profesional_id] || 'nuestro especialista' }))
     const { asunto, html, texto } = plantillaRecordatorio(nombrePila(g.paciente), fechaISO, citasCorreo)
     try {
@@ -75,8 +83,6 @@ export async function enviarRecordatoriosDelDia(fechaISO = fechaChile(1)) {
       resumen.errores++
       await registrar({ tipo: 'recordatorio', paciente_id: g.paciente.id, cita_id: g.citas[0].id, para: email, asunto, estado: 'error', error: String(e?.message || e).slice(0, 500) })
     }
-    // Pausa corta entre correos para no superar el límite por hora del hosting
-    await new Promise(r => setTimeout(r, 400))
   }
   return resumen
 }
