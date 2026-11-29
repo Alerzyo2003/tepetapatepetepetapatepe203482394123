@@ -133,3 +133,67 @@ export async function ejecutarRecordatoriosAhora(fechaISO?: string) {
     return { ok: false, error: e?.message || String(e) }
   }
 }
+
+// Radiografías y documentos clínicos ya guardados en la ficha (bucket privado pacientes_docs)
+const LIMITE_ADJUNTOS = 18 * 1024 * 1024 // los hosting suelen aceptar ~20-25 MB por correo
+export async function enviarArchivosPacientePorCorreo(p: { pacienteId: string; para: string; documentoIds: string[]; guardarEnFicha?: boolean }) {
+  let u: Awaited<ReturnType<typeof usuarioActual>>
+  try { u = await usuarioActual() } catch (e: any) { return { ok: false, error: e?.message || 'Sin permisos' } }
+  const para = String(p.para || '').trim()
+  try {
+    if (!correoConfigurado()) return { ok: false, error: 'El correo de la clínica aún no está configurado.' }
+    if (!emailValido(para)) return { ok: false, error: 'El correo del paciente no es válido.' }
+    if (!p.documentoIds?.length) return { ok: false, error: 'No hay archivos seleccionados.' }
+    if (p.documentoIds.length > 15) return { ok: false, error: 'Máximo 15 archivos por correo.' }
+
+    const { data: pac } = await supabaseAdmin.from('pacientes').select('id, nombre, apellido, email').eq('id', p.pacienteId).single()
+    if (!pac) return { ok: false, error: 'Paciente no encontrado.' }
+    const { data: docs } = await supabaseAdmin.from('documentos_pacientes')
+      .select('id, titulo, nombre_archivo, url_archivo, tipo_archivo').eq('paciente_id', p.pacienteId).in('id', p.documentoIds)
+    if (!docs?.length) return { ok: false, error: 'No se encontraron los archivos.' }
+
+    const adjuntos: { filename: string; content: Buffer; contentType?: string }[] = []
+    const usados = new Set<string>()
+    let total = 0
+    for (const d of docs) {
+      const ruta = String(d.url_archivo || '')
+      let buf: Buffer
+      if (ruta.startsWith('http')) {
+        const r = await fetch(ruta)
+        if (!r.ok) return { ok: false, error: `No se pudo leer “${d.titulo || d.nombre_archivo}”.` }
+        buf = Buffer.from(await r.arrayBuffer())
+      } else {
+        const { data: f, error } = await supabaseAdmin.storage.from('pacientes_docs').download(ruta)
+        if (error || !f) return { ok: false, error: `No se pudo leer “${d.titulo || d.nombre_archivo}”.` }
+        buf = Buffer.from(await f.arrayBuffer())
+      }
+      total += buf.length
+      if (total > LIMITE_ADJUNTOS) return { ok: false, error: 'Los archivos pesan demasiado para un solo correo (máx. 18 MB). Envíalos en dos correos.' }
+      const ext = ruta.split('?')[0].split('.').pop() || (String(d.tipo_archivo || '').split('/')[1] || 'jpg')
+      let base = String(d.titulo || d.nombre_archivo || 'documento').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[^\w\s\-áéíóúñÁÉÍÓÚÑ]+/g, '').trim() || 'documento'
+      let nombre = `${base}.${ext}`, k = 2
+      while (usados.has(nombre)) nombre = `${base} (${k++}).${ext}`
+      usados.add(nombre)
+      adjuntos.push({ filename: nombre, content: buf, contentType: d.tipo_archivo || undefined })
+    }
+
+    const nombre = String(pac.nombre || '').trim().split(/\s+/)[0] || 'paciente'
+    const titulo = docs.length === 1 ? (docs[0].titulo || docs[0].nombre_archivo) : null
+    const { asunto, html, texto } = plantillaDocumento('rx', nombre, { cantidad: docs.length, titulo: titulo || undefined })
+    try {
+      await enviarCorreo({ para, asunto, html, texto, adjuntos })
+    } catch (e: any) {
+      await registrarCorreo({ tipo: 'rx', paciente_id: pac.id, referencia_id: docs.map((d: any) => d.id).join(','), para, asunto, estado: 'error', error: String(e?.message || e).slice(0, 500), enviado_por: u.id })
+      return { ok: false, error: `No se pudo enviar: ${e?.message || e}` }
+    }
+    await registrarCorreo({ tipo: 'rx', paciente_id: pac.id, referencia_id: docs.map((d: any) => d.id).join(','), para, asunto, estado: 'enviado', enviado_por: u.id })
+    if (p.guardarEnFicha && !emailValido(pac.email)) await supabaseAdmin.from('pacientes').update({ email: para }).eq('id', pac.id)
+    await supabaseAdmin.from('auditoria_clinica').insert({
+      accion: 'CORREO / ENVÍO', tabla: 'correos_enviados', paciente_id: pac.id, nombre_usuario: u.nombre || null,
+      detalles: `Envió por correo ${docs.length} radiografía(s)/documento(s) a ${para} (${pac.nombre} ${pac.apellido}).`,
+    })
+    return { ok: true, para }
+  } catch (e: any) {
+    return { ok: false, error: e?.message || String(e) }
+  }
+}

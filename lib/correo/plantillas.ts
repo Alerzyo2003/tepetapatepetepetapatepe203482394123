@@ -152,7 +152,7 @@ export function plantillaConfirmacion(nombre: string, citas: CitaCorreo[]) {
 }
 
 // ---------- Documentos con PDF adjunto ----------
-export function plantillaDocumento(tipo: 'presupuesto' | 'receta' | 'comprobante', nombre: string, detalle?: { titulo?: string; total?: number; doctor?: string }) {
+export function plantillaDocumento(tipo: 'presupuesto' | 'receta' | 'comprobante' | 'rx', nombre: string, detalle?: { titulo?: string; total?: number; doctor?: string; cantidad?: number }) {
   const cfg = {
     presupuesto: {
       etiqueta: 'Tu presupuesto',
@@ -176,6 +176,17 @@ export function plantillaDocumento(tipo: 'presupuesto' | 'receta' | 'comprobante
       cierre: 'Sigue las indicaciones tal como están escritas. Si tienes cualquier molestia o duda, escríbenos.',
       boton: 'Escríbenos por WhatsApp',
     },
+    rx: {
+      etiqueta: 'Tus radiografías',
+      icono: '🩻',
+      asunto: `Tus radiografías y documentos · ${CLINICA.nombre}`,
+      intro: `Te enviamos ${detalle?.cantidad && detalle.cantidad > 1 ? `tus ${detalle.cantidad} archivos` : 'tu archivo'} (radiografías o documentos clínicos). ${detalle?.cantidad && detalle.cantidad > 1 ? 'Van adjuntos' : 'Va adjunto'} en este correo.`,
+      datoTitulo: detalle?.titulo || 'Radiografías y documentos',
+      datoValor: '',
+      datoEtiqueta: '',
+      cierre: 'Puedes mostrarlos a otro profesional si lo necesitas. Si tienes dudas sobre lo que ves, escríbenos.',
+      boton: 'Escríbenos por WhatsApp',
+    },
     comprobante: {
       etiqueta: 'Comprobante de pago',
       icono: '✅',
@@ -193,7 +204,7 @@ export function plantillaDocumento(tipo: 'presupuesto' | 'receta' | 'comprobante
       <td width="64" align="center" valign="middle" style="width:64px;padding:16px 0;background:${C.tealSuave};border-radius:13px 0 0 13px;font-size:28px">${cfg.icono}</td>
       <td valign="middle" style="padding:14px 18px;font-family:${FUENTE}">
         <div style="font-size:15px;font-weight:800;color:${C.navy}">${esc(cfg.datoTitulo)}</div>
-        <div style="font-size:12px;color:${C.gris};margin-top:2px">📎 Documento adjunto en PDF</div>
+        <div style="font-size:12px;color:${C.gris};margin-top:2px">📎 ${tipo === 'rx' ? `${detalle?.cantidad || 1} archivo(s) adjunto(s)` : 'Documento adjunto en PDF'}</div>
       </td>
       ${cfg.datoValor ? `<td align="right" valign="middle" style="padding:14px 18px;font-family:${FUENTE};white-space:nowrap">
         <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:${C.gris}">${cfg.datoEtiqueta}</div>

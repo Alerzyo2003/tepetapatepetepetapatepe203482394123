@@ -7,8 +7,9 @@ import {
   FileText, Upload, Trash2, Loader2,
   X, Save, Calendar, FileType, Maximize2,
   ZoomIn, ZoomOut, RefreshCcw, Download,
-  ListChecks, Check, Edit3
+  ListChecks, Check, Edit3, Mail
 } from 'lucide-react'
+import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import { procesarImagen, ES_IMAGEN, formatoPeso } from '@/lib/imagenes'
@@ -34,6 +35,13 @@ export default function DocumentosPage() {
   const [seleccionMultiples, setSeleccionMultiples] = useState<string[]>([])
   const [modalRenombrarAbierto, setModalRenombrarAbierto] = useState(false)
   const [datosRenombrar, setDatosRenombrar] = useState<{id: string, titulo: string, url: string, tipo: string}[]>([])
+  // Envío por correo
+  const [pacienteCorreo, setPacienteCorreo] = useState<any>(null)
+  const [idsCorreo, setIdsCorreo] = useState<string[] | null>(null)
+  useEffect(() => {
+    if (!paciente_id) return
+    supabase.from('pacientes').select('nombre, apellido, email').eq('id', paciente_id).single().then(({ data }) => setPacienteCorreo(data))
+  }, [paciente_id])
 
   useEffect(() => {
     setIsMounted(true)
@@ -437,6 +445,17 @@ export default function DocumentosPage() {
           )}
         </div>
 
+        <EnviarCorreoModal
+          abierto={!!idsCorreo}
+          onClose={() => setIdsCorreo(null)}
+          tipo="rx"
+          pacienteId={String(paciente_id)}
+          emailPaciente={pacienteCorreo?.email}
+          nombrePaciente={pacienteCorreo ? `${pacienteCorreo.nombre} ${pacienteCorreo.apellido}` : undefined}
+          documentoIds={idsCorreo || []}
+          onEnviado={() => { setSeleccionMultiples([]); setModoSeleccion(false) }}
+        />
+
         {/* BARRA FLOTANTE DE ACCIONES MÚLTIPLES */}
         <AnimatePresence>
           {modoSeleccion && seleccionMultiples.length > 0 && (
@@ -454,6 +473,9 @@ export default function DocumentosPage() {
                           setModalRenombrarAbierto(true)
                       }} className="flex-1 md:flex-none px-4 md:px-5 py-2.5 md:py-3 bg-blue-600 text-white hover:bg-blue-500 rounded-xl text-[9px] md:text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 shadow-md">
                           <Edit3 size={14} strokeWidth={2.5}/> <span className="hidden sm:inline">Renombrar</span>
+                      </button>
+                      <button onClick={() => setIdsCorreo([...seleccionMultiples])} className="flex-1 md:flex-none px-4 md:px-5 py-2.5 md:py-3 bg-amber-500 text-white hover:bg-amber-400 rounded-xl text-[9px] md:text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 shadow-md">
+                          <Mail size={14} strokeWidth={2.5}/> <span className="hidden sm:inline">Enviar por correo</span>
                       </button>
                       <button onClick={eliminarMultiples} className="flex-1 md:flex-none px-4 md:px-5 py-2.5 md:py-3 bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white rounded-xl text-[9px] md:text-[10px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2">
                           <Trash2 size={14} strokeWidth={2.5}/> <span className="hidden sm:inline">Eliminar</span>
@@ -599,6 +621,9 @@ export default function DocumentosPage() {
                   {/* BOTONES DE GUARDAR / ELIMINAR */}
                   <div className="pt-4 lg:pt-8 space-y-2.5 lg:space-y-3 text-left shrink-0 bg-white">
                     
+                    <button onClick={() => setIdsCorreo([seleccionado.id])} className="w-full py-3 lg:py-4 bg-amber-500 text-white rounded-xl lg:rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-amber-400 transition-all flex items-center justify-center gap-2 shadow-md">
+                      <Mail size={16}/> Enviar por correo al paciente
+                    </button>
                     {/* NUEVO BOTÓN DE DESCARGA */}
                     <button 
                       onClick={async () => {
