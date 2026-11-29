@@ -6,20 +6,22 @@ import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 import { Loader2, Mail, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
-import { enviarDocumentoPorCorreo } from '@/app/correo/actions'
+import { enviarArchivosPacientePorCorreo, enviarDocumentoPorCorreo } from '@/app/correo/actions'
 
 const emailValido = (e?: string | null) => !!e && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.trim())
-const ETIQUETA = { presupuesto: 'presupuesto', receta: 'receta', comprobante: 'comprobante de pago' } as const
+const ETIQUETA = { presupuesto: 'presupuesto', receta: 'receta', comprobante: 'comprobante de pago', rx: 'radiografías / documentos' } as const
 
-export default function EnviarCorreoModal({ abierto, onClose, tipo, pacienteId, emailPaciente, nombrePaciente, generarPdf, nombreArchivo, referenciaId, titulo, total, doctor }: {
+export default function EnviarCorreoModal({ abierto, onClose, tipo, pacienteId, emailPaciente, nombrePaciente, generarPdf, nombreArchivo, referenciaId, titulo, total, doctor, documentoIds, onEnviado }: {
   abierto: boolean
   onClose: () => void
-  tipo: 'presupuesto' | 'receta' | 'comprobante'
+  tipo: 'presupuesto' | 'receta' | 'comprobante' | 'rx'
   pacienteId: string
   emailPaciente?: string | null
   nombrePaciente?: string
-  generarPdf: () => Promise<Blob>
-  nombreArchivo: string
+  generarPdf?: () => Promise<Blob>
+  nombreArchivo?: string
+  documentoIds?: string[]       // archivos ya guardados en la ficha (radiografías / documentos)
+  onEnviado?: () => void
   referenciaId?: string | null
   titulo?: string | null
   total?: number | null
@@ -37,17 +39,25 @@ export default function EnviarCorreoModal({ abierto, onClose, tipo, pacienteId, 
   const enviar = async () => {
     if (!emailValido(para)) return toast.error('Escribe un correo válido')
     setEnviando(true)
-    const id = toast.loading(`Preparando el ${ETIQUETA[tipo]}…`)
+    const id = toast.loading(tipo === 'rx' ? 'Enviando archivos…' : `Preparando el ${ETIQUETA[tipo]}…`)
     try {
+      if (tipo === 'rx') {
+        const r = await enviarArchivosPacientePorCorreo({ pacienteId, para: para.trim(), documentoIds: documentoIds || [], guardarEnFicha: !teniaEmail && guardar })
+        if (!r.ok) throw new Error(r.error || 'No se pudo enviar')
+        toast.success(`${documentoIds?.length || 0} archivo(s) enviado(s) a ${para.trim()}`, { id })
+        onEnviado?.(); onClose()
+        return
+      }
+      if (!generarPdf) throw new Error('Nada que enviar')
       const blob = await generarPdf()
       const ruta = `${pacienteId}/${typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : Date.now()}.pdf`
       const { error: errSubida } = await supabase.storage.from('correos_adjuntos').upload(ruta, blob, { contentType: 'application/pdf', upsert: false })
       if (errSubida) throw new Error(`No se pudo subir el PDF: ${errSubida.message}`)
       toast.loading('Enviando correo…', { id })
-      const r = await enviarDocumentoPorCorreo({ tipo, pacienteId, para: para.trim(), ruta, nombreArchivo, referenciaId, titulo, total, doctor, guardarEnFicha: !teniaEmail && guardar })
+      const r = await enviarDocumentoPorCorreo({ tipo, pacienteId, para: para.trim(), ruta, nombreArchivo: nombreArchivo || `${tipo}.pdf`, referenciaId, titulo, total, doctor, guardarEnFicha: !teniaEmail && guardar })
       if (!r.ok) throw new Error(r.error || 'No se pudo enviar')
       toast.success(`${ETIQUETA[tipo].charAt(0).toUpperCase() + ETIQUETA[tipo].slice(1)} enviado a ${para.trim()}`, { id })
-      onClose()
+      onEnviado?.(); onClose()
     } catch (e: any) {
       toast.error('No se pudo enviar el correo', { id, description: e?.message })
     } finally { setEnviando(false) }
@@ -72,7 +82,7 @@ export default function EnviarCorreoModal({ abierto, onClose, tipo, pacienteId, 
             <input type="checkbox" checked={guardar} onChange={e => setGuardar(e.target.checked)} /> Guardar este correo en la ficha del paciente
           </label>
         )}
-        <p className="mt-3 text-[11px] font-semibold text-slate-400">Se envía desde el correo de la clínica con el PDF adjunto.</p>
+        <p className="mt-3 text-[11px] font-semibold text-slate-400">{tipo === 'rx' ? `Se envían ${documentoIds?.length || 0} archivo(s) adjunto(s) desde el correo de la clínica.` : 'Se envía desde el correo de la clínica con el PDF adjunto.'}</p>
         <div className="mt-5 flex justify-end gap-2">
           <button onClick={onClose} disabled={enviando} className="rounded-xl px-4 py-2.5 text-[11px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-100">Cancelar</button>
           <button onClick={enviar} disabled={enviando || !para.trim()} className="inline-flex items-center gap-2 rounded-xl bg-[#0A111F] px-5 py-2.5 text-[11px] font-black uppercase tracking-widest text-white disabled:opacity-40">
