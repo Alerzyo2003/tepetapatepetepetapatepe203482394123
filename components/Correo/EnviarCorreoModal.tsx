@@ -65,7 +65,7 @@ export default function EnviarCorreoModal({ abierto, onClose, tipo, pacienteId, 
 
   if (!abierto || !montado) return null
   return createPortal(
-    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-[#0A111F]/60 p-4 backdrop-blur-sm print:hidden" onClick={() => !enviando && onClose()}>
+    <div className="fixed inset-0 z-[2147483000] flex items-center justify-center bg-[#0A111F]/60 p-4 backdrop-blur-sm print:hidden" onClick={() => !enviando && onClose()}>
       <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>

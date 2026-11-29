@@ -38,6 +38,19 @@ export const numerarPaginas = (pdf: any) => {
   const total = pdf.internal.getNumberOfPages()
   for (let i = 1; i <= total; i++) {
     pdf.setPage(i); pdf.setFontSize(9); pdf.setTextColor(120, 120, 120)
-    pdf.text(`Página ${i} de ${total}`, pdf.internal.pageSize.getWidth() - 35, pdf.internal.pageSize.getHeight() - 8)
+    const w = pdf.internal.pageSize.getWidth(), h = pdf.internal.pageSize.getHeight()
+    pdf.text(`Página ${i} de ${total}`, w * 0.84, h * 0.975)
   }
+}
+
+// Documentos anchos (tablas con varias columnas): la hoja se arma con el mismo ancho del documento en pantalla,
+// con proporción carta, para que no se corte nada a la derecha. Al imprimir se ajusta a la hoja.
+export async function pdfDeElementoAncho(elemento: HTMLElement, anchoPx = 920, alTerminar?: (pdf: any) => void): Promise<Blob> {
+  const margen = 32
+  const ancho = anchoPx + margen * 2
+  return pdfDeElementoOculto(elemento, anchoPx, {
+    margin: margen,
+    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollY: 0, windowWidth: anchoPx },
+    jsPDF: { unit: 'px', format: [ancho, Math.round(ancho * 11 / 8.5)], orientation: 'portrait', hotfixes: ['px_scaling'] },
+  }, alTerminar)
 }
