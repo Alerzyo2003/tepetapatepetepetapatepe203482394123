@@ -1,134 +1,220 @@
-// Plantillas de correo de la clínica. HTML simple con estilos en línea (así se ve bien en Gmail, Outlook y el celular).
+// Plantillas de correo de la clínica. HTML con tablas y estilos en línea (así se ve bien en Gmail, Outlook y el celular).
+// Colores tomados del logo de Dignidad.
+import { LOGO_CID } from './logo'
+
 export const CLINICA = {
   nombre: 'Clínica Dignidad',
+  lema: 'Que sonreír sea costumbre',
   direccion: 'Av. Venancia Leiva 1871, La Pintana',
+  mapa: 'https://www.google.com/maps/search/?api=1&query=Av.+Venancia+Leiva+1871,+La+Pintana',
   whatsapp: '+56 9 6646 7641',
   whatsappLink: 'https://wa.me/56966467641',
   urlConfirmar: 'https://agendar.clinicadignidad.cl/confirmar',
 }
 
+const C = {
+  navy: '#182945', navy2: '#22365A', teal: '#1A9EB2', tealSuave: '#E6F5F7', amarillo: '#F7B932', amarilloSuave: '#FEF6E4',
+  verde: '#6A9532', magenta: '#A3214A', texto: '#26324A', gris: '#6B7488', fondo: '#EEF1F5', borde: '#E3E7EE',
+}
+const FUENTE = "'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+
 const esc = (s: any) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string))
 const clp = (n: number) => `$${Math.round(Number(n) || 0).toLocaleString('es-CL')}`
+const fechaDe = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00`)
 
 export const fechaLargaES = (iso: string) =>
-  new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Santiago' })
+  fechaDe(iso).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Santiago' })
 export const horaHHMM = (ts: string) => String(ts).replace(' ', 'T').slice(11, 16)
+const diaSemana = (iso: string) => fechaDe(iso).toLocaleDateString('es-CL', { weekday: 'long', timeZone: 'America/Santiago' })
+const diaNum = (iso: string) => fechaDe(iso).toLocaleDateString('es-CL', { day: 'numeric', timeZone: 'America/Santiago' })
+const mesCorto = (iso: string) => fechaDe(iso).toLocaleDateString('es-CL', { month: 'short', timeZone: 'America/Santiago' }).replace('.', '').toUpperCase()
 
-function boton(texto: string, url: string) {
-  return `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:22px 0"><tr><td style="border-radius:10px;background:#0A111F">
-    <a href="${esc(url)}" style="display:inline-block;padding:13px 26px;font-family:Arial,sans-serif;font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px">${esc(texto)}</a>
-  </td></tr></table>`
+// ---------- Piezas ----------
+function boton(texto: string, url: string, tipo: 'principal' | 'secundario' = 'principal') {
+  const bg = tipo === 'principal' ? C.amarillo : '#ffffff'
+  const color = C.navy
+  const borde = tipo === 'principal' ? C.amarillo : C.borde
+  return `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:0 auto"><tr>
+    <td align="center" bgcolor="${bg}" style="border-radius:999px;background:${bg};border:2px solid ${borde}">
+      <a href="${esc(url)}" target="_blank" style="display:inline-block;padding:14px 30px;font-family:${FUENTE};font-size:15px;font-weight:700;color:${color};text-decoration:none;border-radius:999px">${texto}</a>
+    </td></tr></table>`
 }
 
-function layout(titulo: string, cuerpo: string) {
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titulo)}</title></head>
-<body style="margin:0;padding:0;background:#F4F1EA">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#F4F1EA;padding:24px 12px">
-    <tr><td align="center">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden">
-        <tr><td style="background:#0A111F;padding:22px 28px">
-          <p style="margin:0;font-family:Georgia,serif;font-size:22px;font-weight:bold;color:#ffffff">${CLINICA.nombre}</p>
-          <p style="margin:4px 0 0;font-family:Arial,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#C9A24B">${esc(titulo)}</p>
+function franjaColores() {
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>
+    <td height="5" style="height:5px;line-height:5px;font-size:0;background:${C.teal}">&nbsp;</td>
+    <td height="5" style="height:5px;line-height:5px;font-size:0;background:${C.amarillo}">&nbsp;</td>
+    <td height="5" style="height:5px;line-height:5px;font-size:0;background:${C.verde}">&nbsp;</td>
+    <td height="5" style="height:5px;line-height:5px;font-size:0;background:${C.magenta}">&nbsp;</td>
+  </tr></table>`
+}
+
+// Tarjeta de una cita: bloque de fecha a la izquierda, detalles a la derecha
+function tarjetaCita(c: CitaCorreo) {
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 12px;border:1px solid ${C.borde};border-radius:14px;border-collapse:separate;background:#ffffff">
+    <tr>
+      <td width="86" align="center" valign="middle" style="width:86px;padding:16px 0;background:${C.tealSuave};border-radius:13px 0 0 13px">
+        <div style="font-family:${FUENTE};font-size:12px;font-weight:700;letter-spacing:1.5px;color:${C.teal}">${esc(mesCorto(c.inicio))}</div>
+        <div style="font-family:${FUENTE};font-size:32px;line-height:36px;font-weight:800;color:${C.navy}">${esc(diaNum(c.inicio))}</div>
+      </td>
+      <td valign="middle" style="padding:14px 18px">
+        <div style="font-family:${FUENTE};font-size:13px;color:${C.gris};text-transform:capitalize">${esc(diaSemana(c.inicio))}</div>
+        <div style="font-family:${FUENTE};font-size:22px;font-weight:800;color:${C.navy};margin:2px 0">${horaHHMM(c.inicio)} hrs</div>
+        <div style="font-family:${FUENTE};font-size:14px;color:${C.texto}">${esc(c.doctor)}</div>
+      </td>
+    </tr>
+  </table>`
+}
+
+function bloqueDireccion() {
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:6px 0 0;background:${C.fondo};border-radius:12px"><tr>
+    <td style="padding:14px 18px;font-family:${FUENTE};font-size:14px;color:${C.texto}">
+      📍 <b>${esc(CLINICA.direccion)}</b><br>
+      <a href="${CLINICA.mapa}" target="_blank" style="color:${C.teal};font-weight:700;text-decoration:none">Ver cómo llegar →</a>
+    </td></tr></table>`
+}
+
+function layout(etiqueta: string, cuerpo: string, preheader = '') {
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(etiqueta)}</title></head>
+<body style="margin:0;padding:0;background:${C.fondo};-webkit-text-size-adjust:100%">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(preheader)}</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:${C.fondo}">
+    <tr><td align="center" style="padding:28px 12px">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:580px;background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 6px 24px rgba(24,41,69,.10)">
+        <tr><td align="center" bgcolor="${C.navy}" style="background:${C.navy};padding:26px 24px 18px">
+          <img src="cid:${LOGO_CID}" width="190" alt="Dignidad · Centro Médico y Dental" style="display:block;width:190px;max-width:60%;height:auto;border:0">
         </td></tr>
-        <tr><td style="padding:28px;font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#1f2937">
+        <tr><td>${franjaColores()}</td></tr>
+        <tr><td align="center" style="padding:26px 32px 0">
+          <span style="display:inline-block;padding:6px 14px;border-radius:999px;background:${C.amarilloSuave};font-family:${FUENTE};font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#9A6A00">${esc(etiqueta)}</span>
+        </td></tr>
+        <tr><td style="padding:18px 32px 30px;font-family:${FUENTE};font-size:15px;line-height:1.6;color:${C.texto}">
           ${cuerpo}
         </td></tr>
-        <tr><td style="padding:18px 28px;background:#FBF8F2;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b7280">
-          ${CLINICA.nombre} · ${CLINICA.direccion}<br>
-          WhatsApp: <a href="${CLINICA.whatsappLink}" style="color:#8A6D2F">${CLINICA.whatsapp}</a><br>
-          Este es un correo automático. Si tienes dudas, escríbenos por WhatsApp o responde este correo.
+        <tr><td bgcolor="${C.navy}" style="background:${C.navy};padding:22px 32px;font-family:${FUENTE};font-size:12px;line-height:1.7;color:#C9D2E3" align="center">
+          <div style="font-size:15px;font-style:italic;color:#ffffff;margin-bottom:6px">${CLINICA.lema}</div>
+          ${esc(CLINICA.direccion)}<br>
+          WhatsApp <a href="${CLINICA.whatsappLink}" style="color:${C.amarillo};font-weight:700;text-decoration:none">${CLINICA.whatsapp}</a>
         </td></tr>
       </table>
+      <p style="margin:14px 0 0;font-family:${FUENTE};font-size:11px;color:${C.gris};max-width:560px">Este es un correo automático de ${CLINICA.nombre}. Si tienes dudas, escríbenos por WhatsApp.</p>
     </td></tr>
   </table>
 </body></html>`
 }
 
+const saludo = (nombre: string) => `<p style="margin:0 0 6px;font-size:22px;font-weight:800;color:${C.navy}">Hola, ${esc(nombre)} 👋</p>`
+const parrafo = (html: string, extra = '') => `<p style="margin:0 0 18px;${extra}">${html}</p>`
+
 export interface CitaCorreo { id: string; inicio: string; doctor: string }
 
-function listaCitas(citas: CitaCorreo[]) {
-  return citas.map(c => `<tr>
-    <td style="padding:10px 14px;border-bottom:1px solid #eee;font-weight:bold;color:#0A111F;white-space:nowrap">${horaHHMM(c.inicio)} hrs</td>
-    <td style="padding:10px 14px;border-bottom:1px solid #eee">${esc(c.doctor)}</td></tr>`).join('')
-}
-
-// Recordatorio del día anterior, con enlace para confirmar
+// ---------- Recordatorio (día anterior) ----------
 export function plantillaRecordatorio(nombre: string, fechaISO: string, citas: CitaCorreo[]) {
   const dia = fechaLargaES(fechaISO)
   const asunto = `Recordatorio: tu cita en ${CLINICA.nombre} es mañana ${dia}`
-  const enlaces = citas.length === 1
-    ? boton('Confirmar mi asistencia', `${CLINICA.urlConfirmar}/${citas[0].id}`)
-    : citas.map(c => boton(`Confirmar cita de las ${horaHHMM(c.inicio)}`, `${CLINICA.urlConfirmar}/${c.id}`)).join('')
+  const botones = citas.length === 1
+    ? boton('✓ Confirmar mi asistencia', `${CLINICA.urlConfirmar}/${citas[0].id}`)
+    : citas.map(c => `<div style="margin:0 0 10px">${boton(`✓ Confirmar cita de las ${horaHHMM(c.inicio)}`, `${CLINICA.urlConfirmar}/${c.id}`)}</div>`).join('')
   const html = layout('Recordatorio de cita', `
-    <p style="margin:0 0 14px">Hola <b>${esc(nombre)}</b>,</p>
-    <p style="margin:0 0 14px">Te recordamos que tienes ${citas.length === 1 ? 'una cita' : 'citas'} con nosotros <b>mañana ${esc(dia)}</b>:</p>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #eee;border-radius:10px;border-collapse:separate">${listaCitas(citas)}</table>
-    <p style="margin:16px 0 0">📍 ${CLINICA.direccion}</p>
-    <p style="margin:14px 0 0">Por la alta demanda de horas, <b>te pedimos confirmar tu asistencia</b>. Si no puedes venir, avísanos para darle la hora a otro paciente.</p>
-    ${enlaces}`)
+    ${saludo(nombre)}
+    ${parrafo(`Te esperamos <b>mañana</b>. Estos son los datos de tu ${citas.length === 1 ? 'cita' : 'citas'}:`)}
+    ${citas.map(tarjetaCita).join('')}
+    ${bloqueDireccion()}
+    <div style="height:22px;line-height:22px">&nbsp;</div>
+    ${parrafo(`Por la alta demanda de horas, <b>te pedimos confirmar tu asistencia</b>. Si no puedes venir, avísanos para darle la hora a otro paciente.`, 'text-align:center')}
+    ${botones}
+    <p style="margin:18px 0 0;text-align:center;font-size:13px;color:${C.gris}">¿Necesitas cambiar la hora? <a href="${CLINICA.whatsappLink}" style="color:${C.teal};font-weight:700;text-decoration:none">Escríbenos por WhatsApp</a></p>`,
+    `Tu cita es mañana ${dia}. Confirma tu asistencia.`)
   const texto = `Hola ${nombre}, te recordamos tu cita en ${CLINICA.nombre} mañana ${dia}:\n` +
     citas.map(c => `- ${horaHHMM(c.inicio)} hrs con ${c.doctor}. Confirma aquí: ${CLINICA.urlConfirmar}/${c.id}`).join('\n') +
     `\n\nDirección: ${CLINICA.direccion}. WhatsApp: ${CLINICA.whatsapp}`
   return { asunto, html, texto }
 }
 
-// Confirmación al momento de agendar
+// ---------- Confirmación al agendar ----------
 export function plantillaConfirmacion(nombre: string, citas: CitaCorreo[]) {
   const asunto = citas.length === 1
     ? `Tu hora quedó agendada: ${fechaLargaES(citas[0].inicio)} a las ${horaHHMM(citas[0].inicio)} hrs`
     : `Tus horas quedaron agendadas en ${CLINICA.nombre}`
-  const filas = citas.map(c => `<tr>
-    <td style="padding:10px 14px;border-bottom:1px solid #eee;text-transform:capitalize">${esc(fechaLargaES(c.inicio))}</td>
-    <td style="padding:10px 14px;border-bottom:1px solid #eee;font-weight:bold;color:#0A111F;white-space:nowrap">${horaHHMM(c.inicio)} hrs</td>
-    <td style="padding:10px 14px;border-bottom:1px solid #eee">${esc(c.doctor)}</td></tr>`).join('')
-  const html = layout('Hora agendada', `
-    <p style="margin:0 0 14px">Hola <b>${esc(nombre)}</b>,</p>
-    <p style="margin:0 0 14px">Tu ${citas.length === 1 ? 'hora quedó agendada' : 'horas quedaron agendadas'}:</p>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #eee;border-radius:10px;border-collapse:separate">${filas}</table>
-    <p style="margin:16px 0 0">📍 ${CLINICA.direccion}</p>
-    <p style="margin:14px 0 0">Te enviaremos un recordatorio el día antes. Si necesitas cambiar la hora, escríbenos por WhatsApp.</p>`)
+  const html = layout(citas.length === 1 ? 'Hora agendada' : 'Horas agendadas', `
+    ${saludo(nombre)}
+    ${parrafo(`¡Listo! Tu ${citas.length === 1 ? 'hora quedó agendada' : 'horas quedaron agendadas'} con nosotros:`)}
+    ${citas.map(tarjetaCita).join('')}
+    ${bloqueDireccion()}
+    <div style="height:20px;line-height:20px">&nbsp;</div>
+    ${parrafo(`El día antes te enviaremos un recordatorio para confirmar tu asistencia. Te recomendamos llegar 10 minutos antes.`, 'text-align:center')}
+    ${boton('Escríbenos por WhatsApp', CLINICA.whatsappLink, 'secundario')}`,
+    citas.length === 1 ? `${fechaLargaES(citas[0].inicio)} a las ${horaHHMM(citas[0].inicio)} hrs` : 'Tus horas quedaron agendadas')
   const texto = `Hola ${nombre}, tu hora en ${CLINICA.nombre} quedó agendada:\n` +
     citas.map(c => `- ${fechaLargaES(c.inicio)} a las ${horaHHMM(c.inicio)} hrs con ${c.doctor}`).join('\n') +
     `\n\nDirección: ${CLINICA.direccion}. WhatsApp: ${CLINICA.whatsapp}`
   return { asunto, html, texto }
 }
 
-// Documentos con PDF adjunto
+// ---------- Documentos con PDF adjunto ----------
 export function plantillaDocumento(tipo: 'presupuesto' | 'receta' | 'comprobante', nombre: string, detalle?: { titulo?: string; total?: number; doctor?: string }) {
   const cfg = {
     presupuesto: {
-      titulo: 'Presupuesto',
+      etiqueta: 'Tu presupuesto',
+      icono: '🦷',
       asunto: `Tu presupuesto de ${CLINICA.nombre}${detalle?.titulo ? `: ${detalle.titulo}` : ''}`,
-      texto: `Te enviamos adjunto el presupuesto de tu tratamiento${detalle?.titulo ? ` <b>${esc(detalle.titulo)}</b>` : ''}${detalle?.total ? ` por un total de <b>${clp(detalle.total)}</b>` : ''}.`,
+      intro: `Te enviamos el presupuesto de tu tratamiento. Lo encontrarás adjunto en PDF.`,
+      datoTitulo: detalle?.titulo || 'Plan de tratamiento',
+      datoValor: detalle?.total ? clp(detalle.total) : '',
+      datoEtiqueta: 'Total',
       cierre: 'Si tienes dudas sobre el tratamiento o las formas de pago, escríbenos y te ayudamos. ¡Podemos agendar tu próxima hora cuando quieras!',
+      boton: 'Quiero agendar mi hora',
     },
     receta: {
-      titulo: 'Receta',
+      etiqueta: 'Tu receta',
+      icono: '💊',
       asunto: `Tu receta de ${CLINICA.nombre}`,
-      texto: `Te enviamos adjunta tu receta${detalle?.doctor ? `, emitida por ${esc(detalle.doctor)}` : ''}.`,
+      intro: `Te enviamos tu receta. La encontrarás adjunta en PDF.`,
+      datoTitulo: detalle?.doctor ? `Emitida por ${detalle.doctor}` : 'Receta médica',
+      datoValor: '',
+      datoEtiqueta: '',
       cierre: 'Sigue las indicaciones tal como están escritas. Si tienes cualquier molestia o duda, escríbenos.',
+      boton: 'Escríbenos por WhatsApp',
     },
     comprobante: {
-      titulo: 'Comprobante de pago',
+      etiqueta: 'Comprobante de pago',
+      icono: '✅',
       asunto: `Comprobante de pago · ${CLINICA.nombre}`,
-      texto: `Te enviamos adjunto el comprobante de tu pago${detalle?.total ? ` por <b>${clp(detalle.total)}</b>` : ''}. ¡Gracias!`,
+      intro: `¡Gracias por tu pago! Te enviamos el comprobante adjunto en PDF.`,
+      datoTitulo: 'Pago recibido',
+      datoValor: detalle?.total ? clp(detalle.total) : '',
+      datoEtiqueta: 'Monto',
       cierre: 'Guárdalo como respaldo de tu pago.',
+      boton: 'Escríbenos por WhatsApp',
     },
   }[tipo]
-  const html = layout(cfg.titulo, `
-    <p style="margin:0 0 14px">Hola <b>${esc(nombre)}</b>,</p>
-    <p style="margin:0 0 14px">${cfg.texto}</p>
-    <p style="margin:0 0 14px">${cfg.cierre}</p>
-    <p style="margin:18px 0 0;font-size:13px;color:#6b7280">📎 El documento va adjunto en PDF.</p>`)
-  const plano = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
-  const texto = `Hola ${nombre}, ${plano(cfg.texto)} ${cfg.cierre}\n\n${CLINICA.nombre} · WhatsApp ${CLINICA.whatsapp}`
+  const tarjeta = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 20px;border:1px solid ${C.borde};border-radius:14px;border-collapse:separate">
+    <tr>
+      <td width="64" align="center" valign="middle" style="width:64px;padding:16px 0;background:${C.tealSuave};border-radius:13px 0 0 13px;font-size:28px">${cfg.icono}</td>
+      <td valign="middle" style="padding:14px 18px;font-family:${FUENTE}">
+        <div style="font-size:15px;font-weight:800;color:${C.navy}">${esc(cfg.datoTitulo)}</div>
+        <div style="font-size:12px;color:${C.gris};margin-top:2px">📎 Documento adjunto en PDF</div>
+      </td>
+      ${cfg.datoValor ? `<td align="right" valign="middle" style="padding:14px 18px;font-family:${FUENTE};white-space:nowrap">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:${C.gris}">${cfg.datoEtiqueta}</div>
+        <div style="font-size:20px;font-weight:800;color:${C.navy}">${cfg.datoValor}</div>
+      </td>` : ''}
+    </tr></table>`
+  const html = layout(cfg.etiqueta, `
+    ${saludo(nombre)}
+    ${parrafo(cfg.intro)}
+    ${tarjeta}
+    ${parrafo(cfg.cierre)}
+    ${boton(cfg.boton, CLINICA.whatsappLink, tipo === 'presupuesto' ? 'principal' : 'secundario')}`,
+    cfg.intro)
+  const texto = `Hola ${nombre}, ${cfg.intro} ${cfg.datoValor ? `${cfg.datoEtiqueta}: ${cfg.datoValor}. ` : ''}${cfg.cierre}\n\n${CLINICA.nombre} · WhatsApp ${CLINICA.whatsapp}`
   return { asunto: cfg.asunto, html, texto }
 }
 
 export function plantillaPrueba() {
   return {
     asunto: `Prueba de correo · ${CLINICA.nombre}`,
-    html: layout('Correo de prueba', `<p style="margin:0">¡Funciona! Este es un correo de prueba enviado desde la app de ${CLINICA.nombre}.</p>`),
+    html: layout('Correo de prueba', `${saludo('equipo')}${parrafo(`¡Funciona! Este es un correo de prueba enviado desde la app de ${CLINICA.nombre}.`)}${tarjetaCita({ id: 'prueba', inicio: new Date(Date.now() + 86400000).toISOString().slice(0, 10) + ' 10:30:00', doctor: 'Dr(a). Ejemplo' })}${bloqueDireccion()}`, 'Correo de prueba'),
     texto: `Funciona: correo de prueba de la app de ${CLINICA.nombre}.`,
   }
 }
