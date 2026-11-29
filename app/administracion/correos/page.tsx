@@ -22,6 +22,8 @@ export default function CorreosPage() {
   const [ejecutando, setEjecutando] = useState(false)
   const [filas, setFilas] = useState<any[]>([])
   const [pacientes, setPacientes] = useState<Record<string, string>>({})
+  const [citasInfo, setCitasInfo] = useState<Record<string, any>>({})
+  const [resumenConf, setResumenConf] = useState<{ total: number; correo: number; whatsapp: number; otro: number; sin: number } | null>(null)
   const [tipo, setTipo] = useState('')
   const [cargando, setCargando] = useState(true)
   const [para, setPara] = useState('')
@@ -33,6 +35,29 @@ export default function CorreosPage() {
     if (tipo) q = q.eq('tipo', tipo)
     const { data } = await q
     setFilas(data || [])
+    // Estado de confirmación de las citas avisadas (recordatorio / confirmación)
+    const citaIds = Array.from(new Set((data || []).map((f: any) => f.cita_id).filter(Boolean)))
+    const mc: Record<string, any> = {}
+    for (let k = 0; k < citaIds.length; k += 150) {
+      const { data: cs } = await supabase.from('citas').select('id, inicio, estado, confirmado_via, confirmado_en').in('id', citaIds.slice(k, k + 150))
+      ;(cs || []).forEach((c: any) => { mc[c.id] = c })
+    }
+    setCitasInfo(mc)
+    // Resumen de los recordatorios de los últimos 14 días
+    const desde14 = new Date(Date.now() - 14 * 86400000).toISOString()
+    const { data: recs } = await supabase.from('correos_enviados').select('cita_id').eq('tipo', 'recordatorio').eq('estado', 'enviado').gte('creado_en', desde14)
+    const ids14 = Array.from(new Set((recs || []).map((r: any) => r.cita_id).filter(Boolean)))
+    const r = { total: ids14.length, correo: 0, whatsapp: 0, otro: 0, sin: 0 }
+    for (let k = 0; k < ids14.length; k += 150) {
+      const { data: cs } = await supabase.from('citas').select('estado, confirmado_via').in('id', ids14.slice(k, k + 150))
+      ;(cs || []).forEach((c: any) => {
+        if (c.confirmado_via === 'correo') r.correo++
+        else if (c.confirmado_via === 'whatsapp') r.whatsapp++
+        else if (['confirmado_tel', 'atendido', 'en_espera', 'atendiendose'].includes(String(c.estado || '').toLowerCase())) r.otro++
+        else r.sin++
+      })
+    }
+    setResumenConf(r)
     const ids = Array.from(new Set((data || []).map((f: any) => f.paciente_id).filter(Boolean)))
     if (ids.length) {
       const { data: ps } = await supabase.from('pacientes').select('id, nombre, apellido').in('id', ids)
@@ -129,6 +154,28 @@ export default function CorreosPage() {
         </div>
       </div>
 
+      {/* Confirmaciones */}
+      {resumenConf && (
+        <div className="mt-3 rounded-2xl border border-slate-100 bg-white p-5">
+          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">¿Confirman con el recordatorio por correo? (últimos 14 días)</p>
+          <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-5">
+            {[
+              ['Citas avisadas', resumenConf.total, 'text-[#0A111F]'],
+              ['Confirmaron desde el correo', resumenConf.correo, 'text-emerald-600'],
+              ['Confirmaron desde WhatsApp', resumenConf.whatsapp, 'text-teal-600'],
+              ['Confirmadas por otro medio', resumenConf.otro, 'text-slate-500'],
+              ['Sin confirmar', resumenConf.sin, 'text-amber-600'],
+            ].map(([l, v, c]: any) => (
+              <div key={l} className="rounded-xl bg-slate-50 p-3">
+                <p className={`text-2xl font-black tabular-nums ${c}`}>{v}</p>
+                <p className="text-[10px] font-bold text-slate-400">{l}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[11px] font-semibold text-slate-400">Se distingue el medio solo en confirmaciones hechas desde ahora en adelante (los enlaces nuevos indican si vienen del correo o de WhatsApp). “Otro medio” incluye confirmaciones anteriores, por teléfono o en recepción.</p>
+        </div>
+      )}
+
       {/* Avisos de deuda */}
       <div className="mt-3 rounded-2xl border border-slate-100 bg-white p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -186,11 +233,11 @@ export default function CorreosPage() {
       <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-100 bg-white">
         <table className="w-full min-w-[640px] text-left">
           <thead><tr className="border-b border-slate-100 text-[9px] font-black uppercase tracking-widest text-slate-400">
-            <th className="px-4 py-3">Fecha</th><th>Tipo</th><th>Paciente</th><th>Para</th><th className="pr-4">Estado</th>
+            <th className="px-4 py-3">Fecha</th><th>Tipo</th><th>Paciente</th><th>Para</th><th>Estado</th><th className="pr-4">¿Confirmó?</th>
           </tr></thead>
           <tbody>
-            {cargando && <tr><td colSpan={5} className="px-4 py-6 text-sm font-semibold text-slate-400"><Loader2 size={16} className="inline animate-spin" /> Cargando…</td></tr>}
-            {!cargando && !filas.length && <tr><td colSpan={5} className="px-4 py-6 text-sm font-semibold text-slate-400"><Mail size={16} className="mr-2 inline" />Aún no hay correos enviados.</td></tr>}
+            {cargando && <tr><td colSpan={6} className="px-4 py-6 text-sm font-semibold text-slate-400"><Loader2 size={16} className="inline animate-spin" /> Cargando…</td></tr>}
+            {!cargando && !filas.length && <tr><td colSpan={6} className="px-4 py-6 text-sm font-semibold text-slate-400"><Mail size={16} className="mr-2 inline" />Aún no hay correos enviados.</td></tr>}
             {!cargando && filas.map(f => (
               <tr key={f.id} className="border-b border-slate-50 text-[12px] font-semibold text-slate-600">
                 <td className="whitespace-nowrap px-4 py-2.5">{new Date(f.creado_en).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
@@ -200,6 +247,7 @@ export default function CorreosPage() {
                 <td className="pr-4">{f.estado === 'enviado'
                   ? <span className="text-[10px] font-black uppercase text-emerald-600">Enviado</span>
                   : <span className="text-[10px] font-black uppercase text-rose-600" title={f.error || ''}>Error{f.error ? `: ${String(f.error).slice(0, 60)}` : ''}</span>}</td>
+                <td className="pr-4">{f.cita_id ? <EstadoConfirmacion cita={citasInfo[f.cita_id]} /> : <span className="text-slate-300">—</span>}</td>
               </tr>
             ))}
           </tbody>
@@ -207,4 +255,14 @@ export default function CorreosPage() {
       </div>
     </div>
   )
+}
+
+function EstadoConfirmacion({ cita }: { cita: any }) {
+  if (!cita) return <span className="text-[10px] font-bold text-slate-300">Cita eliminada</span>
+  const e = String(cita.estado || '').toLowerCase()
+  if (cita.confirmado_via === 'correo') return <span className="text-[10px] font-black uppercase text-emerald-600" title={cita.confirmado_en ? new Date(cita.confirmado_en).toLocaleString('es-CL') : ''}>Sí, por correo</span>
+  if (cita.confirmado_via === 'whatsapp') return <span className="text-[10px] font-black uppercase text-teal-600">Sí, por WhatsApp</span>
+  if (['confirmado_tel', 'atendido', 'en_espera', 'atendiendose'].includes(e)) return <span className="text-[10px] font-black uppercase text-slate-500">Sí, otro medio</span>
+  if (['cancelada', 'anulado', 'no_asiste'].includes(e)) return <span className="text-[10px] font-black uppercase text-rose-500">{e === 'no_asiste' ? 'No asistió' : 'Anulada'}</span>
+  return <span className="text-[10px] font-black uppercase text-amber-600">Aún no</span>
 }

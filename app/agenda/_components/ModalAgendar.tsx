@@ -649,7 +649,7 @@ function TicketCitaLista({ ticket, profesionales, onFinalizar }: { ticket: Ticke
       mensaje += `📍 Dirección: ${DIRECCION_CLINICA}.\n\n`;
       if (t.citaId) {
         mensaje += `⚠️ Importante: Debido a la alta demanda de horas, si tu cita no es confirmada el bloque será asignado a otro paciente.\n\n`;
-        mensaje += `Por favor confirma tu asistencia en el siguiente enlace:\n${URL_CONFIRMAR}/${t.citaId}\n\n`;
+        mensaje += `Por favor confirma tu asistencia en el siguiente enlace:\n${URL_CONFIRMAR}/${t.citaId}?via=whatsapp\n\n`;
       }
       mensaje += `¡Te esperamos en Clínica Dignidad!`;
     } else {

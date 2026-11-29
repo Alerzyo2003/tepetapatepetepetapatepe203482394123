@@ -188,10 +188,10 @@ export const construirMensajeRecordatorio = (citasPac: any[], profesionales: Pro
   }
   m += `⚠️ Importante: Debido a la alta demanda de horas, si tu cita no es confirmada el bloque será asignado a otro paciente.\n\n`;
   if (citasPac.length === 1) {
-    m += `Por favor confirma tu asistencia en el siguiente enlace:\n${URL_CONFIRMAR}/${c0.id}`;
+    m += `Por favor confirma tu asistencia en el siguiente enlace:\n${URL_CONFIRMAR}/${c0.id}?via=whatsapp`;
   } else {
     m += `Por favor confirma tu asistencia en estos enlaces:\n`;
-    citasPac.forEach(c => { m += `${horaDeStr(c.inicio)} hrs: ${URL_CONFIRMAR}/${c.id}\n`; });
+    citasPac.forEach(c => { m += `${horaDeStr(c.inicio)} hrs: ${URL_CONFIRMAR}/${c.id}?via=whatsapp\n`; });
   }
   return variarMensaje(m);
 };
@@ -207,7 +207,7 @@ export const construirMensajeInasistencia = (cita: any, profesionales: Profesion
 };
 
 export const construirMensajeCambioHora = (cita: any, fecha: string, hora: string, profesionalId: string, profesionales: Profesional[]) =>
-  variarMensaje(`Hola ${cita.pacientes?.nombre || ''}, te escribimos de Clínica Dignidad para informarte que tu cita fue cambiada para el día ${capitalizar(fechaLarga(fecha))} a las ${hora} hrs con el/la ${nombreDoctorCompleto(profesionales, profesionalId)}.\n\n📍 Dirección: ${DIRECCION_CLINICA}.\n\nPor favor confirma tu asistencia en el siguiente enlace:\n${URL_CONFIRMAR}/${cita.id}`);
+  variarMensaje(`Hola ${cita.pacientes?.nombre || ''}, te escribimos de Clínica Dignidad para informarte que tu cita fue cambiada para el día ${capitalizar(fechaLarga(fecha))} a las ${hora} hrs con el/la ${nombreDoctorCompleto(profesionales, profesionalId)}.\n\n📍 Dirección: ${DIRECCION_CLINICA}.\n\nPor favor confirma tu asistencia en el siguiente enlace:\n${URL_CONFIRMAR}/${cita.id}?via=whatsapp`);
 
 export const construirMensajeReagendar = (cita: any, url: string, profesionales: Profesional[]) =>
   variarMensaje(`Hola ${cita.pacientes?.nombre || ''}, te escribimos de Clínica Dignidad. Puedes elegir una nueva hora para tu cita con el/la ${nombreDoctorCompleto(profesionales, cita.profesional_id)} en este enlace:\n${url}\n\nEl enlace dura 7 días y sirve una sola vez. Si ningún horario te acomoda, respóndenos por aquí y te ayudamos.`);

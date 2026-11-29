@@ -27,7 +27,7 @@ export default function ModalCitasWeb({ abierto, onClose, onCambio, citas, profe
       if (error) throw error;
       toast.success('Cita web aprobada');
       if (cita.pacientes?.telefono) {
-        const mensaje = `Hola ${nombrePaciente(cita.pacientes)}, tu solicitud de hora para el día ${fechaLarga(fechaISODeStr(cita.inicio))} a las ${horaDeStr(cita.inicio)} hrs ha sido validada y agendada con éxito.\n\nPor favor confirma tu asistencia haciendo clic en el siguiente enlace:\n${URL_CONFIRMAR}/${cita.id}\n\n¡Te esperamos en Clínica Dignidad!`;
+        const mensaje = `Hola ${nombrePaciente(cita.pacientes)}, tu solicitud de hora para el día ${fechaLarga(fechaISODeStr(cita.inicio))} a las ${horaDeStr(cita.inicio)} hrs ha sido validada y agendada con éxito.\n\nPor favor confirma tu asistencia haciendo clic en el siguiente enlace:\n${URL_CONFIRMAR}/${cita.id}?via=whatsapp\n\n¡Te esperamos en Clínica Dignidad!`;
         abrirWhatsApp(cita.pacientes.telefono, mensaje);
       } else {
         toast.warning('La cita fue aprobada, pero el paciente no tiene teléfono registrado.');
