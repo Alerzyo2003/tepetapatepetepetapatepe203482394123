@@ -225,6 +225,33 @@ export function plantillaDocumento(tipo: 'presupuesto' | 'receta' | 'comprobante
   return { asunto: cfg.asunto, html, texto }
 }
 
+// ---------- Aviso amable de deuda ----------
+export function plantillaCobranza(nombre: string, deuda: number, items: { prestacion: string; saldo: number }[]) {
+  const asunto = `${CLINICA.nombre}: tienes un saldo pendiente de ${clp(deuda)}`
+  const textoWsp = encodeURIComponent(`Hola, soy ${nombre}. Recibí el correo de mi saldo pendiente de ${clp(deuda)} y quiero coordinar el pago.`)
+  const filas = items.slice(0, 8).map(i => `<tr>
+      <td style="padding:10px 14px;border-bottom:1px solid ${C.borde};font-family:${FUENTE};font-size:14px;color:${C.texto}">${esc(i.prestacion)}</td>
+      <td align="right" style="padding:10px 14px;border-bottom:1px solid ${C.borde};font-family:${FUENTE};font-size:14px;font-weight:700;color:${C.navy};white-space:nowrap">${clp(i.saldo)}</td>
+    </tr>`).join('') + (items.length > 8 ? `<tr><td colspan="2" style="padding:8px 14px;font-family:${FUENTE};font-size:12px;color:${C.gris}">y ${items.length - 8} prestación(es) más</td></tr>` : '')
+  const html = layout('Saldo pendiente', `
+    ${saludo(nombre)}
+    ${parrafo(`Esperamos que estés muy bien. Te escribimos porque en tu ficha aparece un <b>saldo pendiente</b> por tratamientos que ya se realizaron:`)}
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 6px;border:1px solid ${C.borde};border-radius:14px;border-collapse:separate;overflow:hidden">
+      ${filas}
+      <tr><td style="padding:12px 14px;background:${C.amarilloSuave};font-family:${FUENTE};font-size:14px;font-weight:800;color:${C.navy}">Total pendiente</td>
+          <td align="right" style="padding:12px 14px;background:${C.amarilloSuave};font-family:${FUENTE};font-size:18px;font-weight:800;color:${C.navy};white-space:nowrap">${clp(deuda)}</td></tr>
+    </table>
+    <div style="height:16px;line-height:16px">&nbsp;</div>
+    ${parrafo(`Puedes pagarlo en tu próxima visita o escribirnos por WhatsApp para coordinar el pago por transferencia u otro medio. Si necesitas pagarlo en partes, conversemos.`)}
+    ${boton('Coordinar mi pago por WhatsApp', `${CLINICA.whatsappLink}?text=${textoWsp}`)}
+    <p style="margin:18px 0 0;text-align:center;font-size:12px;color:${C.gris}">Si ya realizaste el pago, por favor ignora este mensaje y disculpa la molestia.</p>`,
+    `Saldo pendiente de ${clp(deuda)} por tratamientos realizados.`)
+  const texto = `Hola ${nombre}, en tu ficha de ${CLINICA.nombre} aparece un saldo pendiente de ${clp(deuda)} por tratamientos realizados:\n` +
+    items.map(i => `- ${i.prestacion}: ${clp(i.saldo)}`).join('\n') +
+    `\n\nPuedes pagarlo en tu próxima visita o coordinarlo por WhatsApp ${CLINICA.whatsapp}. Si ya pagaste, ignora este mensaje.`
+  return { asunto, html, texto }
+}
+
 export function plantillaPrueba() {
   return {
     asunto: `Prueba de correo · ${CLINICA.nombre}`,

@@ -246,7 +246,7 @@ export default function GestionCajasPage() {
                     <td className="px-8 py-6 font-bold text-[#0B1527]">{fecha(caja.fecha_apertura)}</td>
                     <td className="px-8 py-6 font-bold text-[#0B1527]">{caja.nombre_responsable}</td>
                     <td className="px-8 py-6 text-slate-500 font-medium">{hora(caja.fecha_apertura)}</td>
-                    <td className="px-8 py-6 text-slate-500 font-medium">{caja.fecha_cierre ? hora(caja.fecha_cierre) : '—'}</td>
+                    <td className="px-8 py-6 text-slate-500 font-medium">{caja.fecha_cierre ? hora(caja.fecha_cierre) : '—'}{caja.cerrada_automaticamente && <span className="ml-2 rounded-md bg-amber-50 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-600" title="Se cerró sola al final del día porque quedó abierta">Automático</span>}</td>
                     <td className="px-8 py-6 text-[#0B1527] font-bold">{money(caja.monto_apertura)}</td>
                     <td className="px-8 py-6 text-[#0B1527] font-bold">{money(caja.resumen.total)}</td>
                     <td className="px-8 py-6 text-emerald-600 font-black">{money(caja.monto_cierre)}</td>

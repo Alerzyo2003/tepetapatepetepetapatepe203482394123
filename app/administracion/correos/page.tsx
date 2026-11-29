@@ -4,16 +4,20 @@ import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { CheckCircle2, Loader2, Mail, RefreshCcw, Send, XCircle } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
-import { ejecutarRecordatoriosAhora, enviarCorreoPrueba, estadoCorreo } from '@/app/correo/actions'
+import { ejecutarCobranzaAhora, ejecutarRecordatoriosAhora, enviarCorreoPrueba, estadoCorreo, vistaPreviaCorreo } from '@/app/correo/actions'
 
 const TIPOS: Record<string, string> = {
   recordatorio: 'Recordatorio de cita', confirmacion: 'Confirmación de hora', presupuesto: 'Presupuesto',
-  receta: 'Receta', comprobante: 'Comprobante de pago', prueba: 'Prueba',
+  receta: 'Receta', comprobante: 'Comprobante de pago', rx: 'Radiografías / documentos', cobranza: 'Aviso de deuda', prueba: 'Prueba',
 }
 const inputCls = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-[#C9A24B]'
 
 export default function CorreosPage() {
-  const [estado, setEstado] = useState<{ configurado: boolean; casilla: string | null; automaticos: boolean; soloA: string[] } | null>(null)
+  const [estado, setEstado] = useState<{ configurado: boolean; casilla: string | null; automaticos: boolean; soloA: string[]; cobranza?: boolean } | null>(null)
+  const [deudores, setDeudores] = useState<any[] | null>(null)
+  const [cobrando, setCobrando] = useState(false)
+  const [tipoPrevia, setTipoPrevia] = useState('')
+  const [previa, setPrevia] = useState<{ asunto: string; html: string } | null>(null)
   const [fechaRec, setFechaRec] = useState(() => { const d = new Date(Date.now() + 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })
   const [ejecutando, setEjecutando] = useState(false)
   const [filas, setFilas] = useState<any[]>([])
@@ -40,6 +44,21 @@ export default function CorreosPage() {
   }, [tipo])
 
   useEffect(() => { estadoCorreo().then(setEstado).catch(() => setEstado({ configurado: false, casilla: null, automaticos: false, soloA: [] })) }, [])
+  const cargarDeudores = useCallback(async () => {
+    const { data, error } = await supabase.rpc('cobranza_candidatos', { p_minimo: 5000, p_dias_sin_pago: 30, p_dias_entre_avisos: 30 })
+    setDeudores(error ? [] : (data || []))
+  }, [])
+  useEffect(() => { cargarDeudores() }, [cargarDeudores])
+  useEffect(() => { if (!tipoPrevia) { setPrevia(null); return } vistaPreviaCorreo(tipoPrevia).then(setPrevia).catch(() => setPrevia(null)) }, [tipoPrevia])
+
+  const cobrar = async () => {
+    setCobrando(true)
+    const r: any = await ejecutarCobranzaAhora()
+    setCobrando(false)
+    if (!r.ok) return toast.error('No se pudo enviar', { description: r.error })
+    toast.success(`Avisos de deuda: ${r.enviados} enviado(s)`, { description: `${r.candidatos} pacientes · ${r.omitidosPrueba} omitidos por modo prueba · ${r.errores} con error${r.pendientes ? ` · ${r.pendientes} quedan para la próxima vez` : ''}`, duration: 12000 })
+    cargar(); cargarDeudores()
+  }
 
   const ejecutar = async () => {
     setEjecutando(true)
@@ -108,6 +127,52 @@ export default function CorreosPage() {
             {ejecutando ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Enviar recordatorios de ese día
           </button>
         </div>
+      </div>
+
+      {/* Avisos de deuda */}
+      <div className="mt-3 rounded-2xl border border-slate-100 bg-white p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Avisos de deuda (cobranza amable)</p>
+            <p className={`mt-1 text-[11px] font-bold ${estado?.cobranza ? 'text-emerald-600' : 'text-amber-600'}`}>Envío automático: {estado?.cobranza ? 'ACTIVADO (martes 12:30)' : 'APAGADO'}</p>
+            <p className="mt-1 max-w-2xl text-[11px] font-semibold text-slate-400">Se envía a pacientes con deuda de tratamientos ya iniciados de $5.000 o más, sin pagos en 30 días, sin otro aviso en 30 días y sin cita en los próximos 7 días (a esos se les cobra en persona). Convenios en cuotas no se incluyen.</p>
+          </div>
+          <button onClick={cobrar} disabled={cobrando || !estado?.configurado || !deudores?.length} className="inline-flex items-center gap-2 rounded-xl bg-[#0A111F] px-4 py-2.5 text-[11px] font-black uppercase tracking-widest text-white disabled:opacity-40">
+            {cobrando ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Enviar avisos ahora
+          </button>
+        </div>
+        {deudores === null ? <Loader2 size={16} className="mt-3 animate-spin text-slate-300" /> : !deudores.length ? (
+          <p className="mt-3 text-[12px] font-semibold text-slate-400">Hoy no hay pacientes a los que corresponda enviar aviso.</p>
+        ) : (
+          <div className="mt-3 overflow-x-auto">
+            <p className="text-[11px] font-black text-[#0A111F]">{deudores.length} paciente(s) recibirían el aviso · total {`$${Math.round(deudores.reduce((a, d) => a + Number(d.deuda), 0)).toLocaleString('es-CL')}`}</p>
+            <table className="mt-2 w-full min-w-[560px] text-left">
+              <thead><tr className="border-b border-slate-100 text-[9px] font-black uppercase tracking-widest text-slate-400"><th className="py-2">Paciente</th><th>Correo</th><th className="text-right">Deuda</th><th className="text-right">Último pago</th></tr></thead>
+              <tbody>{deudores.map(d => (
+                <tr key={d.paciente_id} className="border-b border-slate-50 text-[12px] font-semibold text-slate-600">
+                  <td className="py-2 font-black uppercase text-[#0A111F]">{d.nombre} {d.apellido}</td>
+                  <td className="max-w-[200px] truncate">{d.email}</td>
+                  <td className="text-right font-black tabular-nums">{`$${Math.round(Number(d.deuda)).toLocaleString('es-CL')}`}</td>
+                  <td className="text-right">{d.ultimo_pago ? new Date(d.ultimo_pago).toLocaleDateString('es-CL') : '—'}</td>
+                </tr>))}</tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Vista previa */}
+      <div className="mt-3 rounded-2xl border border-slate-100 bg-white p-5">
+        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Ver cómo le llega cada correo al paciente</p>
+        <select value={tipoPrevia} onChange={e => setTipoPrevia(e.target.value)} className={`${inputCls} mt-2 w-auto`}>
+          <option value="">Elige un tipo de correo…</option>
+          {Object.entries(TIPOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+        {previa && (
+          <div className="mt-3">
+            <p className="text-[12px] font-bold text-slate-500">Asunto: <span className="text-[#0A111F]">{previa.asunto}</span></p>
+            <iframe title="Vista previa del correo" srcDoc={previa.html} sandbox="" className="mt-2 h-[640px] w-full rounded-xl border border-slate-200 bg-white" />
+          </div>
+        )}
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">

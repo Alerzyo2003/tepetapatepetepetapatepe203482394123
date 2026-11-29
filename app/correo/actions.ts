@@ -4,7 +4,9 @@ import { type CookieOptions, createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { supabaseAdmin } from '@/lib/admin'
 import { automaticosActivos, correoConfigurado, emailValido, enviarCorreo, listaPrueba } from '@/lib/correo/enviar'
-import { plantillaDocumento, plantillaPrueba } from '@/lib/correo/plantillas'
+import { plantillaCobranza, plantillaConfirmacion, plantillaDocumento, plantillaPrueba, plantillaRecordatorio } from '@/lib/correo/plantillas'
+import { LOGO_BASE64, LOGO_CID } from '@/lib/correo/logo'
+import { cobranzaActiva, enviarAvisosDeuda } from '@/lib/correo/cobranza'
 import { enviarConfirmacionCitas, enviarRecordatoriosDelDia, fechaChile, registrarCorreo } from '@/lib/correo/citas'
 
 const BUCKET = 'correos_adjuntos'
@@ -28,7 +30,7 @@ async function usuarioActual() {
 
 export async function estadoCorreo() {
   await usuarioActual()
-  return { configurado: correoConfigurado(), casilla: process.env.SMTP_USER || null, automaticos: automaticosActivos(), soloA: listaPrueba() }
+  return { configurado: correoConfigurado(), casilla: process.env.SMTP_USER || null, automaticos: automaticosActivos(), soloA: listaPrueba(), cobranza: cobranzaActiva() }
 }
 
 export async function enviarConfirmacionCita(citaIds: string[]) {
@@ -197,4 +199,35 @@ export async function enviarArchivosPacientePorCorreo(p: { pacienteId: string; p
   } catch (e: any) {
     return { ok: false, error: e?.message || String(e) }
   }
+}
+
+// Envía ahora los avisos de deuda (hasta 8). Respeta el modo prueba.
+export async function ejecutarCobranzaAhora() {
+  try {
+    const u = await usuarioActual()
+    if (u.rol !== 'ADMIN') return { ok: false, error: 'Solo administración.' }
+    if (!correoConfigurado()) return { ok: false, error: 'Faltan las variables SMTP en Vercel.' }
+    if (!listaPrueba().length && !cobranzaActiva()) return { ok: false, error: 'Por seguridad, a mano solo se puede ejecutar en modo prueba (CORREO_SOLO_A) o con los avisos de deuda activados (CORREOS_COBRANZA).' }
+    const r = await enviarAvisosDeuda({ max: 8, pausaMs: 3000 })
+    return { ok: true, ...r }
+  } catch (e: any) {
+    return { ok: false, error: e?.message || String(e) }
+  }
+}
+
+// Vista previa de cada tipo de correo (con datos de ejemplo), para ver cómo le llega al paciente
+export async function vistaPreviaCorreo(tipo: string) {
+  await usuarioActual()
+  const manana = new Date(Date.now() + 86400000).toISOString().slice(0, 10)
+  const cita = { id: 'ejemplo', inicio: `${manana} 10:30:00`, doctor: 'Dr(a). Nombre Apellido' }
+  const r =
+    tipo === 'recordatorio' ? plantillaRecordatorio('Paciente', manana, [cita]) :
+    tipo === 'confirmacion' ? plantillaConfirmacion('Paciente', [cita]) :
+    tipo === 'presupuesto' ? plantillaDocumento('presupuesto', 'Paciente', { titulo: 'Plan de tratamiento', total: 450000 }) :
+    tipo === 'receta' ? plantillaDocumento('receta', 'Paciente', { doctor: 'Dr(a). Nombre Apellido' }) :
+    tipo === 'comprobante' ? plantillaDocumento('comprobante', 'Paciente', { total: 59000 }) :
+    tipo === 'rx' ? plantillaDocumento('rx', 'Paciente', { cantidad: 2 }) :
+    tipo === 'cobranza' ? plantillaCobranza('Paciente', 96000, [{ prestacion: 'Endodoncia Molar', saldo: 66000 }, { prestacion: 'Resina Simple', saldo: 30000 }]) :
+    plantillaPrueba()
+  return { asunto: r.asunto, html: r.html.replace(`cid:${LOGO_CID}`, `data:image/png;base64,${LOGO_BASE64}`) }
 }
