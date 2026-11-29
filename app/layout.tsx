@@ -305,6 +305,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                             <div className="flex flex-col border-l border-white/10 ml-[26px] mt-1 mb-2 space-y-1">
                               <SidebarSubLink href="/reportes/desempeno" label="Desempeño" onClick={() => setMobileMenuOpen(false)} />
+                              <SidebarSubLink href="/reportes/proyeccion" label="Proyección del día" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/reportes/excel" label="Exportar Excel" onClick={() => setMobileMenuOpen(false)} />
                             </div>
                           </motion.div>
