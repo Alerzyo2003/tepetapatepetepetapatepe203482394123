@@ -20,8 +20,8 @@ import {
 } from './utils'
 import type { AgendarConfig, HoraSeleccionada, Profesional } from './types'
 
-interface NuevoPaciente { nombre: string; apellido: string; rut: string; telefono: string; fecha_nacimiento: string; sexo: string; }
-const PACIENTE_VACIO: NuevoPaciente = { nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '' };
+interface NuevoPaciente { nombre: string; apellido: string; rut: string; telefono: string; fecha_nacimiento: string; sexo: string; email: string; }
+const PACIENTE_VACIO: NuevoPaciente = { nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '' };
 
 interface TicketData {
   paciente: string;
@@ -341,6 +341,8 @@ function FormularioAgendar({
         }
         if (!rutFinal) rutFinal = `SIN-RUT-${Date.now()}`;
         const telefonoFinal = formatearTelefonoParaGuardar(nuevoPaciente.telefono);
+        const emailFinal = nuevoPaciente.email.trim().toLowerCase();
+        if (emailFinal && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailFinal)) { toast.error("El email no es válido", { description: "Revísalo o déjalo vacío." }); setCargandoAccion(false); return; }
 
         const { data: pNew, error: pErr } = await supabase.from('pacientes').insert([{
           nombre: nuevoPaciente.nombre.toUpperCase().trim(),
@@ -349,6 +351,7 @@ function FormularioAgendar({
           telefono: telefonoFinal,
           fecha_nacimiento: nuevoPaciente.fecha_nacimiento || null,
           sexo: nuevoPaciente.sexo || null,
+          email: emailFinal || null,
           activo: true,
         }]).select().single();
         if (pErr) {
@@ -469,6 +472,11 @@ function FormularioAgendar({
                 <input type="text" placeholder="Apellidos *" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.apellido} onChange={e => setNuevoPaciente({ ...nuevoPaciente, apellido: e.target.value })} />
                 <input type="text" placeholder={esOtroDocumento ? "N° Pasaporte / Documento" : "RUT (Sin puntos, con guión)"} className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.rut} onChange={e => setNuevoPaciente({ ...nuevoPaciente, rut: e.target.value })} />
                 <input type="tel" placeholder="Teléfono (9 dígitos)" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.telefono} onChange={e => setNuevoPaciente({ ...nuevoPaciente, telefono: e.target.value })} />
+                <input type="email" placeholder="Email (opcional)" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.email} onChange={e => setNuevoPaciente({ ...nuevoPaciente, email: e.target.value })} />
+                <div>
+                  <label className="ml-1 text-[9px] font-black uppercase tracking-widest text-slate-400">Fecha de nacimiento (opcional)</label>
+                  <input type="date" className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.fecha_nacimiento} onChange={e => setNuevoPaciente({ ...nuevoPaciente, fecha_nacimiento: e.target.value })} />
+                </div>
               </div>
               <AvisoRutRepetido rut={nuevoPaciente.rut} esOtroDocumento={esOtroDocumento} onUsarPaciente={usarPacienteDelRut} />
               <label className="flex items-center gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-widest cursor-pointer w-fit">

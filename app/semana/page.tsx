@@ -57,7 +57,7 @@ const getMinsFromDateStr = (dtString: string) => {
 const getLunes = (d: Date) => { const date = new Date(d); const day = date.getDay() || 7; date.setDate(date.getDate() - day + 1); date.setHours(0,0,0,0); return date; }
 
 interface NuevoPaciente {
-  nombre: string; apellido: string; rut: string; telefono: string; fecha_nacimiento: string; sexo: string;
+  nombre: string; apellido: string; rut: string; telefono: string; fecha_nacimiento: string; sexo: string; email?: string;
 }
 
 const getDiasLunesSabado = (d: Date) => {
@@ -91,7 +91,7 @@ export default function DiarioGlobalPage() {
   const [citaArrastrada, setCitaArrastrada] = useState<any>(null);  
 
   const [modoNuevoPaciente, setModoNuevoPaciente] = useState(false);
-  const [nuevoPaciente, setNuevoPaciente] = useState<NuevoPaciente>({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '' });
+  const [nuevoPaciente, setNuevoPaciente] = useState<NuevoPaciente>({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '' });
   const [busquedaPac, setBusquedaPac] = useState('');
   const [pacientesEncontrados, setPacientesEncontrados] = useState<any[]>([]);
   const [pacienteSeleccionado, setPacienteSeleccionado] = useState<any>(null);
@@ -263,7 +263,7 @@ useEffect(() => {
     setCitasOcupadas([]); setCitaEnReprogramacion(null); setSemanaAgendamiento(new Date(semanaInicio));
     setNuevoTratamientoNombre(''); setBloqueosSemana([]); setEsOtroDocumento(false);
     setModoNuevoPaciente(false); setTratamientosPaciente([]); setTratamientoSeleccionadoId(null);
-    setNuevoPaciente({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '' }); setCargandoAccion(false);
+    setNuevoPaciente({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '' }); setCargandoAccion(false);
   };
 
   const agendarDesdeSlot = (profesional_id: string, hora: string, fecha: string) => {
@@ -621,7 +621,8 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
             rut: rutFinal, 
             telefono: nuevoPaciente.telefono || null, 
             fecha_nacimiento: nuevoPaciente.fecha_nacimiento || null, 
-            sexo: nuevoPaciente.sexo || null, 
+            sexo: nuevoPaciente.sexo || null,
+            email: (nuevoPaciente.email || '').trim().toLowerCase() || null, 
             activo: true 
         }]).select().single();
         if (pErr || !pNew) {
@@ -1264,6 +1265,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                                 </div>
 
                                 <input placeholder="Teléfono" className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.telefono} onChange={e => setNuevoPaciente(prev => ({ ...prev, telefono: e.target.value }))} />
+                                <input type="email" placeholder="Email (opcional)" className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.email || ''} onChange={e => setNuevoPaciente(prev => ({ ...prev, email: e.target.value }))} />
                                  
                                 <div className="space-y-1">
                                     <label className="text-[9px] font-black text-slate-400 uppercase ml-2">Fecha de Nacimiento</label>
