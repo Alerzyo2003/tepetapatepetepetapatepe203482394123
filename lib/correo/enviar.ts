@@ -10,6 +10,7 @@
 //   CORREOS_AUTOMATICOS  "1" activa el recordatorio diario y la confirmación al agendar. Sin esto, solo se envía a mano.
 //   CORREO_SOLO_A        modo prueba: lista de correos separados por coma. Si existe, NINGÚN correo sale a otra dirección.
 import nodemailer, { type Transporter } from 'nodemailer'
+import { LOGO_BASE64, LOGO_CID } from './logo'
 
 let transporte: Transporter | null = null
 
@@ -56,7 +57,11 @@ export async function enviarCorreo(opts: { para: string; asunto: string; html: s
     subject: opts.asunto,
     html: opts.html,
     text: opts.texto,
-    attachments: opts.adjuntos,
+    // El logo va incrustado en el correo (no depende de que el paciente "permita imágenes" de un sitio externo)
+    attachments: [
+      ...(opts.html.includes(`cid:${LOGO_CID}`) ? [{ filename: 'logo.png', content: Buffer.from(LOGO_BASE64, 'base64'), contentType: 'image/png', cid: LOGO_CID, contentDisposition: 'inline' as const }] : []),
+      ...(opts.adjuntos || []),
+    ],
   })
   return info.messageId as string
 }
