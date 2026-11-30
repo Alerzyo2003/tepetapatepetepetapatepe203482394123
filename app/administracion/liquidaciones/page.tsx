@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { conveniosEnCuotas, esConvenioEnCuotas } from '@/lib/convenios'
+import { liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte } from '@/lib/liquidacion'
 // 1. IMPORTAMOS CREATEPORTAL
 import { createPortal } from 'react-dom'
 import { 
@@ -33,54 +34,28 @@ async function traerTodo(consulta: (desde: number, hasta: number) => any) {
 const ESTADOS_TERMINADO = ['realizado', 'atendido', 'terminado', 'finalizado', 'completado']
 const fechaMs = (f: any) => new Date(f ? String(f).replace(' ', 'T') : 0).getTime()
 
-// Lo pendiente de pagar a un doctor, con la MISMA regla que la página de detalle:
-// - solo pagos de prestaciones pagadas al 100% (tolerancia $1) y evolucionadas (terminadas)
-// - se suman todos los pagos hasta fin de mes (aunque sean de meses anteriores) y las atenciones directas
-// - a eso se le descuenta lo ya pagado en liquidaciones cerradas, repartido del pago más antiguo al más nuevo
-function pendienteDelDoctor(prof: any, atenciones: any[], pagos: any[], cierres: any[], setCuotas: Set<string>) {
+// Lo pendiente de pagar a un doctor (liquidación en curso), con la MISMA regla que la página de detalle:
+// prestaciones completadas (100% pagadas y realizadas) después del último cierre, con el % sobre el total;
+// convenios en cuotas cuota a cuota; atenciones directas después del último cierre.
+function pendienteDelDoctor(prof: any, atenciones: any[], pagos: any[], cierres: any[], setCuotas: Set<string>, pagosPosteriores: any[], corte: string) {
   const porcentajeDr = pctComision(prof.porcentaje_comision) / 100
-  const produccion: { fecha: any; restante: number }[] = []
-
-  for (const a of atenciones) {
-    if (a.profesional_id !== prof.user_id) continue
-    produccion.push({ fecha: a.fecha, restante: Number(a.monto_cobrado) * porcentajeDr })
-  }
-  for (const pago of pagos) {
+  const atencionesDoc = atenciones
+    .filter(a => a.profesional_id === prof.user_id)
+    .map(a => ({ fecha: a.fecha, honorario: Number(a.monto_cobrado) * porcentajeDr }))
+  const pagosDoc = pagos.filter(pago => {
     const item = Array.isArray(pago.presupuesto_items) ? pago.presupuesto_items[0] : pago.presupuesto_items
-    if (!item) continue
-    if ((item.profesional_id || pago.profesional_id || null) !== prof.user_id) continue
-    const precio = Number(item.precio_pactado || 0)
-    const enCuotas = precio > 0 && esConvenioEnCuotas((Array.isArray(pago.pacientes) ? pago.pacientes[0] : pago.pacientes)?.prevision, setCuotas) // convenios en cuotas: cada cuota cuenta en su mes
-    if (!enCuotas && !(precio > 0 && Number(item.abonado || 0) >= precio - 1)) continue // REGLA: solo si está pagada al 100%
-
-    const monto = Number(pago.monto || 0)
-    const fraccion = Math.min(1, monto / (precio || monto || 1))
-    let pct = porcentajeDr
-    if (item.tipo_reparto === 'doctor') pct = 1
-    else if (item.tipo_reparto === 'clinica') pct = 0
-    else if (item.tipo_reparto === 'forzado') pct = Number(item.porcentaje_forzado || 0) / 100
-    const terminado = ESTADOS_TERMINADO.includes(String(item.estado || '').toLowerCase())
-    const reembolsoLab = item.lab_pagado_por_dr ? Number(item.costo_laboratorio || 0) * fraccion : 0
-    produccion.push({ fecha: pago.fecha_pago, restante: terminado ? Math.max(0, monto) * pct + reembolsoLab : 0 }) // REGLA: solo si está evolucionada
-  }
-  produccion.sort((x, y) => fechaMs(x.fecha) - fechaMs(y.fecha))
-
-  // Lo ya pagado se descuenta de lo más antiguo hacia lo más nuevo (hasta la fecha de cada pago de liquidación)
-  for (const liq of cierres) {
-    if (liq.profesional_id !== prof.id) continue
-    let porRepartir = Number(liq.monto_total)
-    const limite = new Date(String(liq.fecha_pago || liq.periodo_hasta).replace(' ', 'T'))
-    limite.setHours(23, 59, 59, 999)
-    for (const x of produccion) {
-      if (x.restante <= 0) continue
-      if (porRepartir <= 0) break
-      if (fechaMs(x.fecha) > limite.getTime()) continue
-      const descuento = Math.min(x.restante, porRepartir)
-      x.restante -= descuento
-      porRepartir -= descuento
-    }
-  }
-  return produccion.reduce((acc, x) => acc + (x.restante > 0 ? x.restante : 0), 0)
+    return item && (item.profesional_id || pago.profesional_id || null) === prof.user_id
+  })
+  const lineas = liquidacionEnCurso({
+    pagos: pagosDoc,
+    pagosPosteriores,
+    atenciones: atencionesDoc,
+    pctDoctor: porcentajeDr,
+    esEnCuotas: (prevision: any) => esConvenioEnCuotas(prevision, setCuotas),
+    desde: ultimoCierre(cierres.filter(c => c.profesional_id === prof.id), corte),
+    corte,
+  })
+  return lineas.reduce((acc, x) => acc + x.honorario, 0)
 }
 
 export default function LiquidacionesPage() {
@@ -159,7 +134,7 @@ export default function LiquidacionesPage() {
       const [pagosHistoricos, atencionesHistoricas, cierresHistoricos] = await Promise.all([
         traerTodo((a, b) => supabase
           .from('pagos')
-          .select('id, monto, fecha_pago, profesional_id, item_id, pacientes ( prevision ), presupuesto_items ( profesional_id, precio_pactado, abonado, costo_laboratorio, lab_pagado_por_dr, estado, tipo_reparto, porcentaje_forzado )')
+          .select('id, monto, fecha_pago, profesional_id, item_id, pacientes ( prevision ), presupuesto_items ( id, nombre_prestacion, profesional_id, precio_pactado, abonado, costo_laboratorio, lab_pagado_por_dr, estado, tipo_reparto, porcentaje_forzado )')
           .not('item_id', 'is', null)
           .lte('fecha_pago', finRango)
           .or('estado.is.null,estado.neq.Anulado')
@@ -180,6 +155,7 @@ export default function LiquidacionesPage() {
           .order('id')
           .range(a, b)),
       ])
+      const pagosPosteriores = await pagosPosterioresAlCorte(supabase, finRango)
 
       const abonosItems: any[] = abonosData || [];
       const cerradas = liquidacionesCerradas || [];
@@ -267,7 +243,7 @@ if (tipoReparto === 'doctor') {
 
         const totalYaPagadoHistorico = historialPagosMap[p.id] || 0;
         // Solo prestaciones pagadas al 100% y evolucionadas, menos lo ya liquidado (igual que el detalle del doctor)
-        const saldoPendienteDoctor = Math.round(pendienteDelDoctor(p, atencionesHistoricas, pagosHistoricos, cierresHistoricos, setCuotasAdm));
+        const saldoPendienteDoctor = Math.round(pendienteDelDoctor(p, atencionesHistoricas, pagosHistoricos, cierresHistoricos, setCuotasAdm, pagosPosteriores, finRango));
 
         const completamentePagado = totalYaPagadoHistorico > 0 && saldoPendienteDoctor <= 0;
 
