@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { createPortal } from 'react-dom'
 import {
   Plus, Loader2, Wallet, Stethoscope, ChevronRight,
-  FileText, Trash2, CheckCircle2, X, Calendar, Activity, AlertCircle, Tag, StethoscopeIcon, RefreshCcw, Settings
+  FileText, Trash2, CheckCircle2, X, Calendar, Activity, AlertCircle, Tag, StethoscopeIcon, RefreshCcw, Settings, Copy
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
@@ -261,6 +261,88 @@ export default function ListaTratamientosPage() {
       toast.error(e.message || "Error al crear el tratamiento"); 
     } finally { 
       setCreandoPlan(false); 
+    }
+  }
+
+  // Duplicar: crea un presupuesto nuevo (borrador) con las mismas prestaciones, sin abonos ni avances
+  const [duplicandoId, setDuplicandoId] = useState<string | null>(null)
+  const handleDuplicarPlan = async (e: React.MouseEvent, plan: any) => {
+    e.stopPropagation();
+    if (duplicandoId) return;
+    const nombreOriginal = plan.nombre_tratamiento || plan.nombre || 'PRESUPUESTO';
+    if (!window.confirm(`¿Duplicar el presupuesto "${nombreOriginal}"?\nSe creará una copia en borrador con las mismas prestaciones y precios, sin pagos ni avances.`)) return;
+
+    setDuplicandoId(plan.id);
+    const toastId = toast.loading("Duplicando presupuesto...");
+    try {
+      const { data: items, error: errItems } = await supabase
+        .from('presupuesto_items')
+        .select('prestacion_id, diente_id, precio_pactado, cantidad, estado, profesional_id, observacion, nombre_prestacion, costo_laboratorio, lab_pagado_por_dr, cara, zona, tipo_reparto, porcentaje_forzado')
+        .eq('presupuesto_id', plan.id);
+      if (errItems) throw errItems;
+      const copiables = (items || []).filter((it: any) => it.estado !== 'cancelada');
+      const { data: original } = await supabase.from('presupuestos').select('secciones').eq('id', plan.id).maybeSingle();
+
+      const nombreCopia = `COPIA DE ${String(nombreOriginal).replace(/^\[DL-\d+\]\s*/, '')}`.toUpperCase().slice(0, 200);
+      const { data: nuevo, error: errPlan } = await supabase
+        .from('presupuestos')
+        .insert([{
+          paciente_id: paciente_id,
+          nombre_tratamiento: nombreCopia,
+          especialista_id: plan.especialista_id || null,
+          estado: 'BORRADOR',
+          aprobado: false,
+          total: copiables.reduce((acc: number, it: any) => acc + Number(it.precio_pactado || 0), 0),
+          total_abonado: 0,
+          secciones: original?.secciones ?? null,
+        }])
+        .select('id')
+        .single();
+      if (errPlan) throw errPlan;
+
+      if (copiables.length > 0) {
+        // El nombre guarda datos de evolución ("| EvoDoc: ... | EvoFec: ..."); la copia no está evolucionada
+        const limpiarNombre = (n: any) => String(n || '').split('|').filter(p => !/^\s*Evo(Doc|Fec)\s*:/i.test(p)).join('|').trim();
+        const { error: errIns } = await supabase.from('presupuesto_items').insert(copiables.map((it: any) => ({
+          presupuesto_id: nuevo.id,
+          prestacion_id: it.prestacion_id,
+          diente_id: it.diente_id,
+          precio_pactado: it.precio_pactado,
+          cantidad: it.cantidad ?? 1,
+          estado: 'pendiente',
+          abonado: 0,
+          progreso: 0,
+          profesional_id: it.profesional_id,
+          observacion: it.observacion,
+          nombre_prestacion: limpiarNombre(it.nombre_prestacion),
+          costo_laboratorio: it.costo_laboratorio ?? 0,
+          lab_pagado_por_dr: it.lab_pagado_por_dr ?? false,
+          cara: it.cara,
+          zona: it.zona,
+          tipo_reparto: it.tipo_reparto || 'general',
+          porcentaje_forzado: it.porcentaje_forzado,
+        })));
+        if (errIns) {
+          await supabase.from('presupuestos').delete().eq('id', nuevo.id);
+          throw errIns;
+        }
+      }
+
+      await supabase.from('auditoria_clinica').insert([{
+        usuario_id: usuarioId,
+        accion: 'INSERT / PLAN DUPLICADO',
+        tabla: 'presupuestos',
+        registro_afectado_id: String(nuevo.id),
+        detalles: `Duplicó el plan "${nombreOriginal}" como "${nombreCopia}" (${copiables.length} prestaciones).`
+      }]);
+
+      toast.success("Presupuesto duplicado", { id: toastId });
+      router.push(`/pacientes/${paciente_id}/tratamientos/${nuevo.id}`);
+    } catch (error: any) {
+      console.error(error);
+      toast.error(error?.message || "No se pudo duplicar el presupuesto", { id: toastId });
+    } finally {
+      setDuplicandoId(null);
     }
   }
 
@@ -556,6 +638,17 @@ export default function ListaTratamientosPage() {
                     </button>
                   )}
                   
+                  {!String(plan.id).startsWith('temp-') && (
+                    <button
+                      onClick={(e) => handleDuplicarPlan(e, plan)}
+                      disabled={duplicandoId === plan.id}
+                      className="px-3 py-1.5 bg-slate-50 hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 rounded-lg border border-slate-200 transition-colors text-[10px] font-black uppercase flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+                      title="Crear una copia de este presupuesto"
+                    >
+                      {duplicandoId === plan.id ? <Loader2 size={12} className="animate-spin" /> : <Copy size={12} />} Duplicar
+                    </button>
+                  )}
+
                   {puedeVerFinanzas && (
                     <button
                       onClick={(e) => handleEliminarPlan(e, plan)}
