@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '@/lib/supabase'
 import { conveniosEnCuotas, esConvenioEnCuotas } from '@/lib/convenios'
-import { liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte } from '@/lib/liquidacion'
+import { liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion } from '@/lib/liquidacion'
 import { descargarExcel } from '@/lib/excel'
 import { ChevronLeft, Printer, Download, DollarSign, Loader2, CheckCircle2, History, AlertCircle, Eye, X, Wallet } from 'lucide-react'
 import Link from 'next/link'
@@ -263,6 +263,7 @@ export default function MiDetalleLiquidacionPage() {
         esEnCuotas: (prevision: any) => esConvenioEnCuotas(prevision, setCuotas),
         desde: ultimoCierre(todasLasLiqs, finMes),
         corte: finMes,
+        realizadoEn: await fechasRealizacion(supabase),
       });
 
       // 6. Resumen de contabilidad estrictamente del mes consultado

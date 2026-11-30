@@ -44,10 +44,11 @@ type Opciones = {
   pctDoctor: number         // 0..1
   esEnCuotas: (prevision: any) => boolean
   desde: string | null      // último cierre (exclusivo)
+  realizadoEn?: Map<string, string> // prestación → fecha en que quedó realizada al 100% (primera evolución al 100%)
   corte: string             // fin del período consultado (inclusivo)
 }
 
-export function liquidacionEnCurso({ pagos, pagosPosteriores = [], atenciones = [], pctDoctor, esEnCuotas, desde, corte }: Opciones) {
+export function liquidacionEnCurso({ pagos, pagosPosteriores = [], atenciones = [], pctDoctor, esEnCuotas, desde, corte, realizadoEn }: Opciones) {
   const desdeMs = desde ? ms(desde) : -Infinity
   const corteMs = ms(corte)
   const lineas: any[] = []
@@ -123,11 +124,16 @@ export function liquidacionEnCurso({ pagos, pagosPosteriores = [], atenciones = 
     const abonadoAlCorte = Number(item.abonado || 0) - (pagadoDespues.get(item.id) || 0)
     if (abonadoAlCorte < precio - 1 || !terminado) continue
     const ultimo = ps.reduce((a: any, b: any) => (ms(b.fecha_pago) >= ms(a.fecha_pago) ? b : a))
-    if (ms(ultimo.fecha_pago) <= desdeMs) continue // se completó antes del último cierre: ya liquidada
+    // Queda lista para liquidar cuando se cumplen las dos cosas: 100% pagada y realizada.
+    // (Si se pagó por adelantado y se realizó después de un cierre, entra en la liquidación siguiente.)
+    const realizada = realizadoEn?.get(item.id)
+    const fechaLista = Math.max(ms(ultimo.fecha_pago), realizada ? ms(realizada) : 0)
+    if (fechaLista > corteMs) continue // a la fecha de corte todavía no estaba realizada
+    if (fechaLista <= desdeMs) continue // quedó lista antes del último cierre: ya liquidada
     lineas.push({
       ...base,
       id_origen: ultimo.id,
-      fecha: ultimo.fecha_pago,
+      fecha: new Date(fechaLista).toISOString(),
       montoPago: precio,
       descuentoLab: costoLab,
       imponible: precio,
@@ -155,4 +161,29 @@ export async function pagosPosterioresAlCorte(supabase: any, corte: string) {
     if (data.length < 1000) break
   }
   return filas
+}
+
+// Fecha en que cada prestación quedó realizada al 100% (la PRIMERA evolución al 100%, para que
+// re-evolucionar una prestación ya terminada no la mueva de mes). Evoluciones anuladas no cuentan.
+export async function fechasRealizacion(supabase: any): Promise<Map<string, string>> {
+  const mapa = new Map<string, string>()
+  for (let desde = 0; ; desde += 1000) {
+    const { data, error } = await supabase.from('evoluciones')
+      .select('id, fecha_registro, estado, prestaciones')
+      .not('prestaciones', 'is', null)
+      .order('id')
+      .range(desde, desde + 999)
+    if (error) { console.error('fechasRealizacion', error); break } // sin acceso: se usa solo la fecha del último pago
+    if (!data?.length) break
+    for (const e of data) {
+      if (e.estado === 'anulada' || !Array.isArray(e.prestaciones)) continue
+      for (const p of e.prestaciones) {
+        if (!p?.id || Number(p.avance || 0) < 100) continue
+        const prev = mapa.get(p.id)
+        if (!prev || ms(e.fecha_registro) < ms(prev)) mapa.set(p.id, e.fecha_registro)
+      }
+    }
+    if (data.length < 1000) break
+  }
+  return mapa
 }

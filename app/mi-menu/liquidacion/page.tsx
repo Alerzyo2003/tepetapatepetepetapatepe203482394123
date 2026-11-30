@@ -9,7 +9,7 @@ import { ChevronLeft, Printer, DollarSign, Loader2, FlaskConical, CheckCircle2, 
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { conveniosEnCuotas, esConvenioEnCuotas } from '@/lib/convenios'
-import { liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte } from '@/lib/liquidacion'
+import { liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion } from '@/lib/liquidacion'
 import { motion, AnimatePresence } from 'framer-motion'
 
 // Función para evitar que caracteres especiales rompan el formato del Excel
@@ -320,6 +320,7 @@ export default function MiDetalleLiquidacionPage() {
         esEnCuotas: (prevision: any) => esConvenioEnCuotas(prevision, setCuotas),
         desde: ultimoCierre(liqsCerradas, finMes),
         corte: finMes,
+        realizadoEn: await fechasRealizacion(supabase),
       });
 
       // 8. Resumen de contabilidad estrictamente del mes consultado
