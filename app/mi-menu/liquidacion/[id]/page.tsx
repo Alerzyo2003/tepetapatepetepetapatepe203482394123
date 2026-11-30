@@ -305,6 +305,8 @@ export default function MiDetalleLiquidacionPage() {
             const totalAbonado = Number(item.abonado || 0);
             // Prestación sin costo ($0): no genera deuda ni honorario, no se lista
             if (precioPactado <= 0) return null;
+            // 100% clínica (ej. deudas antiguas de Dentalink): no es honorario del doctor, no se lista en su liquidación
+            if (item.tipo_reparto === 'clinica') return null;
 
             // Ignorar si ya está en los pendientes 100% liquidados para evitar duplicados
             if (pendientesFinal.some(p => p.tratamiento_id === item.id)) return null;
