@@ -5,6 +5,7 @@ import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '@/lib/supabase'
 import { conveniosEnCuotas, esConvenioEnCuotas } from '@/lib/convenios'
+import { liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion } from '@/lib/liquidacion'
 import { descargarExcel } from '@/lib/excel'
 import { ChevronLeft, Printer, DollarSign, Loader2, FlaskConical, CheckCircle2, History, AlertCircle, Download, Eye, X, Wallet } from 'lucide-react'
 import Link from 'next/link'
@@ -298,12 +299,22 @@ export default function DetalleLiquidacionPage() {
       });
 
       // 7. Separar lo que quedó pendiente a pagar de los 100% liquidados
-      const pendientesFinal = poolProduccion
-        .filter(p => p.honorario_restante > 0)
-        .map(p => ({
-          ...p,
-          honorario: p.honorario_restante
-        }));
+      // Liquidación en curso: lo completado (100% pagado y realizado) después del último cierre,
+      // con el % de contrato sobre el total de la prestación. Convenios en cuotas: cuota a cuota.
+      const pagosDelDoctor = todosLosPagos.filter((pago: any) => {
+        const it = Array.isArray(pago.presupuesto_items) ? pago.presupuesto_items[0] : pago.presupuesto_items;
+        return ((it?.profesional_id || pago.profesional_id || null) === prof.user_id);
+      });
+      const pendientesFinal = liquidacionEnCurso({
+        pagos: pagosDelDoctor,
+        pagosPosteriores: await pagosPosterioresAlCorte(supabase, finMes),
+        atenciones: atencionesFormateadas,
+        pctDoctor: porcentajeDr,
+        esEnCuotas: (prevision: any) => esConvenioEnCuotas(prevision, setCuotas),
+        desde: ultimoCierre(liqsCerradas, finMes),
+        corte: finMes,
+        realizadoEn: await fechasRealizacion(supabase),
+      });
 
       // 8. Resumen de contabilidad estrictamente del mes consultado
       const produccionDelMes = produccionCombinada.filter(p => {
@@ -393,6 +404,8 @@ export default function DetalleLiquidacionPage() {
           if (paymentStatus === 'paid') {
             // Pagado 100% de la clínica: no genera honorario, no hay nada pendiente
             if (item.tipo_reparto === 'clinica') return null;
+            // Pagado 100% y realizado, y no está en la liquidación en curso: ya se liquidó en un cierre anterior
+            if (estaTerminado) return null;
             // Pagado 100%: solo se muestra en el mes en que se pagó
             if (fechaRef && !String(fechaRef).startsWith(mesSeleccionado)) return null;
           }
