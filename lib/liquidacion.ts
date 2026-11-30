@@ -19,10 +19,7 @@ export function ultimoCierre(cierres: any[], corte: string): string | null {
   let valor: string | null = null
   for (const c of cierres) {
     let f = c.fecha_pago
-    // Si se pagó el mismo día en que termina su período (ej. período hasta el 31/10, pagada el 31/10),
-    // la liquidación cubre ese día completo.
-    const diaPago = f ? new Date(ms(f)).toLocaleDateString('en-CA', { timeZone: 'America/Santiago' }) : null
-    if (!f || (c.periodo_hasta && diaPago === String(c.periodo_hasta).slice(0, 10))) f = `${c.periodo_hasta} 23:59:59`
+    if (!f && c.periodo_hasta) f = `${c.periodo_hasta} 23:59:59`
     const t = ms(f)
     if (!t || t > ms(corte)) continue
     if (ultimo === null || t > ultimo) { ultimo = t; valor = f }
@@ -98,6 +95,7 @@ export function liquidacionEnCurso({ pagos, pagosPosteriores = [], atenciones = 
       cara: item.cara,
       observacion: item.observacion,
       esReembolso: reembolsaLab,
+      convenio: paciente?.prevision || '',
     }
 
     if (esEnCuotas(paciente?.prevision)) {
@@ -186,4 +184,23 @@ export async function fechasRealizacion(supabase: any): Promise<Map<string, stri
     if (data.length < 1000) break
   }
   return mapa
+}
+
+// Detalle de cada liquidación cerrada con la regla actual: lo que quedó listo entre el cierre anterior y ese cierre.
+// Solo se usa si cuadra con el monto pagado (±$2); si no cuadra (cierres hechos con la regla antigua) devuelve null
+// para ese cierre y la página usa el cálculo antiguo.
+export function detalleDeCierres(cierres: any[], opciones: Omit<Opciones, 'desde' | 'corte'>): Map<string, any[] | null> {
+  const orden = [...cierres]
+    .map(c => ({ c, f: c.fecha_pago || (c.periodo_hasta ? `${c.periodo_hasta} 23:59:59` : null) }))
+    .filter(x => x.f)
+    .sort((a, b) => ms(a.f) - ms(b.f))
+  const res = new Map<string, any[] | null>()
+  let desde: string | null = null
+  for (const { c, f } of orden) {
+    const lineas = liquidacionEnCurso({ ...opciones, desde, corte: f })
+    const total = lineas.reduce((acc, l) => acc + Number(l.honorario || 0), 0)
+    res.set(c.id, Math.abs(total - Number(c.monto_total || 0)) <= 2 ? lineas : null)
+    desde = f
+  }
+  return res
 }
