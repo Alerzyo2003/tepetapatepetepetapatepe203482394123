@@ -9,7 +9,7 @@ import { ChevronLeft, Printer, DollarSign, Loader2, FlaskConical, CheckCircle2, 
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { conveniosEnCuotas, esConvenioEnCuotas } from '@/lib/convenios'
-import { infoItemsAlCorte, fechaLiquidable, pagosPosterioresAlCorte, abonoSinRegistro } from '@/lib/liquidacion'
+import { infoItemsAlCorte, fechaLiquidable, pagosPosterioresAlCorte } from '@/lib/liquidacion'
 import { motion, AnimatePresence } from 'framer-motion'
 
 // Función para evitar que caracteres especiales rompan el formato del Excel
@@ -191,7 +191,6 @@ export default function MiDetalleLiquidacionPage() {
       // (no en la fecha de cada abono). Los convenios en cuotas siguen pagándose cuota a cuota.
       const infoItems = infoItemsAlCorte([...todosLosPagos, ...(await pagosPosterioresAlCorte(supabase, finMes))], finMes);
       const fechaLiq = new Map<string, string>();
-      const abonoPrevio = new Map<string, number>(); // abonos sin pago registrado (Dentalink), se suman al pago que completó el 100%
       const abonosFormateados = todosLosPagos.filter((pago: any) => {
         const pItem = Array.isArray(pago.presupuesto_items) ? pago.presupuesto_items[0] : (pago.presupuesto_items || {});
         const docId = pItem.profesional_id || pago.profesional_id || null;
@@ -207,12 +206,11 @@ export default function MiDetalleLiquidacionPage() {
         const fecha = fechaLiquidable(pago, enCuotas, infoItems, finMes);
         if (!fecha) return false; // todavía no está 100% pagada / realizada a fin de mes
         fechaLiq.set(pago.id, fecha);
-        abonoPrevio.set(pago.id, abonoSinRegistro(pago, enCuotas, infoItems));
         return true;
       }).map((pago: any) => {
         const pItem = Array.isArray(pago.presupuesto_items) ? pago.presupuesto_items[0] : (pago.presupuesto_items || {});
 
-        const montoPago = Number(pago.monto || 0) + (abonoPrevio.get(pago.id) || 0);
+        const montoPago = Number(pago.monto || 0);
         const costoLab = Number(pItem.costo_laboratorio || 0);
         const precioPactado = Number(pItem.precio_pactado || montoPago || 1);
         const pagadoPorDr = Boolean(pItem.lab_pagado_por_dr);

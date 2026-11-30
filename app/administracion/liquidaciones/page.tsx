@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { conveniosEnCuotas, esConvenioEnCuotas } from '@/lib/convenios'
-import { infoItemsAlCorte, fechaLiquidable, pagosPosterioresAlCorte, abonoSinRegistro, type InfoItemLiquidacion } from '@/lib/liquidacion'
+import { infoItemsAlCorte, fechaLiquidable, pagosPosterioresAlCorte, type InfoItemLiquidacion } from '@/lib/liquidacion'
 // 1. IMPORTAMOS CREATEPORTAL
 import { createPortal } from 'react-dom'
 import { 
@@ -57,7 +57,7 @@ function pendienteDelDoctor(prof: any, atenciones: any[], pagos: any[], cierres:
     const fechaLiq = fechaLiquidable(pago, enCuotas, infoItems, corte)
     if (!fechaLiq) continue
 
-    const monto = Number(pago.monto || 0) + abonoSinRegistro(pago, enCuotas, infoItems) // + abonos sin pago registrado (Dentalink)
+    const monto = Number(pago.monto || 0)
     const fraccion = Math.min(1, monto / (precio || monto || 1))
     let pct = porcentajeDr
     if (item.tipo_reparto === 'doctor') pct = 1

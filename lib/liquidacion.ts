@@ -69,15 +69,3 @@ export async function pagosPosterioresAlCorte(supabase: any, corte: string) {
   }
   return filas
 }
-
-// Lo abonado a la prestación que no tiene pago registrado en AureoDent (p. ej. abonos hechos en Dentalink).
-// Se suma al pago que completó el 100%, para que el doctor reciba su % sobre el total de la prestación.
-export function abonoSinRegistro(pago: any, enCuotas: boolean, mapa: Map<string, InfoItemLiquidacion>): number {
-  if (enCuotas) return 0
-  const item = itemDePago(pago)
-  const info = mapa.get(pago.item_id || item?.id)
-  if (!info || info.ultimoPagoId == null || info.ultimoPagoId !== pago.id) return 0
-  const abonadoAlCorte = Math.min(Number(item?.abonado || 0) - info.pagadoDespues, Number(item?.precio_pactado || 0))
-  const falta = abonadoAlCorte - info.sumaPagos
-  return falta >= 1 ? falta : 0
-}
