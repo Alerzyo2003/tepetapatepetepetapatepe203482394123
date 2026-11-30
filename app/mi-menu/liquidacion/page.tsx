@@ -5,11 +5,12 @@ import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '@/lib/supabase'
 import { descargarExcel } from '@/lib/excel'
+import { xmlLiquidacion, porcentajePagado, textoConvenio } from '@/lib/liquidacionExcel'
 import { ChevronLeft, Printer, DollarSign, Loader2, FlaskConical, CheckCircle2, History, AlertCircle, Download, Eye, X, Wallet } from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { conveniosEnCuotas, esConvenioEnCuotas } from '@/lib/convenios'
-import { liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion } from '@/lib/liquidacion'
+import { liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion, detalleDeCierres } from '@/lib/liquidacion'
 import { motion, AnimatePresence } from 'framer-motion'
 
 // Función para evitar que caracteres especiales rompan el formato del Excel
@@ -312,16 +313,30 @@ export default function MiDetalleLiquidacionPage() {
         const it = Array.isArray(pago.presupuesto_items) ? pago.presupuesto_items[0] : pago.presupuesto_items;
         return ((it?.profesional_id || pago.profesional_id || null) === prof.user_id);
       });
+      const posterioresAlMes = await pagosPosterioresAlCorte(supabase, finMes);
+      const realizadoEnMap = await fechasRealizacion(supabase);
       const pendientesFinal = liquidacionEnCurso({
         pagos: pagosDelDoctor,
-        pagosPosteriores: await pagosPosterioresAlCorte(supabase, finMes),
+        pagosPosteriores: posterioresAlMes,
         atenciones: atencionesFormateadas,
         pctDoctor: porcentajeDr,
         esEnCuotas: (prevision: any) => esConvenioEnCuotas(prevision, setCuotas),
         desde: ultimoCierre(liqsCerradas, finMes),
         corte: finMes,
-        realizadoEn: await fechasRealizacion(supabase),
+        realizadoEn: realizadoEnMap,
       });
+
+      // Cierres hechos con la regla actual: se muestra exactamente lo que se pagó en cada uno
+      // (prestaciones completas que quedaron listas entre un cierre y el siguiente).
+      const detalleCierres = detalleDeCierres(liqsCerradas, {
+        pagos: pagosDelDoctor,
+        pagosPosteriores: [...pagosDelDoctor, ...posterioresAlMes],
+        atenciones: atencionesFormateadas,
+        pctDoctor: porcentajeDr,
+        esEnCuotas: (prevision: any) => esConvenioEnCuotas(prevision, setCuotas),
+        realizadoEn: realizadoEnMap,
+      });
+      cierresList.forEach((c: any) => { const d = detalleCierres.get(c.id); if (d) c.items = d; });
 
       // 8. Resumen de contabilidad estrictamente del mes consultado
       const produccionDelMes = produccionCombinada.filter(p => {
@@ -346,7 +361,7 @@ export default function MiDetalleLiquidacionPage() {
       for (let desde = 0; ; desde += 1000) {
         const { data, error } = await supabase
           .from('presupuesto_items')
-          .select('*, presupuestos(paciente_id, fecha_creacion, pacientes(id, nombre, apellido))')
+          .select('*, presupuestos(paciente_id, fecha_creacion, pacientes(id, nombre, apellido, prevision))')
           .eq('profesional_id', prof.user_id)
           .or('progreso.gt.0,abonado.gt.0,estado.eq.realizado,estado.eq.atendido,estado.eq.terminado,estado.eq.finalizado,estado.eq.completado')
           .order('id')
@@ -466,7 +481,7 @@ export default function MiDetalleLiquidacionPage() {
             diente: item.diente_id,
             cara: item.cara,
             observacion: item.observacion,
-            convenio: convenioPorItem[item.id] || '',
+            convenio: pacienteData?.prevision || convenioPorItem[item.id] || '',
             tipoReparto: item.tipo_reparto || 'general',
             costoLab: Number(item.costo_laboratorio || 0)
           };
@@ -500,153 +515,12 @@ export default function MiDetalleLiquidacionPage() {
   const deudas = itemsPendientes.filter(i => i.paymentStatus !== 'paid' && i.paymentStatus !== 'partially-paid');
 
   const handleExportExcel = () => {
-    const liquidablesExcel = agruparPorPrestacion(liquidables);
-    const xmlTemplate = `<?xml version="1.0"?>
-    <?mso-application progid="Excel.Sheet"?>
-    <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
-     xmlns:o="urn:schemas-microsoft-com:office:office"
-     xmlns:x="urn:schemas-microsoft-com:office:excel"
-     xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
-     xmlns:html="http://www.w3.org/TR/REC-html40">
-     <Styles>
-      <Style ss:ID="Header">
-       <Font ss:Bold="1" ss:Color="#FFFFFF"/>
-       <Interior ss:Color="#0A111F" ss:Pattern="Solid"/>
-      </Style>
-      <Style ss:ID="Money">
-       <NumberFormat ss:Format="&quot;$&quot;#,##0"/>
-      </Style>
-      <Style ss:ID="Title">
-       <Font ss:Bold="1" ss:Size="14"/>
-      </Style>
-      <Style ss:ID="BoldRight">
-       <Font ss:Bold="1"/>
-       <Alignment ss:Horizontal="Right"/>
-      </Style>
-      <Style ss:ID="BoldMoney">
-       <Font ss:Bold="1"/>
-       <NumberFormat ss:Format="&quot;$&quot;#,##0"/>
-      </Style>
-     </Styles>
-
-     <!-- ================= HOJA 1 ================= -->
-     <Worksheet ss:Name="1. Pagados (A Liquidar)">
-      <Table>
-       <Column ss:Width="80"/>
-       <Column ss:Width="180"/>
-       <Column ss:Width="250"/>
-       <Column ss:Width="100"/>
-       <Column ss:Width="90"/>
-       <Column ss:Width="90"/>
-       <Column ss:Width="100"/>
-       <Row><Cell ss:StyleID="Title"><Data ss:Type="String">TRATAMIENTOS PAGADOS AL 100%</Data></Cell></Row>
-       <Row>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Fecha</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Paciente</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Prestación</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Pieza</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Total Prest.</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Total Pagado</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Honorario Dr.</Data></Cell>
-       </Row>
-       ${liquidablesExcel.map(i => `
-       <Row>
-        <Cell><Data ss:Type="String">${escapeXml(i.fecha ? new Date(i.fecha.replace(' ', 'T')).toLocaleDateString('es-CL') : 'S/F')}</Data></Cell>
-        <Cell><Data ss:Type="String">${escapeXml(i.paciente)}</Data></Cell>
-        <Cell><Data ss:Type="String">${escapeXml(i.prestacion)}</Data></Cell>
-        <Cell><Data ss:Type="String">${escapeXml((i.diente ? i.diente : 'General') + (i.cara ? ' (' + i.cara + ')' : ''))}</Data></Cell>
-        <Cell ss:StyleID="Money"><Data ss:Type="Number">${Math.round(i.costoTotalPrestacion)}</Data></Cell>
-        <Cell ss:StyleID="Money"><Data ss:Type="Number">${Math.round(i.pagadoTotalPrestacion)}</Data></Cell>
-        <Cell ss:StyleID="Money"><Data ss:Type="Number">${Math.round(i.honorario)}</Data></Cell>
-       </Row>
-       `).join('')}
-       <Row>
-        <Cell ss:Index="6" ss:StyleID="BoldRight"><Data ss:Type="String">TOTAL HONORARIOS:</Data></Cell>
-        <Cell ss:StyleID="BoldMoney"><Data ss:Type="Number">${Math.round(liquidablesExcel.reduce((acc, i) => acc + (i.honorario || 0), 0))}</Data></Cell>
-       </Row>
-      </Table>
-     </Worksheet>
-
-     <!-- ================= HOJA 2 ================= -->
-     <Worksheet ss:Name="2. Parciales (Aun No)">
-      <Table>
-       <Column ss:Width="80"/>
-       <Column ss:Width="180"/>
-       <Column ss:Width="250"/>
-       <Column ss:Width="100"/>
-       <Column ss:Width="140"/>
-       <Column ss:Width="90"/>
-       <Column ss:Width="90"/>
-       <Column ss:Width="100"/>
-       <Row><Cell ss:StyleID="Title"><Data ss:Type="String">PACIENTES CON PAGOS PARCIALES</Data></Cell></Row>
-       <Row>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Fecha</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Paciente</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Prestación</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Pieza</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Convenio</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Total Prest.</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Total Pagado</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Falta Pagar</Data></Cell>
-       </Row>
-       ${parciales.map(i => `
-       <Row>
-        <Cell><Data ss:Type="String">${escapeXml(i.fecha ? new Date(i.fecha.replace(' ', 'T')).toLocaleDateString('es-CL') : 'S/F')}</Data></Cell>
-        <Cell><Data ss:Type="String">${escapeXml(i.paciente)}</Data></Cell>
-        <Cell><Data ss:Type="String">${escapeXml(i.prestacion)}</Data></Cell>
-        <Cell><Data ss:Type="String">${escapeXml((i.diente ? i.diente : 'General') + (i.cara ? ' (' + i.cara + ')' : ''))}</Data></Cell>
-        <Cell><Data ss:Type="String">${escapeXml(i.convenio || 'Sin convenio')}</Data></Cell>
-        <Cell ss:StyleID="Money"><Data ss:Type="Number">${Math.round(i.costoTotalPrestacion)}</Data></Cell>
-        <Cell ss:StyleID="Money"><Data ss:Type="Number">${Math.round(i.pagadoTotalPrestacion)}</Data></Cell>
-        <Cell ss:StyleID="Money"><Data ss:Type="Number">${Math.round((i.costoTotalPrestacion || 0) - (i.pagadoTotalPrestacion || 0))}</Data></Cell>
-       </Row>
-       `).join('')}
-       <Row>
-        <Cell ss:Index="7" ss:StyleID="BoldRight"><Data ss:Type="String">TOTAL POR PAGAR:</Data></Cell>
-        <Cell ss:StyleID="BoldMoney"><Data ss:Type="Number">${Math.round(parciales.reduce((acc, i) => acc + ((i.costoTotalPrestacion || 0) - (i.pagadoTotalPrestacion || 0)), 0))}</Data></Cell>
-       </Row>
-      </Table>
-     </Worksheet>
-
-     <!-- ================= HOJA 3 ================= -->
-     <Worksheet ss:Name="3. Deudas (Sin Pago)">
-      <Table>
-       <Column ss:Width="80"/>
-       <Column ss:Width="180"/>
-       <Column ss:Width="250"/>
-       <Column ss:Width="100"/>
-       <Column ss:Width="90"/>
-       <Column ss:Width="90"/>
-       <Column ss:Width="100"/>
-       <Row><Cell ss:StyleID="Title"><Data ss:Type="String">PACIENTES CON DEUDA (SIN PAGOS)</Data></Cell></Row>
-       <Row>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Fecha</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Paciente</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Prestación</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Pieza</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Total Prest.</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Total Pagado</Data></Cell>
-        <Cell ss:StyleID="Header"><Data ss:Type="String">Deuda Total</Data></Cell>
-       </Row>
-       ${deudas.map(i => `
-       <Row>
-        <Cell><Data ss:Type="String">${escapeXml(i.fecha ? new Date(i.fecha.replace(' ', 'T')).toLocaleDateString('es-CL') : 'S/F')}</Data></Cell>
-        <Cell><Data ss:Type="String">${escapeXml(i.paciente)}</Data></Cell>
-        <Cell><Data ss:Type="String">${escapeXml(i.prestacion)}</Data></Cell>
-        <Cell><Data ss:Type="String">${escapeXml((i.diente ? i.diente : 'General') + (i.cara ? ' (' + i.cara + ')' : ''))}</Data></Cell>
-        <Cell ss:StyleID="Money"><Data ss:Type="Number">${Math.round(i.costoTotalPrestacion)}</Data></Cell>
-        <Cell ss:StyleID="Money"><Data ss:Type="Number">0</Data></Cell>
-        <Cell ss:StyleID="Money"><Data ss:Type="Number">${Math.round(i.costoTotalPrestacion)}</Data></Cell>
-       </Row>
-       `).join('')}
-       <Row>
-        <Cell ss:Index="6" ss:StyleID="BoldRight"><Data ss:Type="String">TOTAL DEUDAS:</Data></Cell>
-        <Cell ss:StyleID="BoldMoney"><Data ss:Type="Number">${Math.round(deudas.reduce((acc, i) => acc + (i.costoTotalPrestacion || 0), 0))}</Data></Cell>
-       </Row>
-      </Table>
-     </Worksheet>
-    </Workbook>`;
-
+    const xmlTemplate = xmlLiquidacion({
+      encabezado: [`Dr. ${profesional?.nombre || ''} ${profesional?.apellido || ''}`, `Periodo ${mesSeleccionado}`, 'Tratamientos pagados al 100%'],
+      pagados: agruparPorPrestacion(liquidables),
+      parciales,
+      deudas,
+    });
     // .xlsx real: se abre en PC, iPhone y Android sin el aviso de "formato y extensión no coinciden"
     descargarExcel(xmlTemplate, `Liquidacion_Dr_${profesional?.apellido}_${mesSeleccionado}`);
     toast.success("Excel descargado correctamente");
@@ -654,57 +528,14 @@ export default function MiDetalleLiquidacionPage() {
 
   // Descargar el detalle de un cierre ya pagado
   const handleExportCierreExcel = (cierre: any) => {
-    const itemsCierre = agruparPorPrestacion(cierre.items);
-
-    const filas = itemsCierre.map((i: any) => `
-    <Row>
-      <Cell><Data ss:Type="String">${escapeXml(i.fecha ? new Date(i.fecha.replace(' ', 'T')).toLocaleDateString('es-CL') : 'S/F')}</Data></Cell>
-      <Cell><Data ss:Type="String">${escapeXml(i.paciente)}</Data></Cell>
-      <Cell><Data ss:Type="String">${escapeXml(i.prestacion)}</Data></Cell>
-      <Cell><Data ss:Type="String">${escapeXml((i.diente ? i.diente : 'General') + (i.cara ? ' (' + i.cara + ')' : ''))}</Data></Cell>
-      <Cell ss:StyleID="Money"><Data ss:Type="Number">${Math.round(i.montoPago || 0)}</Data></Cell>
-      <Cell ss:StyleID="Money"><Data ss:Type="Number">${Math.round(i.honorario || 0)}</Data></Cell>
-    </Row>`).join('');
-
-    const totalItems = itemsCierre.reduce((acc: number, i: any) => acc + (i.honorario || 0), 0);
-
-    const xml = `<?xml version="1.0"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:o="urn:schemas-microsoft-com:office:office"
- xmlns:x="urn:schemas-microsoft-com:office:excel"
- xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
- xmlns:html="http://www.w3.org/TR/REC-html40">
- <Styles>
-  <Style ss:ID="Header"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0A111F" ss:Pattern="Solid"/></Style>
-  <Style ss:ID="Money"><NumberFormat ss:Format="&quot;$&quot;#,##0"/></Style>
-  <Style ss:ID="Title"><Font ss:Bold="1" ss:Size="14"/></Style>
-  <Style ss:ID="BoldRight"><Font ss:Bold="1"/><Alignment ss:Horizontal="Right"/></Style>
-  <Style ss:ID="BoldMoney"><Font ss:Bold="1"/><NumberFormat ss:Format="&quot;$&quot;#,##0"/></Style>
- </Styles>
- <Worksheet ss:Name="Cierre ${cierre.numero}">
-  <Table>
-   <Column ss:Width="80"/><Column ss:Width="180"/><Column ss:Width="250"/><Column ss:Width="100"/>
-   <Column ss:Width="90"/><Column ss:Width="100"/>
-   <Row><Cell ss:StyleID="Title"><Data ss:Type="String">${escapeXml(`LIQUIDACIÓN CERRADA #${cierre.numero} - Pagada el ${cierre.fechaPago}`)}</Data></Cell></Row>
-   <Row><Cell><Data ss:Type="String">${escapeXml(`Dr. ${profesional?.nombre} ${profesional?.apellido} - RUT: ${profesional?.rut || ''} - Periodo: ${mesSeleccionado}`)}</Data></Cell></Row>
-   <Row>
-    <Cell ss:StyleID="Header"><Data ss:Type="String">Fecha</Data></Cell>
-    <Cell ss:StyleID="Header"><Data ss:Type="String">Paciente</Data></Cell>
-    <Cell ss:StyleID="Header"><Data ss:Type="String">Prestación</Data></Cell>
-    <Cell ss:StyleID="Header"><Data ss:Type="String">Pieza</Data></Cell>
-    <Cell ss:StyleID="Header"><Data ss:Type="String">Pago Recibido</Data></Cell>
-    <Cell ss:StyleID="Header"><Data ss:Type="String">Pagado al Dr.</Data></Cell>
-   </Row>
-   ${filas}
-   <Row>
-    <Cell ss:Index="5" ss:StyleID="BoldRight"><Data ss:Type="String">TOTAL PAGADO:</Data></Cell>
-    <Cell ss:StyleID="BoldMoney"><Data ss:Type="Number">${Math.round(totalItems)}</Data></Cell>
-   </Row>
-  </Table>
- </Worksheet>
-</Workbook>`;
-
+    // Lo pagado en el cierre + los pacientes que siguen con pagos parciales o deudas
+    const xml = xmlLiquidacion({
+      encabezado: [`LIQUIDACIÓN CERRADA #${cierre.numero} - Pagada el ${cierre.fechaPago}`, `Dr. ${profesional?.nombre || ''} ${profesional?.apellido || ''} - RUT: ${profesional?.rut || ''}`, `Periodo: ${mesSeleccionado}`],
+      pagados: agruparPorPrestacion(cierre.items),
+      parciales,
+      deudas,
+      cerrada: true,
+    });
     // .xlsx real: se abre en PC, iPhone y Android sin el aviso de "formato y extensión no coinciden"
     descargarExcel(xml, `Cierre_${cierre.numero}_Dr_${profesional?.apellido}_${mesSeleccionado}`);
     toast.success(`Cierre #${cierre.numero} descargado`);
@@ -831,6 +662,8 @@ export default function MiDetalleLiquidacionPage() {
                           <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest">Fecha</th>
                           <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest">Paciente</th>
                           <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest">Prestación</th>
+                          <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest">Convenio</th>
+                          <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest text-right">% Pagado</th>
                           <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest text-right">Pago Recibido</th>
                           <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest text-right">Costo Lab</th>
                           <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest text-right">Base Imponible</th>
@@ -862,6 +695,8 @@ export default function MiDetalleLiquidacionPage() {
                             <td className="px-5 py-4 text-slate-400">{item.fecha ? new Date(item.fecha.replace(' ', 'T')).toLocaleDateString('es-CL') : 'S/F'}</td>
                             <td className="px-5 py-4 uppercase font-black">{item.paciente}</td>
                             <td className="px-5 py-4 uppercase text-slate-600 max-w-[200px] truncate" title={item.prestacion}>{item.prestacion}</td>
+                            <td className="px-5 py-4 text-[10px] uppercase text-slate-500 max-w-[140px] truncate" title={textoConvenio(item)}>{textoConvenio(item)}</td>
+                            <td className={`px-5 py-4 text-right font-black ${porcentajePagado(item) >= 0.999 ? 'text-emerald-600' : porcentajePagado(item) > 0 ? 'text-amber-600' : 'text-red-500'}`}>{Math.round(porcentajePagado(item) * 100)}%</td>
                             <td className="px-5 py-4 text-right text-slate-800">${(item.montoPago || 0).toLocaleString('es-CL')}</td>
                             <td className="px-5 py-4 text-right">
                               {item.descuentoLab > 0 ? (
@@ -889,7 +724,7 @@ export default function MiDetalleLiquidacionPage() {
                       </tbody>
                       <tfoot className="bg-amber-50/80 border-t border-amber-200">
                         <tr>
-                          <td colSpan={7} className="px-6 py-5 text-right font-black text-amber-900 uppercase text-xs">Total Honorario a Pagar:</td>
+                          <td colSpan={9} className="px-6 py-5 text-right font-black text-amber-900 uppercase text-xs">Total Honorario a Pagar:</td>
                           <td className="px-6 py-5 text-right font-black text-amber-700 text-base">
                             ${Math.round(resumenMes.saldoPendiente).toLocaleString('es-CL')}
                           </td>
