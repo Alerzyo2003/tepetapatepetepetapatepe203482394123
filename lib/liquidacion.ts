@@ -19,7 +19,10 @@ export function ultimoCierre(cierres: any[], corte: string): string | null {
   let valor: string | null = null
   for (const c of cierres) {
     let f = c.fecha_pago
-    if (!f && c.periodo_hasta) f = `${c.periodo_hasta} 23:59:59`
+    // Si se pagó el mismo día en que termina su período (ej. período hasta el 31/10, pagada el 31/10),
+    // la liquidación cubre ese día completo.
+    const diaPago = f ? new Date(ms(f)).toLocaleDateString('en-CA', { timeZone: 'America/Santiago' }) : null
+    if (!f || (c.periodo_hasta && diaPago === String(c.periodo_hasta).slice(0, 10))) f = `${c.periodo_hasta} 23:59:59`
     const t = ms(f)
     if (!t || t > ms(corte)) continue
     if (ultimo === null || t > ultimo) { ultimo = t; valor = f }
