@@ -1,22 +1,16 @@
 // Regla de liquidación de prestaciones de presupuesto (no convenios en cuotas):
-// el honorario de una prestación se libera recién cuando queda pagada al 100% y realizada.
-// Por eso todos sus pagos se liquidan en la fecha en que se cumplió eso (el último pago o la
-// evolución, lo que ocurra después), y no en la fecha de cada abono. Así un abono antiguo de una
-// prestación que se terminó de pagar después no "consume" liquidaciones cerradas de meses anteriores.
+// el honorario de una prestación se libera recién cuando queda pagada al 100%.
+// Por eso todos sus pagos se liquidan en la fecha del pago que completó el 100%, y no en la fecha
+// de cada abono. Así un abono antiguo de una prestación que se terminó de pagar después no
+// "consume" liquidaciones cerradas de meses anteriores.
+// (No se usa la fecha de evolución: al re-evolucionar una prestación cambia, y movía de mes
+// atenciones que ya estaban liquidadas.)
 
 const ms = (f: any) => (f ? new Date(String(f).replace(' ', 'T')).getTime() : 0)
 
-export type InfoItemLiquidacion = { ultimoPago: number; ultimoPagoId: string | null; sumaPagos: number; pagadoDespues: number; evolucion: number }
+export type InfoItemLiquidacion = { ultimoPago: number; ultimoPagoId: string | null; sumaPagos: number; pagadoDespues: number }
 
 const itemDePago = (pago: any) => (Array.isArray(pago.presupuesto_items) ? pago.presupuesto_items[0] : pago.presupuesto_items) || null
-
-// Fecha de evolución que queda guardada en el nombre de la prestación ("EvoFec: 2026-11-02T11:52:24.189Z"); se toma la última
-export function fechaEvolucion(nombre: any): number {
-  const fechas = [...String(nombre || '').matchAll(/EvoFec:\s*([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z?)/g)]
-    .map(m => ms(m[1]))
-    .filter(n => !Number.isNaN(n))
-  return fechas.length ? Math.max(...fechas) : 0
-}
 
 // pagos: TODOS los pagos vigentes (también los posteriores al corte), con presupuesto_items embebido
 export function infoItemsAlCorte(pagos: any[], corte: string): Map<string, InfoItemLiquidacion> {
@@ -26,7 +20,7 @@ export function infoItemsAlCorte(pagos: any[], corte: string): Map<string, InfoI
     const item = itemDePago(pago)
     const id = pago.item_id || item?.id
     if (!id) continue
-    const info = mapa.get(id) || { ultimoPago: 0, ultimoPagoId: null, sumaPagos: 0, pagadoDespues: 0, evolucion: fechaEvolucion(item?.nombre_prestacion) }
+    const info = mapa.get(id) || { ultimoPago: 0, ultimoPagoId: null, sumaPagos: 0, pagadoDespues: 0 }
     const t = ms(pago.fecha_pago)
     if (t > corteMs) info.pagadoDespues += Number(pago.monto || 0)
     else {
@@ -52,7 +46,7 @@ export function fechaLiquidable(pago: any, enCuotas: boolean, mapa: Map<string, 
   const item = itemDePago(pago)
   const info = mapa.get(pago.item_id || item?.id)
   if (!pagadaAlCorte(item, info)) return null
-  const fecha = Math.max(info?.ultimoPago || 0, info?.evolucion || 0, ms(pago.fecha_pago))
+  const fecha = Math.max(info?.ultimoPago || 0, ms(pago.fecha_pago))
   if (fecha > ms(corte)) return null
   return new Date(fecha).toISOString()
 }
