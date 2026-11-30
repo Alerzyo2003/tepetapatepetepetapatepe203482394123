@@ -70,8 +70,16 @@ export async function asegurarMiCaja(userId: string, nombreResponsable: string):
   return { caja: await abrirCaja(userId, nombreResponsable, 0), recienAbierta: true }
 }
 
-// Totales de una caja (sin pagos anulados ni pagos hechos con saldo a favor)
-export function resumirPagosCaja(pagos: any[]) {
+// Devoluciones a pacientes pagadas en efectivo desde esta caja (salen del efectivo)
+export function devolucionesEfectivo(devoluciones: any[] = []) {
+  return (devoluciones || [])
+    .filter(d => d?.estado === 'pagada' && String(d?.metodo || '').toLowerCase().includes('efectivo'))
+    .reduce((acc, d) => acc + Number(d.monto || 0), 0)
+}
+
+// Totales de una caja (sin pagos anulados ni pagos hechos con saldo a favor).
+// Las devoluciones en efectivo hechas desde la caja se descuentan del efectivo.
+export function resumirPagosCaja(pagos: any[], devoluciones: any[] = []) {
   const validos = (pagos || []).filter(p => p.estado !== 'Anulado' && p.metodo_pago && !esSaldoAFavor(p.metodo_pago))
   let efectivo = 0, tarjeta = 0, transferencia = 0, otros = 0
   for (const p of validos) {
@@ -82,20 +90,23 @@ export function resumirPagosCaja(pagos: any[]) {
     else if (m.includes('tarjeta') || m.includes('débito') || m.includes('debito') || m.includes('crédito') || m.includes('credito')) tarjeta += monto
     else otros += monto
   }
-  return { validos, cantidad: validos.length, total: efectivo + tarjeta + transferencia + otros, efectivo, tarjeta, transferencia, otros }
+  const devueltoEfectivo = devolucionesEfectivo(devoluciones)
+  efectivo -= devueltoEfectivo
+  return { validos, cantidad: validos.length, total: efectivo + tarjeta + transferencia + otros, efectivo, tarjeta, transferencia, otros, devueltoEfectivo }
 }
 
 // Cierra una caja guardando el total y el desglose por medio de pago
 export async function cerrarCaja(cajaId: string): Promise<void> {
-  const [{ data: caja, error: e1 }, { data: pagos, error: e2 }] = await Promise.all([
+  const [{ data: caja, error: e1 }, { data: pagos, error: e2 }, { data: devoluciones }] = await Promise.all([
     supabase.from('sesiones_caja').select('id, monto_apertura, estado').eq('id', cajaId).single(),
     supabase.from('pagos').select('monto, estado, metodo_pago').eq('caja_id', cajaId),
+    supabase.from('devoluciones').select('monto, metodo, estado').eq('caja_id', cajaId),
   ])
   if (e1) throw e1
   if (e2) throw e2
   if (caja.estado !== 'abierta') throw new Error('La caja ya estaba cerrada')
 
-  const r = resumirPagosCaja(pagos || [])
+  const r = resumirPagosCaja(pagos || [], devoluciones || [])
   const { error } = await supabase.from('sesiones_caja').update({
     estado: 'cerrada',
     fecha_cierre: new Date().toISOString(),

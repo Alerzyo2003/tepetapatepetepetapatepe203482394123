@@ -342,6 +342,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                               <SidebarSubLink href="/administracion/laboratorios" label="Laboratorios" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/administracion/liquidaciones" label="Liquidaciones" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/administracion/configuracion/pagos-pendientes" label="Pagos Pendientes" onClick={() => setMobileMenuOpen(false)} />
+                              <SidebarSubLink href="/devoluciones" label="Devoluciones" onClick={() => setMobileMenuOpen(false)} />
 
                               <GroupTitle title="Configuración" />
                               <SidebarSubLink href="/administracion/configuracion/aranceles" label="Aranceles Precios" onClick={() => setMobileMenuOpen(false)} />

@@ -793,6 +793,7 @@ export default function PagosPacientePage() {
               <div className="relative z-10 bg-emerald-500/20 border border-emerald-500/30 p-5 rounded-3xl w-full sm:w-auto shrink-0 text-center sm:text-right flex flex-col justify-between backdrop-blur-md">
                 <div><p className="text-[9px] font-black text-emerald-300 uppercase tracking-widest mb-1">Saldo a Favor</p><p className="text-2xl font-black text-emerald-400">${saldoAFavor.toLocaleString('es-CL')}</p></div>
                 {perfil?.rol === 'ADMIN' && (<button onClick={handleEditarSaldoAFavor} className="mt-3 bg-amber-400/20 border border-amber-400/30 text-amber-300 text-[9px] font-black uppercase tracking-widest px-3.5 py-1.5 rounded-xl hover:bg-amber-400 hover:text-slate-900 transition-all">Editar Saldo</button>)}
+                {puedeVerFinanzas && saldoAFavor > 0 && (<button onClick={() => router.push(`/devoluciones?paciente=${paciente_id}`)} className="mt-2 bg-white/10 border border-white/20 text-emerald-200 text-[9px] font-black uppercase tracking-widest px-3.5 py-1.5 rounded-xl hover:bg-emerald-400 hover:text-slate-900 transition-all">Devolver dinero</button>)}
               </div>
             </div>
 
