@@ -34,18 +34,18 @@ export default function GestionCajasPage() {
   const fetchCajas = useCallback(async () => {
     try {
       const [abiertasRes, cerradasRes] = await Promise.all([
-        supabase.from('sesiones_caja').select('*, pagos(monto, estado, metodo_pago)').eq('estado', 'abierta').order('fecha_apertura', { ascending: true }),
-        supabase.from('sesiones_caja').select('*, pagos(monto, estado, metodo_pago)').eq('estado', 'cerrada').order('fecha_cierre', { ascending: false }).limit(34),
+        supabase.from('sesiones_caja').select('*, pagos(monto, estado, metodo_pago), devoluciones(monto, metodo, estado)').eq('estado', 'abierta').order('fecha_apertura', { ascending: true }),
+        supabase.from('sesiones_caja').select('*, pagos(monto, estado, metodo_pago), devoluciones(monto, metodo, estado)').eq('estado', 'cerrada').order('fecha_cierre', { ascending: false }).limit(34),
       ])
       if (abiertasRes.error) throw abiertasRes.error
       if (cerradasRes.error) throw cerradasRes.error
 
       setCajasAbiertas((abiertasRes.data || []).map((caja: any) => {
-        const r = resumirPagosCaja(caja.pagos)
+        const r = resumirPagosCaja(caja.pagos, caja.devoluciones)
         return { ...caja, resumen: r, acumulado: Number(caja.monto_apertura || 0) + r.total }
       }))
       setCajasCerradas((cerradasRes.data || []).map((caja: any) => {
-        const r = resumirPagosCaja(caja.pagos)
+        const r = resumirPagosCaja(caja.pagos, caja.devoluciones)
         // Se recalcula al vuelo para no depender de cierres antiguos mal guardados
         return { ...caja, resumen: r, monto_cierre: Number(caja.monto_apertura || 0) + r.total }
       }))
@@ -355,6 +355,7 @@ function TarjetaCaja({ caja, onVer, onCerrar, cerrando }: { caja: any; propia?: 
         <div className="space-y-4">
           <Fila icon={ReceiptText} label="Ingresos" valor={money(r.total)} destacado />
           <Fila icon={Banknote} label="Efectivo" valor={money(r.efectivo)} />
+          {r.devueltoEfectivo > 0 && <Fila icon={Banknote} label="Devoluciones (efectivo)" valor={`- ${money(r.devueltoEfectivo)}`} />}
           <Fila icon={CreditCard} label="Tarjeta" valor={money(r.tarjeta)} />
           <Fila icon={Landmark} label="Transferencia" valor={money(r.transferencia + r.otros)} />
           <Fila icon={TrendingUp} label="Transacciones" valor={String(r.cantidad)} />
