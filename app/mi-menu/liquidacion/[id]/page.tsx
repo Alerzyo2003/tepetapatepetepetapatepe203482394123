@@ -322,6 +322,8 @@ export default function MiDetalleLiquidacionPage() {
             } else if (totalAbonado > 0) {
                 paymentStatus = 'partially-paid';
             }
+            // Pagado 100% y realizado, y no está en la liquidación en curso: ya se liquidó en un cierre anterior
+            if (paymentStatus === 'paid' && estaTerminado) return null;
 
             const pacienteData = item.presupuestos?.pacientes;
             return {

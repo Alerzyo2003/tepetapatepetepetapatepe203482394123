@@ -403,6 +403,8 @@ export default function DetalleLiquidacionPage() {
           if (paymentStatus === 'paid') {
             // Pagado 100% de la clínica: no genera honorario, no hay nada pendiente
             if (item.tipo_reparto === 'clinica') return null;
+            // Pagado 100% y realizado, y no está en la liquidación en curso: ya se liquidó en un cierre anterior
+            if (estaTerminado) return null;
             // Pagado 100%: solo se muestra en el mes en que se pagó
             if (fechaRef && !String(fechaRef).startsWith(mesSeleccionado)) return null;
           }
