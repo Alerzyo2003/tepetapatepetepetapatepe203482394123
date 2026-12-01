@@ -83,11 +83,12 @@ export default function ProyeccionPage() {
     const its: any[] = []
     for (let k = 0; k < ids.length; k += 100) {
       const { data } = await supabase.from('presupuesto_items')
-        .select('id, nombre_prestacion, precio_pactado, abonado, estado, progreso, profesional_id, presupuestos!inner(id, paciente_id, aprobado, estado, nombre_tratamiento)')
+        .select('id, nombre_prestacion, precio_pactado, abonado, estado, progreso, profesional_id, deuda_morosos, presupuestos!inner(id, paciente_id, aprobado, estado, nombre_tratamiento)')
         .in('presupuestos.paciente_id', ids.slice(k, k + 100))
       its.push(...(data || []))
     }
     setItems(its.filter((i: any) => Number(i.precio_pactado || 0) - Number(i.abonado || 0) > 0
+      && !i.deuda_morosos // deudas antiguas de Dentalink: solo en la ficha
       && String(i.estado || '').toLowerCase() !== 'cancelada'
       && !String(i.presupuestos?.estado || '').toLowerCase().includes('anul')))
 

@@ -254,6 +254,7 @@ async function cargarPorCobrar(): Promise<FilaPorCobrar[]> {
   } catch {
     const items = await fetchAll((a, b) => supabase.from('presupuesto_items')
       .select('presupuesto_id, precio_pactado, abonado, estado, profesional_id')
+      .eq('deuda_morosos', false)
       .or(['progreso.gt.0', ...ESTADOS_REALIZADO.map(e => `estado.ilike.${e}`)].join(','))
       .order('id').range(a, b))
     return armarPorCobrar(items)

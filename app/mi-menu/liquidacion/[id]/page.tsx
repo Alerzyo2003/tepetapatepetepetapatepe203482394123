@@ -322,6 +322,8 @@ export default function MiDetalleLiquidacionPage() {
             if (precioPactado <= 0) return null;
             // 100% clínica (ej. deudas antiguas de Dentalink): no es honorario del doctor, no se lista en su liquidación
             if (item.tipo_reparto === 'clinica') return null;
+            // Deudas antiguas de Dentalink (morosos): solo se ven en la ficha y al agendar
+            if (item.deuda_morosos) return null;
 
             // Ignorar si ya está en los pendientes 100% liquidados para evitar duplicados
             if (pendientesFinal.some(p => p.tratamiento_id === item.id)) return null;
