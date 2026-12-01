@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
+import SelectorConvenio from '@/components/SelectorConvenio'
 import AvisoRutRepetido from '@/components/AvisoRutRepetido'
 import { buscarPacientesMismoRut, rutParaGuardar, rutParaMostrar } from '@/lib/rut'
 import { filtroPalabraPaciente } from '@/lib/busquedaPacientes'
@@ -57,7 +58,7 @@ const getMinsFromDateStr = (dtString: string) => {
 const getLunes = (d: Date) => { const date = new Date(d); const day = date.getDay() || 7; date.setDate(date.getDate() - day + 1); date.setHours(0,0,0,0); return date; }
 
 interface NuevoPaciente {
-  nombre: string; apellido: string; rut: string; telefono: string; fecha_nacimiento: string; sexo: string; email?: string;
+  nombre: string; apellido: string; rut: string; telefono: string; fecha_nacimiento: string; sexo: string; email?: string; prevision?: string;
 }
 
 const getDiasLunesSabado = (d: Date) => {
@@ -91,7 +92,7 @@ export default function DiarioGlobalPage() {
   const [citaArrastrada, setCitaArrastrada] = useState<any>(null);  
 
   const [modoNuevoPaciente, setModoNuevoPaciente] = useState(false);
-  const [nuevoPaciente, setNuevoPaciente] = useState<NuevoPaciente>({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '' });
+  const [nuevoPaciente, setNuevoPaciente] = useState<NuevoPaciente>({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '', prevision: '' });
   const [busquedaPac, setBusquedaPac] = useState('');
   const [pacientesEncontrados, setPacientesEncontrados] = useState<any[]>([]);
   const [pacienteSeleccionado, setPacienteSeleccionado] = useState<any>(null);
@@ -263,7 +264,7 @@ useEffect(() => {
     setCitasOcupadas([]); setCitaEnReprogramacion(null); setSemanaAgendamiento(new Date(semanaInicio));
     setNuevoTratamientoNombre(''); setBloqueosSemana([]); setEsOtroDocumento(false);
     setModoNuevoPaciente(false); setTratamientosPaciente([]); setTratamientoSeleccionadoId(null);
-    setNuevoPaciente({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '' }); setCargandoAccion(false);
+    setNuevoPaciente({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '', prevision: '' }); setCargandoAccion(false);
   };
 
   const agendarDesdeSlot = (profesional_id: string, hora: string, fecha: string) => {
@@ -623,6 +624,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
             fecha_nacimiento: nuevoPaciente.fecha_nacimiento || null, 
             sexo: nuevoPaciente.sexo || null,
             email: (nuevoPaciente.email || '').trim().toLowerCase() || null, 
+            prevision: nuevoPaciente.prevision || 'Sin convenio',
             activo: true 
         }]).select().single();
         if (pErr || !pNew) {
@@ -1276,6 +1278,8 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                                         onChange={e => setNuevoPaciente(prev => ({...prev, fecha_nacimiento: e.target.value}))}
                                     />
                                 </div>
+                                <SelectorConvenio value={nuevoPaciente.prevision || ''} onChange={v => setNuevoPaciente(prev => ({ ...prev, prevision: v }))}
+                                  className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" labelClassName="text-[9px] font-black text-slate-400 uppercase ml-2" />
 
                                 <div className="space-y-1 md:col-span-2">
                                     <label className="text-[9px] font-black text-slate-400 uppercase ml-2">Sexo</label>

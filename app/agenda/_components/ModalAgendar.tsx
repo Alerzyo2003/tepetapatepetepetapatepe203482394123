@@ -3,6 +3,7 @@
 // Incluye el ticket "¡Cita lista!" con el envío por WhatsApp.
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import SelectorConvenio from '@/components/SelectorConvenio'
 import AvisoRutRepetido from '@/components/AvisoRutRepetido'
 import { buscarPacientesMismoRut, rutParaGuardar, rutParaMostrar } from '@/lib/rut'
 import { filtroPalabraPaciente } from '@/lib/busquedaPacientes'
@@ -21,8 +22,8 @@ import {
 } from './utils'
 import type { AgendarConfig, HoraSeleccionada, Profesional } from './types'
 
-interface NuevoPaciente { nombre: string; apellido: string; rut: string; telefono: string; fecha_nacimiento: string; sexo: string; email: string; }
-const PACIENTE_VACIO: NuevoPaciente = { nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '' };
+interface NuevoPaciente { nombre: string; apellido: string; rut: string; telefono: string; fecha_nacimiento: string; sexo: string; email: string; prevision: string; }
+const PACIENTE_VACIO: NuevoPaciente = { nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '', prevision: '' };
 
 interface TicketData {
   paciente: string;
@@ -353,6 +354,7 @@ function FormularioAgendar({
           fecha_nacimiento: nuevoPaciente.fecha_nacimiento || null,
           sexo: nuevoPaciente.sexo || null,
           email: emailFinal || null,
+          prevision: nuevoPaciente.prevision || 'Sin convenio',
           activo: true,
         }]).select().single();
         if (pErr) {
@@ -489,6 +491,8 @@ function FormularioAgendar({
                   <label className="ml-1 text-[9px] font-black uppercase tracking-widest text-slate-400">Fecha de nacimiento (opcional)</label>
                   <input type="date" className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.fecha_nacimiento} onChange={e => setNuevoPaciente({ ...nuevoPaciente, fecha_nacimiento: e.target.value })} />
                 </div>
+                <SelectorConvenio value={nuevoPaciente.prevision} onChange={v => setNuevoPaciente({ ...nuevoPaciente, prevision: v })}
+                  className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" />
               </div>
               <AvisoRutRepetido rut={nuevoPaciente.rut} esOtroDocumento={esOtroDocumento} onUsarPaciente={usarPacienteDelRut} />
               <label className="flex items-center gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-widest cursor-pointer w-fit">
