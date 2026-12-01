@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import {
-  Activity, AlertTriangle, Ban, CalendarClock, CalendarPlus, CalendarSync, CheckCircle2, ChevronDown, ClipboardList, Coins,
+  Activity, AlertTriangle, BadgePercent, Ban, CalendarClock, CalendarPlus, CalendarSync, CheckCircle2, ChevronDown, ClipboardList, Coins,
   FileText, Globe, Link as LinkIcon, MessageCircle, MessageSquareText, Phone, Star, Timer, Trash2, User,
 } from 'lucide-react'
 import {
@@ -124,6 +124,14 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
                   <span>RUT: {c.pacientes?.rut || 'S/N'}</span>
                   <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-slate-300"></span>
                   <span className="flex items-center gap-1"><Phone size={13} /> {c.pacientes?.telefono || 'Sin teléfono'}</span>
+                  {c.pacientes?.prevision && !/^\s*(sin convenio|particular|ninguno|-)?\s*$/i.test(String(c.pacientes.prevision)) && (
+                    <>
+                      <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-slate-300"></span>
+                      <span className="flex items-center gap-1 normal-case px-1.5 py-0.5 rounded-md bg-violet-50 text-violet-700 border border-violet-200 font-black text-[11px]" title="Convenio del paciente">
+                        <BadgePercent size={13} /> {String(c.pacientes.prevision).trim()}
+                      </span>
+                    </>
+                  )}
                   <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-slate-300"></span>
                   <span className="flex items-center gap-1"><User size={13} /> Dr. {formatNombreDoctor(doctor?.nombre, doctor?.apellido)}</span>
                 </div>
