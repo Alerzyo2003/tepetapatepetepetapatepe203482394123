@@ -8,7 +8,7 @@ import { ejecutarCobranzaAhora, ejecutarRecordatoriosAhora, enviarCorreoPrueba, 
 
 const TIPOS: Record<string, string> = {
   recordatorio: 'Recordatorio de cita', confirmacion: 'Confirmación de hora', presupuesto: 'Presupuesto',
-  receta: 'Receta', comprobante: 'Comprobante de pago', rx: 'Radiografías / documentos', cobranza: 'Aviso de deuda', prueba: 'Prueba',
+  receta: 'Receta', comprobante: 'Comprobante de pago', rx: 'Radiografías / documentos', cobranza: 'Aviso de deuda', reagendar: 'Solicitud web rechazada (reagendar)', cumpleanos: 'Saludo de cumpleaños', prueba: 'Prueba',
 }
 const inputCls = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-[#C9A24B]'
 
@@ -110,7 +110,7 @@ export default function CorreosPage() {
       <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#C9A24B]">Administración</p>
       <h1 className="font-serif text-3xl font-black text-[#0A111F]">Correos automáticos</h1>
       <p className="mt-1 max-w-2xl text-[12px] font-semibold text-slate-500">
-        Se envían desde la casilla de la clínica: recordatorio de cita (todos los días desde las 10:00 para las citas de mañana, de a poco), confirmación al agendar, y presupuestos, recetas y comprobantes cuando se apreta “Enviar por correo”.
+        Se envían desde la casilla de la clínica: recordatorio de cita (todos los días desde las 10:00 para las citas de mañana, de a poco), confirmación al agendar, enlace para elegir otra hora cuando se rechaza una solicitud web, saludo de cumpleaños (cada mañana), y presupuestos, recetas y comprobantes cuando se apreta “Enviar por correo”.
         Solo llegan a pacientes con correo en su ficha.
       </p>
 
@@ -124,7 +124,7 @@ export default function CorreosPage() {
           )}
           {estado && (
             <div className="mt-3 space-y-1 text-[11px] font-bold">
-              <p className={estado.automaticos ? 'text-emerald-600' : 'text-amber-600'}>Automáticos (recordatorio diario y confirmación al agendar): {estado.automaticos ? 'ACTIVADOS' : 'APAGADOS'}</p>
+              <p className={estado.automaticos ? 'text-emerald-600' : 'text-amber-600'}>Automáticos (recordatorio diario, confirmación al agendar, solicitud web rechazada y cumpleaños): {estado.automaticos ? 'ACTIVADOS' : 'APAGADOS'}</p>
               {estado.soloA.length > 0
                 ? <p className="text-amber-600">Modo prueba: solo se envía a {estado.soloA.join(', ')}</p>
                 : <p className="text-slate-400">Sin modo prueba: se envía a todos los pacientes con email</p>}

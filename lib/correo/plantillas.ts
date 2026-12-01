@@ -252,6 +252,35 @@ export function plantillaCobranza(nombre: string, deuda: number, items: { presta
   return { asunto, html, texto }
 }
 
+// ---------- Solicitud web rechazada: enlace para elegir otra hora ----------
+export function plantillaReagendarRechazada(nombre: string, cita: CitaCorreo, url: string) {
+  const asunto = `${CLINICA.nombre}: elige otra hora para tu atención`
+  const html = layout('Elige otra hora', `
+    ${saludo(nombre)}
+    ${parrafo(`Recibimos tu solicitud de hora por la web, pero <b>esa hora no la pudimos reservar</b>:`)}
+    ${tarjetaCita(cita)}
+    ${parrafo(`Lo sentimos. Puedes elegir otra hora disponible directamente aquí, en menos de un minuto:`, 'text-align:center')}
+    ${boton('Elegir otra hora', url)}
+    <p style="margin:18px 0 0;text-align:center;font-size:13px;color:${C.gris}">El enlace es válido por 7 días. ¿Prefieres que te ayudemos? <a href="${CLINICA.whatsappLink}" style="color:${C.teal};font-weight:700;text-decoration:none">Escríbenos por WhatsApp</a></p>`,
+    'Tu solicitud de hora no se pudo reservar. Elige otra hora aquí.')
+  const texto = `Hola ${nombre}, recibimos tu solicitud de hora por la web para el ${fechaLargaES(cita.inicio)} a las ${horaHHMM(cita.inicio)} hrs con ${cita.doctor}, pero esa hora no la pudimos reservar.\n\n` +
+    `Elige otra hora aquí (válido por 7 días): ${url}\n\nWhatsApp: ${CLINICA.whatsapp}`
+  return { asunto, html, texto }
+}
+
+// ---------- Saludo de cumpleaños ----------
+export function plantillaCumpleanos(nombre: string) {
+  const asunto = `¡Feliz cumpleaños, ${nombre}! 🎉`
+  const html = layout('Feliz cumpleaños', `
+    <p style="margin:0 0 10px;text-align:center;font-size:44px;line-height:52px">🎂</p>
+    <p style="margin:0 0 14px;text-align:center;font-size:24px;font-weight:800;color:${C.navy}">¡Feliz cumpleaños, ${esc(nombre)}!</p>
+    ${parrafo(`Todo el equipo de <b>${CLINICA.nombre}</b> te desea un muy feliz cumpleaños. Que tengas un día lleno de alegría y muchas razones para sonreír.`, 'text-align:center')}
+    ${parrafo(`Gracias por confiar en nosotros. ¡Un abrazo grande!`, 'text-align:center')}`,
+    `Todo el equipo de ${CLINICA.nombre} te desea un feliz cumpleaños.`)
+  const texto = `¡Feliz cumpleaños, ${nombre}! Todo el equipo de ${CLINICA.nombre} te desea un muy feliz cumpleaños. Que tengas un día lleno de alegría y muchas razones para sonreír. ¡Un abrazo grande!`
+  return { asunto, html, texto }
+}
+
 export function plantillaPrueba() {
   return {
     asunto: `Prueba de correo · ${CLINICA.nombre}`,
