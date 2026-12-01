@@ -1,10 +1,11 @@
 'use server'
+import { createHash } from 'node:crypto'
 // Acciones de servidor para enviar correos desde la app (requieren una sesión del equipo de la clínica).
 import { type CookieOptions, createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { supabaseAdmin } from '@/lib/admin'
 import { automaticosActivos, correoConfigurado, emailValido, enviarCorreo, listaPrueba } from '@/lib/correo/enviar'
-import { plantillaCobranza, plantillaConfirmacion, plantillaDocumento, plantillaPrueba, plantillaRecordatorio } from '@/lib/correo/plantillas'
+import { plantillaCobranza, plantillaConfirmacion, plantillaCumpleanos, plantillaDocumento, plantillaPrueba, plantillaReagendarRechazada, plantillaRecordatorio } from '@/lib/correo/plantillas'
 import { LOGO_BASE64, LOGO_CID } from '@/lib/correo/logo'
 import { cobranzaActiva, enviarAvisosDeuda } from '@/lib/correo/cobranza'
 import { enviarConfirmacionCitas, enviarRecordatoriosDelDia, fechaChile, registrarCorreo } from '@/lib/correo/citas'
@@ -39,6 +40,44 @@ export async function enviarConfirmacionCita(citaIds: string[]) {
     if (!correoConfigurado()) return { enviado: false, motivo: 'no_configurado' }
     if (!automaticosActivos()) return { enviado: false, motivo: 'apagado' }
     return await enviarConfirmacionCitas(citaIds, u.id)
+  } catch (e: any) {
+    return { enviado: false, motivo: 'error', error: e?.message || String(e) }
+  }
+}
+
+// Solicitud web rechazada: correo al paciente con su enlace para elegir otra hora.
+// El enlace lo genera recepción (generar_enlace_reagendamiento) y aquí se comprueba que sea de esa cita y esté activo.
+export async function enviarAvisoCitaRechazada(citaId: string, token: string) {
+  try {
+    const u = await usuarioActual()
+    if (!correoConfigurado()) return { enviado: false, motivo: 'no_configurado' }
+    if (!automaticosActivos()) return { enviado: false, motivo: 'apagado' }
+    if (!/^[A-Za-z0-9_-]{32}$/.test(token)) return { enviado: false, motivo: 'error', error: 'Enlace no válido' }
+    const hash = createHash('sha256').update(token).digest('hex')
+    const { data: enlace } = await supabaseAdmin.from('reagendamiento_enlaces').select('id')
+      .eq('token_hash', hash).eq('cita_id', citaId).eq('estado', 'activo').maybeSingle()
+    if (!enlace) return { enviado: false, motivo: 'error', error: 'Enlace no válido' }
+    const { data: cita, error } = await supabaseAdmin.from('citas')
+      .select('id, inicio, paciente_id, profesional_id, pacientes(id, nombre, email, activo)').eq('id', citaId).single()
+    if (error || !cita) return { enviado: false, motivo: 'error', error: error?.message || 'Cita no encontrada' }
+    const pac: any = Array.isArray(cita.pacientes) ? cita.pacientes[0] : cita.pacientes
+    const email = String(pac?.email || '').trim()
+    if (!emailValido(email)) return { enviado: false, motivo: 'sin_email' }
+    if (listaPrueba().length && !listaPrueba().includes(email.toLowerCase())) return { enviado: false, motivo: 'modo_prueba' }
+    const { data: prof } = await supabaseAdmin.from('profesionales').select('nombre, apellido').eq('user_id', cita.profesional_id).maybeSingle()
+    const doctor = prof ? `Dr(a). ${prof.nombre || ''} ${prof.apellido || ''}`.replace(/\s+/g, ' ').trim() : 'nuestro especialista'
+    const n = String(pac?.nombre || '').trim().split(/\s+/)[0] || ''
+    const nombre = n ? n.charAt(0).toUpperCase() + n.slice(1).toLowerCase() : 'paciente'
+    const url = `https://agendar.clinicadignidad.cl/reagendar/${token}`
+    const { asunto, html, texto } = plantillaReagendarRechazada(nombre, { id: cita.id, inicio: cita.inicio, doctor }, url)
+    try {
+      await enviarCorreo({ para: email, asunto, html, texto })
+      await registrarCorreo({ tipo: 'reagendar', paciente_id: cita.paciente_id, cita_id: cita.id, para: email, asunto, estado: 'enviado', enviado_por: u.id })
+      return { enviado: true, para: email }
+    } catch (e: any) {
+      await registrarCorreo({ tipo: 'reagendar', paciente_id: cita.paciente_id, cita_id: cita.id, para: email, asunto, estado: 'error', error: String(e?.message || e).slice(0, 500), enviado_por: u.id })
+      return { enviado: false, motivo: 'error', error: String(e?.message || e) }
+    }
   } catch (e: any) {
     return { enviado: false, motivo: 'error', error: e?.message || String(e) }
   }
@@ -227,6 +266,8 @@ export async function vistaPreviaCorreo(tipo: string) {
     tipo === 'receta' ? plantillaDocumento('receta', 'Paciente', { doctor: 'Dr(a). Nombre Apellido' }) :
     tipo === 'comprobante' ? plantillaDocumento('comprobante', 'Paciente', { total: 59000 }) :
     tipo === 'rx' ? plantillaDocumento('rx', 'Paciente', { cantidad: 2 }) :
+    tipo === 'reagendar' ? plantillaReagendarRechazada('Paciente', cita, 'https://agendar.clinicadignidad.cl/reagendar/ejemplo') :
+    tipo === 'cumpleanos' ? plantillaCumpleanos('Paciente') :
     tipo === 'cobranza' ? plantillaCobranza('Paciente', 96000, [{ prestacion: 'Endodoncia Molar', saldo: 66000 }, { prestacion: 'Resina Simple', saldo: 30000 }]) :
     plantillaPrueba()
   return { asunto: r.asunto, html: r.html.replace(`cid:${LOGO_CID}`, `data:image/png;base64,${LOGO_BASE64}`) }

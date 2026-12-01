@@ -5,6 +5,8 @@ import { supabase } from '@/lib/supabase'
 import { toast } from 'sonner'
 import { Ban, CheckCircle2, Globe, Loader2, MessageCircle, Phone, Stethoscope } from 'lucide-react'
 import ModalShell from './ModalShell'
+import { generarEnlaceReagendar } from './data'
+import { enviarAvisoCitaRechazada } from '@/app/correo/actions'
 import { abrirWhatsApp, buscarDoctor, fechaISODeStr, fechaLarga, horaDeStr, nombrePaciente, URL_CONFIRMAR } from './utils'
 import type { Profesional } from './types'
 
@@ -41,13 +43,21 @@ export default function ModalCitasWeb({ abierto, onClose, onCambio, citas, profe
   };
 
   const rechazar = async (citaId: string) => {
-    if (!confirm('¿Estás seguro de RECHAZAR y ELIMINAR esta solicitud de hora online?')) return;
+    if (!confirm('¿Estás seguro de RECHAZAR esta solicitud de hora online?\n\nSi el paciente tiene correo, le llegará un enlace para elegir otra hora.')) return;
     setProcesando(citaId);
     try {
       const { error } = await supabase.from('citas').update({ estado: 'cancelada', cancelado_por: usuarioLogueado }).eq('id', citaId);
       if (error) throw error;
-      toast.success('Solicitud web eliminada');
+      toast.success('Solicitud web rechazada');
       onCambio();
+      // Correo al paciente con su enlace para reagendar (después de cancelar, así el enlace queda tomado sobre la cita cancelada)
+      const enlace = await generarEnlaceReagendar(citaId);
+      if (!enlace.ok) { toast.warning('No se pudo crear el enlace para reagendar; contacta al paciente.'); return; }
+      const r = await enviarAvisoCitaRechazada(citaId, enlace.token);
+      if (r.enviado) toast.success(`Se envió al paciente un correo para elegir otra hora (${r.para})`);
+      else if (r.motivo === 'sin_email') toast.warning('El paciente no tiene correo: contáctalo para darle otra hora.');
+      else if (r.motivo === 'apagado' || r.motivo === 'no_configurado' || r.motivo === 'modo_prueba') toast.warning('El correo automático está apagado: contacta al paciente para darle otra hora.');
+      else toast.error('No se pudo enviar el correo para reagendar: contacta al paciente.');
     } catch {
       toast.error('Error al rechazar cita');
     } finally {

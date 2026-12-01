@@ -13,6 +13,14 @@
       "schedule": "0 15 * * *"
     },
     {
+      "path": "/api/cron/cumpleanos-correo?tanda=1",
+      "schedule": "30 12 * * *"
+    },
+    {
+      "path": "/api/cron/cumpleanos-correo?tanda=2",
+      "schedule": "0 16 * * *"
+    },
+    {
       "path": "/api/cron/cobranza-correo",
       "schedule": "30 15 * * 2"
     },
