@@ -194,7 +194,7 @@ useEffect(() => {
 
       if (dentistas.length > 0) {
         const [citasRes, dispoRes, bloqueosRes] = await Promise.all([
-          supabase.from('citas').select('id, inicio, fin, estado, pacientes(nombre, apellido), profesional_id, motivo')
+          supabase.from('citas').select('id, inicio, fin, estado, pacientes(nombre, apellido, rut, prevision), profesional_id, motivo')
             .in('profesional_id', idsDentistasUserId)
             .gte('inicio', `${inicioSemana}T00:00:00`)
             .lte('inicio', `${finSemana}T23:59:59`)
@@ -958,6 +958,9 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                                 <div className="flex items-center gap-3 mt-2">
                                   <span className="text-[9px] font-bold text-slate-400 tracking-widest bg-slate-50 px-2 py-1 rounded-md border border-slate-100 flex items-center gap-1"><Clock size={10}/> {durationStr}</span>
                                   <span className="text-[9px] font-bold text-slate-400 tracking-widest bg-slate-50 px-2 py-1 rounded-md border border-slate-100">RUT: {cita.pacientes?.rut || 'S/R'}</span>
+                                  {cita.pacientes?.prevision && !/^\s*(sin convenio|particular|ninguno|-)?\s*$/i.test(String(cita.pacientes.prevision)) && (
+                                    <span className="text-[9px] font-black tracking-widest bg-violet-50 text-violet-700 px-2 py-1 rounded-md border border-violet-200">{String(cita.pacientes.prevision).trim()}</span>
+                                  )}
                                 </div>
                               </div>
                             </div>
