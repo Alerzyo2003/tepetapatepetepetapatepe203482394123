@@ -8,7 +8,7 @@ import { ejecutarCobranzaAhora, ejecutarRecordatoriosAhora, enviarCorreoPrueba, 
 
 const TIPOS: Record<string, string> = {
   recordatorio: 'Recordatorio de cita', confirmacion: 'Confirmación de hora', presupuesto: 'Presupuesto',
-  receta: 'Receta', comprobante: 'Comprobante de pago', rx: 'Radiografías / documentos', cobranza: 'Aviso de deuda', reagendar: 'Solicitud web rechazada (reagendar)', cumpleanos: 'Saludo de cumpleaños', prueba: 'Prueba',
+  receta: 'Receta', comprobante: 'Comprobante de pago', rx: 'Radiografías / documentos', cobranza: 'Aviso de deuda', reagendar: 'Solicitud web rechazada (reagendar)', cumpleanos: 'Saludo de cumpleaños', solicitud_web: 'Solicitud web (pendiente de confirmación)', prueba: 'Prueba',
 }
 const inputCls = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-[#C9A24B]'
 
@@ -212,7 +212,7 @@ export default function CorreosPage() {
         <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Ver cómo le llega cada correo al paciente</p>
         <select value={tipoPrevia} onChange={e => setTipoPrevia(e.target.value)} className={`${inputCls} mt-2 w-auto`}>
           <option value="">Elige un tipo de correo…</option>
-          {Object.entries(TIPOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          {Object.entries(TIPOS).filter(([k]) => k !== 'solicitud_web').map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
         {previa && (
           <div className="mt-3">
