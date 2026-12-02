@@ -59,7 +59,7 @@ export default function ModalCitasWeb({ abierto, onClose, onCambio, citas, profe
       const enlace = await generarEnlaceReagendar(citaId);
       if (!enlace.ok) { toast.warning('No se pudo crear el enlace para reagendar; contacta al paciente.'); return; }
       const r = await enviarAvisoCitaRechazada(citaId, enlace.token);
-      if (r.enviado) toast.success(`Se envió al paciente un correo para elegir otra hora (${r.para})`);
+      if (r.enviado) toast.success(`Se envió al paciente un correo para elegir otra hora (${(r as any).para})`);
       else if (r.motivo === 'sin_email') toast.warning('El paciente no tiene correo: contáctalo para darle otra hora.');
       else if (r.motivo === 'apagado' || r.motivo === 'no_configurado' || r.motivo === 'modo_prueba') toast.warning('El correo automático está apagado: contacta al paciente para darle otra hora.');
       else toast.error('No se pudo enviar el correo para reagendar: contacta al paciente.');

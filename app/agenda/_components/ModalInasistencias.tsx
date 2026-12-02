@@ -5,11 +5,12 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { Bot, CalendarCheck2, CalendarPlus, CalendarSync, CalendarX, Loader2, MessageCircle, Phone, User } from 'lucide-react'
+import { Bot, CalendarCheck2, CalendarPlus, CalendarSync, CalendarX, Loader2, Mail, MessageCircle, Phone, User } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { cargarReagendamiento } from '@/lib/reagendamientoEnlaces'
 import ModalShell from './ModalShell'
-import { enviarWhatsAppInasistencia, guardarDesdeNumeroBot, guardarIncluirEnlaceInasistencia, leerDesdeNumeroBot, leerIncluirEnlaceInasistencia, obtenerInasistencias } from './data'
+import { enviarEnlaceInasistenciaPorCorreo } from '@/app/correo/actions'
+import { enviarWhatsAppInasistencia, generarEnlaceReagendar, guardarDesdeNumeroBot, guardarIncluirEnlaceInasistencia, leerDesdeNumeroBot, leerIncluirEnlaceInasistencia, obtenerInasistencias } from './data'
 import {
   buscarDoctor, fechaISODeStr, fechaLarga, formatNombreDoctor, getLocalDateISO, horaDeStr, horaLocalAhoraISO, nombrePaciente,
 } from './utils'
@@ -18,7 +19,7 @@ import type { Inasistencia, Profesional } from './types'
 const PERIODOS = [7, 30, 60];
 const DIAS_SIN_REPETIR_WHATSAPP = 5; // igual que "WhatsApp enviado" en el Panel de Seguimiento
 const TEXTO_CONTACTO: Record<string, string> = {
-  whatsapp: 'WhatsApp enviado', agendo: 'Agendó hora', lo_pensara: 'Lo va a pensar', no_contesta: 'No contesta',
+  whatsapp: 'WhatsApp enviado', correo: 'Correo enviado', agendo: 'Agendó hora', lo_pensara: 'Lo va a pensar', no_contesta: 'No contesta',
   no_interesado: 'No le interesa', telefono_malo: 'Teléfono malo',
 };
 
@@ -30,6 +31,11 @@ interface Props {
   filtroEspecialista: string;       // 'Todos' o el user_id del doctor
   onReagendar: (cita: any) => void;
 }
+
+const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const tieneCorreo = (f: Inasistencia) => EMAIL_VALIDO.test(String(f.cita.pacientes?.email || '').trim());
+// Ya se le mandó correo hace poco (no repetir en el envío masivo)
+const correoReciente = (f: Inasistencia) => f.contacto?.resultado === 'correo' && Date.now() - new Date(f.contacto.created_at).getTime() < DIAS_SIN_REPETIR_WHATSAPP * 86400000;
 
 const fechaCorta = (s: string) => fechaLarga(fechaISODeStr(s), { weekday: 'short', day: 'numeric', month: 'short' });
 
@@ -45,6 +51,9 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
   // Contador: cuántos se reagendaron solos con el enlace en el mismo período
   const [porEnlace, setPorEnlace] = useState<{ reagendaron: number; conEnlace: number } | null>(null);
   const reqEnlace = useRef(0);
+  const [enviandoCorreo, setEnviandoCorreo] = useState<string | null>(null); // cita a la que se le está mandando el correo
+  const [masivo, setMasivo] = useState<{ hechos: number; total: number } | null>(null);
+  const [filtroCorreo, setFiltroCorreo] = useState<'todos' | 'sin_correo' | 'sin_respuesta'>('todos');
 
   // La misma preferencia vale para todos los WhatsApp de inasistencia (tarjeta de la cita, Vista Diaria, etc.)
   useEffect(() => { setIncluirEnlace(leerIncluirEnlaceInasistencia()); setDesdeBot(leerDesdeNumeroBot()); }, []);
@@ -73,7 +82,14 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
 
   const pendientes = filas.filter(f => !f.siguiente);
   const reagendados = filas.filter(f => f.siguiente);
-  const lista = pestana === 'pendientes' ? pendientes : reagendados;
+  // Estado del correo con enlace: enviado (y no reagendó), falló, o el paciente no tiene correo
+  const estadoCorreo = (f: Inasistencia) => f.correo?.estado === 'enviado' ? 'enviado' : f.correo?.estado === 'error' ? 'fallo' : !tieneCorreo(f) ? 'sin_correo' : 'no_enviado';
+  const sinCorreoOFallo = pendientes.filter(f => ['fallo', 'sin_correo'].includes(estadoCorreo(f)));
+  const sinRespuesta = pendientes.filter(f => estadoCorreo(f) === 'enviado');
+  const lista = pestana === 'reagendados' ? reagendados
+    : filtroCorreo === 'sin_correo' ? sinCorreoOFallo
+    : filtroCorreo === 'sin_respuesta' ? sinRespuesta
+    : pendientes;
 
   // WhatsApp: se abre con el mensaje listo y, si recepción confirma que salió, queda en el historial de contactos.
   // Con "Incluir enlace" se crea un enlace nuevo para esa cita (el anterior, si había, deja de funcionar).
@@ -99,6 +115,53 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
       nota: conEnlace ? 'Con enlace para reagendar' : null,
     }]);
     if (error) console.error('No se pudo guardar el contacto en el historial', error);
+  }
+
+  // Correo con el enlace para que el paciente elija su nueva hora (se crea un enlace nuevo; el anterior deja de funcionar)
+  async function mandarCorreo(f: Inasistencia, silencioso = false): Promise<boolean> {
+    const c = f.cita;
+    setEnviandoCorreo(c.id);
+    try {
+      const enlace = await generarEnlaceReagendar(c.id);
+      if (!enlace.ok) { if (!silencioso) toast.error('No se pudo crear el enlace para reagendar'); return false; }
+      const r = await enviarEnlaceInasistenciaPorCorreo(c.id, enlace.token);
+      if (!r.enviado) {
+        if (!silencioso) toast.error(
+          r.motivo === 'sin_email' ? 'El paciente no tiene un correo válido' :
+          r.motivo === 'no_configurado' ? 'El correo no está configurado' :
+          r.motivo === 'modo_prueba' ? 'Correo en modo prueba: ese destinatario no está permitido' :
+          `No se pudo enviar el correo${(r as any).error ? `: ${(r as any).error}` : ''}`);
+        return false;
+      }
+      // El historial de contactos lo guarda el servidor
+      const ahora = new Date().toISOString();
+      setFilas(prev => prev.map(x => (x.cita.id === c.id ? { ...x, contacto: { resultado: 'correo', created_at: ahora }, correo: { estado: 'enviado', creado_en: ahora } } : x)));
+      if (!silencioso) toast.success(`Correo enviado a ${(r as any).para}`);
+      return true;
+    } catch (e) {
+      console.error(e);
+      if (!silencioso) toast.error('No se pudo enviar el correo');
+      return false;
+    } finally {
+      setEnviandoCorreo(null);
+    }
+  }
+
+  const paraCorreoMasivo = pendientes.filter(f => tieneCorreo(f) && !correoReciente(f));
+  async function mandarCorreoATodos() {
+    const lista = paraCorreoMasivo;
+    if (lista.length === 0 || masivo) return;
+    if (!confirm(`Se enviará el enlace para reagendar por correo a ${lista.length} paciente${lista.length === 1 ? '' : 's'}.\n\nSi alguno ya tenía un enlace por WhatsApp, ese deja de funcionar y vale el del correo.\n\n¿Continuar?`)) return;
+    let ok = 0;
+    setMasivo({ hechos: 0, total: lista.length });
+    for (let i = 0; i < lista.length; i++) {
+      if (i > 0) await new Promise(r => setTimeout(r, 3000)); // de a poco, para no saturar la casilla
+      if (await mandarCorreo(lista[i], true)) ok++;
+      setMasivo({ hechos: i + 1, total: lista.length });
+    }
+    setMasivo(null);
+    if (ok === lista.length) toast.success(`Se enviaron ${ok} correos con el enlace para reagendar`);
+    else toast.warning(`Se enviaron ${ok} de ${lista.length} correos`, { description: 'Los que fallaron siguen en la lista; puedes reintentar con el botón de correo de cada uno.' });
   }
 
   const fila = (f: Inasistencia) => {
@@ -132,7 +195,18 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
             ) : (
               <div className="flex flex-wrap items-center gap-2 mt-1 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
                 {c.pacientes?.telefono ? <span>Tel: {c.pacientes.telefono}</span> : <span className="text-rose-500">Sin teléfono</span>}
-                {f.contacto && (
+                {estadoCorreo(f) === 'enviado' && (
+                  <span className="normal-case tracking-normal text-[11px] text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <Mail size={11} /> Correo con enlace el {new Date(f.correo!.creado_en).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })} · no ha reagendado
+                  </span>
+                )}
+                {estadoCorreo(f) === 'fallo' && (
+                  <span className="normal-case tracking-normal text-[11px] text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">No se pudo enviar el correo</span>
+                )}
+                {estadoCorreo(f) === 'sin_correo' && (
+                  <span className="normal-case tracking-normal text-[11px] text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-full">Sin correo</span>
+                )}
+                {f.contacto && f.contacto.resultado !== 'correo' && (
                   <span className="normal-case tracking-normal text-[11px] text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">
                     {TEXTO_CONTACTO[f.contacto.resultado] || f.contacto.resultado} el {new Date(f.contacto.created_at).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })}
                   </span>
@@ -150,6 +224,11 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
           {!s && c.pacientes?.telefono && (
             <button onClick={() => enviarWhatsApp(f)} disabled={generando === c.id} className="p-3 sm:p-2.5 bg-slate-50 text-slate-600 hover:text-emerald-600 rounded-xl border border-slate-200 transition-colors flex justify-center items-center disabled:opacity-50" title={incluirEnlace ? 'WhatsApp para reagendar (con enlace)' : 'WhatsApp para reagendar'}>
               {generando === c.id ? <Loader2 size={17} className="animate-spin" /> : <MessageCircle size={17} />}
+            </button>
+          )}
+          {!s && tieneCorreo(f) && (
+            <button onClick={() => mandarCorreo(f)} disabled={enviandoCorreo === c.id || !!masivo} className="p-3 sm:p-2.5 bg-slate-50 text-slate-600 hover:text-sky-600 rounded-xl border border-slate-200 transition-colors flex justify-center items-center disabled:opacity-50" title={`Enviar enlace para reagendar por correo (${c.pacientes?.email})`}>
+              {enviandoCorreo === c.id ? <Loader2 size={17} className="animate-spin" /> : <Mail size={17} />}
             </button>
           )}
           {!s && c.pacientes?.telefono && (
@@ -201,6 +280,32 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
                 : 'No se ha mandado ningún enlace en ese período.'}
             </span>
           </p>
+        </div>
+      )}
+      {pestana === 'pendientes' && !cargando && pendientes.length > 0 && (
+        <div className="px-6 md:px-8 py-2.5 border-b border-slate-100 bg-white flex flex-wrap items-center gap-1.5">
+          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mr-1">Correo</span>
+          <button type="button" onClick={() => setFiltroCorreo('todos')} className={chip(filtroCorreo === 'todos')}>Todos · {pendientes.length}</button>
+          <button type="button" onClick={() => setFiltroCorreo('sin_correo')} className={chip(filtroCorreo === 'sin_correo')}>Sin correo o falló · {sinCorreoOFallo.length}</button>
+          <button type="button" onClick={() => setFiltroCorreo('sin_respuesta')} className={chip(filtroCorreo === 'sin_respuesta')}>Correo enviado, no reagendó · {sinRespuesta.length}</button>
+        </div>
+      )}
+      {pestana === 'pendientes' && !cargando && pendientes.some(tieneCorreo) && (
+        <div className="px-6 md:px-8 py-3 border-b border-slate-100 bg-sky-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span className="flex items-center gap-3 text-xs font-bold text-slate-700">
+            <Mail size={16} className="text-sky-600 shrink-0" />
+            <span>
+              {pendientes.filter(tieneCorreo).length} de {pendientes.length} tienen correo
+              <span className="block text-[10px] font-semibold text-slate-500">
+                {masivo ? `Enviando ${masivo.hechos} de ${masivo.total}… no cierres esta ventana.` : 'El correo lleva el enlace para que elijan su nueva hora (7 días, una sola vez).'}
+              </span>
+            </span>
+          </span>
+          <button type="button" onClick={mandarCorreoATodos} disabled={!!masivo || paraCorreoMasivo.length === 0}
+            className="shrink-0 px-4 py-2.5 rounded-xl bg-sky-600 text-white hover:bg-sky-700 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50">
+            {masivo ? <Loader2 size={15} className="animate-spin" /> : <Mail size={15} />}
+            {masivo ? `${masivo.hechos}/${masivo.total}` : paraCorreoMasivo.length ? `Enviar a ${paraCorreoMasivo.length} por correo` : 'Ya se les envió'}
+          </button>
         </div>
       )}
       {pestana === 'pendientes' && (

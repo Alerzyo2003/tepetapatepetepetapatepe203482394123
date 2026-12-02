@@ -16,7 +16,7 @@ interface Props {
 }
 
 export default function ModalResultado({ fila, paciente, ahora, onCerrar, onGuardar }: Props) {
-  const opciones = RESULTADOS.filter(r => (fila?.lista === 'resena' ? true : r.id !== 'resena'))
+  const opciones = RESULTADOS.filter(r => r.id !== 'correo' && (fila?.lista === 'resena' ? true : r.id !== 'resena'))
   const [resultado, setResultado] = useState<string>('')
   const [nota, setNota] = useState('')
   const [volver, setVolver] = useState('')

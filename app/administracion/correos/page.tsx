@@ -8,7 +8,7 @@ import { ejecutarCobranzaAhora, ejecutarRecordatoriosAhora, enviarCorreoPrueba, 
 
 const TIPOS: Record<string, string> = {
   recordatorio: 'Recordatorio de cita', confirmacion: 'Confirmación de hora', presupuesto: 'Presupuesto',
-  receta: 'Receta', comprobante: 'Comprobante de pago', rx: 'Radiografías / documentos', cobranza: 'Aviso de deuda', reagendar: 'Solicitud web rechazada (reagendar)', cumpleanos: 'Saludo de cumpleaños', solicitud_web: 'Solicitud web (pendiente de confirmación)', prueba: 'Prueba',
+  receta: 'Receta', comprobante: 'Comprobante de pago', rx: 'Radiografías / documentos', cobranza: 'Aviso de deuda', reagendar: 'Solicitud web rechazada (reagendar)', reagendar_inasistencia: 'No asistió (enlace para reagendar)', cumpleanos: 'Saludo de cumpleaños', solicitud_web: 'Solicitud web (pendiente de confirmación)', prueba: 'Prueba',
 }
 const inputCls = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-[#C9A24B]'
 

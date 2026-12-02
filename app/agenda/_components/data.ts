@@ -137,12 +137,32 @@ export async function obtenerInasistencias(diasAtras: number, profesionalId: str
 
   // Una fila por paciente: su última falta y cuántas veces faltó
   const porPaciente = new Map<string, Inasistencia>();
+  const faltaDe = new Map<string, string>(); // cita a la que faltó → paciente
   (faltas || []).forEach((c: any) => {
     if (!c.paciente_id) return;
+    faltaDe.set(c.id, c.paciente_id);
     const actual = porPaciente.get(c.paciente_id);
     if (actual) actual.veces += 1;
-    else porPaciente.set(c.paciente_id, { cita: c, veces: 1, siguiente: null, contacto: null });
+    else porPaciente.set(c.paciente_id, { cita: c, veces: 1, siguiente: null, contacto: null, correo: null });
   });
+
+  // Los que ya se reagendaron solos con el enlace (WhatsApp o correo) no aparecen en la lista
+  const idsFaltas = [...faltaDe.keys()];
+  const [usadosRes, correosRes] = await Promise.all([
+    Promise.all(lotes(idsFaltas).map(l => supabase.from('reagendamiento_enlaces').select('cita_id').eq('estado', 'usado').in('cita_id', l))),
+    Promise.all(lotes(idsFaltas).map(l => supabase.from('correos_enviados').select('cita_id, estado, creado_en')
+      .eq('tipo', 'reagendar_inasistencia').in('cita_id', l).order('creado_en', { ascending: false }))),
+  ]);
+  usadosRes.forEach(r => (r.error ? [] : r.data || []).forEach((u: any) => {
+    const pid = faltaDe.get(u.cita_id);
+    if (pid && porPaciente.get(pid)?.cita.id === u.cita_id) porPaciente.delete(pid); // solo si fue el enlace de su última falta
+  }));
+  // Último correo con enlace por esa falta (para ver a quién se le mandó y a quién no se pudo)
+  correosRes.forEach(r => (r.error ? [] : r.data || []).forEach((k: any) => {
+    const f = porPaciente.get(faltaDe.get(k.cita_id) || '');
+    if (f && (!f.correo || String(k.creado_en) > f.correo.creado_en)) f.correo = { estado: k.estado, creado_en: k.creado_en };
+  }));
+
   const ids = [...porPaciente.keys()];
   if (ids.length === 0) return [];
 

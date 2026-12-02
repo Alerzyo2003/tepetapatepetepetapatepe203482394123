@@ -268,6 +268,21 @@ export function plantillaReagendarRechazada(nombre: string, cita: CitaCorreo, ur
   return { asunto, html, texto }
 }
 
+// ---------- No asistió: enlace para elegir una nueva hora ----------
+export function plantillaReagendarInasistencia(nombre: string, cita: CitaCorreo, url: string) {
+  const asunto = `${CLINICA.nombre}: elige una nueva hora para tu atención`
+  const html = layout('Elige una nueva hora', `
+    ${saludo(nombre)}
+    ${parrafo(`Te esperábamos el <b>${esc(fechaLargaES(cita.inicio))}</b> a las <b>${horaHHMM(cita.inicio)} hrs</b> con ${esc(cita.doctor)}, pero no pudiste venir. ¡No te preocupes, sabemos que pasan cosas!`)}
+    ${parrafo(`Para que no pierdas tu tratamiento, puedes elegir una nueva hora directamente aquí, en menos de un minuto:`, 'text-align:center')}
+    ${boton('Elegir nueva hora', url)}
+    <p style="margin:18px 0 0;text-align:center;font-size:13px;color:${C.gris}">El enlace es válido por 7 días. ¿Prefieres que te ayudemos? <a href="${CLINICA.whatsappLink}" style="color:${C.teal};font-weight:700;text-decoration:none">Escríbenos por WhatsApp</a></p>`,
+    'Elige una nueva hora para tu atención en menos de un minuto.')
+  const texto = `Hola ${nombre}, te esperábamos el ${fechaLargaES(cita.inicio)} a las ${horaHHMM(cita.inicio)} hrs con ${cita.doctor}, pero no pudiste venir.\n\n` +
+    `Elige una nueva hora aquí (válido por 7 días): ${url}\n\nWhatsApp: ${CLINICA.whatsapp}`
+  return { asunto, html, texto }
+}
+
 // ---------- Saludo de cumpleaños ----------
 export function plantillaCumpleanos(nombre: string) {
   const asunto = `¡Feliz cumpleaños, ${nombre}! 🎉`
