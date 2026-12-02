@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { Ban, CheckCircle2, Globe, Loader2, MessageCircle, Phone, Stethoscope } from 'lucide-react'
 import ModalShell from './ModalShell'
 import { generarEnlaceReagendar } from './data'
-import { enviarAvisoCitaRechazada } from '@/app/correo/actions'
+import { enviarAvisoCitaRechazada, enviarConfirmacionCita } from '@/app/correo/actions'
 import { abrirWhatsApp, buscarDoctor, fechaISODeStr, fechaLarga, horaDeStr, nombrePaciente, URL_CONFIRMAR } from './utils'
 import type { Profesional } from './types'
 
@@ -28,6 +28,11 @@ export default function ModalCitasWeb({ abierto, onClose, onCambio, citas, profe
       const { error } = await supabase.from('citas').update({ estado_confirmacion: 'enviado', estado: 'programada' }).eq('id', cita.id);
       if (error) throw error;
       toast.success('Cita web aprobada');
+      // Correo al paciente: su hora quedó agendada (con botón para confirmar asistencia)
+      enviarConfirmacionCita([cita.id]).then(r => {
+        if (r?.enviado) toast.success('Se envió la confirmación por correo', { description: (r as any).para });
+        else if (r?.motivo === 'error') toast.warning('No se pudo enviar el correo de confirmación', { description: (r as any).error });
+      }).catch(() => {});
       if (cita.pacientes?.telefono) {
         const mensaje = `Hola ${nombrePaciente(cita.pacientes)}, tu solicitud de hora para el día ${fechaLarga(fechaISODeStr(cita.inicio))} a las ${horaDeStr(cita.inicio)} hrs ha sido validada y agendada con éxito.\n\nPor favor confirma tu asistencia haciendo clic en el siguiente enlace:\n${URL_CONFIRMAR}/${cita.id}?via=whatsapp\n\n¡Te esperamos en Clínica Dignidad!`;
         abrirWhatsApp(cita.pacientes.telefono, mensaje);
