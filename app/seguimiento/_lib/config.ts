@@ -244,6 +244,7 @@ export const GRUPOS = [...new Set(LISTAS.map(l => l.grupo))]
 // Resultados de un contacto y cuántos días el paciente deja de aparecer en las listas
 export const RESULTADOS = [
   { id: 'whatsapp', texto: 'WhatsApp enviado', dias: 5 },
+  { id: 'correo', texto: 'Correo enviado', dias: 5 }, // solo lo registra el envío por correo (no se elige a mano)
   { id: 'agendo', texto: 'Agendó hora', dias: 30 },
   { id: 'lo_pensara', texto: 'Lo va a pensar', dias: 10 },
   { id: 'no_contesta', texto: 'No contesta', dias: 2 },
