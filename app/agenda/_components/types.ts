@@ -64,4 +64,5 @@ export interface Inasistencia {
   veces: number;                   // cuántas veces faltó en el período
   siguiente: { inicio: string; estado: string; profesional_id: string | null } | null; // primera cita después de esa falta
   contacto: { resultado: string; created_at: string } | null;                          // último contacto registrado por la falta
+  correo?: { estado: string; creado_en: string } | null;                              // último correo con enlace para reagendar por esa falta
 }

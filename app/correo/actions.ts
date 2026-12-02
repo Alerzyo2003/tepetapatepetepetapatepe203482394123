@@ -1,5 +1,4 @@
 'use server'
-import { createHash } from 'node:crypto'
 // Acciones de servidor para enviar correos desde la app (requieren una sesión del equipo de la clínica).
 import { type CookieOptions, createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
@@ -8,6 +7,7 @@ import { automaticosActivos, correoConfigurado, emailValido, enviarCorreo, lista
 import { plantillaCobranza, plantillaConfirmacion, plantillaCumpleanos, plantillaDocumento, plantillaPrueba, plantillaReagendarInasistencia, plantillaReagendarRechazada, plantillaRecordatorio } from '@/lib/correo/plantillas'
 import { LOGO_BASE64, LOGO_CID } from '@/lib/correo/logo'
 import { cobranzaActiva, enviarAvisosDeuda } from '@/lib/correo/cobranza'
+import { enviarCorreoEnlace } from '@/lib/correo/reagendar'
 import { enviarConfirmacionCitas, enviarRecordatoriosDelDia, fechaChile, registrarCorreo } from '@/lib/correo/citas'
 
 const BUCKET = 'correos_adjuntos'
@@ -46,52 +46,24 @@ export async function enviarConfirmacionCita(citaIds: string[]) {
 }
 
 // Correo al paciente con su enlace para elegir otra hora (solicitud web rechazada o inasistencia).
-// El enlace lo genera recepción (generar_enlace_reagendamiento) y aquí se comprueba que sea de esa cita y esté activo.
+// El enlace lo genera recepción (generar_enlace_reagendamiento); el envío comprueba que sea de esa cita y esté activo.
 export async function enviarAvisoCitaRechazada(citaId: string, token: string) {
-  return enviarEnlaceReagendar(citaId, token, 'rechazada')
+  try {
+    const u = await usuarioActual()
+    if (!correoConfigurado()) return { enviado: false, motivo: 'no_configurado' }
+    if (!automaticosActivos()) return { enviado: false, motivo: 'apagado' }
+    return await enviarCorreoEnlace(citaId, token, 'rechazada', u.id)
+  } catch (e: any) {
+    return { enviado: false, motivo: 'error', error: e?.message || String(e) }
+  }
 }
 
 // Inasistencia: lo envía recepción a mano desde "No asistieron" (no depende de los correos automáticos)
 export async function enviarEnlaceInasistenciaPorCorreo(citaId: string, token: string) {
-  return enviarEnlaceReagendar(citaId, token, 'inasistencia')
-}
-
-async function enviarEnlaceReagendar(citaId: string, token: string, motivoEnlace: 'rechazada' | 'inasistencia') {
   try {
     const u = await usuarioActual()
     if (!correoConfigurado()) return { enviado: false, motivo: 'no_configurado' }
-    if (motivoEnlace === 'rechazada' && !automaticosActivos()) return { enviado: false, motivo: 'apagado' }
-    if (!/^[A-Za-z0-9_-]{32}$/.test(token)) return { enviado: false, motivo: 'error', error: 'Enlace no válido' }
-    const hash = createHash('sha256').update(token).digest('hex')
-    const { data: enlace } = await supabaseAdmin.from('reagendamiento_enlaces').select('id')
-      .eq('token_hash', hash).eq('cita_id', citaId).eq('estado', 'activo').maybeSingle()
-    if (!enlace) return { enviado: false, motivo: 'error', error: 'Enlace no válido' }
-    const { data: cita, error } = await supabaseAdmin.from('citas')
-      .select('id, inicio, estado, paciente_id, profesional_id, pacientes(id, nombre, email, activo)').eq('id', citaId).single()
-    if (error || !cita) return { enviado: false, motivo: 'error', error: error?.message || 'Cita no encontrada' }
-    if (motivoEnlace === 'inasistencia' && cita.estado !== 'no_asiste') return { enviado: false, motivo: 'error', error: 'La cita no está marcada como No asiste' }
-    const pac: any = Array.isArray(cita.pacientes) ? cita.pacientes[0] : cita.pacientes
-    const email = String(pac?.email || '').trim()
-    if (!emailValido(email)) return { enviado: false, motivo: 'sin_email' }
-    if (listaPrueba().length && !listaPrueba().includes(email.toLowerCase())) return { enviado: false, motivo: 'modo_prueba' }
-    const { data: prof } = await supabaseAdmin.from('profesionales').select('nombre, apellido').eq('user_id', cita.profesional_id).maybeSingle()
-    const doctor = prof ? `Dr(a). ${prof.nombre || ''} ${prof.apellido || ''}`.replace(/\s+/g, ' ').trim() : 'nuestro especialista'
-    const n = String(pac?.nombre || '').trim().split(/\s+/)[0] || ''
-    const nombre = n ? n.charAt(0).toUpperCase() + n.slice(1).toLowerCase() : 'paciente'
-    const url = `https://agendar.clinicadignidad.cl/reagendar/${token}`
-    const datos = { id: cita.id, inicio: cita.inicio, doctor }
-    const { asunto, html, texto } = motivoEnlace === 'inasistencia'
-      ? plantillaReagendarInasistencia(nombre, datos, url)
-      : plantillaReagendarRechazada(nombre, datos, url)
-    const tipo = motivoEnlace === 'inasistencia' ? 'reagendar_inasistencia' : 'reagendar'
-    try {
-      await enviarCorreo({ para: email, asunto, html, texto })
-      await registrarCorreo({ tipo, paciente_id: cita.paciente_id, cita_id: cita.id, para: email, asunto, estado: 'enviado', enviado_por: u.id })
-      return { enviado: true, para: email }
-    } catch (e: any) {
-      await registrarCorreo({ tipo, paciente_id: cita.paciente_id, cita_id: cita.id, para: email, asunto, estado: 'error', error: String(e?.message || e).slice(0, 500), enviado_por: u.id })
-      return { enviado: false, motivo: 'error', error: String(e?.message || e) }
-    }
+    return await enviarCorreoEnlace(citaId, token, 'inasistencia', u.id)
   } catch (e: any) {
     return { enviado: false, motivo: 'error', error: e?.message || String(e) }
   }

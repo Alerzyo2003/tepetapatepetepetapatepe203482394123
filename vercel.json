@@ -27,6 +27,14 @@
     {
       "path": "/api/cron/cerrar-cajas",
       "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/inasistencias-correo?tanda=1",
+      "schedule": "30 13 * * *"
+    },
+    {
+      "path": "/api/cron/inasistencias-correo?tanda=2",
+      "schedule": "30 21 * * *"
     }
   ]
 }
