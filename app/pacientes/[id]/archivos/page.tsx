@@ -12,7 +12,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch"
-import { procesarImagen, ES_IMAGEN } from '@/lib/imagenes'
+import { procesarImagen, ES_IMAGEN, tipoDeArchivo, tipoPermitido } from '@/lib/imagenes'
 
 // Bucket privado donde se guardan los archivos (el mismo que usa "RX y Multimedia")
 const BUCKET = 'pacientes_docs'
@@ -113,13 +113,12 @@ export default function PacienteArchivosPage() {
     const file = e.target.files?.[0]
     if (!file) return
 
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
-    if (!allowedTypes.includes(file.type)) {
-      toast.error('Tipo de archivo no permitido');
+    if (!tipoPermitido(file)) {
+      toast.error('Solo imágenes (JPG, PNG, WebP, HEIC) o PDF');
       return;
     }
     // Las imágenes se comprimen antes de subir; el archivo final no puede pasar de 10MB
-    if (file.size > (ES_IMAGEN(file.type) ? 30 * 1024 * 1024 : 10 * 1024 * 1024)) {
+    if (file.size > (ES_IMAGEN(tipoDeArchivo(file)) ? 30 * 1024 * 1024 : 10 * 1024 * 1024)) {
       toast.error('El archivo es demasiado grande');
       return;
     }

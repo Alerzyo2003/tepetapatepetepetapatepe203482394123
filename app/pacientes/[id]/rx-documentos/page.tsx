@@ -7,12 +7,12 @@ import {
   FileText, Upload, Trash2, Loader2,
   X, Save, Calendar, FileType, Maximize2,
   ZoomIn, ZoomOut, RefreshCcw, Download,
-  ListChecks, Check, Edit3, Mail
+  ListChecks, Check, Edit3, Mail, Camera
 } from 'lucide-react'
 import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
-import { procesarImagen, ES_IMAGEN, formatoPeso } from '@/lib/imagenes'
+import { procesarImagen, ES_IMAGEN, formatoPeso, tipoDeArchivo, tipoPermitido } from '@/lib/imagenes'
 
 export default function DocumentosPage() {
   const { id: paciente_id } = useParams()
@@ -125,7 +125,6 @@ export default function DocumentosPage() {
       if (authError || !user) throw new Error("No hay sesión activa")
 
       let nuevosDocs: any[] = [];
-      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
       const MAX_IMAGEN = 30 * 1024 * 1024; // las imágenes se comprimen antes de subir
       const MAX_FINAL = 10 * 1024 * 1024;  // límite del archivo que se guarda
       let pesoAntes = 0, pesoDespues = 0;
@@ -133,17 +132,23 @@ export default function DocumentosPage() {
 
       for (const [i, file] of files.entries()) {
         if (toastId) toast.loading(`Procesando ${i + 1} de ${files.length}: ${file.name}`, { id: toastId });
-        if (!allowedTypes.includes(file.type)) {
-          toast.error(`El archivo "${file.name}" tiene un tipo no permitido.`);
+        if (!tipoPermitido(file)) {
+          toast.error(`"${file.name}" no es una imagen (JPG, PNG, WebP, HEIC) ni un PDF.`);
           continue;
         }
-        if (file.size > (ES_IMAGEN(file.type) ? MAX_IMAGEN : MAX_FINAL)) {
+        if (file.size > (ES_IMAGEN(tipoDeArchivo(file)) ? MAX_IMAGEN : MAX_FINAL)) {
           toast.error(`El archivo "${file.name}" es demasiado grande.`);
           continue;
         }
 
         // Imágenes: WebP de alta calidad + miniatura. PDF: se sube tal cual.
-        const img = await procesarImagen(file, { calidadOriginal });
+        let img;
+        try {
+          img = await procesarImagen(file, { calidadOriginal });
+        } catch (err: any) {
+          toast.error(`No se pudo procesar "${file.name}"`, { description: err?.message });
+          continue;
+        }
         if (img.pesoFinal > MAX_FINAL) {
           toast.error(`El archivo "${file.name}" supera el límite de 10MB.`);
           continue;
@@ -154,7 +159,7 @@ export default function DocumentosPage() {
         const { error: storageError } = await supabase.storage.from('pacientes_docs')
           .upload(fileName, img.archivo, { contentType: img.tipo, cacheControl: '31536000' })
         if (storageError) {
-          toast.error(`Error al subir "${file.name}".`);
+          toast.error(`Error al subir "${file.name}"`, { description: storageError.message });
           continue;
         }
 
@@ -200,7 +205,8 @@ export default function DocumentosPage() {
         })
       }
     } catch (error: any) {
-      toast.error('Ocurrió un error durante la subida.');
+      console.error('Error al subir documentos', error);
+      toast.error('Ocurrió un error durante la subida.', { description: error?.message });
     } finally {
       setSubiendo(false)
       e.target.value = ''
@@ -384,7 +390,13 @@ export default function DocumentosPage() {
             <label className="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-blue-700 text-white px-7 py-3.5 rounded-[1rem] md:rounded-2xl font-black text-[10px] uppercase cursor-pointer shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 transition-all flex justify-center items-center gap-2 border border-blue-500">
               {subiendo ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} strokeWidth={2.5}/>}
               {subiendo ? 'Subiendo...' : 'Subir Documento(s)'}
-              <input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden" onChange={handleUploadMulti} disabled={subiendo} />
+              <input type="file" multiple accept="image/*,application/pdf" className="hidden" onChange={handleUploadMulti} disabled={subiendo} />
+            </label>
+
+            {/* Celular: abre la cámara directo; la foto se guarda en WebP */}
+            <label className="sm:hidden w-full bg-white/90 border border-white/80 text-slate-700 px-7 py-3.5 rounded-[1rem] font-black text-[10px] uppercase cursor-pointer shadow-sm flex justify-center items-center gap-2">
+              <Camera size={16} strokeWidth={2.5}/> Tomar foto
+              <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleUploadMulti} disabled={subiendo} />
             </label>
           </div>
         </div>
