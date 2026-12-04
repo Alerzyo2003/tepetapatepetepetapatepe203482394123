@@ -8,7 +8,22 @@ export const CONFIG_IMAGENES = {
   CALIDAD_MINI: 0.7,
 }
 
-export const ES_IMAGEN = (tipo: string) => ['image/jpeg', 'image/png', 'image/webp'].includes(tipo)
+export const ES_IMAGEN = (tipo: string) => ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'].includes(tipo)
+
+// Tipo real del archivo. Las fotos sacadas con la cámara del celular a veces llegan sin tipo
+// (o como HEIC en iPhone): se deduce por la extensión.
+const POR_EXTENSION: Record<string, string> = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', jfif: 'image/jpeg', png: 'image/png', webp: 'image/webp',
+  heic: 'image/heic', heif: 'image/heif', pdf: 'application/pdf',
+}
+export function tipoDeArchivo(file: File): string {
+  const t = (file.type || '').toLowerCase()
+  if (t === 'image/jpg' || t === 'image/pjpeg') return 'image/jpeg'
+  if (t && t !== 'application/octet-stream') return t
+  return POR_EXTENSION[(file.name.split('.').pop() || '').toLowerCase()] || (t || '')
+}
+export const TIPOS_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf']
+export const tipoPermitido = (file: File) => TIPOS_PERMITIDOS.includes(tipoDeArchivo(file))
 
 export interface ImagenProcesada {
   archivo: Blob          // imagen a guardar (comprimida u original)
@@ -25,6 +40,16 @@ async function cargar(file: File): Promise<{ img: CanvasImageSource; ancho: numb
   if (typeof createImageBitmap === 'function') {
     try {
       const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' } as any)
+      // Fotos de celular de 12–200 MP: se achican de inmediato para no agotar la memoria del teléfono
+      const lado = Math.max(bmp.width, bmp.height)
+      if (lado > CONFIG_IMAGENES.MAX_LADO) {
+        try {
+          const f = CONFIG_IMAGENES.MAX_LADO / lado
+          const chico = await createImageBitmap(bmp, { resizeWidth: Math.round(bmp.width * f), resizeHeight: Math.round(bmp.height * f), resizeQuality: 'high' } as any)
+          bmp.close()
+          return { img: chico, ancho: chico.width, alto: chico.height }
+        } catch { /* se usa el tamaño completo */ }
+      }
       return { img: bmp, ancho: bmp.width, alto: bmp.height }
     } catch { /* se intenta con <img> */ }
   }
@@ -69,27 +94,34 @@ const extensionDe = (file: File) => (file.name.split('.').pop() || 'bin').toLowe
 
 export async function procesarImagen(file: File, opciones: { calidadOriginal?: boolean } = {}): Promise<ImagenProcesada> {
   const C = CONFIG_IMAGENES
+  const tipo = tipoDeArchivo(file)
+  const esHeic = tipo === 'image/heic' || tipo === 'image/heif'
   const base: ImagenProcesada = {
-    archivo: file, tipo: file.type, extension: extensionDe(file), miniatura: null,
+    archivo: file, tipo, extension: extensionDe(file), miniatura: null,
     comprimida: false, pesoOriginal: file.size, pesoFinal: file.size,
   }
-  if (!ES_IMAGEN(file.type)) return base
+  if (!ES_IMAGEN(tipo)) return base
 
   let fuente: { img: CanvasImageSource; ancho: number; alto: number }
-  try { fuente = await cargar(file) } catch { return base }
+  try { fuente = await cargar(file) } catch {
+    // HEIC que el navegador no sabe abrir: no se puede guardar porque después no se vería
+    if (esHeic) throw new Error('Foto en formato HEIC no compatible. En el iPhone: Ajustes › Cámara › Formatos › "Más compatible".')
+    return base
+  }
 
   try {
     // Miniatura (siempre, también en calidad original)
     const mini = await codificar(dibujar(fuente.img, fuente.ancho, fuente.alto, C.MAX_LADO_MINI), C.CALIDAD_MINI)
     base.miniatura = mini?.blob || null
 
-    if (!opciones.calidadOriginal) {
+    if (!opciones.calidadOriginal || esHeic) {
       const grande = await codificar(dibujar(fuente.img, fuente.ancho, fuente.alto, C.MAX_LADO), C.CALIDAD)
-      // Solo se usa la versión comprimida si realmente pesa menos
-      if (grande && grande.blob.size < file.size) {
+      // Solo se usa la versión comprimida si realmente pesa menos (HEIC siempre se convierte)
+      if (grande && (esHeic || grande.blob.size < file.size)) {
         return { ...base, archivo: grande.blob, tipo: grande.tipo, extension: grande.extension, comprimida: true, pesoFinal: grande.blob.size }
       }
     }
+    if (esHeic) throw new Error('No se pudo convertir la foto HEIC.')
     return base
   } finally {
     if ('close' in (fuente.img as any)) (fuente.img as any).close?.()
