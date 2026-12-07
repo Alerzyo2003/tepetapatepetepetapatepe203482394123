@@ -2,15 +2,16 @@
 // Paneles de solicitudes internas:
 //  - modo 'agenda': lo que piden los doctores (abrir agenda, bloquear agenda, horario especial)
 //  - modo 'general': lo que pide recepción (editar un pago, corregir N° de voucher/boleta, etc.)
-// Cualquiera del personal anota; administración cambia el estado (Pendiente → En proceso → Listo / Rechazado).
+//  - modo 'recepcion': lo que los doctores le piden a recepción (adelantar un paciente, cambiar de día, etc.)
+// Cualquiera del personal anota; administración (o recepción, en 'recepcion') cambia el estado (Pendiente → En proceso → Listo / Rechazado).
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { CalendarPlus, CalendarX2, CalendarClock, ClipboardList, Loader2, Plus, Trash2, Search, X, Check, MessageSquare } from 'lucide-react'
+import { CalendarPlus, CalendarX2, CalendarClock, ClipboardList, Loader2, Plus, Trash2, Search, X, Check, MessageSquare, Send } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useRole } from '@/app/hooks/useRole'
 
-type Categoria = 'abrir_agenda' | 'bloquear_agenda' | 'horario_especial' | 'general'
+type Categoria = 'abrir_agenda' | 'bloquear_agenda' | 'horario_especial' | 'general' | 'recepcion'
 type Estado = 'pendiente' | 'en_proceso' | 'listo' | 'rechazado'
 
 const ESTADOS: { id: Estado; label: string; clase: string }[] = [
@@ -27,22 +28,25 @@ const SECCIONES_AGENDA: { id: Categoria; titulo: string; icono: any; colFecha: s
   { id: 'horario_especial', titulo: '3. Horario especial', icono: CalendarClock, colFecha: 'Fecha', colHorario: 'Horario especial solicitado' },
 ]
 
+const TIPOS_RECEPCION = ['Adelantar paciente', 'Cambiar de día / hora', 'Llamar o avisar al paciente', 'Agendar control o siguiente sesión', 'Cancelar cita', 'Otro']
+
 const TIPOS_GENERAL = ['General', 'Editar pago', 'Corregir N° de voucher / boleta', 'Cambiar medio de pago', 'Anular pago', 'Corregir datos del paciente', 'Otro']
 
 const fechaCorta = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleString('es-CL', { timeZone: 'America/Santiago', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : ''
 const corto = (n?: string) => (n || '').split(/\s+/).filter(Boolean).slice(0, 2).join(' ')
 
-export default function PanelSolicitudes({ modo }: { modo: 'agenda' | 'general' }) {
+export default function PanelSolicitudes({ modo }: { modo: 'agenda' | 'general' | 'recepcion' }) {
   const { rol, user } = useRole() as any
-  const esAdmin = rol === 'ADMIN'
+  // Quién resuelve: administración; en las solicitudes a recepción, también recepción
+  const esAdmin = rol === 'ADMIN' || (modo === 'recepcion' && rol === 'RECEPCIONISTA')
   const [filas, setFilas] = useState<any[]>([])
   const [cargando, setCargando] = useState(true)
   const [verTodas, setVerTodas] = useState(false)
   const [profesionales, setProfesionales] = useState<any[]>([])
   const [nombres, setNombres] = useState<Record<string, string>>({})
 
-  const categorias: Categoria[] = modo === 'agenda' ? ['abrir_agenda', 'bloquear_agenda', 'horario_especial'] : ['general']
+  const categorias: Categoria[] = modo === 'agenda' ? ['abrir_agenda', 'bloquear_agenda', 'horario_especial'] : modo === 'recepcion' ? ['recepcion'] : ['general']
 
   const cargar = useCallback(async () => {
     setCargando(true)
@@ -101,12 +105,14 @@ export default function PanelSolicitudes({ modo }: { modo: 'agenda' | 'general' 
         <div>
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#C9A24B]">Centro Odontológico Dignidad</p>
           <h1 className="text-2xl md:text-3xl font-black text-[#0A111F] tracking-tight">
-            {modo === 'agenda' ? 'Solicitudes de agenda' : 'Solicitudes a administración'}
+            {modo === 'agenda' ? 'Solicitudes de agenda' : modo === 'recepcion' ? 'Solicitudes a recepción' : 'Solicitudes a administración'}
           </h1>
           <p className="text-xs font-semibold text-slate-500 mt-1">
             {modo === 'agenda'
               ? 'Lo que piden los doctores: abrir, bloquear u horarios especiales. Anótalo aquí y administración lo marca cuando esté hecho.'
-              : 'Cambios que recepción necesita (editar un pago, corregir un N° de voucher, etc.). Administración lo marca como listo.'}
+              : modo === 'recepcion'
+                ? 'Lo que los doctores le piden a recepción: adelantar un paciente, cambiarlo de día, llamarlo, etc. Recepción lo marca cuando esté hecho.'
+                : 'Cambios que recepción necesita (editar un pago, corregir un N° de voucher, etc.). Administración lo marca como listo.'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -125,6 +131,11 @@ export default function PanelSolicitudes({ modo }: { modo: 'agenda' | 'general' 
           nombres={nombres} esAdmin={esAdmin} miId={user?.id} onCambio={cargar}
           cambiarEstado={cambiarEstado} guardarRespuesta={guardarRespuesta} borrar={borrar} />
       ))}
+
+      {!cargando && modo === 'recepcion' && (
+        <SeccionRecepcion filas={filas} profesionales={profesionales} nombres={nombres} esAdmin={esAdmin} miId={user?.id} onCambio={cargar}
+          cambiarEstado={cambiarEstado} guardarRespuesta={guardarRespuesta} borrar={borrar} />
+      )}
 
       {!cargando && modo === 'general' && (
         <SeccionGeneral filas={filas} nombres={nombres} esAdmin={esAdmin} miId={user?.id} onCambio={cargar}
@@ -374,6 +385,105 @@ function SeccionGeneral({ filas, nombres, esAdmin, miId, onCambio, cambiarEstado
                 </tr>
               ))}
               {filas.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-[11px] font-semibold text-slate-400 italic">Sin solicitudes.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </>
+  )
+}
+
+// ---------- a recepción (lo piden los doctores) ----------
+
+function SeccionRecepcion({ filas, profesionales, nombres, esAdmin, miId, onCambio, cambiarEstado, guardarRespuesta, borrar }: any) {
+  const miProfId = profesionales.find((p: any) => p.user_id && p.user_id === miId)?.id || ''
+  const [tipo, setTipo] = useState(TIPOS_RECEPCION[0])
+  const [paciente, setPaciente] = useState<any>(null)
+  const [profId, setProfId] = useState(miProfId)
+  useEffect(() => { if (miProfId) setProfId((v: string) => v || miProfId) }, [miProfId])
+  const [cuando, setCuando] = useState('')
+  const [detalle, setDetalle] = useState('')
+  const [guardando, setGuardando] = useState(false)
+  const nombreProf = (f: any) => f.profesionales ? `${f.profesionales.nombre || ''} ${f.profesionales.apellido || ''}`.trim() : ''
+
+  const agregar = async () => {
+    if (!paciente && !detalle.trim()) return toast.error('Indica el paciente o escribe qué necesitas')
+    setGuardando(true)
+    const { error } = await supabase.from('solicitudes').insert({
+      categoria: 'recepcion', tipo, paciente_id: paciente?.id || null, profesional_id: profId || null,
+      fecha_texto: cuando.trim() || null, detalle: detalle.trim() || null,
+    })
+    setGuardando(false)
+    if (error) return toast.error('No se pudo enviar', { description: error.message })
+    toast.success('Solicitud enviada a recepción')
+    setDetalle(''); setCuando(''); setPaciente(null)
+    onCambio()
+  }
+
+  return (
+    <>
+      <section className="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm p-5 space-y-3">
+        <h2 className="text-[12px] font-black uppercase tracking-widest text-[#0A111F] flex items-center gap-2"><Plus size={14} className="text-[#C9A24B]" /> Nueva solicitud a recepción</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <select value={tipo} onChange={e => setTipo(e.target.value)} className={inputCls}>
+            {TIPOS_RECEPCION.map(t => <option key={t}>{t}</option>)}
+          </select>
+          <div className="md:col-span-2"><BuscadorPaciente valor={paciente} onElegir={setPaciente} /></div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <select value={profId} onChange={e => setProfId(e.target.value)} className={inputCls}>
+            <option value="">— Doctor —</option>
+            {profesionales.map((p: any) => <option key={p.id} value={p.id}>{`${p.nombre || ''} ${p.apellido || ''}`.trim()}</option>)}
+          </select>
+          <input value={cuando} onChange={e => setCuando(e.target.value)} className={`${inputCls} md:col-span-2`}
+            placeholder="¿Para cuándo? Ej: hoy a las 11:00 · pasar al jueves 10 en la tarde" />
+        </div>
+        <textarea value={detalle} onChange={e => setDetalle(e.target.value)} rows={2} className={inputCls}
+          placeholder="Detalle (opcional). Ej: el paciente de las 12:00 puede venir antes, tengo el box libre" />
+        <div className="flex justify-end">
+          <button onClick={agregar} disabled={guardando} className="px-5 py-2.5 rounded-xl bg-[#0A111F] text-white text-[11px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-[#104a5a] disabled:opacity-50">
+            {guardando ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Enviar a recepción
+          </button>
+        </div>
+      </section>
+
+      <section className="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400 bg-slate-50/60">
+                <th className="px-4 py-2 w-[15%]">Qué pide</th>
+                <th className="px-4 py-2 w-[18%]">Paciente</th>
+                <th className="px-4 py-2 w-[14%]">Doctor</th>
+                <th className="px-4 py-2">Cuándo / detalle</th>
+                <th className="px-4 py-2 w-[11%]">Estado</th>
+                <th className="px-4 py-2 w-[20%]">Quién / nota</th>
+                <th className="px-2 py-2 w-8"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {filas.map((f: any) => (
+                <tr key={f.id} className="border-t border-slate-100 align-top">
+                  <td className="px-4 py-3 font-bold text-slate-700">{f.tipo || '—'}</td>
+                  <td className="px-4 py-3 font-semibold">
+                    {f.pacientes ? (
+                      <Link href={`/pacientes/${f.pacientes.id}`} className="text-[#0A111F] hover:text-[#C9A24B] hover:underline">
+                        {f.pacientes.nombre} {f.pacientes.apellido}
+                        {f.pacientes.rut && <span className="block text-[10px] font-semibold text-slate-400">{f.pacientes.rut}</span>}
+                      </Link>
+                    ) : <span className="text-slate-400">—</span>}
+                  </td>
+                  <td className="px-4 py-3 font-semibold text-slate-700">{nombreProf(f) || '—'}</td>
+                  <td className="px-4 py-3 font-semibold text-slate-700 whitespace-pre-line">
+                    {f.fecha_texto && <span className="block font-bold text-[#0A111F]">{f.fecha_texto}</span>}
+                    {f.detalle}
+                  </td>
+                  <td className="px-4 py-3"><SelectorEstado f={f} esAdmin={esAdmin} cambiarEstado={cambiarEstado} /></td>
+                  <td className="px-4 py-3"><Autoria f={f} nombres={nombres} /><NotaAdmin f={f} esAdmin={esAdmin} guardarRespuesta={guardarRespuesta} /></td>
+                  <td className="px-2 py-3">{puedeBorrar(f, esAdmin, miId) && <button onClick={() => borrar(f)} className="text-slate-300 hover:text-red-500" title="Eliminar"><Trash2 size={14} /></button>}</td>
+                </tr>
+              ))}
+              {filas.length === 0 && <tr><td colSpan={7} className="px-4 py-6 text-[11px] font-semibold text-slate-400 italic">Sin solicitudes.</td></tr>}
             </tbody>
           </table>
         </div>
