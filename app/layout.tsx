@@ -25,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   
   const [session, setSession] = useState<any>(null)
   const [perfil, setPerfil] = useState<any>(null)
-  const [solPend, setSolPend] = useState({ total: 0, general: 0 })
+  const [solPend, setSolPend] = useState({ total: 0, general: 0, recepcion: 0 })
   const [mounted, setMounted] = useState(false)
   const [busqueda, setBusqueda] = useState('')
   const [resultados, setResultados] = useState<any[]>([])
@@ -273,9 +273,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                               {['DENTISTA', 'ADMIN'].includes(perfil?.rol) && (
                                 <SidebarSubLink href="/mi-menu/horarios-disponibles" label="Horarios disponibles" onClick={() => setMobileMenuOpen(false)} />
                               )}
-                              <SidebarSubLink href="/mi-menu/solicitudes-agenda" label="Solicitudes de agenda" badge={solPend.total - solPend.general} onClick={() => setMobileMenuOpen(false)} />
+                              <SidebarSubLink href="/mi-menu/solicitudes-agenda" label="Solicitudes de agenda" badge={solPend.total - solPend.general - solPend.recepcion} onClick={() => setMobileMenuOpen(false)} />
                               {['RECEPCIONISTA', 'ASISTENTE', 'DENTISTA', 'ADMIN'].includes(perfil?.rol) && (
                                 <SidebarSubLink href="/mi-menu/solicitudes" label="Solicitudes a administración" badge={solPend.general} onClick={() => setMobileMenuOpen(false)} />
+                              )}
+                              {['RECEPCIONISTA', 'ASISTENTE', 'DENTISTA', 'ADMIN'].includes(perfil?.rol) && (
+                                <SidebarSubLink href="/mi-menu/solicitudes-recepcion" label="Solicitudes a recepción" badge={solPend.recepcion} onClick={() => setMobileMenuOpen(false)} />
                               )}
 
                               {/* Recepcionistas, Asistentes y Admins: presupuestos sin aprobar */}
@@ -449,7 +452,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {isAuthPage && <main className="flex-1 w-full bg-[#FBF8F2]">{children}</main>}
         
         {!isAuthPage && session && <ChatGlobal session={session} />}
-        {!isAuthPage && session && perfil && <AvisoSolicitudes userId={session.user.id} rol={perfil.rol} onPendientes={(total, general) => setSolPend({ total, general })} />}
+        {!isAuthPage && session && perfil && <AvisoSolicitudes userId={session.user.id} rol={perfil.rol} onPendientes={(total, general, recepcion) => setSolPend({ total, general, recepcion })} />}
       </body>
     </html>
   )
