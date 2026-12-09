@@ -18,7 +18,7 @@ const TRAMO_DIAS = 14;
 const MAX_TRAMOS = 8;            // ~4 meses
 const MAX_POR_DOCTOR_DIA = 3;
 const PASO = 5;
-const PASO_DIAS = 6;             // modo reprogramar: días con horas que se muestran por vez
+const PASO_DIAS = 7;             // modo reprogramar: días con horas que se muestran (y se copian) por vez
 
 type Turno = 'cualquiera' | 'manana' | 'tarde';
 interface Filtro { profesional: string; duracion: number; turno: Turno; desde: string; }
@@ -175,7 +175,8 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
 
   const copiarOpciones = async () => {
     const lista = (modoTodas
-      ? dias.slice(0, 3).map(d => `• ${capitalizar(fechaLarga(d))}: ${huecos.filter(h => h.fecha === d).slice(0, 6).map(h => h.hora).join(', ')} hrs`)
+      // Se copian los mismos días que se ven en pantalla (7, o más si se pidió "Ver 7 días más")
+      ? dias.slice(0, limite).map(d => `• ${capitalizar(fechaLarga(d))}: ${huecos.filter(h => h.fecha === d).slice(0, 6).map(h => h.hora).join(', ')} hrs`)
       : huecos.slice(0, limite).map(h => `• ${capitalizar(fechaLarga(h.fecha))} a las ${h.hora} hrs con Dr(a). ${h.doctor}`)
     ).join('\n');
     try {
@@ -308,9 +309,9 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
       )}
       {huecos.length > 0 && (
         <div className="px-6 md:px-8 py-4 border-t border-slate-100 bg-white shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-[10px] font-bold text-slate-400">{modoTodas ? 'Todas las horas libres del doctor con esta duración.' : `Máximo ${MAX_POR_DOCTOR_DIA} opciones por doctor y día, sin solaparse entre sí.`}</p>
+          <p className="text-[10px] font-bold text-slate-400">{modoTodas ? 'Se copian los días que estás viendo (hasta 6 horas por día). Para enviar más días, usa "Ver 7 días más".' : `Máximo ${MAX_POR_DOCTOR_DIA} opciones por doctor y día, sin solaparse entre sí.`}</p>
           <button onClick={copiarOpciones} className="px-4 py-2.5 border border-slate-200 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 hover:bg-slate-50 flex items-center gap-1.5">
-            <MessageCircle size={14} /> Copiar opciones para WhatsApp
+            <MessageCircle size={14} /> Copiar opciones para WhatsApp{modoTodas ? ` (${Math.min(limite, dias.length)} días)` : ''}
           </button>
         </div>
       )}
