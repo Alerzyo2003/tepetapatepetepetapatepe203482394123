@@ -14,6 +14,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import ModalRxTomada from '@/components/Modales/ModalRxTomada'
 import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
 import { pdfDeElemento } from '@/lib/correo/pdfCliente'
+import ModalAsignarSaldo, { type PendienteSaldo } from '@/components/Pagos/ModalAsignarSaldo'
 
 type MedioPago = {
     id: string;
@@ -36,6 +37,9 @@ export default function PagosPacientePage() {
   const [deudaTotalPlan, setDeudaTotalPlan] = useState(0)
   const [planesDetallados, setPlanesDetallados] = useState<any[]>([])
   const [historialPagos, setHistorialPagos] = useState<any[]>([])
+  // Prestaciones con saldo pendiente (realizadas o no) para asignarles saldo a favor
+  const [pendientesSaldo, setPendientesSaldo] = useState<PendienteSaldo[]>([])
+  const [modalAsignarSaldo, setModalAsignarSaldo] = useState(false)
   const [listaBancos, setListaBancos] = useState<any[]>([])
  
   const [perfil, setPerfil] = useState<any>(null);
@@ -162,6 +166,7 @@ export default function PagosPacientePage() {
       let itemsConDeuda: any[] = [];
       let deudaPlanCompleto = 0;
       let planesParaVista: any[] = [];
+      let pendientesParaSaldo: PendienteSaldo[] = [];
 
       if (idsPresupuestos.length > 0) {
         const { data: itemsData } = await supabase
@@ -187,18 +192,25 @@ export default function PagosPacientePage() {
             const prof = Array.isArray(item.profesional) ? item.profesional[0] : item.profesional;
             const doctor = prof ? `Dr/a. ${(prof as any).nombre || ''} ${(prof as any).apellido || ''}`.trim() : 'Sin asignar';
             return { ...item, deuda, nombreDisplay, doctor };
-        }).filter(item => item.deuda > 0 && (item.estado === 'realizado' || Number(item.progreso || 0) > 0));
+        });
+        // Para asignar saldo a favor sirven todas las que tengan saldo pendiente, aunque no se hayan realizado
+        const nombrePlan = (id: string) => presupuestosPaciente?.find(p => p.id === id)?.nombre_tratamiento || 'Tratamiento General';
+        pendientesParaSaldo = todosLosItemsMapeados
+            .filter(item => item.deuda > 0 && String(item.estado || '').toLowerCase() !== 'cancelada')
+            .map(item => ({ ...item, precio_pactado: Number(item.precio_pactado || 0), abonado: Number(item.abonado || 0), presupuestoNombre: nombrePlan(item.presupuesto_id) }));
+        const itemsExigibles = todosLosItemsMapeados.filter(item => item.deuda > 0 && (item.estado === 'realizado' || Number(item.progreso || 0) > 0));
 
         planesParaVista = (presupuestosPaciente || []).map(plan => {
-          const itemsDelPlan = todosLosItemsMapeados.filter(item => item.presupuesto_id === plan.id);
+          const itemsDelPlan = itemsExigibles.filter(item => item.presupuesto_id === plan.id);
           const deudaDelPlan = itemsDelPlan.reduce((acc, item) => acc + item.deuda, 0);
           return { id: plan.id, nombre: plan.nombre_tratamiento || 'Tratamiento General', deudaTotal: deudaDelPlan };
         }).filter(p => p.deudaTotal > 0);
 
-        deudaPlanCompleto = todosLosItemsMapeados.reduce((acc, item) => acc + item.deuda, 0);
-        itemsConDeuda = todosLosItemsMapeados.filter(item => String(item.estado || 'pendiente').toLowerCase() !== 'cancelada');
+        deudaPlanCompleto = itemsExigibles.reduce((acc, item) => acc + item.deuda, 0);
+        itemsConDeuda = itemsExigibles.filter(item => String(item.estado || 'pendiente').toLowerCase() !== 'cancelada');
       }
       setDeudas(itemsConDeuda);
+      setPendientesSaldo(pendientesParaSaldo);
       setDeudaTotalPlan(deudaPlanCompleto);
       setPlanesDetallados(planesParaVista);
 
@@ -555,6 +567,42 @@ export default function PagosPacientePage() {
     } catch (e: any) { toast.error("No se pudo confirmar el pago", { description: 'Revisa tu conexión y vuelve a apretar Pagar: si el pago ya había quedado registrado, no se duplicará.' }); } finally { setCargandoAccion(false); }
   }
 
+  // Asignar saldo a favor a prestaciones (realizadas o no). Queda como pago "Saldo a Favor" en cada una,
+  // con el doctor de la prestación; al evolucionarla, la prestación pasa al doctor que la realiza.
+  const claveAsignarRef = useRef<{ huella: string; clave: string } | null>(null)
+  const asignarSaldoAFavor = async (asignaciones: { item: PendienteSaldo; monto: number }[]) => {
+    const total = asignaciones.reduce((a, x) => a + x.monto, 0);
+    const saldoActual = Number(pacienteInfo?.saldo_a_favor || 0);
+    if (total <= 0) return;
+    if (total > saldoActual) return toast.error('El monto supera el saldo a favor del paciente.');
+    const cajaId = await prepararMiCaja();
+    if (!cajaId) return;
+    setCargandoAccion(true);
+    try {
+      const fecha = new Date().toISOString();
+      const detalles = asignaciones.map(({ item, monto }) => ({ id: item.id, prestacion: item.nombreDisplay, diente: item.diente_id ?? null, precio: item.precio_pactado, doctor: item.doctor, abonado_ahora: monto }));
+      const lineas = asignaciones.map(({ item, monto }, k) => ({
+        paciente_id, monto, metodo_pago: 'Saldo a Favor', numero_boleta: 'S/N', numero_referencia: null,
+        profesional_id: (item as any).profesional_id ?? null, item_id: item.id, fecha_pago: fecha,
+        comentario: JSON.stringify([detalles[k]]), nota: 'Asignado desde saldo a favor', caja_id: cajaId,
+      }));
+      const { data: ids, error } = await supabase.rpc('registrar_pago', { p_lineas: lineas, p_saldo_usado: total, p_clave: claveDe(claveAsignarRef, lineas, total) });
+      if (error) throw error;
+      claveAsignarRef.current = null;
+      await registrarAuditoria(
+        'ASIGNAR_SALDO_A_FAVOR', 'pagos, presupuesto_items', (Array.isArray(ids) ? ids.map(String) : []).join(', '),
+        { saldo_a_favor_anterior: saldoActual },
+        { saldo_a_favor_nuevo: saldoActual - total, asignaciones: detalles },
+        `Asignó $${total.toLocaleString('es-CL')} del saldo a favor de ${pacienteInfo?.nombre} ${pacienteInfo?.apellido} a ${asignaciones.length} prestación(es): ${detalles.map(d => `${d.prestacion}${d.diente ? ` (Pza ${d.diente})` : ''} $${d.abonado_ahora.toLocaleString('es-CL')}`).join('; ')}.`
+      );
+      toast.success(`Se asignaron $${total.toLocaleString('es-CL')} del saldo a favor.`);
+      setModalAsignarSaldo(false);
+      await cargarDatosFinancieros();
+    } catch (e: any) {
+      toast.error('No se pudo asignar el saldo', { description: e?.message?.includes('insuficiente') ? 'El saldo a favor cambió: recarga la página.' : 'Revisa tu conexión y vuelve a intentarlo: si ya había quedado registrado, no se duplicará.' });
+    } finally { setCargandoAccion(false); }
+  }
+
   const reversarPago = async (pago: any) => {
     if (perfil?.rol !== 'ADMIN' && perfil?.rol !== 'RECEPCIONISTA') return toast.error('No tienes permisos para anular pagos.')
 
@@ -725,6 +773,14 @@ export default function PagosPacientePage() {
 
   return (
     <>
+      <ModalAsignarSaldo
+        abierto={modalAsignarSaldo}
+        saldo={saldoAFavor}
+        items={pendientesSaldo}
+        cargando={cargandoAccion}
+        onClose={() => setModalAsignarSaldo(false)}
+        onConfirmar={asignarSaldoAFavor}
+      />
       {modalRxAbierto && (
         <ModalRxTomada
           pacienteId={String(paciente_id)}
@@ -792,6 +848,7 @@ export default function PagosPacientePage() {
 
               <div className="relative z-10 bg-emerald-500/20 border border-emerald-500/30 p-5 rounded-3xl w-full sm:w-auto shrink-0 text-center sm:text-right flex flex-col justify-between backdrop-blur-md">
                 <div><p className="text-[9px] font-black text-emerald-300 uppercase tracking-widest mb-1">Saldo a Favor</p><p className="text-2xl font-black text-emerald-400">${saldoAFavor.toLocaleString('es-CL')}</p></div>
+                {puedeVerFinanzas && saldoAFavor > 0 && (<button onClick={() => setModalAsignarSaldo(true)} className="mt-3 bg-emerald-400 text-slate-900 text-[9px] font-black uppercase tracking-widest px-3.5 py-1.5 rounded-xl hover:bg-emerald-300 transition-all">Asignar a prestación</button>)}
                 {perfil?.rol === 'ADMIN' && (<button onClick={handleEditarSaldoAFavor} className="mt-3 bg-amber-400/20 border border-amber-400/30 text-amber-300 text-[9px] font-black uppercase tracking-widest px-3.5 py-1.5 rounded-xl hover:bg-amber-400 hover:text-slate-900 transition-all">Editar Saldo</button>)}
                 {puedeVerFinanzas && saldoAFavor > 0 && (<button onClick={() => router.push(`/devoluciones?paciente=${paciente_id}`)} className="mt-2 bg-white/10 border border-white/20 text-emerald-200 text-[9px] font-black uppercase tracking-widest px-3.5 py-1.5 rounded-xl hover:bg-emerald-400 hover:text-slate-900 transition-all">Devolver dinero</button>)}
               </div>
