@@ -1,7 +1,7 @@
 // Intérprete local de órdenes dictadas ("exodoncia compleja pieza 51 cara oclusal").
 // Sin costo: busca piezas, caras y la prestación más parecida del arancel. Solo si queda dudosa se usa la IA.
 
-export type Candidato = { id: string; nombre: string; precio?: number }
+export type Candidato = { id: string; nombre: string; precio?: number; usos?: number }
 export type Interpretacion = {
   prestacion_id: string | null
   prestacion: string | null
@@ -60,46 +60,126 @@ export function extraerCara(t: string): string {
 
 // Abreviaciones y sinónimos que se usan al dictar
 const SINONIMOS: [RegExp, string][] = [
-  [/\bexo\b/g, 'exodoncia'], [/\bextraccion(es)?\b/g, 'exodoncia'], [/\bsacar\b/g, 'exodoncia'],
+  [/\bexo\b/g, 'exodoncia'], [/\bextraccion(es)?\b/g, 'exodoncia'], [/\b(sacar|saca|saque|sacale|extraer)\b/g, 'exodoncia'],
+  [/\bretro\b(?! alveolar)/g, 'rx retroalveolar'], 
   [/\bendo\b/g, 'endodoncia'], [/\btratamiento de conducto\b/g, 'endodoncia'],
-  [/\btapadura(s)?\b/g, 'restauracion resina'], [/\brx\b|\bradiografia\b/g, 'rx'],
-  [/\blimpieza\b/g, 'limpieza destartraje'], [/\bcomplicada\b/g, 'compleja'],
+  [/\btapadura(s)?\b/g, 'resina'], [/\brx\b|\bradiografia\b/g, 'rx'],
+  [/\blimpieza\b(?! coronaria)/g, 'limpieza destartraje'], [/\bcomplicada\b/g, 'compleja'],
   [/\bclase (uno|1)\b/g, 'clase i'], [/\bclase (dos|2)\b/g, 'clase ii'], [/\bclase (tres|3)\b/g, 'clase iii'],
-  [/\buna cara\b/g, 'una cara'], [/\bdos caras\b/g, 'dos caras'], [/\btres caras\b/g, 'tres caras'],
 ]
+// Palabras del nombre que no hace falta decir
+const OPCIONALES = new Set(['rx', 'tratamiento', 'accion', 'clinica', 'clinico', 'unitaria', 'unitario', 'total', 'superior', 'inferior'])
 // Variantes del arancel que solo se eligen si se dicen (o si el paciente es de convenio)
-const VARIANTES = ['convenio', 'fonasa', 'promocion', 'particular', 'laboratorio', 'sesion', 'primera', 'segunda', 'retenido', 'pack', 'semi', 'sin']
+const VARIANTES = ['convenio', 'fonasa', 'promocion', 'particular', 'laboratorio', 'sesion', 'primera', 'segunda', 'retenido', 'pack', 'semi', 'sin', 'insumo', 'intermediario']
 const RELLENO = new Set(['agregar', 'agrega', 'agregue', 'anadir', 'anade', 'poner', 'pon', 'ponle', 'haz', 'hace', 'hacer', 'marca', 'marcar', 'registra', 'a', 'la', 'el', 'las', 'los', 'en', 'de', 'del', 'y', 'e',
   'pieza', 'piezas', 'diente', 'dientes', 'cara', 'caras', 'oclusal', 'mesial', 'distal', 'vestibular', 'lingual', 'palatino', 'palatina', 'incisal', 'una', 'un', 'al', 'para',
-  'numero', 'plantilla', 'plantillas', 'paquete', 'tambien', 'ademas', 'luego', 'despues', 'era', 'es', 'valor', 'precio', 'mas', 'otra', 'otro', 'quiero', 'necesito', 'por', 'favor', 'que', 'se', 'le', 'lo', 'tiene', 'ahora'])
+  'numero', 'plantilla', 'plantillas', 'paquete', 'tambien', 'ademas', 'luego', 'despues', 'era', 'es', 'valor', 'precio', 'mas', 'otra', 'otro', 'quiero', 'necesito', 'por', 'favor', 'que', 'se', 'le', 'lo', 'tiene', 'ahora', 'esta', 'estan', 'hay'])
+
+// Unifica escrituras distintas del arancel y de lo dictado ("Brakets", "3er", "e-max"...)
+const CANON: [RegExp, string][] = [
+  [/\bbrakets?\b/g, 'brackets'], [/\bbracket\b/g, 'brackets'], [/\bciruguia\b/g, 'cirugia'], [/\bimplente\b/g, 'implante'],
+  [/\be max\b/g, 'emax'], [/\bterce(r|ro|ra)\b/g, '3er'], [/\bauto ligado\b/g, 'autoligado'], [/\bbite ?wing\b/g, 'bitewing'],
+  [/\bsemi ?(incluid|impactad)[oa]s?\b/g, 'semi incluido'], [/\bimpactad[oa]s?\b/g, 'incluido'], [/\bincluid[oa]s?\b/g, 'incluido'], [/\bunirradicular(es)?\b|\buniradicular(es)?\b/g, 'unirradicular'],
+  [/\bmultirradicular(es)?\b|\bmultiradicular(es)?\b/g, 'multirradicular'], [/\brestauracion(es)?\b/g, 'resina'],
+  [/\bbotox\b/g, 'toxina botulinica'], [/\bblanqueamiento1era\b/g, 'blanqueamiento 1era'], [/\bexamen(es)?\b/g, 'examen'],
+  [/\bprotesis\b/g, 'protesis'], [/\bsellantes\b/g, 'sellante'], [/\bcarilla\b/g, 'carillas'], [/\bcoronas\b/g, 'corona'], [/\bfour\b/g, '4'], [/\b(una|1) cara\b/g, 'unacara'], [/\b(dos|2) caras?\b/g, 'doscaras'], [/\b(tres|3) caras?\b/g, 'trescaras'], [/\bradiografia(s)?\b/g, 'rx'], [/\bsup\b/g, 'superior'], [/\binf\b/g, 'inferior'], [/\bsix\b/g, '6'], [/\bmartes y ?jueves\b|\bmartes yjueves\b/g, ''], [/\b(1era|1ra|primer)\b/g, 'primera'], [/\b(2da|segundo)\b/g, 'segunda'],
+]
+export const canon = (t: string) => { let s = ` ${t} `; for (const [re, r] of CANON) s = s.replace(re, r); return s.replace(/\s+/g, ' ').trim() }
 
 export function consulta(t: string) {
-  let s = t
+  let s = canon(t)
   for (const [re, r] of SINONIMOS) s = s.replace(re, r)
-  return s.split(' ').filter(w => w && !RELLENO.has(w) && !/^\d{2,}$/.test(w))
+  return s.split(' ').filter(w => w && (w.length > 1 || w === 'i' || /^\d$/.test(w)) && !RELLENO.has(w) && !/^\d{2,}$/.test(w))
+}
+
+// Palabras del nombre de una prestación (cacheadas)
+const cacheNombres = new Map<string, string[]>()
+function palabrasNombre(n: string) {
+  let w = cacheNombres.get(n)
+  if (!w) {
+    // Aclaraciones de precio que no describen la prestación: "(no incluye insumos)", "sin costo de laboratorio"
+    const limpio = n.replace(/\(\s*no incluye[^)]*\)?/gi, ' ').replace(/\bsin costo de laboratorio\b/gi, ' ').replace(/\bse debe agregar[^)]*\)?/gi, ' ').replace(/\(\s*(incluye|previa)[^)]*\)?/gi, ' ')
+    w = [...new Set(canon(normalizar(limpio)).split(' ').filter(x => (x.length > 1 || x === 'i' || /^\d$/.test(x)) && !RELLENO.has(x) && !/^\d{2,}$/.test(x)))]
+    cacheNombres.set(n, w)
+  }
+  return w
 }
 
 const raiz = (w: string) => w.slice(0, 5)
+// Dos palabras "son la misma" si comparten casi todo el comienzo (molar/molares, caras/cara) pero no si una es otra palabra (corona/coronectomía)
+function parecidas(a: string, b: string) {
+  if (a === b) return true
+  if (Math.abs(a.length - b.length) > 3) return false
+  let i = 0
+  while (i < a.length && i < b.length && a[i] === b[i]) i++
+  return i >= Math.max(4, Math.min(a.length, b.length) - 1)
+}
 
-export function rankear(texto: string, lista: Candidato[], esConvenio = false) {
+// Tipo de diente según la pieza: ayuda a elegir molar/premolar/anterior, temporal, 3er molar
+function tipoPiezas(piezas: number[]): { bien: string[]; mal: string[] } | null {
+  const tipos = new Set(piezas.map(n => {
+    const c = Math.floor(n / 10), u = n % 10
+    if (c >= 5) return u <= 3 ? 'temp-ant' : 'temp-post'
+    return u <= 3 ? 'ant' : u <= 5 ? 'pm' : u <= 7 ? 'm' : '3m'
+  }))
+  if (tipos.size !== 1) return null
+  const PERM_MAL = ['temporal', 'temporales']
+  const PERM = ['permanente']
+  switch ([...tipos][0]) {
+    case 'ant': return { bien: ['anterior', 'unirradicular', ...PERM], mal: ['molar', 'premolar', 'posterior', 'multirradicular', 'birradicular', '3er', ...PERM_MAL] }
+    case 'pm': return { bien: ['premolar', 'birradicular', ...PERM], mal: ['anterior', 'unirradicular', 'molar', 'multirradicular', '3er', ...PERM_MAL] }
+    case 'm': return { bien: ['molar', 'multirradicular', 'posterior', ...PERM], mal: ['anterior', 'premolar', 'unirradicular', 'birradicular', '3er', ...PERM_MAL] }
+    case '3m': return { bien: ['3er', ...PERM], mal: ['anterior', 'premolar', 'unirradicular', 'birradicular', ...PERM_MAL] }
+    case 'temp-ant': return { bien: ['temporal', 'anterior'], mal: ['posterior', 'premolar', 'molar', '3er'] }
+    default: return { bien: ['temporal', 'posterior'], mal: ['anterior', 'premolar', '3er'] }
+  }
+}
+
+export function rankear(texto: string, listaOriginal: Candidato[], esConvenio = false, piezas: number[] = []) {
+  // Nombres repetidos en el arancel: se queda el más usado
+  // (mismas palabras aunque cambie el orden o la ortografía: "Ciruguia Implante Titanio Unitario" = "Cirugia Implante Unitario de Titanio")
+  const unicos = new Map<string, Candidato>()
+  for (const c of listaOriginal) {
+    const k = [...new Set(palabrasNombre(c.nombre))].sort().join(' '), y = unicos.get(k)
+    if (!y || (c.usos ?? 0) > (y.usos ?? 0)) unicos.set(k, c)
+  }
+  const lista = [...unicos.values()]
+  const tipo = tipoPiezas(piezas)
   const q = consulta(texto)
   if (!q.length) return []
-  const qr = q.map(raiz)
-  const dichas = new Set(qr)
+  const dicha = (w: string) => q.some(x => parecidas(x, w))
+  const maxUsos = Math.max(1, ...lista.map(c => c.usos ?? 0))
   return lista.map(c => {
-    const nw = normalizar(c.nombre).split(' ').filter(w => w.length > 1 || w === 'i' || /^\d$/.test(w))
-    const nr = new Set(nw.map(raiz))
-    const hit = qr.filter(r => nr.has(r)).length
+    const nw = palabrasNombre(c.nombre)
+    const hit = q.filter(x => nw.some(w => parecidas(x, w))).length
+    // Palabras opcionales dichas ("rx", "tratamiento") no castigan si el nombre no las trae
+    const denom = q.filter(x => !OPCIONALES.has(x) || nw.some(w => parecidas(x, w))).length || 1
+    const esVariante = (w: string) => VARIANTES.some(v => parecidas(v, w))
+    // Precisión sobre las palabras "de fondo" (las variantes como convenio/fonasa se juzgan aparte)
+    const fondo = nw.filter(w => !esVariante(w) && !OPCIONALES.has(w))
+    const prec = fondo.length ? fondo.filter(dicha).length / fondo.length : 1
     // Cubre lo dicho (recall) y no le sobran muchas palabras (precisión)
-    let score = hit / qr.length * 0.6 + (nw.length ? nw.filter(w => dichas.has(raiz(w))).length / nw.length : 0) * 0.4
+    let score = hit / denom * 0.6 + prec * 0.4
     // Variantes no dichas restan (convenio suma si el paciente es de convenio)
     for (const v of VARIANTES) {
-      if (!nw.some(w => raiz(w) === raiz(v)) || dichas.has(raiz(v))) continue
-      if (v === 'convenio') score += esConvenio ? 0.15 : -0.08
+      const enNombre = nw.some(w => parecidas(v, w))
+      if (!enNombre && dicha(v) && v !== 'particular') { score -= 0.08; continue } // dijo "semi"/"fonasa" y esta no lo es
+      if (!enNombre || dicha(v)) continue
+      if (v === 'convenio') score += esConvenio ? 0.15 : -0.15
       else if (v === 'particular') score += esConvenio ? -0.08 : 0.05 // sin convenio, "Particular" es la opción por defecto
+      else if (v === 'insumo' || v === 'intermediario') score -= 0.3 // insumos y piezas sueltas solo si se dicen
       else score -= 0.08
     }
-    return { c, score }
+    // La pieza dice si es molar/premolar/anterior/temporal
+    if (tipo && hit) {
+      const bien = nw.some(w => tipo.bien.some(b => parecidas(b, w))), mal = nw.some(w => tipo.mal.some(b => parecidas(b, w)))
+      if (mal && !bien) score -= 0.1
+      else if (bien && !mal) score += tipo.bien.includes('temporal') ? 0.25 : 0.15
+      else if (mal && bien && !nw.some(w => parecidas('permanente', w))) score -= 0.05
+    }
+    // Desempate por lo que más se usa en la clínica
+    if (hit) score += 0.07 * Math.log10(1 + (c.usos ?? 0)) / Math.log10(1 + maxUsos)
+    return { c, score, cubre: hit / denom }
   }).filter(x => x.score > 0).sort((a, b) => b.score - a.score)
 }
 
@@ -108,11 +188,18 @@ export function interpretarLocal(textoOriginal: string, lista: Candidato[], esCo
   const t = numerosEnPalabras(normalizar(textoOriginal))
   const piezas = extraerPiezas(t)
   const cara = extraerCara(t)
-  const r = rankear(t, lista, esConvenio)
-  const mejor = r[0], segundo = r[1]
+  const r = rankear(t, lista, esConvenio, piezas)
+  let mejor = r[0]
+  const segundo = r[1]
   const margen = segundo ? mejor.score - segundo.score : 1
   // Clara si es buena y se despega del segundo (o, aunque sea regular, se despega harto)
-  const clara = !!mejor && ((mejor.score >= 0.7 && margen >= 0.06) || (mejor.score >= 0.55 && margen >= 0.1))
+  let clara = !!mejor && mejor.cubre >= 0.66 && ((mejor.score >= 0.7 && margen >= 0.06) || (mejor.score >= 0.55 && margen >= 0.1))
+  // Empate entre parecidas: si una es la que la clínica usa casi siempre, se elige esa
+  if (!clara && mejor && mejor.score >= 0.6 && consulta(t).length >= 2) {
+    const empatadas = r.filter(x => x.score >= mejor.score - 0.06).sort((a, b) => (b.c.usos ?? 0) - (a.c.usos ?? 0))
+    const [u1, u2] = empatadas.map(x => x.c.usos ?? 0)
+    if (u1 >= 20 && u1 >= 4 * (u2 ?? 0) && empatadas[0].cubre >= 0.66) { mejor = empatadas[0]; clara = true }
+  }
   return {
     interp: {
       prestacion_id: clara ? mejor.c.id : null, prestacion: clara ? mejor.c.nombre : null, precio: clara ? mejor.c.precio ?? null : null,
@@ -131,6 +218,7 @@ const SOLO_HALLAZGO: [RegExp, string][] = [
   [/\b(residuo radicular|resto radicular)\b/, 'Residuo Radicular'], [/\berosion\b/, 'Erosión'], [/\batricion\b/, 'Atrición'], [/\babfraccion\b/, 'Abfracción'],
   [/\b(ausente|ausencia|falta la|perdida)\b/, 'Ausente'], [/\bsano\b/, 'Sano'],
 ]
+const PALABRAS_DE_HALLAZGO = /^(caries|infeccion|pulpar|fractura|fracturada|fracturado|movilidad|residuo|resto|radicular|erosion|atricion|abfraccion|ausente|ausencia|falta|perdida|sano|sana)$/
 const PALABRA_HALLAZGO = /\b(preexistencia|preexistencias|lesion|lesiones|hallazgo|hallazgos)\b/
 
 function hallazgoDe(t: string): string | null {
@@ -138,7 +226,7 @@ function hallazgoDe(t: string): string | null {
   if (PALABRA_HALLAZGO.test(t)) {
     // Preexistencia dicha explícitamente: corona, endodoncia, etc.
     const q = consulta(t).filter(w => !PALABRA_HALLAZGO.test(w))
-    for (const h of PREEXISTENCIAS) if (q.some(w => raiz(w) === raiz(normalizar(h).split(' ')[0]))) return h
+    for (const h of PREEXISTENCIAS) if (q.some(w => parecidas(w, canon(normalizar(h)).split(' ')[0]))) return h
   }
   return null
 }
@@ -190,7 +278,15 @@ export function interpretarOrden(textoOriginal: string, lista: Candidato[], esCo
       continue
     }
     const h = hallazgoDe(seg)
-    if (h) { acciones.push({ tipo: 'hallazgo', hallazgo: h, piezas }); continue }
+    if (h) {
+      // "caries en la 36" es hallazgo; "atención básica pie sano" o "tratamiento de fractura dentaria" son prestaciones
+      const resto = consulta(seg).filter(w => !PALABRA_HALLAZGO.test(w) && !PALABRAS_DE_HALLAZGO.test(w))
+      const comoPrestacion = !PALABRA_HALLAZGO.test(seg) && resto.length ? interpretarLocal(seg, lista, esConvenio).interp : null
+      if (comoPrestacion?.prestacion_id) {
+        acciones.push({ tipo: 'prestacion', prestacion_id: comoPrestacion.prestacion_id, prestacion: comoPrestacion.prestacion!, precio: comoPrestacion.precio, piezas: comoPrestacion.piezas, cara: comoPrestacion.cara, via: 'local' })
+      } else acciones.push({ tipo: 'hallazgo', hallazgo: h, piezas })
+      continue
+    }
     const { interp, top } = interpretarLocal(seg, lista, esConvenio)
     if (interp.prestacion_id) acciones.push({ tipo: 'prestacion', prestacion_id: interp.prestacion_id, prestacion: interp.prestacion!, precio: interp.precio, piezas: interp.piezas, cara: interp.cara, via: 'local' })
     else dudosas.push({ segmento: seg, piezas: interp.piezas, cara: interp.cara, top, de: 'prestacion' })

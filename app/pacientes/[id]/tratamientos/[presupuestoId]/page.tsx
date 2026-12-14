@@ -1179,8 +1179,15 @@ export default function DetalleTratamientoPage() {
   };
 
   // Prueba de dictado: lista plana de prestaciones para el intérprete y forma de aplicar una orden
+  // Cuántas veces se usa cada prestación en la clínica: desempata nombres parecidos al dictar
+  const [usosVoz, setUsosVoz] = useState<Record<string, number>>({});
+  useEffect(() => {
+    supabase.from('v_voz_usos_prestaciones').select('prestacion_id, usos').then(({ data }) => {
+      if (data) setUsosVoz(Object.fromEntries(data.map((u: any) => [String(u.prestacion_id), Number(u.usos)])));
+    });
+  }, []);
   const candidatosVoz = useMemo(() => Object.values(seccionesPrests).flat() // ya vienen solo las habilitadas
-    .map((p: any) => ({ id: String(p.id), nombre: String(p.display_nombre || ''), precio: Number(p["Precio"] || 0) })), [seccionesPrests]);
+    .map((p: any) => ({ id: String(p.id), nombre: String(p.display_nombre || ''), precio: Number(p["Precio"] || 0), usos: usosVoz[String(p.id)] ?? 0 })), [seccionesPrests, usosVoz]);
   // Aplica lo dictado: prestaciones (doctor del panel o, si no hay, el que ya tiene prestaciones en este presupuesto) y hallazgos del odontograma
   const aplicarAccionesVoz = async (lista: any[]): Promise<string | null> => {
     const fallos: string[] = [];
