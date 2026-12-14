@@ -156,13 +156,18 @@ export default function PagosPacientePage() {
       const { data: pacData } = await supabase.from('pacientes').select('*').eq('id', paciente_id).single()
       setPacienteInfo(pacData)
 
-      const { data: presupuestosPaciente } = await supabase
+      // Todos los tratamientos del paciente: los aprobados forman la deuda exigible; para "abono a tratamiento/s"
+      // sirven todos (un tratamiento recién se aprueba al evolucionar algo), del más nuevo al más antiguo
+      const { data: todosLosPresupuestos } = await supabase
         .from('presupuestos')
-        .select('id, nombre_tratamiento')
+        .select('id, nombre_tratamiento, aprobado, estado, created_at, fecha_creacion')
         .eq('paciente_id', paciente_id)
-        .eq('aprobado', true)
+      const fechaPlan = (p: any) => new Date(p.fecha_creacion || p.created_at || 0).getTime();
+      const presupuestosOrdenados = [...(todosLosPresupuestos || [])].sort((a, b) => fechaPlan(b) - fechaPlan(a));
+      const presupuestosPaciente = presupuestosOrdenados.filter(p => p.aprobado === true);
+      const idsAprobados = new Set(presupuestosPaciente.map(p => p.id));
 
-      const idsPresupuestos = presupuestosPaciente?.map(p => p.id) || [];
+      const idsPresupuestos = presupuestosOrdenados.map(p => p.id);
       let itemsConDeuda: any[] = [];
       let deudaPlanCompleto = 0;
       let planesParaVista: any[] = [];
@@ -194,14 +199,18 @@ export default function PagosPacientePage() {
             return { ...item, deuda, nombreDisplay, doctor };
         });
         // Para abonar a tratamientos sirven todas las prestaciones con algo por pagar, aunque no se hayan realizado
-        tratamientosParaAbono = (presupuestosPaciente || []).map(plan => ({
+        tratamientosParaAbono = presupuestosOrdenados.map(plan => ({
             id: plan.id,
             nombre: plan.nombre_tratamiento || 'Tratamiento General',
+            detalle: [
+                String(plan.estado || '').toLowerCase().includes('borrador') ? 'Borrador' : String(plan.estado || '').toLowerCase().includes('finaliz') ? 'Finalizado' : plan.aprobado ? 'Activo' : 'Sin aprobar',
+                (plan.fecha_creacion || plan.created_at) ? new Date(plan.fecha_creacion || plan.created_at).toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' }) : '',
+            ].filter(Boolean).join(' · '),
             prestaciones: todosLosItemsMapeados
                 .filter(item => item.presupuesto_id === plan.id && item.deuda > 0 && String(item.estado || '').toLowerCase() !== 'cancelada')
                 .map(item => ({ ...item, precio_pactado: Number(item.precio_pactado || 0) }) as PrestacionPorPagar),
         })).filter(t => t.prestaciones.length > 0);
-        const itemsExigibles = todosLosItemsMapeados.filter(item => item.deuda > 0 && (item.estado === 'realizado' || Number(item.progreso || 0) > 0));
+        const itemsExigibles = todosLosItemsMapeados.filter(item => idsAprobados.has(item.presupuesto_id) && item.deuda > 0 && (item.estado === 'realizado' || Number(item.progreso || 0) > 0));
 
         planesParaVista = (presupuestosPaciente || []).map(plan => {
           const itemsDelPlan = itemsExigibles.filter(item => item.presupuesto_id === plan.id);

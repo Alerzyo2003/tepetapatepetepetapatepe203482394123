@@ -16,7 +16,7 @@ export type PrestacionPorPagar = {
   profesional_id?: string | null
   presupuesto_id: string
 }
-export type TratamientoPorPagar = { id: string; nombre: string; prestaciones: PrestacionPorPagar[] }
+export type TratamientoPorPagar = { id: string; nombre: string; detalle?: string; prestaciones: PrestacionPorPagar[] }
 export type MedioAbono = { metodo: string; boleta: string; transferencia: string; banco: string; nota: string }
 
 const pesos = (n: number) => `$${Math.round(n).toLocaleString('es-CL')}`
@@ -76,7 +76,7 @@ export default function ModalAbonoTratamientos({ abierto, tratamientos, saldoAFa
 
         <div className="p-4 sm:p-7 space-y-5 overflow-y-auto">
           {tratamientos.length === 0 ? (
-            <p className="text-center text-sm text-slate-400 py-10">El paciente no tiene tratamientos aprobados con prestaciones por pagar.</p>
+            <p className="text-center text-sm text-slate-400 py-10">El paciente no tiene tratamientos con prestaciones por pagar.</p>
           ) : (
             <div className="space-y-3">
               <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest pl-1">1. Tratamientos</p>
@@ -90,6 +90,7 @@ export default function ModalAbonoTratamientos({ abierto, tratamientos, saldoAFa
                       <input type="checkbox" readOnly checked={abierto} className="w-5 h-5 accent-blue-600 shrink-0 pointer-events-none" />
                       <div className="flex-1 min-w-0">
                         <p className="font-black text-[13px] text-slate-800 uppercase leading-tight [overflow-wrap:anywhere]">{t.nombre}</p>
+                        {t.detalle && <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest mt-0.5">{t.detalle}</p>}
                         <p className="text-[10px] text-slate-400 font-bold mt-0.5">{t.prestaciones.length} prestación(es) · Falta {pesos(deudaT)}{abonoT > 0 && <span className="text-blue-600"> · Abonar {pesos(abonoT)}</span>}</p>
                       </div>
                       <ChevronDown size={18} className={`text-slate-400 transition-transform ${abierto ? 'rotate-180' : ''}`} />
