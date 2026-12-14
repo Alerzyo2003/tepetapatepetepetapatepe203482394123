@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
+import PanelVozPC from '@/components/Voz/PanelVozPC'
 import { numerarPaginas, pdfDeElementoAncho } from '@/lib/correo/pdfCliente'
 
 // DENTICIÓN PERMANENTE
@@ -1104,19 +1105,22 @@ export default function DetalleTratamientoPage() {
     toast.success("Ajustes clínicos guardados correctamente");
   }
 
-  const handleSeleccionarTratamiento = async (prestacion: any, skipIconCheck = false) => {
-    if (!profesionalSeleccionado) return toast.error("Seleccione un dentista responsable");
-    if (!seccionInput.trim()) return toast.error("Defina una fase o sección");
+  // voz: orden dictada desde el celular (prueba) con sus piezas y caras; no usa la selección de pantalla
+  const handleSeleccionarTratamiento = async (prestacion: any, skipIconCheck = false, voz?: { piezas: number[]; cara: string }): Promise<boolean> => {
+    if (!profesionalSeleccionado) { toast.error("Seleccione un dentista responsable"); return false; }
+    if (!seccionInput.trim()) { toast.error("Defina una fase o sección"); return false; }
+    const caraSel = voz ? voz.cara : caraInput;
+    const zonaSel = voz ? '' : zonaInput;
     
-    if (!skipIconCheck && !prestacion.icono_tipo) {
+    if (!voz && !skipIconCheck && !prestacion.icono_tipo) {
       const h = prestacion.display_nombre.toLowerCase();
       const isKnown = LESIONES_LISTA.some(l => l.toLowerCase() === h) || ["ausente", "extraccion", "extracción", "exodoncia", "sano", "erupcionar", "residuo", "rr", "corona", "endodoncia", "restauración", "restauracion", "tapadura", "implante", "perno", "muñón", "munon", "rayos", "radiografia", "radiografía", "rx", "removible", "protesis", "prótesis", "pulido", "destartraje", "limpieza", "profilaxis", "amalgama", "sellante", "resina", "ionomero", "default", "otro", "ortodoncia", "contención"].some(k => h.includes(k));
-      if (!isKnown) { setModalIcono({ abierto: true, prestacion: prestacion, autoAdd: true }); return; }
+      if (!isKnown) { setModalIcono({ abierto: true, prestacion: prestacion, autoAdd: true }); return false; }
     }
 
-    const dIds = dienteInput.split(',').map(d => parseInt(d.trim())).filter(d => !isNaN(d));
+    const dIds = voz ? voz.piezas : dienteInput.split(',').map(d => parseInt(d.trim())).filter(d => !isNaN(d));
     const fechaPresupuestada = new Date().toISOString();
-    const observacionFinal = `${prestacion.display_nombre} | Fase: ${seccionInput.trim()}` + (caraInput ? ` | Cara: ${caraInput}` : '') + (zonaInput ? ` | Zona: ${zonaInput}` : '') + (prestacion.icono_tipo ? ` | Icono: ${prestacion.icono_tipo}` : '') + ` | PptoFec: ${fechaPresupuestada}`;
+    const observacionFinal = `${prestacion.display_nombre} | Fase: ${seccionInput.trim()}` + (caraSel ? ` | Cara: ${caraSel}` : '') + (zonaSel ? ` | Zona: ${zonaSel}` : '') + (prestacion.icono_tipo ? ` | Icono: ${prestacion.icono_tipo}` : '') + ` | PptoFec: ${fechaPresupuestada}`;
 
     const dispName = prestacion.display_nombre?.toUpperCase().trim();
     const labsRequeridos = labPrests.filter(l => l.nombre_prestacion?.toUpperCase().trim() === dispName);
@@ -1141,8 +1145,8 @@ export default function DetalleTratamientoPage() {
       profesional_id: docFinal, 
       nombre_prestacion: observacionFinal, 
       observacion: observacionFinal,
-      cara: caraInput || null,
-      zona: zonaInput || null,
+      cara: caraSel || null,
+      zona: zonaSel || null,
       tipo_reparto: tipoRepartoFinal,
       porcentaje_forzado: prestacion.porcentaje_forzado_resuelto || null,
       costo_laboratorio: costoLabAuto,
@@ -1150,14 +1154,14 @@ export default function DetalleTratamientoPage() {
     };
 
     let inserts = [];
-    if (dIds.length > 0 && !zonaInput) inserts = dIds.map(dId => ({ ...baseItem, diente_id: dId }));
+    if (dIds.length > 0 && !zonaSel) inserts = dIds.map(dId => ({ ...baseItem, diente_id: dId }));
     else inserts = [{ ...baseItem, diente_id: null }];
 
     const { data, error } = await supabase.from('presupuesto_items').insert(inserts).select('*, prestaciones:prestacion_id(*)');
 
     if (!error && data) {
       const nuevosItems = data.map((d:any) => ({
-        ...d, seccion_nombre: seccionInput.trim(), cara: caraInput || null, zona: zonaInput || null,
+        ...d, seccion_nombre: seccionInput.trim(), cara: caraSel || null, zona: zonaSel || null,
         display_nombre: prestacion.display_nombre, icono_tipo: prestacion.icono_tipo || d.prestaciones?.icono_tipo, 
         precio_base: prestacion["Precio"], descuento: 0, avance: 0, tempId: d.id,
         display_pactado: d.precio_pactado, display_abonado: 0, display_saldo: d.precio_pactado,
@@ -1169,8 +1173,19 @@ export default function DetalleTratamientoPage() {
       }));
       setAcciones(prev => [...prev, ...nuevosItems]);
       toast.success(`Prestación agregada exitosamente ${inserts.length > 1 ? `(${inserts.length} piezas)` : ''}`);
-    } else toast.error("Error al guardar en base de datos.");
+      return true;
+    } else { toast.error("Error al guardar en base de datos."); return false; }
   };
+
+  // Prueba de dictado: lista plana de prestaciones para el intérprete y forma de aplicar una orden
+  const candidatosVoz = useMemo(() => Object.values(seccionesPrests).flat() // ya vienen solo las habilitadas
+    .map((p: any) => ({ id: String(p.id), nombre: String(p.display_nombre || ''), precio: Number(p["Precio"] || 0) })), [seccionesPrests]);
+  const aplicarOrdenVoz = async (prestacionId: string, piezas: number[], cara: string) => {
+    const prest = Object.values(seccionesPrests).flat().find((p: any) => String(p.id) === prestacionId);
+    if (!prest) return false;
+    return handleSeleccionarTratamiento(prest, true, { piezas, cara });
+  };
+
 
   const abrirModalPack = (pack: any) => {
      const configs: Record<string, any> = {};
@@ -1972,7 +1987,11 @@ export default function DetalleTratamientoPage() {
             </div>
           </div>
             
-          <div className="flex gap-2">
+          <div className="flex gap-2 items-center">
+            {presupuestoData?.paciente_id && (
+              <PanelVozPC presupuestoId={idURL as string} pacienteId={presupuestoData.paciente_id} candidatos={candidatosVoz} aplicar={aplicarOrdenVoz}
+                esConvenio={!!pacienteInfo?.prevision && !/sin convenio|particular/i.test(String(pacienteInfo.prevision))} />
+            )}
             <button onClick={handleImprimirPresupuesto} className="px-5 py-3 bg-white text-slate-900 border border-slate-200 rounded-xl text-[10px] font-black uppercase hover:bg-slate-50 transition-all flex items-center justify-center gap-2 shadow-sm">
               <Printer size={16}/> Imprimir / PDF
             </button>
