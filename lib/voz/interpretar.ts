@@ -37,6 +37,8 @@ const esPiezaFDI = (n: number) => {
 
 export function extraerPiezas(t: string): number[] {
   const out: number[] = []
+  // "3334" dictado junto → 33 34
+  t = t.replace(/\b(\d{2})(\d{2})\b/g, (m, a, b) => (esPiezaFDI(Number(a)) && esPiezaFDI(Number(b)) ? `${a} ${b}` : m))
   for (const m of t.matchAll(/\b(\d{2})\b/g)) {
     const n = Number(m[1])
     if (esPiezaFDI(n) && !out.includes(n)) out.push(n)
@@ -67,8 +69,9 @@ const SINONIMOS: [RegExp, string][] = [
 ]
 // Variantes del arancel que solo se eligen si se dicen (o si el paciente es de convenio)
 const VARIANTES = ['convenio', 'fonasa', 'promocion', 'promo', 'particular', 'laboratorio', 'sesion', 'primera', 'segunda', 'retenido', 'pack']
-const RELLENO = new Set(['agregar', 'agrega', 'anadir', 'anade', 'poner', 'pon', 'a', 'la', 'el', 'en', 'de', 'del', 'y', 'pieza', 'piezas', 'diente', 'dientes',
-  'cara', 'caras', 'oclusal', 'mesial', 'distal', 'vestibular', 'lingual', 'palatino', 'palatina', 'incisal', 'una', 'un', 'al', 'para', 'con', 'numero'])
+const RELLENO = new Set(['agregar', 'agrega', 'agregue', 'anadir', 'anade', 'poner', 'pon', 'ponle', 'haz', 'hace', 'hacer', 'marca', 'marcar', 'registra', 'a', 'la', 'el', 'las', 'los', 'en', 'de', 'del', 'y', 'e',
+  'pieza', 'piezas', 'diente', 'dientes', 'cara', 'caras', 'oclusal', 'mesial', 'distal', 'vestibular', 'lingual', 'palatino', 'palatina', 'incisal', 'una', 'un', 'al', 'para', 'con',
+  'numero', 'tambien', 'ademas', 'luego', 'despues', 'era', 'es', 'valor', 'precio', 'mas', 'otra', 'otro', 'quiero', 'necesito', 'por', 'favor', 'que', 'se', 'le', 'lo', 'tiene', 'ahora'])
 
 export function consulta(t: string) {
   let s = t
@@ -115,4 +118,71 @@ export function interpretarLocal(textoOriginal: string, lista: Candidato[], esCo
     },
     top: r.slice(0, 15).map(x => x.c),
   }
+}
+
+// ---------- Hallazgos del odontograma (preexistencias y lesiones) ----------
+export const PREEXISTENCIAS = ['Corona', 'Corona provisoria', 'Endodoncia', 'Restauración', 'Implante', 'Perno muñon', 'Prótesis removible', 'Amalgama', 'Sellante', 'Ausente']
+export const LESIONES = ['Caries', 'Infección Pulpar', 'Fractura', 'Movilidad', 'Residuo Radicular', 'Erosión', 'Atrición', 'Abfracción']
+// Palabras que solo pueden ser hallazgo (no prestación)
+const SOLO_HALLAZGO: [RegExp, string][] = [
+  [/\bcaries\b/, 'Caries'], [/\binfeccion pulpar\b/, 'Infección Pulpar'], [/\bfractura(da)?\b/, 'Fractura'], [/\bmovilidad\b/, 'Movilidad'],
+  [/\b(residuo radicular|resto radicular)\b/, 'Residuo Radicular'], [/\berosion\b/, 'Erosión'], [/\batricion\b/, 'Atrición'], [/\babfraccion\b/, 'Abfracción'],
+  [/\b(ausente|ausencia|falta la|perdida)\b/, 'Ausente'], [/\bsano\b/, 'Sano'],
+]
+const PALABRA_HALLAZGO = /\b(preexistencia|preexistencias|lesion|lesiones|hallazgo|hallazgos)\b/
+
+function hallazgoDe(t: string): string | null {
+  for (const [re, h] of SOLO_HALLAZGO) if (re.test(t)) return h
+  if (PALABRA_HALLAZGO.test(t)) {
+    // Preexistencia dicha explícitamente: corona, endodoncia, etc.
+    const q = consulta(t).filter(w => !PALABRA_HALLAZGO.test(w))
+    for (const h of PREEXISTENCIAS) if (q.some(w => raiz(w) === raiz(normalizar(h).split(' ')[0]))) return h
+  }
+  return null
+}
+
+// Una frase puede traer varias órdenes: "endodoncia premolar en 23 24 y haz una preexistencia de caries en 33 34"
+export function separarOrdenes(t: string): string[] {
+  return t
+    .split(/\s(?:y\s+)?(?:tambien\s+)?(?=(?:agrega|agregar|agregue|anade|anadir|haz|pon|ponle|marca|marcar|registra)\b)/)
+    .flatMap(x => x.split(/\sy\s+(?:a\s+)?(?:la|el|una|un|las|los)?\s*(?=(?:preexistencia|preexistencias|lesion|lesiones|hallazgo)\b)/))
+    .flatMap(partirPorY)
+    .map(x => x.replace(/^(y|tambien|ademas|luego)\s+/, '').trim())
+    .filter(x => consulta(x).length > 0 || extraerPiezas(x).length > 0)
+}
+
+// "exodoncia compleja 51 y resina compleja 16": se parte en la "y" si ambos lados traen prestación y pieza
+function partirPorY(seg: string): string[] {
+  const partes = seg.split(/\s+y\s+/)
+  // Una preexistencia/lesión con varias piezas ("en la 33, en la 34 y en la 35 de caries") no se parte
+  if (partes.length < 2 || /\b(preexistencia|preexistencias|lesion|lesiones|hallazgo|hallazgos)\b/.test(seg)) return [seg]
+  const out: string[] = []
+  let actual = partes[0]
+  for (const p of partes.slice(1)) {
+    const tieneAmbos = (x: string) => extraerPiezas(x).length > 0 && consulta(x).length > 0
+    if (tieneAmbos(actual) && tieneAmbos(p)) { out.push(actual); actual = p }
+    else actual = `${actual} y ${p}`
+  }
+  out.push(actual)
+  return out
+}
+
+export type Accion =
+  | { tipo: 'prestacion'; prestacion_id: string; prestacion: string; precio?: number | null; piezas: number[]; cara: string; via: 'local' | 'ia' }
+  | { tipo: 'hallazgo'; hallazgo: string; piezas: number[] }
+
+export function interpretarOrden(textoOriginal: string, lista: Candidato[], esConvenio = false) {
+  const t = numerosEnPalabras(normalizar(textoOriginal))
+  const acciones: Accion[] = []
+  const dudosas: { segmento: string; piezas: number[]; cara: string; top: Candidato[] }[] = []
+  for (const seg of separarOrdenes(t)) {
+    const piezas = extraerPiezas(seg)
+    const h = hallazgoDe(seg)
+    if (h) { acciones.push({ tipo: 'hallazgo', hallazgo: h, piezas }); continue }
+    const { interp, top } = interpretarLocal(seg, lista, esConvenio)
+    if (interp.prestacion_id) acciones.push({ tipo: 'prestacion', prestacion_id: interp.prestacion_id, prestacion: interp.prestacion!, precio: interp.precio, piezas: interp.piezas, cara: interp.cara, via: 'local' })
+    else if (top.length) dudosas.push({ segmento: seg, piezas: interp.piezas, cara: interp.cara, top })
+    else dudosas.push({ segmento: seg, piezas: interp.piezas, cara: interp.cara, top: [] })
+  }
+  return { acciones, dudosas }
 }

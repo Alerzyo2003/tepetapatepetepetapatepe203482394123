@@ -1106,8 +1106,9 @@ export default function DetalleTratamientoPage() {
   }
 
   // voz: orden dictada desde el celular (prueba) con sus piezas y caras; no usa la selección de pantalla
-  const handleSeleccionarTratamiento = async (prestacion: any, skipIconCheck = false, voz?: { piezas: number[]; cara: string }): Promise<boolean> => {
-    if (!profesionalSeleccionado) { toast.error("Seleccione un dentista responsable"); return false; }
+  const handleSeleccionarTratamiento = async (prestacion: any, skipIconCheck = false, voz?: { piezas: number[]; cara: string; doctor?: string }): Promise<boolean> => {
+    const profesionalSel = voz?.doctor || profesionalSeleccionado;
+    if (!profesionalSel) { toast.error("Seleccione un dentista responsable"); return false; }
     if (!seccionInput.trim()) { toast.error("Defina una fase o sección"); return false; }
     const caraSel = voz ? voz.cara : caraInput;
     const zonaSel = voz ? '' : zonaInput;
@@ -1134,7 +1135,7 @@ export default function DetalleTratamientoPage() {
     const tipoRepartoFinal = prestacion.tipo_reparto_resuelto || 'general';
     const docFinal = (tipoRepartoFinal === 'doctor' && prestacion.prof_reparto_resuelto) 
       ? prestacion.prof_reparto_resuelto 
-      : profesionalSeleccionado;
+      : profesionalSel;
 
     const baseItem = {
       presupuesto_id: idURL, 
@@ -1180,10 +1181,39 @@ export default function DetalleTratamientoPage() {
   // Prueba de dictado: lista plana de prestaciones para el intérprete y forma de aplicar una orden
   const candidatosVoz = useMemo(() => Object.values(seccionesPrests).flat() // ya vienen solo las habilitadas
     .map((p: any) => ({ id: String(p.id), nombre: String(p.display_nombre || ''), precio: Number(p["Precio"] || 0) })), [seccionesPrests]);
-  const aplicarOrdenVoz = async (prestacionId: string, piezas: number[], cara: string) => {
-    const prest = Object.values(seccionesPrests).flat().find((p: any) => String(p.id) === prestacionId);
-    if (!prest) return false;
-    return handleSeleccionarTratamiento(prest, true, { piezas, cara });
+  // Aplica lo dictado: prestaciones (doctor del panel o, si no hay, el que ya tiene prestaciones en este presupuesto) y hallazgos del odontograma
+  const aplicarAccionesVoz = async (lista: any[]): Promise<string | null> => {
+    const fallos: string[] = [];
+    const prests = lista.filter(a => a.tipo === 'prestacion');
+    if (prests.length) {
+      const conteo: Record<string, number> = {};
+      acciones.forEach((a: any) => { if (a.profesional_id) conteo[a.profesional_id] = (conteo[a.profesional_id] || 0) + 1; });
+      const doctor = profesionalSeleccionado || Object.entries(conteo).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+      if (!doctor) fallos.push('Elige el doctor responsable en el panel "Agregar prestación" y vuelve a dictar');
+      else for (const a of prests) {
+        const prest = Object.values(seccionesPrests).flat().find((p: any) => String(p.id) === a.prestacion_id);
+        if (!prest || !(await handleSeleccionarTratamiento(prest, true, { piezas: a.piezas, cara: a.cara, doctor }))) fallos.push(`No se pudo agregar ${a.prestacion}`);
+      }
+    }
+    // Hallazgos: todos juntos sobre el estado actual del odontograma
+    const hall = lista.filter(a => a.tipo === 'hallazgo' && a.piezas?.length);
+    if (hall.length) {
+      guardarHistorial();
+      const nuevo = { ...odontogramaEstado };
+      for (const h of hall) for (const d of h.piezas) {
+        const dId = String(d); const t = String(h.hallazgo).toLowerCase();
+        let actual = nuevo[dId]?.hallazgos || [];
+        if (nuevo[dId]?.center) actual = [nuevo[dId].center];
+        if (t.includes('sano')) actual = [];
+        else { actual = actual.filter((x: string) => !x.toLowerCase().includes('sano')); if (!actual.some((x: string) => x.toLowerCase() === t)) actual = [...actual, h.hallazgo]; }
+        nuevo[dId] = { ...nuevo[dId], hallazgos: actual };
+      }
+      setOdontogramaEstado(nuevo);
+      const { error } = await supabase.from('odontogramas').upsert({ paciente_id: pacienteId, dentadura: nuevo }, { onConflict: 'paciente_id' });
+      if (error) fallos.push('No se pudo guardar en el odontograma'); else toast.success('Odontograma actualizado');
+    }
+    if (lista.some(a => a.tipo === 'hallazgo' && !a.piezas?.length)) fallos.push('Falta la pieza en una preexistencia/lesión');
+    return fallos.length ? fallos.join('. ') : null;
   };
 
 
@@ -1989,7 +2019,7 @@ export default function DetalleTratamientoPage() {
             
           <div className="flex gap-2 items-center">
             {presupuestoData?.paciente_id && (
-              <PanelVozPC presupuestoId={idURL as string} pacienteId={presupuestoData.paciente_id} candidatos={candidatosVoz} aplicar={aplicarOrdenVoz}
+              <PanelVozPC presupuestoId={idURL as string} pacienteId={presupuestoData.paciente_id} candidatos={candidatosVoz} aplicar={aplicarAccionesVoz}
                 esConvenio={!!pacienteInfo?.prevision && !/sin convenio|particular/i.test(String(pacienteInfo.prevision))} />
             )}
             <button onClick={handleImprimirPresupuesto} className="px-5 py-3 bg-white text-slate-900 border border-slate-200 rounded-xl text-[10px] font-black uppercase hover:bg-slate-50 transition-all flex items-center justify-center gap-2 shadow-sm">
