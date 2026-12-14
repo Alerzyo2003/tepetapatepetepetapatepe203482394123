@@ -505,39 +505,39 @@ export default function ListaTratamientosPage() {
   )
 
   return (
-    // 1. Usamos -m-4 lg:-m-6 para anular el padding del Layout padre
-    // 2. Volvemos a aplicar padding interno (p-6 md:p-10) para que el contenido no pegue a los bordes
+    // El layout no le pone padding a Tratamientos (maneja su propio fondo), así que aquí no se usan márgenes negativos:
+    // con -m-5 el contenido quedaba cortado por los lados en el celular
     <div 
-      className="-m-5 lg:-m-6 p-6 md:p-10 min-h-[calc(100vh-200px)] font-sans text-left pb-24 bg-cover bg-center bg-no-repeat" 
+      className="p-4 md:p-10 min-h-[calc(100vh-200px)] font-sans text-left pb-24 bg-cover bg-center bg-no-repeat" 
       style={{ backgroundImage: "url('/fondo-pacientes.png')" }}
     >
-    <div className="max-w-7xl mx-auto space-y-8">
+    <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
         
         {/* HEADER PRINCIPAL */}
-        <div className="bg-white/90 backdrop-blur-xl p-6 md:p-8 rounded-[2.5rem] shadow-xl border border-white/60 flex justify-between items-center">
+        <div className="bg-white/90 backdrop-blur-xl p-5 md:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-xl border border-white/60 flex flex-col sm:flex-row gap-4 justify-between sm:items-center">
           <div className="flex items-center gap-4">
             <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-4 rounded-[1.5rem] text-white shadow-xl shadow-blue-600/20">
               {puedeVerFinanzas ? <Wallet size={24} strokeWidth={2.5} /> : <StethoscopeIcon size={24} strokeWidth={2.5} />}
             </div>
             <div>
-              <h2 className="text-2xl font-black uppercase italic tracking-tighter text-slate-800 leading-none">Tratamientos y Evoluciones</h2>
+              <h2 className="text-xl sm:text-2xl font-black uppercase italic tracking-tighter text-slate-800 leading-none">Tratamientos y Evoluciones</h2>
               <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-1">Historial Clínico del Paciente</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Link prefetch={false} href={`/pacientes/${paciente_id}`} className="bg-slate-100 text-slate-600 px-5 py-3.5 rounded-2xl font-black text-[10px] uppercase hover:bg-slate-200 transition-all shadow-sm">
+            <Link prefetch={false} href={`/pacientes/${paciente_id}`} className="shrink-0 bg-slate-100 text-slate-600 px-5 py-3.5 rounded-2xl font-black text-[10px] uppercase hover:bg-slate-200 transition-all shadow-sm">
               Volver
             </Link>
-            <button onClick={() => setModalNuevoPlan(true)} className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-7 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 transition-all flex items-center gap-2 border border-blue-500">
+            <button onClick={() => setModalNuevoPlan(true)} className="flex-1 sm:flex-none justify-center bg-gradient-to-r from-blue-600 to-blue-700 text-white px-5 sm:px-7 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 transition-all flex items-center gap-2 border border-blue-500">
               <Plus size={16} strokeWidth={3} /> Nuevo Tratamiento
             </button>
           </div>
         </div>
 
         {/* FILTROS */}
-        <div className="flex gap-2 overflow-x-auto pb-2 custom-scrollbar">
+        <div className="flex flex-wrap sm:flex-nowrap gap-2 sm:overflow-x-auto pb-2 custom-scrollbar">
           {['TODOS', 'EN CURSO', 'FINALIZADOS', ...(puedeVerFinanzas ? ['DEUDA'] : [])].map(f => (
-            <button key={f} onClick={() => setFiltroActivo(f)} className={`px-6 py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all border shadow-sm ${filtroActivo === f ? 'bg-slate-900 text-white border-slate-900 shadow-md' : 'bg-white/90 backdrop-blur-xl text-slate-600 border-white/80 hover:border-slate-300'}`}>
+            <button key={f} onClick={() => setFiltroActivo(f)} className={`px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all border shadow-sm ${filtroActivo === f ? 'bg-slate-900 text-white border-slate-900 shadow-md' : 'bg-white/90 backdrop-blur-xl text-slate-600 border-white/80 hover:border-slate-300'}`}>
               {f}
             </button>
           ))}
@@ -557,21 +557,21 @@ export default function ListaTratamientosPage() {
               <motion.div layout key={plan.id} onClick={() => {
                   const idReal = plan.id.startsWith('temp-') ? plan.id_dentalink : plan.id;
                   router.push(`/pacientes/${paciente_id}/tratamientos/${idReal}`);
-                }} className={`group bg-white/90 backdrop-blur-xl p-8 rounded-[2.5rem] border ${configEstado.borderColor} transition-all cursor-pointer shadow-xl relative flex flex-col justify-between h-full`}>
+                }} className={`group bg-white/90 backdrop-blur-xl p-5 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] border ${configEstado.borderColor} transition-all cursor-pointer shadow-xl relative flex flex-col justify-between h-full`}>
                 
                 {puedeVerFinanzas && (
-                  <div className="absolute top-6 right-6">
+                  <div className="flex mb-3 sm:mb-0 sm:absolute sm:top-6 sm:right-6">
                      {plan.estadoFinanciero === 'SALDADO' && <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3.5 py-1.5 rounded-xl text-[9px] font-black uppercase flex items-center gap-1.5 shadow-sm"><CheckCircle2 size={12}/> Saldado</span>}
                      {plan.estadoFinanciero === 'CON DEUDA' && <span className="bg-red-50 text-red-500 border border-red-200 px-3.5 py-1.5 rounded-xl text-[9px] font-black uppercase flex items-center gap-1.5 shadow-sm"><AlertCircle size={12}/> Con Deuda</span>}
                   </div>
                 )}
 
-                <div className="flex items-start gap-5 mb-8">
-                  <div className="bg-slate-100/80 w-16 h-16 rounded-2xl flex flex-col items-center justify-center text-slate-500 shrink-0 border border-slate-200/60 shadow-inner">
+                <div className="flex items-start gap-4 sm:gap-5 mb-6 sm:mb-8">
+                  <div className="bg-slate-100/80 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex flex-col items-center justify-center text-slate-500 shrink-0 border border-slate-200/60 shadow-inner">
                     <span className="text-[7px] font-black uppercase opacity-60">Folio</span>
                     <span className="text-xs font-black italic">#{String(plan.id_dentalink || plan.id).substring(0,4)}</span>
                   </div>
-                  <div className="flex-1 pr-24 text-left">
+                  <div className="flex-1 min-w-0 sm:pr-24 text-left [overflow-wrap:anywhere]">
                     <span className={`text-[9px] font-black uppercase px-3 py-1 rounded-full mb-2 inline-block ${configEstado.tagColor}`}>
                       {configEstado.label}
                     </span>
@@ -607,7 +607,7 @@ export default function ListaTratamientosPage() {
                 )}
 
                 {/* BOTONERA DE ACCIONES RÁPIDAS */}
-                <div className="border-t border-slate-100/50 pt-4 mt-4 flex justify-end gap-2 items-center">
+                <div className="border-t border-slate-100/50 pt-4 mt-4 flex flex-wrap justify-end gap-2 items-center">
                   {plan.estadoGeneral !== 'FINALIZADO' && plan.estadoGeneral !== 'FINALIZADO_CON_DEUDA' && plan.estadoGeneral !== 'IMPORTADO' && puedeVerFinanzas && (
                     <button
                       onClick={(e) => handleFinalizarPlan(e, plan)}

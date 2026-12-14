@@ -381,15 +381,15 @@ export default function EvolucionesPage() {
 
   return (
     // [Se mantiene todo el código JSX original del componente sin alteraciones]
-    <div className="max-w-4xl mx-auto space-y-8 p-4 text-left min-h-screen pb-20">
+    <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8 sm:p-4 text-left min-h-screen pb-20">
       {/* HEADER PRINCIPAL */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12 bg-white/90 backdrop-blur-xl p-8 rounded-[2.5rem] shadow-xl border border-white/60 relative overflow-hidden text-left">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 mb-6 sm:mb-12 bg-white/90 backdrop-blur-xl p-5 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-xl border border-white/60 relative overflow-hidden text-left">
         <div className="flex items-center gap-4 relative z-10 text-left">
           <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-4 rounded-[1.5rem] text-white shadow-xl shadow-blue-600/20">
             <Clipboard size={24} strokeWidth={2.5} />
           </div>
           <div className="text-left">
-            <h2 className="text-2xl font-black text-slate-800 uppercase italic leading-none text-left">Ficha de Evoluciones</h2>
+            <h2 className="text-xl sm:text-2xl font-black text-slate-800 uppercase italic leading-none text-left">Ficha de Evoluciones</h2>
             <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-1 text-left">Historial y Procedimientos Clínicos</p>
           </div>
         </div>
@@ -439,27 +439,27 @@ export default function EvolucionesPage() {
               return (
                 <motion.div 
                   layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} key={ev.id} 
-                  className={`bg-white/90 backdrop-blur-xl p-7 rounded-[2.5rem] shadow-xl border border-white/60 hover:shadow-2xl transition-all group relative overflow-hidden text-left ${ev.estado === 'anulada' ? 'opacity-60 bg-slate-50' : ''}`}
+                  className={`bg-white/90 backdrop-blur-xl p-4 sm:p-7 rounded-[2rem] sm:rounded-[2.5rem] shadow-xl border border-white/60 hover:shadow-2xl transition-all group relative overflow-hidden text-left ${ev.estado === 'anulada' ? 'opacity-60 bg-slate-50' : ''}`}
                 >
-                  <div className="flex justify-between items-start mb-5 relative z-10 text-left">
-                    <div className="flex items-center gap-4 text-left">
-                      <div className={`p-3 rounded-2xl shadow-sm ${ev.estado === 'anulada' ? 'bg-slate-200 text-slate-500' : 'bg-blue-50 text-blue-600'}`}>
+                  <div className="flex justify-between items-start gap-3 mb-4 sm:mb-5 relative z-10 text-left">
+                    <div className="flex items-center gap-3 sm:gap-4 text-left min-w-0">
+                      <div className={`p-2.5 sm:p-3 rounded-2xl shadow-sm shrink-0 ${ev.estado === 'anulada' ? 'bg-slate-200 text-slate-500' : 'bg-blue-50 text-blue-600'}`}>
                         <Stethoscope size={24}/>
                       </div>
                       <div className="text-left">
                         <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight text-left">
                           Atención Clínica {ev.estado === 'anulada' && '- ANULADA'}
                         </h4>
-                        <div className="flex items-center gap-2 text-[9px] text-slate-400 font-bold uppercase mt-1 text-left">
-                          <Calendar size={12}/> {new Date(ev.fecha_registro).toLocaleDateString('es-CL', { day: '2-digit', month: 'long', year: 'numeric' })}
-                          <span className="mx-1">•</span>
-                          <Clock size={12}/> {new Date(ev.fecha_registro).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })} hrs
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9px] text-slate-400 font-bold uppercase mt-1 text-left">
+                          <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><Calendar size={12}/> {new Date(ev.fecha_registro).toLocaleDateString('es-CL', { day: '2-digit', month: 'long', year: 'numeric' })}</span>
+                          <span className="mx-1 hidden sm:inline">•</span>
+                          <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><Clock size={12}/> {new Date(ev.fecha_registro).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })} hrs</span>
                         </div>
                       </div>
                     </div>
                     
                     {/* BOTONES DE ACCIÓN */}
-                    <div className="flex gap-2 relative z-20 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-all">
+                    <div className="flex gap-1.5 sm:gap-2 shrink-0 relative z-20 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-all">
                       <button onClick={() => imprimirEvolucion(ev)} className="p-2.5 bg-slate-100 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all shadow-sm"><Printer size={16}/></button>
                       {puedeModificar && ev.estado !== 'anulada' && (
                         <button onClick={() => { setEditandoId(ev.id); setNuevaEv({ descripcion_procedimiento: ev.descripcion_procedimiento, observaciones: ev.observaciones }); setModalAbierto(true); }} className="p-2.5 bg-slate-100 text-slate-500 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition-all shadow-sm"><Edit3 size={16}/></button>
@@ -472,7 +472,7 @@ export default function EvolucionesPage() {
                     </div>
                   </div>
 
-                  <div className={`bg-slate-50/80 p-6 rounded-3xl border ${ev.estado === 'anulada' ? 'border-slate-200' : 'border-slate-200/60'} relative z-10 text-left shadow-inner`}>
+                  <div className={`bg-slate-50/80 p-4 sm:p-6 rounded-3xl border [overflow-wrap:anywhere] ${ev.estado === 'anulada' ? 'border-slate-200' : 'border-slate-200/60'} relative z-10 text-left shadow-inner`}>
                     
                     {/* RENDERIZADO SEGURO DE HTML O TEXTO PLANO */}
                     <div 
