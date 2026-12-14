@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
+import PanelVozPC from '@/components/Voz/PanelVozPC'
 import { numerarPaginas, pdfDeElementoAncho } from '@/lib/correo/pdfCliente'
 
 // DENTICIÓN PERMANENTE
@@ -1104,19 +1105,23 @@ export default function DetalleTratamientoPage() {
     toast.success("Ajustes clínicos guardados correctamente");
   }
 
-  const handleSeleccionarTratamiento = async (prestacion: any, skipIconCheck = false) => {
-    if (!profesionalSeleccionado) return toast.error("Seleccione un dentista responsable");
-    if (!seccionInput.trim()) return toast.error("Defina una fase o sección");
+  // voz: orden dictada desde el celular (prueba) con sus piezas y caras; no usa la selección de pantalla
+  const handleSeleccionarTratamiento = async (prestacion: any, skipIconCheck = false, voz?: { piezas: number[]; cara: string; doctor?: string }): Promise<boolean> => {
+    const profesionalSel = voz?.doctor || profesionalSeleccionado;
+    if (!profesionalSel) { toast.error("Seleccione un dentista responsable"); return false; }
+    if (!seccionInput.trim()) { toast.error("Defina una fase o sección"); return false; }
+    const caraSel = voz ? voz.cara : caraInput;
+    const zonaSel = voz ? '' : zonaInput;
     
-    if (!skipIconCheck && !prestacion.icono_tipo) {
+    if (!voz && !skipIconCheck && !prestacion.icono_tipo) {
       const h = prestacion.display_nombre.toLowerCase();
       const isKnown = LESIONES_LISTA.some(l => l.toLowerCase() === h) || ["ausente", "extraccion", "extracción", "exodoncia", "sano", "erupcionar", "residuo", "rr", "corona", "endodoncia", "restauración", "restauracion", "tapadura", "implante", "perno", "muñón", "munon", "rayos", "radiografia", "radiografía", "rx", "removible", "protesis", "prótesis", "pulido", "destartraje", "limpieza", "profilaxis", "amalgama", "sellante", "resina", "ionomero", "default", "otro", "ortodoncia", "contención"].some(k => h.includes(k));
-      if (!isKnown) { setModalIcono({ abierto: true, prestacion: prestacion, autoAdd: true }); return; }
+      if (!isKnown) { setModalIcono({ abierto: true, prestacion: prestacion, autoAdd: true }); return false; }
     }
 
-    const dIds = dienteInput.split(',').map(d => parseInt(d.trim())).filter(d => !isNaN(d));
+    const dIds = voz ? voz.piezas : dienteInput.split(',').map(d => parseInt(d.trim())).filter(d => !isNaN(d));
     const fechaPresupuestada = new Date().toISOString();
-    const observacionFinal = `${prestacion.display_nombre} | Fase: ${seccionInput.trim()}` + (caraInput ? ` | Cara: ${caraInput}` : '') + (zonaInput ? ` | Zona: ${zonaInput}` : '') + (prestacion.icono_tipo ? ` | Icono: ${prestacion.icono_tipo}` : '') + ` | PptoFec: ${fechaPresupuestada}`;
+    const observacionFinal = `${prestacion.display_nombre} | Fase: ${seccionInput.trim()}` + (caraSel ? ` | Cara: ${caraSel}` : '') + (zonaSel ? ` | Zona: ${zonaSel}` : '') + (prestacion.icono_tipo ? ` | Icono: ${prestacion.icono_tipo}` : '') + ` | PptoFec: ${fechaPresupuestada}`;
 
     const dispName = prestacion.display_nombre?.toUpperCase().trim();
     const labsRequeridos = labPrests.filter(l => l.nombre_prestacion?.toUpperCase().trim() === dispName);
@@ -1130,7 +1135,7 @@ export default function DetalleTratamientoPage() {
     const tipoRepartoFinal = prestacion.tipo_reparto_resuelto || 'general';
     const docFinal = (tipoRepartoFinal === 'doctor' && prestacion.prof_reparto_resuelto) 
       ? prestacion.prof_reparto_resuelto 
-      : profesionalSeleccionado;
+      : profesionalSel;
 
     const baseItem = {
       presupuesto_id: idURL, 
@@ -1141,8 +1146,8 @@ export default function DetalleTratamientoPage() {
       profesional_id: docFinal, 
       nombre_prestacion: observacionFinal, 
       observacion: observacionFinal,
-      cara: caraInput || null,
-      zona: zonaInput || null,
+      cara: caraSel || null,
+      zona: zonaSel || null,
       tipo_reparto: tipoRepartoFinal,
       porcentaje_forzado: prestacion.porcentaje_forzado_resuelto || null,
       costo_laboratorio: costoLabAuto,
@@ -1150,14 +1155,14 @@ export default function DetalleTratamientoPage() {
     };
 
     let inserts = [];
-    if (dIds.length > 0 && !zonaInput) inserts = dIds.map(dId => ({ ...baseItem, diente_id: dId }));
+    if (dIds.length > 0 && !zonaSel) inserts = dIds.map(dId => ({ ...baseItem, diente_id: dId }));
     else inserts = [{ ...baseItem, diente_id: null }];
 
     const { data, error } = await supabase.from('presupuesto_items').insert(inserts).select('*, prestaciones:prestacion_id(*)');
 
     if (!error && data) {
       const nuevosItems = data.map((d:any) => ({
-        ...d, seccion_nombre: seccionInput.trim(), cara: caraInput || null, zona: zonaInput || null,
+        ...d, seccion_nombre: seccionInput.trim(), cara: caraSel || null, zona: zonaSel || null,
         display_nombre: prestacion.display_nombre, icono_tipo: prestacion.icono_tipo || d.prestaciones?.icono_tipo, 
         precio_base: prestacion["Precio"], descuento: 0, avance: 0, tempId: d.id,
         display_pactado: d.precio_pactado, display_abonado: 0, display_saldo: d.precio_pactado,
@@ -1169,8 +1174,74 @@ export default function DetalleTratamientoPage() {
       }));
       setAcciones(prev => [...prev, ...nuevosItems]);
       toast.success(`Prestación agregada exitosamente ${inserts.length > 1 ? `(${inserts.length} piezas)` : ''}`);
-    } else toast.error("Error al guardar en base de datos.");
+      return true;
+    } else { toast.error("Error al guardar en base de datos."); return false; }
   };
+
+  // Prueba de dictado: lista plana de prestaciones para el intérprete y forma de aplicar una orden
+  // Cuántas veces se usa cada prestación en la clínica: desempata nombres parecidos al dictar
+  const [usosVoz, setUsosVoz] = useState<Record<string, number>>({});
+  useEffect(() => {
+    supabase.from('v_voz_usos_prestaciones').select('prestacion_id, usos').then(({ data }) => {
+      if (data) setUsosVoz(Object.fromEntries(data.map((u: any) => [String(u.prestacion_id), Number(u.usos)])));
+    });
+  }, []);
+  const candidatosVoz = useMemo(() => Object.values(seccionesPrests).flat() // ya vienen solo las habilitadas
+    .map((p: any) => ({ id: String(p.id), nombre: String(p.display_nombre || ''), precio: Number(p["Precio"] || 0), usos: usosVoz[String(p.id)] ?? 0 })), [seccionesPrests, usosVoz]);
+  // Aplica lo dictado: prestaciones (doctor del panel o, si no hay, el que ya tiene prestaciones en este presupuesto) y hallazgos del odontograma
+  const aplicarAccionesVoz = async (lista: any[]): Promise<string | null> => {
+    const fallos: string[] = [];
+    const prests = lista.filter(a => a.tipo === 'prestacion');
+    if (prests.length) {
+      const conteo: Record<string, number> = {};
+      acciones.forEach((a: any) => { if (a.profesional_id) conteo[a.profesional_id] = (conteo[a.profesional_id] || 0) + 1; });
+      const doctor = profesionalSeleccionado || Object.entries(conteo).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+      if (!doctor) fallos.push('Elige el doctor responsable en el panel "Agregar prestación" y vuelve a dictar');
+      else for (const a of prests) {
+        const prest = Object.values(seccionesPrests).flat().find((p: any) => String(p.id) === a.prestacion_id);
+        if (!prest || !(await handleSeleccionarTratamiento(prest, true, { piezas: a.piezas, cara: a.cara, doctor }))) fallos.push(`No se pudo agregar ${a.prestacion}`);
+      }
+    }
+    // Plantillas: mismas cantidades/fases; laboratorio más económico, sin descuento (igual que el botón)
+    const plants = lista.filter(a => a.tipo === 'plantilla');
+    if (plants.length) {
+      const conteo: Record<string, number> = {};
+      acciones.forEach((a: any) => { if (a.profesional_id) conteo[a.profesional_id] = (conteo[a.profesional_id] || 0) + 1; });
+      const doctor = profesionalSeleccionado || Object.entries(conteo).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+      for (const a of plants) {
+        const pack = plantillasDisponibles.find((p: any) => String(p.id) === a.plantilla_id);
+        if (!pack) { fallos.push(`No encontré la plantilla ${a.plantilla}`); continue; }
+        if (!doctor) { fallos.push('Elige el doctor responsable en el panel "Agregar prestación" y vuelve a dictar'); break; }
+        const configuraciones: Record<string, any> = {};
+        pack.items.forEach((pi: any) => {
+          const dispName = pi.prestacion?.display_nombre?.toUpperCase().trim();
+          const labs = labPrests.filter(l => l.nombre_prestacion?.toUpperCase().trim() === dispName).sort((x: any, y: any) => (x.costo_clinica || 0) - (y.costo_clinica || 0));
+          configuraciones[pi.prestacion.id] = { cantidad: pi.cantidad, descuento: 0, costoLab: labs[0]?.costo_clinica || 0 };
+        });
+        if (!(await handleAgregarPackCompletos({ pack, configuraciones, doctor, piezas: a.piezas }))) fallos.push(`No se pudo agregar la plantilla ${a.plantilla}`);
+      }
+    }
+    // Hallazgos: todos juntos sobre el estado actual del odontograma
+    const hall = lista.filter(a => a.tipo === 'hallazgo' && a.piezas?.length);
+    if (hall.length) {
+      guardarHistorial();
+      const nuevo = { ...odontogramaEstado };
+      for (const h of hall) for (const d of h.piezas) {
+        const dId = String(d); const t = String(h.hallazgo).toLowerCase();
+        let actual = nuevo[dId]?.hallazgos || [];
+        if (nuevo[dId]?.center) actual = [nuevo[dId].center];
+        if (t.includes('sano')) actual = [];
+        else { actual = actual.filter((x: string) => !x.toLowerCase().includes('sano')); if (!actual.some((x: string) => x.toLowerCase() === t)) actual = [...actual, h.hallazgo]; }
+        nuevo[dId] = { ...nuevo[dId], hallazgos: actual };
+      }
+      setOdontogramaEstado(nuevo);
+      const { error } = await supabase.from('odontogramas').upsert({ paciente_id: pacienteId, dentadura: nuevo }, { onConflict: 'paciente_id' });
+      if (error) fallos.push('No se pudo guardar en el odontograma'); else toast.success('Odontograma actualizado');
+    }
+    if (lista.some(a => a.tipo === 'hallazgo' && !a.piezas?.length)) fallos.push('Falta la pieza en una preexistencia/lesión');
+    return fallos.length ? fallos.join('. ') : null;
+  };
+
 
   const abrirModalPack = (pack: any) => {
      const configs: Record<string, any> = {};
@@ -1217,13 +1288,17 @@ export default function DetalleTratamientoPage() {
     });
   }
 
-  const handleAgregarPackCompletos = async () => {
-    if (!profesionalSeleccionado) return toast.error("Seleccione un dentista responsable");
+  // voz: plantilla dictada (prueba), con su doctor y piezas; no usa el modal ni la selección de pantalla
+  const handleAgregarPackCompletos = async (voz?: { pack: any; configuraciones: Record<string, any>; doctor: string; piezas: number[] }): Promise<boolean> => {
+    const profesionalSel = voz?.doctor || profesionalSeleccionado;
+    if (!profesionalSel) { toast.error("Seleccione un dentista responsable"); return false; }
+    const caraSel = voz ? '' : caraInput;
+    const zonaSel = voz ? '' : zonaInput;
     
-    const dIds = dienteInput.split(',').map(d => parseInt(d.trim())).filter(d => !isNaN(d));
+    const dIds = voz ? voz.piezas : dienteInput.split(',').map(d => parseInt(d.trim())).filter(d => !isNaN(d));
     let inserts: any[] = [];
     
-    const { pack, configuraciones } = modalPack;
+    const { pack, configuraciones } = voz || modalPack;
     
     const seccionesAInsertar = new Set<string>();
     const fechaPresupuestada = new Date().toISOString();
@@ -1252,12 +1327,12 @@ export default function DetalleTratamientoPage() {
       const tipoRepartoFinal = prestacion.tipo_reparto_resuelto || 'general';
       const docFinal = (tipoRepartoFinal === 'doctor' && prestacion.prof_reparto_resuelto) 
         ? prestacion.prof_reparto_resuelto 
-        : profesionalSeleccionado;
+        : profesionalSel;
 
       for(let i=0; i < config.cantidad; i++) {
         const observacionFinal = `${prestacion.display_nombre} | Fase: ${faseDelItem}` + 
-          (caraInput ? ` | Cara: ${caraInput}` : '') + 
-          (zonaInput ? ` | Zona: ${zonaInput}` : '') + 
+          (caraSel ? ` | Cara: ${caraSel}` : '') + 
+          (zonaSel ? ` | Zona: ${zonaSel}` : '') + 
           (iconoFinal ? ` | Icono: ${iconoFinal}` : '') +
           (config.descuento > 0 ? ` | Dcto: ${config.descuento}` : '') +
           ` | PptoFec: ${fechaPresupuestada}`;
@@ -1271,15 +1346,15 @@ export default function DetalleTratamientoPage() {
           profesional_id: docFinal, 
           nombre_prestacion: observacionFinal, 
           observacion: observacionFinal,
-          cara: caraInput || null,
-          zona: zonaInput || null,
+          cara: caraSel || null,
+          zona: zonaSel || null,
           tipo_reparto: tipoRepartoFinal,
           porcentaje_forzado: prestacion.porcentaje_forzado_resuelto || null,
           costo_laboratorio: config.costoLab,
           lab_pagado_por_dr: false
         };
 
-        if (dIds.length > 0 && !zonaInput) {
+        if (dIds.length > 0 && !zonaSel) {
           dIds.forEach(dId => inserts.push({ ...baseItem, diente_id: dId }));
         } else {
           inserts.push({ ...baseItem, diente_id: null });
@@ -1299,7 +1374,7 @@ export default function DetalleTratamientoPage() {
         if (faseMatch) faseExtraida = faseMatch[1].trim();
 
         return {
-          ...d, seccion_nombre: faseExtraida, cara: caraInput || null, zona: zonaInput || null,
+          ...d, seccion_nombre: faseExtraida, cara: caraSel || null, zona: zonaSel || null,
           display_nombre: pMatch?.display_nombre || d.prestaciones?.["Nombre Accion"], 
           icono_tipo: pMatch?.icono_tipo || d.prestaciones?.icono_tipo || pack.icono_tipo, 
           precio_base: pMatch?.Precio, descuento: configDcto, avance: 0, tempId: d.id,
@@ -1312,11 +1387,12 @@ export default function DetalleTratamientoPage() {
         }
       });
       setAcciones(prev => [...prev, ...nuevosItems]);
-      setModalPack({abierto: false, pack: null, configuraciones: {}});
-      setPanelAgregarAbierto(false); setDientesSeleccionados([]); 
+      if (!voz) { setModalPack({abierto: false, pack: null, configuraciones: {}}); setPanelAgregarAbierto(false); setDientesSeleccionados([]); }
       toast.success(`Pack "${pack.nombre}" agregado respetando sus secciones`);
+      return true;
     } else {
       toast.error("Error al guardar el pack en el presupuesto.");
+      return false;
     }
   }
 
@@ -1972,7 +2048,11 @@ export default function DetalleTratamientoPage() {
             </div>
           </div>
             
-          <div className="flex gap-2">
+          <div className="flex gap-2 items-center">
+            {presupuestoData?.paciente_id && (
+              <PanelVozPC presupuestoId={idURL as string} pacienteId={presupuestoData.paciente_id} candidatos={candidatosVoz} plantillas={plantillasDisponibles.map((p: any) => ({ id: String(p.id), nombre: String(p.nombre || '') }))} aplicar={aplicarAccionesVoz}
+                esConvenio={!!pacienteInfo?.prevision && !/sin convenio|particular/i.test(String(pacienteInfo.prevision))} />
+            )}
             <button onClick={handleImprimirPresupuesto} className="px-5 py-3 bg-white text-slate-900 border border-slate-200 rounded-xl text-[10px] font-black uppercase hover:bg-slate-50 transition-all flex items-center justify-center gap-2 shadow-sm">
               <Printer size={16}/> Imprimir / PDF
             </button>
@@ -3012,7 +3092,7 @@ export default function DetalleTratamientoPage() {
                                 }, 0).toLocaleString('es-CL')}
                             </span>
                          </div>
-                         <button onClick={handleAgregarPackCompletos} className="w-full md:w-auto bg-emerald-600 text-white px-10 py-5 rounded-[1.5rem] font-black text-xs uppercase shadow-xl hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 active:scale-95">
+                         <button onClick={() => handleAgregarPackCompletos()} className="w-full md:w-auto bg-emerald-600 text-white px-10 py-5 rounded-[1.5rem] font-black text-xs uppercase shadow-xl hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 active:scale-95">
                             <Plus size={18}/> Insertar Pack en Paciente
                          </button>
                       </div>
