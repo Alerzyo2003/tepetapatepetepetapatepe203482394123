@@ -3,7 +3,9 @@ import { useRef, useState } from 'react'
 import type { Accion } from '@/lib/voz/interpretar'
 
 export const textoAccion = (a: Accion) =>
-  a.tipo === 'hallazgo'
+  a.tipo === 'plantilla'
+    ? `Plantilla ${a.plantilla}${a.piezas.length ? ` · pieza${a.piezas.length > 1 ? 's' : ''} ${a.piezas.join(', ')}` : ''}`
+  : a.tipo === 'hallazgo'
     ? `${a.hallazgo} (odontograma)${a.piezas.length ? ` · pieza${a.piezas.length > 1 ? 's' : ''} ${a.piezas.join(', ')}` : ''}`
     : `${a.prestacion}${a.piezas.length ? ` · pieza${a.piezas.length > 1 ? 's' : ''} ${a.piezas.join(', ')}` : ''}${a.cara ? ` · cara ${a.cara}` : ''}`
 

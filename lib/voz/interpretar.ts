@@ -68,15 +68,15 @@ const SINONIMOS: [RegExp, string][] = [
   [/\buna cara\b/g, 'una cara'], [/\bdos caras\b/g, 'dos caras'], [/\btres caras\b/g, 'tres caras'],
 ]
 // Variantes del arancel que solo se eligen si se dicen (o si el paciente es de convenio)
-const VARIANTES = ['convenio', 'fonasa', 'promocion', 'promo', 'particular', 'laboratorio', 'sesion', 'primera', 'segunda', 'retenido', 'pack']
+const VARIANTES = ['convenio', 'fonasa', 'promocion', 'particular', 'laboratorio', 'sesion', 'primera', 'segunda', 'retenido', 'pack', 'semi', 'sin']
 const RELLENO = new Set(['agregar', 'agrega', 'agregue', 'anadir', 'anade', 'poner', 'pon', 'ponle', 'haz', 'hace', 'hacer', 'marca', 'marcar', 'registra', 'a', 'la', 'el', 'las', 'los', 'en', 'de', 'del', 'y', 'e',
-  'pieza', 'piezas', 'diente', 'dientes', 'cara', 'caras', 'oclusal', 'mesial', 'distal', 'vestibular', 'lingual', 'palatino', 'palatina', 'incisal', 'una', 'un', 'al', 'para', 'con',
-  'numero', 'tambien', 'ademas', 'luego', 'despues', 'era', 'es', 'valor', 'precio', 'mas', 'otra', 'otro', 'quiero', 'necesito', 'por', 'favor', 'que', 'se', 'le', 'lo', 'tiene', 'ahora'])
+  'pieza', 'piezas', 'diente', 'dientes', 'cara', 'caras', 'oclusal', 'mesial', 'distal', 'vestibular', 'lingual', 'palatino', 'palatina', 'incisal', 'una', 'un', 'al', 'para',
+  'numero', 'plantilla', 'plantillas', 'paquete', 'tambien', 'ademas', 'luego', 'despues', 'era', 'es', 'valor', 'precio', 'mas', 'otra', 'otro', 'quiero', 'necesito', 'por', 'favor', 'que', 'se', 'le', 'lo', 'tiene', 'ahora'])
 
 export function consulta(t: string) {
   let s = t
   for (const [re, r] of SINONIMOS) s = s.replace(re, r)
-  return s.split(' ').filter(w => w && !RELLENO.has(w) && !/^\d+$/.test(w))
+  return s.split(' ').filter(w => w && !RELLENO.has(w) && !/^\d{2,}$/.test(w))
 }
 
 const raiz = (w: string) => w.slice(0, 5)
@@ -87,7 +87,7 @@ export function rankear(texto: string, lista: Candidato[], esConvenio = false) {
   const qr = q.map(raiz)
   const dichas = new Set(qr)
   return lista.map(c => {
-    const nw = normalizar(c.nombre).split(' ').filter(w => w.length > 1 || w === 'i')
+    const nw = normalizar(c.nombre).split(' ').filter(w => w.length > 1 || w === 'i' || /^\d$/.test(w))
     const nr = new Set(nw.map(raiz))
     const hit = qr.filter(r => nr.has(r)).length
     // Cubre lo dicho (recall) y no le sobran muchas palabras (precisión)
@@ -110,7 +110,9 @@ export function interpretarLocal(textoOriginal: string, lista: Candidato[], esCo
   const cara = extraerCara(t)
   const r = rankear(t, lista, esConvenio)
   const mejor = r[0], segundo = r[1]
-  const clara = !!mejor && mejor.score >= 0.7 && (!segundo || mejor.score - segundo.score >= 0.06)
+  const margen = segundo ? mejor.score - segundo.score : 1
+  // Clara si es buena y se despega del segundo (o, aunque sea regular, se despega harto)
+  const clara = !!mejor && ((mejor.score >= 0.7 && margen >= 0.06) || (mejor.score >= 0.55 && margen >= 0.1))
   return {
     interp: {
       prestacion_id: clara ? mejor.c.id : null, prestacion: clara ? mejor.c.nombre : null, precio: clara ? mejor.c.precio ?? null : null,
@@ -169,20 +171,29 @@ function partirPorY(seg: string): string[] {
 
 export type Accion =
   | { tipo: 'prestacion'; prestacion_id: string; prestacion: string; precio?: number | null; piezas: number[]; cara: string; via: 'local' | 'ia' }
+  | { tipo: 'plantilla'; plantilla_id: string; plantilla: string; piezas: number[]; via: 'local' | 'ia' }
   | { tipo: 'hallazgo'; hallazgo: string; piezas: number[] }
 
-export function interpretarOrden(textoOriginal: string, lista: Candidato[], esConvenio = false) {
+const PALABRA_PLANTILLA = /\b(plantilla|plantillas|pack|paquete)\b/
+
+export function interpretarOrden(textoOriginal: string, lista: Candidato[], esConvenio = false, plantillas: Candidato[] = []) {
   const t = numerosEnPalabras(normalizar(textoOriginal))
   const acciones: Accion[] = []
-  const dudosas: { segmento: string; piezas: number[]; cara: string; top: Candidato[] }[] = []
+  const dudosas: { segmento: string; piezas: number[]; cara: string; top: Candidato[]; de: 'prestacion' | 'plantilla' }[] = []
   for (const seg of separarOrdenes(t)) {
     const piezas = extraerPiezas(seg)
+    // Plantilla / pack: "agrega la plantilla endodoncia molar en la 36"
+    if (plantillas.length && PALABRA_PLANTILLA.test(seg)) {
+      const r = interpretarLocal(seg, plantillas, esConvenio)
+      if (r.interp.prestacion_id) acciones.push({ tipo: 'plantilla', plantilla_id: r.interp.prestacion_id, plantilla: r.interp.prestacion!, piezas, via: 'local' })
+      else dudosas.push({ segmento: seg, piezas, cara: '', top: r.top, de: 'plantilla' })
+      continue
+    }
     const h = hallazgoDe(seg)
     if (h) { acciones.push({ tipo: 'hallazgo', hallazgo: h, piezas }); continue }
     const { interp, top } = interpretarLocal(seg, lista, esConvenio)
     if (interp.prestacion_id) acciones.push({ tipo: 'prestacion', prestacion_id: interp.prestacion_id, prestacion: interp.prestacion!, precio: interp.precio, piezas: interp.piezas, cara: interp.cara, via: 'local' })
-    else if (top.length) dudosas.push({ segmento: seg, piezas: interp.piezas, cara: interp.cara, top })
-    else dudosas.push({ segmento: seg, piezas: interp.piezas, cara: interp.cara, top: [] })
+    else dudosas.push({ segmento: seg, piezas: interp.piezas, cara: interp.cara, top, de: 'prestacion' })
   }
   return { acciones, dudosas }
 }

@@ -13,11 +13,12 @@ import { textoAccion, useDictado } from './comun'
 
 type Orden = { id: string; texto: string; estado: string; interpretacion: any; mensaje: string | null; creado_en: string }
 
-export default function PanelVozPC({ presupuestoId, pacienteId, candidatos, aplicar, esConvenio = false }: {
+export default function PanelVozPC({ presupuestoId, pacienteId, candidatos, plantillas = [], aplicar, esConvenio = false }: {
   presupuestoId: string
   pacienteId: string
   esConvenio?: boolean
   candidatos: Candidato[]
+  plantillas?: Candidato[]
   aplicar: (acciones: Accion[]) => Promise<string | null> // null = todo bien; texto = qué falló
 }) {
   const [sesion, setSesion] = useState<string | null>(null)
@@ -28,6 +29,7 @@ export default function PanelVozPC({ presupuestoId, pacienteId, candidatos, apli
   const [ordenes, setOrdenes] = useState<Orden[]>([])
   const enProceso = useRef(new Set<string>())
   const refCand = useRef(candidatos); refCand.current = candidatos
+  const refPlant = useRef(plantillas); refPlant.current = plantillas
   const refAplicar = useRef(aplicar); refAplicar.current = aplicar
   const sesionRef = useRef<string | null>(null)
 
@@ -56,13 +58,14 @@ export default function PanelVozPC({ presupuestoId, pacienteId, candidatos, apli
   const interpretar = async (o: Orden) => {
     if (enProceso.current.has(`i${o.id}`)) return
     enProceso.current.add(`i${o.id}`)
-    const { acciones, dudosas } = interpretarOrden(o.texto, refCand.current, esConvenio)
+    const { acciones, dudosas } = interpretarOrden(o.texto, refCand.current, esConvenio, refPlant.current)
     const noEntendidas: string[] = []
     for (const d of dudosas) {
       if (!d.top.length) { noEntendidas.push(d.segmento); continue }
       const r = await interpretarConIA(d.segmento, d.top.map(c => ({ id: c.id, nombre: c.nombre })), esConvenio)
       const c = r.ok && r.id ? d.top.find(x => x.id === r.id) : null
-      if (c && r.ok) acciones.push({ tipo: 'prestacion', prestacion_id: c.id, prestacion: c.nombre, precio: c.precio ?? null, piezas: d.piezas.length ? d.piezas : r.piezas, cara: d.cara || r.cara, via: 'ia' })
+      if (c && r.ok && d.de === 'plantilla') acciones.push({ tipo: 'plantilla', plantilla_id: c.id, plantilla: c.nombre, piezas: d.piezas.length ? d.piezas : r.piezas, via: 'ia' })
+      else if (c && r.ok) acciones.push({ tipo: 'prestacion', prestacion_id: c.id, prestacion: c.nombre, precio: c.precio ?? null, piezas: d.piezas.length ? d.piezas : r.piezas, cara: d.cara || r.cara, via: 'ia' })
       else noEntendidas.push(d.segmento)
     }
     const mensaje = noEntendidas.length ? `No entendí: “${noEntendidas.join('”, “')}”. Repítelo con otras palabras.` : null
@@ -139,7 +142,7 @@ export default function PanelVozPC({ presupuestoId, pacienteId, candidatos, apli
           )}
 
           <div className="max-h-[300px] overflow-y-auto divide-y divide-slate-100">
-            {ordenes.length === 0 && <p className="p-4 text-[11px] text-slate-400">Dicta, por ejemplo: “endodoncia premolar fonasa en la 23 24 y preexistencia de caries en la 33”.</p>}
+            {ordenes.length === 0 && <p className="p-4 text-[11px] text-slate-400">Dicta, por ejemplo: “endodoncia premolar fonasa en la 23 24 y preexistencia de caries en la 33” o “plantilla prótesis total acrílica”.</p>}
             {ordenes.map(o => <FilaOrden key={o.id} o={o} cambiar={cambiar} />)}
           </div>
         </div>
