@@ -14,7 +14,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import ModalRxTomada from '@/components/Modales/ModalRxTomada'
 import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
 import { pdfDeElemento } from '@/lib/correo/pdfCliente'
-import AsignarPrestaciones, { type PendientePago, ordenarPendientes } from '@/components/Pagos/AsignarPrestaciones'
+import ModalAbonoTratamientos, { type TratamientoPorPagar, type PrestacionPorPagar, type MedioAbono } from '@/components/Pagos/ModalAbonoTratamientos'
 
 type MedioPago = {
     id: string;
@@ -37,9 +37,9 @@ export default function PagosPacientePage() {
   const [deudaTotalPlan, setDeudaTotalPlan] = useState(0)
   const [planesDetallados, setPlanesDetallados] = useState<any[]>([])
   const [historialPagos, setHistorialPagos] = useState<any[]>([])
-  // Prestaciones sin pagar completas (realizadas o no): al ingresar dinero se puede elegir a cuáles va
-  const [pendientesPago, setPendientesPago] = useState<PendientePago[]>([])
-  const [montosAbono, setMontosAbono] = useState<Record<string, number>>({})
+  // Tratamientos aprobados con prestaciones por pagar (realizadas o no), para "Ingresar abono a tratamiento/s"
+  const [tratamientosPorPagar, setTratamientosPorPagar] = useState<TratamientoPorPagar[]>([])
+  const [modalAbonoTratAbierto, setModalAbonoTratAbierto] = useState(false)
   const [listaBancos, setListaBancos] = useState<any[]>([])
  
   const [perfil, setPerfil] = useState<any>(null);
@@ -166,7 +166,7 @@ export default function PagosPacientePage() {
       let itemsConDeuda: any[] = [];
       let deudaPlanCompleto = 0;
       let planesParaVista: any[] = [];
-      let pendientesParaPago: PendientePago[] = [];
+      let tratamientosParaAbono: TratamientoPorPagar[] = [];
 
       if (idsPresupuestos.length > 0) {
         const { data: itemsData } = await supabase
@@ -193,11 +193,14 @@ export default function PagosPacientePage() {
             const doctor = prof ? `Dr/a. ${(prof as any).nombre || ''} ${(prof as any).apellido || ''}`.trim() : 'Sin asignar';
             return { ...item, deuda, nombreDisplay, doctor };
         });
-        // Para el ingreso de dinero sirven todas las que tengan algo por pagar, aunque no se hayan realizado
-        const nombrePlan = (id: string) => presupuestosPaciente?.find(p => p.id === id)?.nombre_tratamiento || 'Tratamiento General';
-        pendientesParaPago = todosLosItemsMapeados
-            .filter(item => item.deuda > 0 && String(item.estado || '').toLowerCase() !== 'cancelada')
-            .map(item => ({ ...item, precio_pactado: Number(item.precio_pactado || 0), presupuestoNombre: nombrePlan(item.presupuesto_id) }));
+        // Para abonar a tratamientos sirven todas las prestaciones con algo por pagar, aunque no se hayan realizado
+        tratamientosParaAbono = (presupuestosPaciente || []).map(plan => ({
+            id: plan.id,
+            nombre: plan.nombre_tratamiento || 'Tratamiento General',
+            prestaciones: todosLosItemsMapeados
+                .filter(item => item.presupuesto_id === plan.id && item.deuda > 0 && String(item.estado || '').toLowerCase() !== 'cancelada')
+                .map(item => ({ ...item, precio_pactado: Number(item.precio_pactado || 0) }) as PrestacionPorPagar),
+        })).filter(t => t.prestaciones.length > 0);
         const itemsExigibles = todosLosItemsMapeados.filter(item => item.deuda > 0 && (item.estado === 'realizado' || Number(item.progreso || 0) > 0));
 
         planesParaVista = (presupuestosPaciente || []).map(plan => {
@@ -210,7 +213,7 @@ export default function PagosPacientePage() {
         itemsConDeuda = itemsExigibles.filter(item => String(item.estado || 'pendiente').toLowerCase() !== 'cancelada');
       }
       setDeudas(itemsConDeuda);
-      setPendientesPago(pendientesParaPago);
+      setTratamientosPorPagar(tratamientosParaAbono);
       setDeudaTotalPlan(deudaPlanCompleto);
       setPlanesDetallados(planesParaVista);
 
@@ -255,9 +258,6 @@ export default function PagosPacientePage() {
           });
 
           Object.values(grupos).forEach((g: any) => {
-              // El grupo queda "Anulado" solo si todas sus partes lo están (un ingreso puede anularse por partes)
-              const vigente = g.rawPagos.find((r: any) => r.estado !== 'Anulado');
-              g.estado = vigente ? vigente.estado : 'Anulado';
               const agrupados = Object.values(g.comentarios_raw.reduce((acc: any, curr: any) => {
                   const key = curr.prestacion + (curr.diente || '');
                   if (!acc[key]) acc[key] = { ...curr };
@@ -387,29 +387,20 @@ export default function PagosPacientePage() {
         const fechaPagoTransaccion = new Date().toISOString(); 
         const montoNuevo = Number(montoAbonoLibre);
         const saldoActual = Number(pacienteInfo?.saldo_a_favor || 0);
-        // Lo que se eligió para prestaciones queda abonado en cada una; el resto va al saldo a favor
-        const asignaciones = ordenarPendientes(pendientesPago).filter(i => (montosAbono[i.id] || 0) > 0).map(i => ({ item: i, monto: montosAbono[i.id] }));
-        const totalAsignado = asignaciones.reduce((a, x) => a + x.monto, 0);
-        if (totalAsignado > montoNuevo) { setCargandoAccion(false); return toast.error('Lo asignado a prestaciones supera el monto ingresado.'); }
-        const montoASaldo = montoNuevo - totalAsignado;
-        const datosMedio = {
+        const detalleAbono = [{ prestacion: "Ingreso Manual a Saldo a Favor", diente: null, precio: montoNuevo, doctor: "-", abonado_ahora: montoNuevo }];
+
+        const lineasAbono = [{
                 paciente_id: paciente_id,
+                monto: montoNuevo,
                 metodo_pago: metodoAbonoLibre,
                 numero_boleta: numeroBoletaAbonoLibre.trim(),
                 numero_referencia: metodoAbonoLibre === 'Transferencia' ? `${bancoAbonoLibre.trim()} - Ref: ${numeroTransferenciaAbonoLibre.trim()}` : null,
+                profesional_id: usuarioLogueado?.id,
                 fecha_pago: fechaPagoTransaccion,
+                comentario: JSON.stringify(detalleAbono),
                 nota: notaAbonoLibre.trim() || null,
                 caja_id: cajaId
-        };
-        const detallesPrestaciones = asignaciones.map(({ item, monto }) => ({ id: item.id, prestacion: item.nombreDisplay, diente: item.diente_id ?? null, precio: item.precio_pactado, doctor: item.doctor, abonado_ahora: monto }));
-        const detalleAbono = [
-            ...detallesPrestaciones,
-            ...(montoASaldo > 0 ? [{ prestacion: "Ingreso Manual a Saldo a Favor", diente: null, precio: montoASaldo, doctor: "-", abonado_ahora: montoASaldo }] : []),
-        ];
-        const lineasAbono: any[] = [
-            ...asignaciones.map(({ item, monto }, k) => ({ ...datosMedio, monto, profesional_id: item.profesional_id ?? null, item_id: item.id, comentario: JSON.stringify([detallesPrestaciones[k]]) })),
-            ...(montoASaldo > 0 ? [{ ...datosMedio, monto: montoASaldo, profesional_id: usuarioLogueado?.id, comentario: JSON.stringify([detalleAbono[detalleAbono.length - 1]]) }] : []),
-        ];
+            }];
         const { data: idsPago, error: errPago } = await supabase.rpc('registrar_pago', {
             p_lineas: lineasAbono,
             p_saldo_usado: 0,
@@ -417,36 +408,28 @@ export default function PagosPacientePage() {
         });
         if (errPago) throw errPago;
         claveAbonoRef.current = null;
-        const idsNuevos = Array.isArray(idsPago) ? idsPago.map(String) : [];
-        const { data: nuevoPago, error: errLeer } = await supabase.from('pagos').select('*').eq('id', idsNuevos[0]).single();
+        const idNuevoPago = Array.isArray(idsPago) ? idsPago[0] : null;
+        const { data: nuevoPago, error: errLeer } = await supabase.from('pagos').select('*').eq('id', idNuevoPago).single();
         if (errLeer) throw errLeer;
         
-        const textoPrestaciones = detallesPrestaciones.map(d => `${d.prestacion}${d.diente ? ` (Pza ${d.diente})` : ''} $${d.abonado_ahora.toLocaleString('es-CL')}`).join('; ');
         await registrarAuditoria(
-            totalAsignado > 0 ? 'INSERT_ABONO_PRESTACIONES' : 'INSERT_ABONO_MANUAL',
-            totalAsignado > 0 ? 'pagos, presupuesto_items' : 'pagos',
-            idsNuevos.join(', '),
+            'INSERT_ABONO_MANUAL',
+            'pagos',
+            nuevoPago?.id,
             { saldo_a_favor_anterior: saldoActual },
-            { saldo_a_favor_nuevo: saldoActual + montoASaldo, pagos: idsNuevos, asignado_a_prestaciones: detallesPrestaciones },
-            `Ingresó $${montoNuevo.toLocaleString('es-CL')} de ${pacienteInfo?.nombre} ${pacienteInfo?.apellido} (RUT: ${pacienteInfo?.rut}). Método: ${metodoAbonoLibre}.` +
-            (totalAsignado > 0 ? ` A prestaciones: ${textoPrestaciones}.` : '') +
-            (montoASaldo > 0 ? ` Al saldo a favor: $${montoASaldo.toLocaleString('es-CL')}.` : '') +
-            (notaAbonoLibre.trim() ? ` Comentario: ${notaAbonoLibre.trim()}` : '')
+            { saldo_a_favor_nuevo: saldoActual + montoNuevo, pago: nuevoPago },
+            `Ingresó $${montoNuevo.toLocaleString('es-CL')} al saldo a favor de ${pacienteInfo?.nombre} ${pacienteInfo?.apellido} (RUT: ${pacienteInfo?.rut}). Método: ${metodoAbonoLibre}.${notaAbonoLibre.trim() ? ` Comentario: ${notaAbonoLibre.trim()}` : ''}`
         );
 
-        toast.success(totalAsignado > 0
-            ? `Ingreso registrado: $${totalAsignado.toLocaleString('es-CL')} a prestaciones${montoASaldo > 0 ? ` y $${montoASaldo.toLocaleString('es-CL')} al saldo a favor` : ''}.`
-            : `Se agregaron $${montoNuevo.toLocaleString('es-CL')} al Saldo a Favor.`);
+        toast.success(`Se agregaron $${montoNuevo.toLocaleString('es-CL')} al Saldo a Favor.`);
         setModalAbonoLibreAbierto(false);
-        setMontoAbonoLibre(''); setNumeroBoletaAbonoLibre(''); setNumeroTransferenciaAbonoLibre(''); setBancoAbonoLibre(''); setNotaAbonoLibre(''); setMontosAbono({});
+        setMontoAbonoLibre(''); setNumeroBoletaAbonoLibre(''); setNumeroTransferenciaAbonoLibre(''); setBancoAbonoLibre(''); setNotaAbonoLibre('');
         await cargarDatosFinancieros();
 
         if(window.confirm("¿Desea imprimir el comprobante de este ingreso?")) {
             imprimirComprobante({
                 ...nuevoPago,
-                monto: montoNuevo,
-                comentario: JSON.stringify(detalleAbono),
-                metodos_detalle: [{ metodo: nuevoPago.metodo_pago, monto: montoNuevo, boleta: nuevoPago.numero_boleta, ref: nuevoPago.numero_referencia }]
+                metodos_detalle: [{ metodo: nuevoPago.metodo_pago, monto: nuevoPago.monto, boleta: nuevoPago.numero_boleta, ref: nuevoPago.numero_referencia }]
             });
         }
     } catch (e: any) { toast.error("No se pudo confirmar el ingreso", { description: 'Revisa tu conexión y vuelve a intentarlo: si ya había quedado registrado, no se duplicará.' }); } finally { setCargandoAccion(false); }
@@ -587,18 +570,61 @@ export default function PagosPacientePage() {
     } catch (e: any) { toast.error("No se pudo confirmar el pago", { description: 'Revisa tu conexión y vuelve a apretar Pagar: si el pago ya había quedado registrado, no se duplicará.' }); } finally { setCargandoAccion(false); }
   }
 
+  // Abono a una o varias prestaciones (cualquier monto, aunque no estén realizadas). Mismo registro que un pago
+  // a tratamiento: cada línea queda en su prestación con el doctor de la prestación; al evolucionarla queda
+  // a nombre del doctor que la realiza, y en la liquidación se paga cuando esté 100% pagada y realizada.
+  const claveAbonoTratRef = useRef<{ huella: string; clave: string } | null>(null)
+  const procesarAbonoTratamientos = async (abonos: { prestacion: PrestacionPorPagar; monto: number }[], medio: MedioAbono) => {
+    const total = abonos.reduce((a, x) => a + x.monto, 0);
+    if (total <= 0) return toast.error('Elige al menos una prestación y un monto.');
+    const esSaldo = medio.metodo === 'Saldo a Favor';
+    const saldoActual = Number(pacienteInfo?.saldo_a_favor || 0);
+    if (esSaldo && total > saldoActual) return toast.error('El saldo a favor no alcanza.');
+    if (!esSaldo && !medio.boleta.trim()) return toast.error('Debe ingresar el número de boleta SII.');
+    if (medio.metodo === 'Transferencia' && (!medio.transferencia.trim() || !medio.banco.trim())) return toast.error('Faltan el N° de transferencia y el banco.');
+    const cajaId = await prepararMiCaja();
+    if (!cajaId) return;
+    setCargandoAccion(true);
+    try {
+      const fecha = new Date().toISOString();
+      const detalles = abonos.map(({ prestacion: it, monto }) => ({ id: it.id, prestacion: it.nombreDisplay, diente: it.diente_id ?? null, precio: it.precio_pactado, doctor: it.doctor, abonado_ahora: monto }));
+      const lineas = abonos.map(({ prestacion: it, monto }, k) => ({
+        paciente_id, monto, metodo_pago: medio.metodo,
+        numero_boleta: esSaldo ? 'S/N' : medio.boleta.trim(),
+        numero_referencia: medio.metodo === 'Transferencia' ? `${medio.banco.trim()} - Ref: ${medio.transferencia.trim()}` : null,
+        profesional_id: it.profesional_id ?? null, item_id: it.id, fecha_pago: fecha,
+        comentario: JSON.stringify([detalles[k]]), nota: medio.nota.trim() || null, caja_id: cajaId,
+      }));
+      const saldoUsado = esSaldo ? total : 0;
+      const { data: ids, error } = await supabase.rpc('registrar_pago', { p_lineas: lineas, p_saldo_usado: saldoUsado, p_clave: claveDe(claveAbonoTratRef, lineas, saldoUsado) });
+      if (error) throw error;
+      claveAbonoTratRef.current = null;
+      await registrarAuditoria(
+        'INSERT_ABONO_TRATAMIENTOS', 'pagos, presupuesto_items', (Array.isArray(ids) ? ids.map(String) : []).join(', '),
+        { saldo_a_favor_anterior: saldoActual },
+        { saldo_a_favor_nuevo: saldoActual - saldoUsado, abonos: detalles, total },
+        `Abonó $${total.toLocaleString('es-CL')} (${medio.metodo}) a ${abonos.length} prestación(es) de ${pacienteInfo?.nombre} ${pacienteInfo?.apellido}: ${detalles.map(d => `${d.prestacion}${d.diente ? ` (Pza ${d.diente})` : ''} $${d.abonado_ahora.toLocaleString('es-CL')}`).join('; ')}.${medio.nota.trim() ? ` Comentario: ${medio.nota.trim()}` : ''}`
+      );
+      toast.success(`Abono de $${total.toLocaleString('es-CL')} registrado.`);
+      setModalAbonoTratAbierto(false);
+      await cargarDatosFinancieros();
+      if (window.confirm('¿Desea imprimir el comprobante de este abono?')) {
+        imprimirComprobante({
+          monto: total, fecha_pago: fecha, comentario: JSON.stringify(detalles),
+          metodos_detalle: [{ metodo: medio.metodo, monto: total, boleta: esSaldo ? 'S/N' : medio.boleta.trim(), ref: medio.metodo === 'Transferencia' ? `${medio.banco} - Ref: ${medio.transferencia}` : null }],
+        });
+      }
+    } catch (e: any) {
+      toast.error('No se pudo registrar el abono', { description: String(e?.message || '').includes('insuficiente') ? 'El saldo a favor cambió: recarga la página.' : 'Revisa tu conexión y vuelve a intentarlo: si ya había quedado registrado, no se duplicará.' });
+    } finally { setCargandoAccion(false); }
+  }
+
   const reversarPago = async (pago: any) => {
     if (perfil?.rol !== 'ADMIN' && perfil?.rol !== 'RECEPCIONISTA') return toast.error('No tienes permisos para anular pagos.')
 
-    // Un ingreso puede tener partes a prestaciones y una parte al saldo a favor: se miran solo las vigentes
-    const vigentes = (pago.rawPagos || []).filter((p: any) => p.estado !== 'Anulado');
-    if (pago.estado === 'Anulado' || !vigentes.length) return toast.info("Esta transacción ya fue anulada.");
-    const esAbonoLibre = vigentes.every((p: any) => !p.item_id);
-    const aPrestaciones = vigentes.filter((p: any) => p.item_id).reduce((a: number, p: any) => a + Number(p.monto), 0);
-    const aSaldo = vigentes.filter((p: any) => !p.item_id && !String(p.metodo_pago || '').toLowerCase().includes('saldo')).reduce((a: number, p: any) => a + Number(p.monto), 0);
-    const mensajeConfirmacion = !esAbonoLibre && aSaldo > 0
-      ? `Este ingreso tiene $${aPrestaciones.toLocaleString('es-CL')} abonados a prestaciones y $${aSaldo.toLocaleString('es-CL')} que quedaron en el Saldo a Favor.\n\nAl presionar "ACEPTAR", lo de las prestaciones pasa al Saldo a Favor (la deuda vuelve a los tratamientos) y los $${aSaldo.toLocaleString('es-CL')} del saldo se anulan.\n\nSi después quieres anular todo el ingreso, vuelve a apretar anular en este mismo pago.`
-      : esAbonoLibre
+    if (pago.estado === 'Anulado') return toast.info("Esta transacción ya fue anulada.");
+    const esAbonoLibre = !pago.rawPagos[0].item_id;
+    const mensajeConfirmacion = esAbonoLibre
       ? `Estás a punto de anular un INGRESO al Saldo a Favor por $${Number(pago.monto).toLocaleString('es-CL')}.\n\nAl presionar "ACEPTAR", se anulará el ingreso y el monto se DESCONTARÁ del Saldo a Favor del paciente (por ejemplo, si se le devolvió el dinero o fue un error).\n\nSi ese saldo ya se usó en otros pagos, no se podrá anular.`
       : `Estás a punto de quitar un PAGO A TRATAMIENTO por $${Number(pago.monto).toLocaleString('es-CL')}.\n\nAl presionar "ACEPTAR", la deuda vuelve a los tratamientos y el dinero queda en el Saldo a Favor (Billetera Virtual) del paciente.\n\nEl pago sigue contado en la caja del día en que se cobró, porque ese dinero sí entró.`;
 
@@ -613,7 +639,7 @@ export default function PagosPacientePage() {
     try {
       const saldoActual = Number(pacienteInfo?.saldo_a_favor || 0);
       const { data: resultado, error: errAnular } = await supabase.rpc('pasar_pagos_a_saldo', {
-        p_pago_ids: vigentes.map((p: any) => String(p.id)),
+        p_pago_ids: pago.rawPagos.map((p: any) => String(p.id)),
         p_motivo: motivo.trim(),
       });
       if (errAnular) throw errAnular;
@@ -624,7 +650,7 @@ export default function PagosPacientePage() {
           ? `Anuló un ingreso manual agrupado de $${pago.monto.toLocaleString('es-CL')}. Se descuenta de SALDO A FAVOR. Motivo: ${motivo.trim()}`
           : `Quitó un pago agrupado a tratamiento de $${pago.monto.toLocaleString('es-CL')} y lo pasó a SALDO A FAVOR (el pago sigue vigente como abono libre). Motivo: ${motivo.trim()}`;
 
-      const idsPagos = vigentes.map((p:any) => p.id).join(', ');
+      const idsPagos = pago.rawPagos.map((p:any) => p.id).join(', ');
       await registrarAuditoria(
           'UPDATE_ANULACION_PAGO',
           'pagos',
@@ -763,6 +789,15 @@ export default function PagosPacientePage() {
 
   return (
     <>
+      <ModalAbonoTratamientos
+        abierto={modalAbonoTratAbierto}
+        tratamientos={tratamientosPorPagar}
+        saldoAFavor={Number(pacienteInfo?.saldo_a_favor || 0)}
+        bancos={listaBancos}
+        cargando={cargandoAccion}
+        onClose={() => setModalAbonoTratAbierto(false)}
+        onConfirmar={procesarAbonoTratamientos}
+      />
       {modalRxAbierto && (
         <ModalRxTomada
           pacienteId={String(paciente_id)}
@@ -798,8 +833,11 @@ export default function PagosPacientePage() {
                 <button onClick={() => setModalRxAbierto(true)} className="bg-white text-[#0A111F] px-5 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-sm border border-[#C9A24B]/50 hover:bg-[#C9A24B]/10 transition-all flex items-center gap-2 whitespace-nowrap shrink-0">
                   <ScanLine size={15} className="text-[#C9A24B]" /> Rx tomada
                 </button>
+                <button disabled={!puedeVerFinanzas} onClick={() => setModalAbonoTratAbierto(true)} className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex flex-1 md:flex-none justify-center items-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50 border border-blue-500">
+                  <Plus size={16} strokeWidth={3} /> Ingresar abono a tratamiento/s
+                </button>
                 <button disabled={!puedeVerFinanzas} onClick={() => setModalAbonoLibreAbierto(true)} className="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white px-6 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 transition-all flex flex-1 md:flex-none justify-center items-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50 border border-emerald-400">
-                  <Plus size={16} strokeWidth={3} /> Ingresar abono
+                  <Plus size={16} strokeWidth={3} /> Ingresar Saldo a Favor
                 </button>
             </div>
         </div>
@@ -1157,24 +1195,23 @@ export default function PagosPacientePage() {
 
       <AnimatePresence>
         {modalAbonoLibreAbierto && (
-          <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/40 backdrop-blur-md p-3 sm:p-4">
-             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-lg max-h-[94vh] rounded-[2rem] sm:rounded-[3rem] shadow-2xl flex flex-col overflow-hidden text-left border border-white/80">
-                <div className="p-5 sm:p-8 border-b border-emerald-100 bg-emerald-50/80 flex justify-between items-center shrink-0">
+          <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/40 backdrop-blur-md p-4">
+             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-lg rounded-[3rem] shadow-2xl flex flex-col overflow-hidden text-left border border-white/80">
+                <div className="p-8 border-b border-emerald-100 bg-emerald-50/80 flex justify-between items-center shrink-0">
                    <div className="flex items-center gap-4">
                       <div className="p-3.5 bg-emerald-500 text-white rounded-2xl shadow-sm"><Wallet size={24}/></div>
                       <div>
                         <h2 className="font-black text-xl uppercase tracking-tighter text-emerald-900 leading-none">Ingresar Dinero</h2>
-                        <p className="text-[10px] text-emerald-700/60 font-bold uppercase tracking-widest mt-1">A prestaciones o a saldo a favor</p>
+                        <p className="text-[10px] text-emerald-700/60 font-bold uppercase tracking-widest mt-1">Abono libre a Billetera Virtual</p>
                       </div>
                    </div>
-                   <button onClick={() => { setModalAbonoLibreAbierto(false); setMontosAbono({}); }} className="p-2.5 text-emerald-500 hover:bg-emerald-100 rounded-2xl transition-colors"><X size={20}/></button>
+                   <button onClick={() => setModalAbonoLibreAbierto(false)} className="p-2.5 text-emerald-500 hover:bg-emerald-100 rounded-2xl transition-colors"><X size={20}/></button>
                 </div>
-                <div className="p-5 sm:p-8 space-y-6 overflow-y-auto">
+                <div className="p-8 space-y-6">
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest pl-1">Monto que deja el paciente ($)</label>
-                        <input type="number" placeholder="Ej: 50000" className="w-full p-4 bg-slate-50/80 hover:bg-white border rounded-2xl font-black text-base text-emerald-600 outline-none focus:ring-4 transition-all shadow-sm" value={montoAbonoLibre} onChange={(e) => { setMontoAbonoLibre(Number(e.target.value)); setMontosAbono({}); }} />
+                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest pl-1">Monto del abono libre ($)</label>
+                        <input type="number" placeholder="Ej: 50000" className="w-full p-4 bg-slate-50/80 hover:bg-white border rounded-2xl font-black text-base text-emerald-600 outline-none focus:ring-4 transition-all shadow-sm" value={montoAbonoLibre} onChange={(e) => setMontoAbonoLibre(Number(e.target.value))} />
                     </div>
-                    <AsignarPrestaciones items={pendientesPago} total={Number(montoAbonoLibre || 0)} montos={montosAbono} onChange={setMontosAbono} />
                     <div className="space-y-1.5">
                         <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest pl-1">Método de Pago</label>
                         <select className="w-full p-4 bg-slate-50/80 hover:bg-white border rounded-2xl font-bold text-xs uppercase outline-none focus:ring-4 transition-all shadow-sm" value={metodoAbonoLibre} onChange={(e) => setMetodoAbonoLibre(e.target.value)}>
@@ -1212,8 +1249,8 @@ export default function PagosPacientePage() {
                         </div>
                     </div>
                 </div>
-                <div className="p-5 sm:p-8 border-t border-slate-100 bg-white/50 shrink-0 text-right flex gap-3">
-                   <button onClick={() => { setModalAbonoLibreAbierto(false); setMontosAbono({}); }} className="w-full py-4 bg-slate-100 text-slate-600 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-200 transition-all shadow-sm">Cancelar</button>
+                <div className="p-8 border-t border-slate-100 bg-white/50 shrink-0 text-right flex gap-3">
+                   <button onClick={() => setModalAbonoLibreAbierto(false)} className="w-full py-4 bg-slate-100 text-slate-600 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-200 transition-all shadow-sm">Cancelar</button>
                    <button onClick={procesarAbonoLibre} disabled={cargandoAccion || !montoAbonoLibre} className="w-full py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-2xl font-black text-xs uppercase shadow-xl hover:shadow-emerald-500/40 transition-all disabled:opacity-50 flex justify-center gap-2">
                       {cargandoAccion ? <Loader2 className="animate-spin" size={16}/> : <Plus size={16} strokeWidth={3}/>} Ingresar Dinero
                    </button>
