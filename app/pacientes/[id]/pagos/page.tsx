@@ -734,16 +734,16 @@ export default function PagosPacientePage() {
           onGuardado={() => cargarDatosFinancieros()}
         />
       )}
-      <div className="p-6 md:p-10 text-left h-full print:hidden max-w-full overflow-x-hidden">
+      <div className="sm:p-6 md:p-10 text-left h-full print:hidden max-w-full overflow-x-hidden">
         
         {/* CABECERA */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8 bg-white/90 backdrop-blur-xl p-8 rounded-[2.5rem] shadow-xl border border-white/60">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 mb-6 sm:mb-8 bg-white/90 backdrop-blur-xl p-5 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-xl border border-white/60">
             <div className="flex items-center gap-4">
               <div className="p-4 rounded-[1.5rem] bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-xl shadow-emerald-500/20">
                 <ReceiptText size={28} strokeWidth={2.5} />
               </div>
               <div>
-                <h2 className="text-2xl font-black uppercase italic tracking-tighter text-slate-800 leading-none">Caja y Recaudación</h2>
+                <h2 className="text-xl sm:text-2xl font-black uppercase italic tracking-tighter text-slate-800 leading-none">Caja y Recaudación</h2>
                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1 flex items-center gap-1.5">
                   <User size={12}/> {pacienteInfo?.nombre} {pacienteInfo?.apellido}
                 </p>
@@ -756,22 +756,22 @@ export default function PagosPacientePage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
+            <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
                 <button onClick={() => setModalRxAbierto(true)} className="bg-white text-[#0A111F] px-5 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-sm border border-[#C9A24B]/50 hover:bg-[#C9A24B]/10 transition-all flex items-center gap-2 whitespace-nowrap shrink-0">
                   <ScanLine size={15} className="text-[#C9A24B]" /> Rx tomada
                 </button>
-                <button disabled={!puedeVerFinanzas} onClick={() => setModalAbonoLibreAbierto(true)} className="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white px-6 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 transition-all flex items-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50 border border-emerald-400">
+                <button disabled={!puedeVerFinanzas} onClick={() => setModalAbonoLibreAbierto(true)} className="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white px-6 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 transition-all flex flex-1 md:flex-none justify-center items-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50 border border-emerald-400">
                   <Plus size={16} strokeWidth={3} /> Ingresar Saldo a Favor
                 </button>
             </div>
         </div>
 
         {/* CONTENEDOR PRINCIPAL: AHORA APILADO VERTICALMENTE */}
-        <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-6 sm:gap-10">
           
           {/* SECCIÓN SUPERIOR: COBRO DE DEUDAS (100% de ancho) */}
           <div className="space-y-6 w-full">
-            <div className="bg-slate-900 p-8 rounded-[2.5rem] shadow-2xl relative overflow-hidden flex flex-col sm:flex-row justify-between items-center sm:items-start gap-6 border border-slate-800">
+            <div className="bg-slate-900 p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl relative overflow-hidden flex flex-col sm:flex-row justify-between items-center sm:items-start gap-6 border border-slate-800">
               <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none text-white"><Coins size={120} /></div>
               <div className="relative z-10 w-full">
                 <p className="text-[10px] font-black text-blue-400 uppercase tracking-[0.2em] mb-2">Deuda Exigible</p>
@@ -969,7 +969,7 @@ export default function PagosPacientePage() {
 
           {/* SECCIÓN INFERIOR: HISTORIAL DE PAGOS (100% de ancho) */}
           <aside className="w-full">
-            <div className="bg-white/90 backdrop-blur-xl rounded-[2.5rem] p-8 border border-white/60 shadow-xl h-full w-full overflow-hidden">
+            <div className="bg-white/90 backdrop-blur-xl rounded-[2rem] sm:rounded-[2.5rem] p-4 sm:p-8 border border-white/60 shadow-xl h-full w-full overflow-hidden">
                 <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6 flex items-center gap-2"><History size={14} /> Historial de Pagos</h4>
                 {historialPagos.length === 0 ? (
                     <div className="text-center py-16 opacity-50"><ReceiptText size={40} className="mx-auto text-slate-400 mb-3" /><p className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">No hay pagos registrados</p></div>
@@ -978,10 +978,10 @@ export default function PagosPacientePage() {
                         <table className="w-full text-left min-w-full">
                             <thead>
                                 <tr className="border-b border-slate-100">
-                                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase"># Pago</th>
-                                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase">Medio(s)</th>
-                                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase text-right">Monto</th>
-                                    <th className="p-4 text-[10px] font-black text-slate-400 uppercase text-center">Acciones</th>
+                                    <th className="p-2 sm:p-4 text-[10px] font-black text-slate-400 uppercase"># Pago</th>
+                                    <th className="p-2 sm:p-4 text-[10px] font-black text-slate-400 uppercase">Medio(s)</th>
+                                    <th className="p-2 sm:p-4 text-[10px] font-black text-slate-400 uppercase text-right">Monto</th>
+                                    <th className="hidden sm:table-cell p-4 text-[10px] font-black text-slate-400 uppercase text-center">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100">
@@ -989,15 +989,23 @@ export default function PagosPacientePage() {
                                     const isExpanded = expandedRow === pago.fecha_pago; 
                                     const isAnulado = pago.estado === 'Anulado';
                                     const dt = getDetalles(pago.comentario);
+                                    const acciones = (
+                                                    <>
+                                                        <button onClick={() => setExpandedRow(isExpanded ? null : pago.fecha_pago)} className="p-2 text-slate-400 hover:bg-slate-200/80 rounded-xl transition-colors">{isExpanded ? <ChevronUp size={16}/> : <ChevronDown size={16}/>}</button>
+                                                        <button onClick={() => imprimirComprobante(pago)} className="p-2 text-slate-400 hover:bg-slate-200/80 rounded-xl transition-colors"><Printer size={16} /></button>
+                                                        {!isAnulado && (<button onClick={() => { setPagoAImprimir(pago); setPagoCorreo(pago) }} title="Enviar comprobante por correo" className="p-2 text-slate-400 hover:bg-slate-200/80 rounded-xl transition-colors"><Mail size={16} /></button>)}
+                                                        {!isAnulado && (<button onClick={() => reversarPago(pago)} className="p-2 text-red-400 hover:bg-red-50 rounded-xl transition-colors"><Trash2 size={16} /></button>)}
+                                                    </>
+                                    );
                                     
                                     return (
                                         <React.Fragment key={pago.fecha_pago}>
                                             <tr className={`transition-colors text-sm ${isExpanded ? 'bg-blue-50/50' : 'hover:bg-slate-50/80'}`}>
-                                                <td className="p-4 align-top whitespace-nowrap">
+                                                <td className="p-2 sm:p-4 align-top whitespace-nowrap">
                                                     <p className="font-black text-slate-700 uppercase">#{pago.rawPagos[0]?.id?.substring(0, 6)}</p>
                                                     <p className="text-[10px] font-bold text-slate-400">{new Date(pago.fecha_pago).toLocaleDateString('es-CL')}</p>
                                                 </td>
-                                                <td className="p-4 align-top">
+                                                <td className="p-2 sm:p-4 align-top">
                                                     <p className="font-bold text-slate-600 line-clamp-2 max-w-[250px] leading-tight mb-1">{pago.metodo_pago}</p>
                                                     {pago.metodos_detalle.length > 1 && (
                                                         <span className="text-[9px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md font-bold uppercase">Múltiple</span>
@@ -1006,18 +1014,15 @@ export default function PagosPacientePage() {
                                                         <p className="mt-1.5 text-[10px] italic text-amber-700 line-clamp-2 max-w-[250px]" title={pago.nota}>💬 {pago.nota}</p>
                                                     )}
                                                 </td>
-                                                <td className="p-4 align-top text-right whitespace-nowrap">
-                                                    <p className={`font-black text-base ${isAnulado ? 'text-red-500 line-through' : 'text-emerald-600'}`}>
+                                                <td className="p-2 sm:p-4 align-top text-right whitespace-nowrap">
+                                                    <p className={`font-black text-sm sm:text-base ${isAnulado ? 'text-red-500 line-through' : 'text-emerald-600'}`}>
                                                         ${Number(pago.monto).toLocaleString('es-CL')}
                                                     </p>
+                                                    {/* En celular las acciones van bajo el monto */}
+                                                    <div className="sm:hidden grid grid-cols-2 justify-items-end gap-0.5 mt-1 ml-auto w-max">{acciones}</div>
                                                 </td>
-                                                <td className="p-4 align-top text-center whitespace-nowrap">
-                                                    <div className="flex items-center justify-center gap-1.5">
-                                                        <button onClick={() => setExpandedRow(isExpanded ? null : pago.fecha_pago)} className="p-2 text-slate-400 hover:bg-slate-200/80 rounded-xl transition-colors">{isExpanded ? <ChevronUp size={16}/> : <ChevronDown size={16}/>}</button>
-                                                        <button onClick={() => imprimirComprobante(pago)} className="p-2 text-slate-400 hover:bg-slate-200/80 rounded-xl transition-colors"><Printer size={16} /></button>
-                                                        {!isAnulado && (<button onClick={() => { setPagoAImprimir(pago); setPagoCorreo(pago) }} title="Enviar comprobante por correo" className="p-2 text-slate-400 hover:bg-slate-200/80 rounded-xl transition-colors"><Mail size={16} /></button>)}
-                                                        {!isAnulado && (<button onClick={() => reversarPago(pago)} className="p-2 text-red-400 hover:bg-red-50 rounded-xl transition-colors"><Trash2 size={16} /></button>)}
-                                                    </div>
+                                                <td className="hidden sm:table-cell p-4 align-top text-center whitespace-nowrap">
+                                                    <div className="flex items-center justify-center gap-1.5">{acciones}</div>
                                                 </td>
                                             </tr>
                                             {isExpanded && (

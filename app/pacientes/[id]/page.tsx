@@ -331,12 +331,12 @@ export default function HistorialPage() {
             </div>
           </div>
 
-          <div className="flex w-full sm:w-auto items-center gap-3 print:hidden">
+          <div className="flex flex-wrap w-full sm:w-auto items-center gap-3 print:hidden">
           <button
             onClick={() => { setImprimiendo(true); toast.info('Preparando resumen para imprimir...') }}
             disabled={imprimiendo}
             title="Imprimir o guardar en PDF el resumen completo de la ficha"
-            className="shrink-0 px-5 py-3 rounded-[1.2rem] bg-[#0B2136] text-white text-[10px] font-bold uppercase flex items-center justify-center gap-2 shadow-sm hover:bg-[#104a5a] transition-colors disabled:opacity-60"
+            className="w-full sm:w-auto shrink-0 px-5 py-3 rounded-[1.2rem] bg-[#0B2136] text-white text-[10px] font-bold uppercase flex items-center justify-center gap-2 shadow-sm hover:bg-[#104a5a] transition-colors disabled:opacity-60"
           >
             {imprimiendo ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />} Imprimir resumen
           </button>
@@ -377,35 +377,37 @@ export default function HistorialPage() {
                   className="flex w-full relative mb-5"
                 >
                   {/* FECHA COLUMNA IZQUIERDA */}
-                  <div className="w-[85px] md:w-32 shrink-0 text-right pr-4 md:pr-6 pt-5">
+                  <div className="hidden sm:block w-[85px] md:w-32 shrink-0 text-right pr-4 md:pr-6 pt-5">
                     <span className="text-[11px] md:text-[13px] font-medium text-[#5a9c9b]">
                       {formatoFechaVisual(item.fecha)}
                     </span>
                   </div>
 
                   {/* LÍNEA Y PUNTO TEAL (#5a9c9b) */}
-                  <div className="relative w-4 shrink-0 flex justify-center">
+                  <div className="relative w-4 shrink-0 hidden sm:flex justify-center">
                     <div className="absolute top-0 bottom-[-20px] w-[2px] bg-[#5a9c9b]/60"></div>
                     <div className="absolute top-[22px] w-3 h-3 rounded-full bg-[#5a9c9b] z-10"></div>
                   </div>
 
                   {/* TARJETA DE CONTENIDO */}
-                  <div className="flex-1 ml-4 md:ml-6 group">
+                  <div className="flex-1 min-w-0 sm:ml-4 md:ml-6 group">
                     <div className="bg-white border border-slate-100 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] rounded-2xl flex flex-col relative overflow-hidden transition-shadow hover:shadow-[0_8px_20px_-8px_rgba(0,0,0,0.1)]">
                       
                       {/* Borde Izquierdo de Color */}
                       <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${item.bgLine}`}></div>
 
                       {/* Cuerpo de la Tarjeta */}
-                      <div className="p-5 pl-7 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                      <div className="p-4 pl-6 sm:p-5 sm:pl-7 flex flex-wrap sm:flex-nowrap items-start sm:items-center gap-3 sm:gap-4">
                         
                         {/* Icono Circular */}
-                        <div className={`w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center shrink-0 ${item.bgIcon} ${item.textIcon}`}>
+                        <div className={`w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center shrink-0 ${item.bgIcon} ${item.textIcon}`}>
                           {item.leftIcon}
                         </div>
 
                         {/* Textos Principales */}
-                        <div className="flex-1 min-w-0 pr-4">
+                        <div className="flex-1 min-w-0 sm:pr-4 [overflow-wrap:anywhere]">
+                          {/* En celular la fecha va dentro de la tarjeta (la columna de la izquierda se oculta) */}
+                          <p className="sm:hidden text-[11px] font-medium text-[#5a9c9b] mb-0.5">{formatoFechaVisual(item.fecha)}</p>
                           <h4 className="text-[14px] md:text-[15px] font-bold text-[#0B2136] leading-tight mb-1">
                             {item.body_title}
                           </h4>
@@ -419,7 +421,7 @@ export default function HistorialPage() {
                         </div>
 
                         {/* Botones de Acción Derecha */}
-                        <div className="flex items-center gap-2 self-end sm:self-auto w-full sm:w-auto justify-end sm:justify-start pt-2 sm:pt-0">
+                        <div className="flex items-center gap-2 self-end sm:self-auto w-full sm:w-auto justify-end sm:justify-start pt-1 sm:pt-0">
                           
                           {/* BOTÓN EDITAR EVOLUCIÓN */}
                           {item.tipo === 'evolucion' && (
@@ -448,7 +450,7 @@ export default function HistorialPage() {
 
                       {/* Previsualización si es archivo */}
                       {item.tipo === 'archivo' && item.url_archivo && (
-                        <div className="px-5 pl-7 pb-4 flex gap-4 bg-white">
+                        <div className="px-4 pl-6 sm:px-5 sm:pl-7 pb-4 flex gap-4 bg-white">
                           <div className="relative overflow-hidden rounded-lg border border-slate-200 w-24 h-16 shrink-0 bg-slate-100 flex items-center justify-center">
                             {item.url_preview ? (
                               <img src={item.url_preview} loading="lazy" referrerPolicy="no-referrer" className="w-full h-full object-cover" alt="Vista previa" />
@@ -463,9 +465,9 @@ export default function HistorialPage() {
                       )}
 
                       {/* FOOTER: CENTRO MÉDICO Y DOCTOR */}
-                      <div className="bg-slate-50/70 mx-5 mb-5 mt-1 rounded-xl px-4 py-3 flex items-center gap-2 text-[10px] md:text-[11px] text-slate-500 font-medium">
+                      <div className="bg-slate-50/70 mx-4 mb-4 sm:mx-5 sm:mb-5 mt-1 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 flex items-center gap-2 text-[10px] md:text-[11px] text-slate-500 font-medium">
                         <Building2 size={13} className="shrink-0 text-slate-400"/>
-                        <span className="truncate uppercase">
+                        <span className="sm:truncate uppercase min-w-0">
                           CENTRO MEDICO Y DENTAL DIGNIDAD SPA, {nombreDoctor}. {formatoHora(item.fecha)}
                         </span>
                       </div>
@@ -477,7 +479,7 @@ export default function HistorialPage() {
             })}
             
             {bitacoraFiltrada.length === 0 && (
-              <div className="py-20 flex flex-col items-center justify-center gap-4 bg-white/50 rounded-[2rem] border border-dashed border-slate-300 ml-20 md:ml-32 mt-8">
+              <div className="py-20 flex flex-col items-center justify-center gap-4 bg-white/50 rounded-[2rem] border border-dashed border-slate-300 sm:ml-20 md:ml-32 mt-8">
                   <History className="text-slate-300 w-10 h-10" />
                   <p className="text-slate-400 font-bold uppercase text-[10px] tracking-widest text-center">No hay registros de actividad</p>
               </div>

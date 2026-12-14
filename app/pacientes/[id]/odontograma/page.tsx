@@ -255,23 +255,23 @@ export default function OdontogramaHistorialPage() {
   )
 
   return (
-    <div className="min-h-screen p-6 md:p-10 font-sans text-left pb-24" onClick={() => setMenuContextual(null)}>
-      <div className="max-w-7xl mx-auto space-y-8">
+    <div className="min-h-screen sm:p-6 md:p-10 font-sans text-left pb-24" onClick={() => setMenuContextual(null)}>
+      <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
         
         {/* HEADER / NAVEGACIÓN */}
-        <div className="flex justify-between items-center bg-white/90 backdrop-blur-xl p-6 rounded-[2rem] shadow-xl border border-white/60">
+        <div className="flex flex-col sm:flex-row gap-3 justify-between sm:items-center bg-white/90 backdrop-blur-xl p-4 sm:p-6 rounded-[2rem] shadow-xl border border-white/60">
             <Link href={`/pacientes/${pacienteId}`} className="group inline-flex items-center gap-2 font-black text-[10px] text-slate-500 uppercase tracking-widest hover:text-blue-600 transition-all bg-slate-100/80 px-4 py-2.5 rounded-xl shadow-sm border border-slate-200/60">
               <ChevronLeft size={16} className="group-hover:-translate-x-1 transition-transform"/> Volver a la ficha
             </Link>
             
-            <div className="flex bg-slate-100/80 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/60 p-1.5">
+            <div className="flex bg-slate-100/80 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/60 p-1.5 [&>button]:flex-1 [&>button]:justify-center sm:[&>button]:flex-none">
                 <button onClick={() => setVistaTemporal(false)} className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-black uppercase transition-all ${!vistaTemporal ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>Permanente</button>
                 <button onClick={() => setVistaTemporal(true)} className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-[10px] font-black uppercase transition-all ${vistaTemporal ? 'bg-white text-purple-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>Temporal</button>
             </div>
         </div>
 
         {/* ODONTOGRAMA VISUAL */}
-        <section id="odontograma-historial" className="bg-white/90 backdrop-blur-xl p-8 md:p-12 rounded-[3rem] shadow-2xl border border-white/60 overflow-visible relative">
+        <section id="odontograma-historial" className="bg-white/90 backdrop-blur-xl p-4 sm:p-8 md:p-12 rounded-[2rem] sm:rounded-[3rem] shadow-2xl border border-white/60 overflow-visible relative">
           <div className="flex items-center gap-3 mb-8 text-blue-600 border-b border-slate-100 pb-6">
             <div className="bg-blue-50 p-2.5 rounded-2xl shadow-inner">
               <Stethoscope size={22} strokeWidth={2.5}/>
@@ -282,7 +282,10 @@ export default function OdontogramaHistorialPage() {
             </div>
           </div>
 
-          <div className="flex flex-col items-center gap-16 py-6 overflow-x-auto min-w-max">
+          {/* En celular los dientes no caben: se desliza de lado */}
+          <p className="sm:hidden text-center text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1">Desliza para ver todas las piezas →</p>
+          <div className="overflow-x-auto">
+          <div className="flex flex-col items-center gap-10 sm:gap-16 py-6 min-w-max w-max mx-auto">
             <div className="flex gap-8">
               <div className="flex gap-1.5 border-r-2 border-slate-100 pr-8">
                 {(!vistaTemporal ? c1 : t1).map(id => <DienteVisual key={id} id={id} seleccionado={false} onSelect={()=>{}} estadoDiente={dentadura[id.toString()]} itemsDiente={todosLosTratamientos.filter(t => String(t.diente_id) === String(id))} onContextMenu={(e:any) => handleContextMenu(e, id)} onFaceClick={(e:any, c:string) => handleContextMenu(e, id, c)} abrirPanelAgregar={()=>{}} />)}
@@ -300,8 +303,9 @@ export default function OdontogramaHistorialPage() {
               </div>
             </div>
           </div>
+          </div>
 
-          <div className="mt-12 flex flex-wrap gap-6 justify-center border-t border-slate-100 pt-8">
+          <div className="mt-8 sm:mt-12 flex flex-wrap gap-6 justify-center border-t border-slate-100 pt-8">
              <div className="grid grid-cols-3 gap-2">
                 {[1,2,3,6,5,4].map(s => <button key={s} onContextMenu={(e) => handleContextMenu(e, null, undefined, `Sextante ${s}`)} className="px-4 py-2.5 bg-slate-50 hover:bg-white border border-slate-200/80 rounded-xl text-[9px] font-black uppercase text-slate-600 shadow-sm transition-all">Sextante {s}</button>)}
              </div>

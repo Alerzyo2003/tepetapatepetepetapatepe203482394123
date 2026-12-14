@@ -1660,7 +1660,7 @@ export default function DetalleTratamientoPage() {
   if (cargando) return <div className="h-screen flex items-center justify-center bg-[#F8FAFC]"><Loader2 className="animate-spin text-blue-600" size={48}/></div>;
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 w-full h-full relative p-6 bg-[#F8FAFC] min-h-screen font-sans" id="odontograma-container" onClick={() => setMenuContextual(null)}>
+    <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 w-full h-full relative p-3 sm:p-6 bg-[#F8FAFC] min-h-screen font-sans" id="odontograma-container" onClick={() => setMenuContextual(null)}>
       
       {/* ========================================================
           CSS PARA IMPRESIÓN (QUITA LA URL Y EL LAYOUT DE LA PÁGINA)
@@ -1706,7 +1706,7 @@ export default function DetalleTratamientoPage() {
 
       {/* PANEL LATERAL (Info) */}
       <aside className={`ocultar-en-impresion shrink-0 flex flex-col gap-4 transition-all duration-300 ease-in-out ${panelColapsado ? 'w-0 opacity-0 overflow-hidden hidden lg:flex' : 'lg:w-[280px] opacity-100'}`}>
-        <div className="w-[280px] bg-white border border-slate-200 rounded-[1.5rem] shadow-sm overflow-hidden flex flex-col">
+        <div className="w-full lg:w-[280px] bg-white border border-slate-200 rounded-[1.5rem] shadow-sm overflow-hidden flex flex-col">
            <div className="bg-[#e0f2fe] border-b border-[#bae6fd] p-5 flex justify-between items-start">
               <div className="flex items-center gap-2">
                  <FileText className="text-blue-600" size={16}/>
@@ -1953,7 +1953,7 @@ export default function DetalleTratamientoPage() {
         </div>
 
         {/* CONTROLES SUPERIORES (SOLO PANTALLA) */}
-        <div className="flex justify-between items-center ocultar-en-impresion" data-html2canvas-ignore="true">
+        <div className="flex flex-wrap gap-2 justify-between items-center ocultar-en-impresion" data-html2canvas-ignore="true">
           <div className="flex items-center gap-2">
             <button 
               onClick={(e) => { e.stopPropagation(); setPanelColapsado(!panelColapsado); }}
@@ -1972,11 +1972,11 @@ export default function DetalleTratamientoPage() {
             </div>
           </div>
             
-          <div className="flex gap-2">
-            <button onClick={handleImprimirPresupuesto} className="px-5 py-3 bg-white text-slate-900 border border-slate-200 rounded-xl text-[10px] font-black uppercase hover:bg-slate-50 transition-all flex items-center justify-center gap-2 shadow-sm">
+          <div className="flex gap-2 w-full sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none">
+            <button onClick={handleImprimirPresupuesto} className="px-4 sm:px-5 py-3 bg-white text-slate-900 border border-slate-200 rounded-xl text-[10px] font-black uppercase hover:bg-slate-50 transition-all flex items-center justify-center gap-2 shadow-sm">
               <Printer size={16}/> Imprimir / PDF
             </button>
-            <button onClick={() => setCorreoAbierto(true)} className="px-5 py-3 bg-[#0A111F] text-white rounded-xl text-[10px] font-black uppercase hover:bg-slate-800 transition-all flex items-center justify-center gap-2 shadow-sm">
+            <button onClick={() => setCorreoAbierto(true)} className="px-4 sm:px-5 py-3 bg-[#0A111F] text-white rounded-xl text-[10px] font-black uppercase hover:bg-slate-800 transition-all flex items-center justify-center gap-2 shadow-sm">
               <Mail size={16}/> Enviar por correo
             </button>
           </div>
@@ -2004,9 +2004,9 @@ export default function DetalleTratamientoPage() {
         {/* ========================================================
             SECCIÓN ODONTOGRAMA (SOLO PANTALLA)
             ======================================================== */}
-        <section id="seccion-odontograma" data-html2canvas-ignore={!exportarOpciones.odontograma ? "true" : undefined} className="ocultar-en-impresion bg-white p-5 md:p-8 rounded-[2.5rem] shadow-sm border border-slate-200 relative overflow-visible flex flex-col items-center">
+        <section id="seccion-odontograma" data-html2canvas-ignore={!exportarOpciones.odontograma ? "true" : undefined} className="ocultar-en-impresion bg-white p-3 sm:p-5 md:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-sm border border-slate-200 relative overflow-visible flex flex-col items-center">
           
-          <div className="w-full flex justify-between items-center mb-8 px-4 ocultar-en-impresion" data-html2canvas-ignore="true">
+          <div className="w-full flex justify-between items-center mb-4 sm:mb-8 px-1 sm:px-4 ocultar-en-impresion" data-html2canvas-ignore="true">
               <button onClick={handleDeshacer} className="p-3 bg-slate-50 border border-slate-200 text-slate-500 rounded-xl hover:bg-slate-100 hover:text-slate-800 transition-all shadow-sm flex items-center gap-2" title="Deshacer (Ctrl + Z)">
                   <Undo2 size={16}/> <span className="text-[10px] font-black uppercase hidden md:block">Deshacer</span>
               </button>
@@ -2015,7 +2015,7 @@ export default function DetalleTratamientoPage() {
               </button>
           </div>
           <div className="w-full overflow-x-auto pb-4">
-            <div className="flex justify-center gap-5 mb-8 bg-slate-50 py-2 px-6 rounded-full border border-slate-200 shadow-sm min-w-max mx-auto ocultar-en-impresion">
+            <div className="flex flex-wrap sm:flex-nowrap justify-center gap-x-5 gap-y-1 mb-6 sm:mb-8 bg-slate-50 py-2 px-4 sm:px-6 rounded-2xl sm:rounded-full border border-slate-200 shadow-sm sm:min-w-max mx-auto ocultar-en-impresion">
               <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-sm"></div><span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Realizado / Preexistencia</span></div>
               <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-sm"></div><span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Pendiente</span></div>
               <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-slate-900 shadow-sm"></div><span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Lesión</span></div>
@@ -2171,7 +2171,7 @@ export default function DetalleTratamientoPage() {
         {/* ========================================================
             LISTADO DE TRATAMIENTOS INTERACTIVO (SOLO PANTALLA)
             ======================================================== */}
-        <div className="bg-white border border-slate-200 shadow-sm rounded-[3.5rem] overflow-hidden ocultar-en-impresion mt-6">
+        <div className="bg-white border border-slate-200 shadow-sm rounded-[2rem] sm:rounded-[3.5rem] overflow-hidden ocultar-en-impresion mt-6">
           {seccionesVisibles.length === 0 ? (
             <div className="py-20 text-center">
               <Layers className="mx-auto text-slate-200 mb-4" size={48}/>
@@ -2183,11 +2183,11 @@ export default function DetalleTratamientoPage() {
               return (
               <div 
                 key={seccion} 
-                className="mb-10 last:mb-0 p-8 transition-all border-2 border-transparent hover:border-dashed hover:border-slate-300"
+                className="mb-10 last:mb-0 p-3 sm:p-8 transition-all border-2 border-transparent hover:border-dashed hover:border-slate-300"
                 onDragOver={handleDragOver}
                 onDrop={(e) => handleDrop(e, seccion)}
               >
-                <h3 className="px-6 py-4 bg-slate-50 border-l-4 border-blue-500 font-black text-xs uppercase text-slate-700 tracking-widest rounded-r-2xl mb-4 flex justify-between items-center group">
+                <h3 className="px-4 sm:px-6 py-3 sm:py-4 bg-slate-50 border-l-4 border-blue-500 font-black text-xs uppercase text-slate-700 tracking-widest rounded-r-2xl mb-4 flex flex-wrap gap-2 justify-between items-center group">
                   <div className="flex items-center gap-3">
                     <Layers className="text-blue-500" size={16}/>
                     {editandoSeccion === seccion ? (
@@ -2230,7 +2230,7 @@ export default function DetalleTratamientoPage() {
                   </div>
                 ) : (
                   <div className="overflow-x-auto bg-white rounded-3xl border border-slate-100 shadow-sm">
-                    <table className="w-full text-left">
+                    <table className="w-full min-w-[760px] lg:min-w-0 text-left">
                       <thead>
                         <tr className="border-b border-slate-100 bg-slate-50/50">
                             <th className="px-4 py-4 text-center">
@@ -2256,7 +2256,7 @@ export default function DetalleTratamientoPage() {
                               />
                             </th>
                           <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic w-24 text-center">Pieza</th>
-                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic">Prestación</th>
+                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic min-w-[240px]">Prestación</th>
                           <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic text-center w-32">Avance</th>
                           
                           {puedeVerFinanzas && (

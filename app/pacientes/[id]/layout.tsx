@@ -216,17 +216,17 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
           </div>
 
           {/* Alertas Médicas */}
-          <div className="flex gap-1.5 overflow-x-auto w-full xl:w-auto pb-1 xl:pb-0 scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-            <div onClick={() => abrirEdicionRapida('alerta')} className="w-32 shrink-0 bg-red-50 p-1.5 rounded-lg cursor-pointer">
-              <span className="text-[9px] font-bold text-red-600 uppercase">Alertas</span>
+          <div className="grid grid-cols-3 gap-1.5 w-full xl:flex xl:w-auto">
+            <div onClick={() => abrirEdicionRapida('alerta')} className="min-w-0 xl:w-32 xl:shrink-0 bg-red-50 p-1.5 rounded-lg cursor-pointer">
+              <span className="text-[9px] font-bold text-red-600 uppercase block truncate">Alertas</span>
               <p className="text-[10px] truncate leading-tight">{alertas.length > 0 ? alertas[0].contenido : 'Ninguna'}</p>
             </div>
-            <div onClick={() => abrirEdicionRapida('enfermedad')} className="w-32 shrink-0 bg-blue-50 p-1.5 rounded-lg cursor-pointer">
-              <span className="text-[9px] font-bold text-blue-600 uppercase">Enfermedades</span>
+            <div onClick={() => abrirEdicionRapida('enfermedad')} className="min-w-0 xl:w-32 xl:shrink-0 bg-blue-50 p-1.5 rounded-lg cursor-pointer">
+              <span className="text-[9px] font-bold text-blue-600 uppercase block truncate">Enfermedades</span>
               <p className="text-[10px] truncate leading-tight">{enfermedades.length > 0 ? enfermedades[0].contenido : 'Ninguna'}</p>
             </div>
-            <div onClick={() => abrirEdicionRapida('medicamento')} className="w-32 shrink-0 bg-purple-50 p-1.5 rounded-lg cursor-pointer">
-              <span className="text-[9px] font-bold text-purple-600 uppercase">Medicamentos</span>
+            <div onClick={() => abrirEdicionRapida('medicamento')} className="min-w-0 xl:w-32 xl:shrink-0 bg-purple-50 p-1.5 rounded-lg cursor-pointer">
+              <span className="text-[9px] font-bold text-purple-600 uppercase block truncate">Medicamentos</span>
               <p className="text-[10px] truncate leading-tight">{medicamentos.length > 0 ? medicamentos[0].contenido : 'Ninguno'}</p>
             </div>
           </div>
@@ -237,7 +237,7 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
         <div className="bg-slate-50 border-t border-slate-100 px-4 py-2 flex flex-col xl:flex-row items-center justify-between gap-3 w-full">
           
           {/* IZQUIERDA: Menú de Navegación */}
-          <div className="flex items-center gap-1 w-full xl:w-auto overflow-x-auto scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+          <div className="flex flex-wrap xl:flex-nowrap items-center gap-1 w-full xl:w-auto xl:overflow-x-auto scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             <a href="/agenda" className="p-1.5 bg-white border border-slate-200 text-slate-400 rounded-lg hover:text-blue-600 transition-all shadow-sm mr-1 shrink-0" title="Volver a la Agenda">
                <ArrowLeft size={12} strokeWidth={2.5}/>
             </a>
@@ -251,9 +251,9 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
           </div>
 
           {/* DERECHA: Botones Funcionales */}
-          <div className="flex items-center justify-between sm:justify-end gap-2 w-full xl:w-auto shrink-0 border-t border-slate-100 xl:border-0 pt-2 xl:pt-0">
+          <div className="grid grid-cols-2 sm:flex items-center sm:justify-end gap-2 w-full xl:w-auto shrink-0 border-t border-slate-100 xl:border-0 pt-2 xl:pt-0">
               
-             <div className="flex gap-2">
+             <div className="contents sm:flex sm:gap-2">
                {/* BOTÓN PARA ABRIR HISTORIAL */}
                <button 
                  onClick={() => setModalHistorialAbierto(true)} 
@@ -287,7 +287,7 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
                </button>
              )}
 
-             <button onClick={() => setModalAgendarAbierto(true)} className="bg-[#C9A24B] flex items-center justify-center gap-1 text-white px-2.5 py-1.5 rounded-md text-[8px] font-black uppercase tracking-wide hover:bg-[#B38D3A] shadow-sm transition-colors flex-1 sm:flex-none max-w-[120px]">
+             <button onClick={() => setModalAgendarAbierto(true)} className="bg-[#C9A24B] flex items-center justify-center gap-1 text-white px-2.5 py-1.5 rounded-md text-[8px] font-black uppercase tracking-wide hover:bg-[#B38D3A] shadow-sm transition-colors sm:flex-none sm:max-w-[120px]">
                 <CalendarClock size={10} /> <span className="whitespace-nowrap">Agendar Cita</span>
              </button>
               
@@ -313,7 +313,7 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
       >
       <main className={`w-full mx-auto flex-1 overflow-hidden ${esTratamientos ? '' : 'p-4 lg:p-6 max-w-6xl'}`}>
         {esFicha && (
-          <nav className="bg-white p-2 rounded-2xl mb-4 border flex gap-1 overflow-x-auto max-w-full scroll-smooth">
+          <nav className="bg-white p-2 rounded-2xl mb-4 border flex flex-wrap md:flex-nowrap gap-1 md:overflow-x-auto max-w-full scroll-smooth">
             <SubTabLink href={`/pacientes/${id}`} active={pathname === `/pacientes/${id}`} label="Resumen" />
             <SubTabLink href={`/pacientes/${id}/evoluciones`} active={pathname.includes('/evoluciones')} label="Evoluciones" />
             <SubTabLink href={`/pacientes/${id}/antecedentes`} active={pathname.includes('/antecedentes')} label="Ant. Médicos" />
