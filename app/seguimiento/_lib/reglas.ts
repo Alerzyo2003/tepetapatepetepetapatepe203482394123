@@ -313,12 +313,15 @@ function ortodoncia(c: Contexto): Oportunidad[] {
     const dias = diasDesde(ultima, c.ahora)
     if (dias === null || dias < cfg.diasControl || dias > cfg.mesesSinActividad * 31) continue
     const pendientes = items.filter(i => abiertos.has(i.presupuesto_id) && !itemRealizado(i))
+    // Si ya hizo todos los controles del tratamiento, no hay control que agendar
+    const controlesPendientes = pendientes.filter(i => nombreItemNorm(i).includes('CONTROL')).length
+    if (cfg.soloConControlPendiente && !controlesPendientes) continue
     const monto = pendientes.reduce((s, i) => s + saldoItem(i), 0)
     const abandono = dias > cfg.diasAbandono
     const plan = iniciados[iniciados.length - 1].presupuestos
     out.push({
       clave: `ortodoncia:${pac}`, lista: 'ortodoncia', pacienteId: pac,
-      detalle: plan?.nombre_tratamiento || 'Ortodoncia',
+      detalle: `${plan?.nombre_tratamiento || 'Ortodoncia'}${controlesPendientes ? ` · ${controlesPendientes} control${controlesPendientes === 1 ? '' : 'es'} pendiente${controlesPendientes === 1 ? '' : 's'}` : ''}`,
       etapa: abandono ? 'Dejó de venir a sus controles' : 'Control atrasado',
       tono: abandono ? 'rojo' : 'ambar', prioridad: abandono ? 80 : 70,
       fechaTexto: `Último control ${haceTexto(dias)}${aproximada ? ' (aprox.)' : ''}`,
