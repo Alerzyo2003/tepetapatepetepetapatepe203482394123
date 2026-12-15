@@ -296,6 +296,125 @@ export function plantillaCumpleanos(nombre: string) {
   return { asunto, html, texto }
 }
 
+// ---------- Indicaciones después de la atención ----------
+// Textos generales por tipo de atención. Siempre se aclara que mandan las indicaciones que dio su doctor(a).
+export type CategoriaIndicaciones = 'cirugia' | 'endodoncia' | 'ortodoncia' | 'blanqueamiento' | 'periodoncia' | 'protesis'
+export const INDICACIONES: Record<CategoriaIndicaciones, { titulo: string; icono: string; cuidados: string[]; alarma?: string[] }> = {
+  cirugia: {
+    titulo: 'Después de tu extracción o cirugía', icono: '🩹',
+    cuidados: [
+      'Muerde la gasa firmemente por 30 a 45 minutos, sin hablar ni cambiarla a cada rato.',
+      'Las primeras 24 horas no escupas, no te enjuagues con fuerza, no uses bombilla y no fumes ni tomes alcohol.',
+      'Aplica frío por fuera de la cara (hielo envuelto en un paño) 15 minutos sí y 15 no durante el primer día.',
+      'Come cosas blandas, frías o tibias por 2 a 3 días y mastica por el otro lado.',
+      'Cepíllate con cuidado sin tocar la herida. Desde el día siguiente puedes enjuagarte suave con agua tibia con sal, salvo que tu doctor(a) te indique otra cosa.',
+      'Toma los medicamentos tal como te los indicaron y duerme con la cabeza un poco más alta la primera noche.',
+      'Evita el ejercicio intenso por 48 horas.',
+    ],
+    alarma: ['Sangrado que no se detiene después de 1 hora mordiendo una gasa', 'Fiebre', 'Hinchazón o dolor que aumentan después del tercer día', 'Mal sabor u olor que no se va'],
+  },
+  endodoncia: {
+    titulo: 'Después de tu endodoncia', icono: '🦷',
+    cuidados: [
+      'No muerdas cosas duras con la pieza tratada hasta que tenga su restauración definitiva (resina o corona): puede fracturarse.',
+      'Es normal sentir molestia o sensibilidad al morder por 2 a 3 días. Toma los analgésicos que te indicaron.',
+      'Si se sale el relleno provisorio, avísanos para reponerlo.',
+      'Recuerda que la endodoncia necesita una restauración final para proteger el diente: agenda esa hora si aún no la tienes.',
+    ],
+    alarma: ['Hinchazón de la encía o la cara', 'Fiebre', 'Dolor fuerte que no cede con los medicamentos'],
+  },
+  ortodoncia: {
+    titulo: 'Tu nuevo aparato de ortodoncia', icono: '😁',
+    cuidados: [
+      'Es normal sentir presión o molestia por 3 a 5 días. Prefiere comidas blandas esos días.',
+      'Si un bracket o alambre te roza, pon un poco de cera de ortodoncia encima.',
+      'Evita alimentos duros o pegajosos (caramelos, chicle, cabritas, hielo, pan duro) y corta la fruta en trozos.',
+      'Cepíllate después de cada comida y usa cepillo interproximal entre los brackets.',
+      'Si se suelta un bracket o te pincha un alambre, escríbenos para revisarlo.',
+      'No faltes a tus controles mensuales: así el tratamiento avanza y termina a tiempo.',
+    ],
+  },
+  blanqueamiento: {
+    titulo: 'Después de tu blanqueamiento', icono: '✨',
+    cuidados: [
+      'Por 48 horas evita alimentos y bebidas que manchan: café, té, bebidas cola, vino tinto, salsas oscuras, betarraga y el cigarro.',
+      'Es normal sentir algo de sensibilidad unos días. Una pasta para dientes sensibles ayuda.',
+    ],
+  },
+  periodoncia: {
+    titulo: 'Después de tu tratamiento de encías', icono: '🪥',
+    cuidados: [
+      'Es normal que las encías estén sensibles o sangren un poco por 2 a 3 días.',
+      'Usa un cepillo suave y limpia entre los dientes con seda o cepillo interproximal todos los días.',
+      'Si te indicaron enjuague, úsalo tal como te dijeron. Evita fumar: retrasa la recuperación de las encías.',
+    ],
+  },
+  protesis: {
+    titulo: 'Tu nueva prótesis', icono: '🙂',
+    cuidados: [
+      'Los primeros días es normal sentir más saliva, molestias o hablar distinto: se pasa con el uso.',
+      'Límpiala después de comer con un cepillo y jabón neutro, sin agua caliente. Retírala en la noche, salvo que te indiquen otra cosa.',
+      'Si aparece una llaga o te aprieta, no la fuerces: pide una hora de control para ajustarla.',
+    ],
+  },
+}
+
+export function plantillaIndicaciones(nombre: string, categorias: CategoriaIndicaciones[], prestaciones: string[]) {
+  const cats = categorias.filter(c => INDICACIONES[c])
+  const asunto = cats.length === 1 ? `${CLINICA.nombre}: ${INDICACIONES[cats[0]].titulo.toLowerCase()}` : `${CLINICA.nombre}: cuidados después de tu atención`
+  const lista = (xs: string[]) => `<ul style="margin:0 0 6px;padding-left:20px">${xs.map(x => `<li style="margin:0 0 8px">${esc(x)}</li>`).join('')}</ul>`
+  const secciones = cats.map(c => {
+    const i = INDICACIONES[c]
+    return `<p style="margin:18px 0 8px;font-size:17px;font-weight:800;color:${C.navy}">${i.icono} ${esc(i.titulo)}</p>${lista(i.cuidados)}`
+  }).join('')
+  const alarmas = Array.from(new Set(cats.flatMap(c => INDICACIONES[c].alarma || [])))
+  const textoWsp = encodeURIComponent(`Hola, soy ${nombre}. Me atendí hoy y tengo una consulta sobre los cuidados.`)
+  const html = layout('Cuidados después de tu atención', `
+    ${saludo(nombre)}
+    ${parrafo(`Gracias por atenderte con nosotros. ${prestaciones.length ? `Hoy te realizamos: <b>${esc(prestaciones.slice(0, 4).join(', '))}</b>.` : ''} Te dejamos los cuidados para que te recuperes bien:`)}
+    ${secciones}
+    ${alarmas.length ? `<div style="margin:18px 0;padding:14px 16px;border-radius:14px;background:#FDECEF;border:1px solid #F5C2CD">
+      <p style="margin:0 0 6px;font-weight:800;color:${C.magenta}">Escríbenos o llámanos si tienes:</p>${lista(alarmas)}</div>` : ''}
+    <p style="margin:0 0 18px;font-size:13px;color:${C.gris}">Estas son recomendaciones generales: si tu doctor(a) te dio otras indicaciones, sigue las de tu doctor(a).</p>
+    ${boton('Tengo una consulta (WhatsApp)', `${CLINICA.whatsappLink}?text=${textoWsp}`)}`,
+    'Cuidados para después de tu atención de hoy.')
+  const texto = `Hola ${nombre}, gracias por atenderte en ${CLINICA.nombre}.` + (prestaciones.length ? ` Hoy te realizamos: ${prestaciones.slice(0, 4).join(', ')}.` : '') + '\n\n' +
+    cats.map(c => `${INDICACIONES[c].titulo}:\n` + INDICACIONES[c].cuidados.map(x => `- ${x}`).join('\n')).join('\n\n') +
+    (alarmas.length ? `\n\nEscríbenos o llámanos si tienes:\n${alarmas.map(x => `- ${x}`).join('\n')}` : '') +
+    `\n\nSi tu doctor(a) te dio otras indicaciones, sigue las de tu doctor(a). WhatsApp: ${CLINICA.whatsapp}`
+  return { asunto, html, texto }
+}
+
+// ---------- Recordatorio de presupuesto sin comenzar ----------
+export function plantillaRecordatorioPresupuesto(nombre: string, presupuestos: { titulo: string; total: number }[], etapa: 1 | 2) {
+  const total = presupuestos.reduce((a, p) => a + p.total, 0)
+  const asunto = etapa === 1 ? `${CLINICA.nombre}: ¿te ayudamos con tu presupuesto?` : `${CLINICA.nombre}: tu tratamiento te está esperando`
+  const textoWsp = encodeURIComponent(`Hola, soy ${nombre}. Recibí el correo de mi presupuesto y quiero agendar / tengo dudas.`)
+  const filas = presupuestos.slice(0, 5).map(p => `<tr>
+      <td style="padding:10px 14px;border-bottom:1px solid ${C.borde};font-family:${FUENTE};font-size:14px;color:${C.texto}">${esc(p.titulo)}</td>
+      <td align="right" style="padding:10px 14px;border-bottom:1px solid ${C.borde};font-family:${FUENTE};font-size:14px;font-weight:700;color:${C.navy};white-space:nowrap">${clp(p.total)}</td>
+    </tr>`).join('')
+  const intro = etapa === 1
+    ? `Hace unos días te entregamos tu presupuesto. Queríamos saber si te quedó alguna duda sobre el tratamiento, los tiempos o las formas de pago:`
+    : `Hace un tiempo preparamos tu plan de tratamiento y aún no lo comenzamos. Mientras antes se trate, más simple suele ser:`
+  const html = layout(etapa === 1 ? 'Tu presupuesto' : 'Tu tratamiento', `
+    ${saludo(nombre)}
+    ${parrafo(intro)}
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 6px;border:1px solid ${C.borde};border-radius:14px;border-collapse:separate;overflow:hidden">
+      ${filas}
+      ${presupuestos.length > 1 ? `<tr><td style="padding:12px 14px;background:${C.amarilloSuave};font-family:${FUENTE};font-size:14px;font-weight:800;color:${C.navy}">Total</td>
+          <td align="right" style="padding:12px 14px;background:${C.amarilloSuave};font-family:${FUENTE};font-size:16px;font-weight:800;color:${C.navy};white-space:nowrap">${clp(total)}</td></tr>` : ''}
+    </table>
+    <div style="height:16px;line-height:16px">&nbsp;</div>
+    ${parrafo(`Podemos ayudarte a ordenar el tratamiento por etapas y ver formas de pago. Escríbenos y te agendamos.`)}
+    ${boton('Quiero agendar / tengo dudas', `${CLINICA.whatsappLink}?text=${textoWsp}`)}
+    <p style="margin:18px 0 0;text-align:center;font-size:12px;color:${C.gris}">Si ya agendaste o decidiste no hacerlo por ahora, ignora este mensaje.</p>`,
+    etapa === 1 ? '¿Te quedó alguna duda sobre tu presupuesto?' : 'Tu plan de tratamiento te está esperando.')
+  const texto = `Hola ${nombre}, ${intro}\n` + presupuestos.map(p => `- ${p.titulo}: ${clp(p.total)}`).join('\n') +
+    `\n\nPodemos ayudarte a ordenar el tratamiento por etapas y ver formas de pago. WhatsApp: ${CLINICA.whatsapp}. Si ya agendaste, ignora este mensaje.`
+  return { asunto, html, texto }
+}
+
 export function plantillaPrueba() {
   return {
     asunto: `Prueba de correo · ${CLINICA.nombre}`,
