@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
+import BotonDictar from '@/components/Voz/BotonDictar'
 import { numerarPaginas, pdfDeElementoAncho } from '@/lib/correo/pdfCliente'
 
 // DENTICIÓN PERMANENTE
@@ -3102,7 +3103,10 @@ export default function DetalleTratamientoPage() {
                             </div>
                           </div>
                           <div className="space-y-2 text-left flex-1 flex flex-col">
-                            <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Observaciones / Evolución</label>
+                            <div className="flex items-center justify-between gap-2">
+                              <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Observaciones / Evolución</label>
+                              <BotonDictar textoActual={notaClinica} onTexto={(t) => setNotaClinica(prev => { const p = prev.replace(/\s+$/, ''); return p ? (t.startsWith('\n') ? p + t : p + (p.endsWith('\n') ? '' : ' ') + t) : t })} />
+                            </div>
                             <textarea placeholder="Ej: Se realiza exodoncia de pieza 18 sin complicaciones..." className="w-full p-4 rounded-xl bg-slate-50 font-medium text-sm border border-slate-200 outline-none focus:border-blue-500 transition-all resize-none h-32 custom-scrollbar" value={notaClinica} onChange={(e) => setNotaClinica(e.target.value)} />
                           </div>
                         </div>
