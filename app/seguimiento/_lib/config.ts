@@ -93,7 +93,8 @@ export const CONFIG = {
     mesesAtras: 36,
     diasControl: 35,     // control mensual: desde aquí está atrasado
     diasAbandono: 90,    // desde aquí se considera que dejó los controles
-    mesesSinActividad: 18, // si no hubo evolución ni visita en este tiempo, se deja fuera (tratamiento antiguo)
+    mesesSinActividad: 6,  // si no hubo evolución ni visita en este tiempo, se deja fuera (lo normal es retomar antes de 6 meses)
+    soloConControlPendiente: true, // solo pacientes a los que todavía les quedan controles por hacer en su tratamiento
   },
 
   // ── Limpiezas y periodoncia ──
@@ -179,7 +180,7 @@ export const LISTAS: DefLista[] = [
   },
   {
     id: 'ortodoncia', grupo: 'Seguimiento clínico', titulo: 'Ortodoncia sin control', ocultarConHora: true,
-    descripcion: 'Pacientes en tratamiento de ortodoncia que no vienen a su control mensual y no tienen hora.',
+    descripcion: 'Pacientes con controles de ortodoncia pendientes que no vienen a su control mensual (hasta 6 meses sin venir) y no tienen hora.',
     consejo: 'Los controles atrasados alargan el tratamiento. Ofrece horas fijas (mismo día y hora cada mes).',
   },
   {
