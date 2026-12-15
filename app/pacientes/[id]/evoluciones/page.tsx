@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
+import BotonDictar from '@/components/Voz/BotonDictar'
 
 // ── Prestaciones de cada evolución ──
 // Las evoluciones hechas desde el presupuesto guardan la lista en la columna "prestaciones".
@@ -565,6 +566,8 @@ export default function EvolucionesPage() {
                         
                         {/* Toolbar de herramientas */}
                         <div className="flex flex-wrap items-center gap-1.5 p-2.5 border-b border-slate-100 bg-slate-50">
+                            <BotonDictar textoActual={nuevaEv.descripcion_procedimiento} onTexto={(t) => { const html = agregarDictadoAEditor(editorRef.current, t); if (html !== null) setNuevaEv(ev => ({ ...ev, descripcion_procedimiento: html })) }} />
+                            <div className="w-px h-5 bg-slate-300 mx-1"></div>
                             <button type="button" onClick={(e) => { e.preventDefault(); executeCommand('bold'); }} className="p-2 hover:bg-slate-200 rounded-lg text-slate-700 transition-colors" title="Negrita">
                                 <Bold size={16}/>
                             </button>
@@ -650,4 +653,14 @@ export default function EvolucionesPage() {
       `}}></style>
     </div>
   )
+}
+
+// Agrega lo dictado al final del editor de texto enriquecido (respetando saltos de línea)
+function agregarDictadoAEditor(editor: HTMLDivElement | null, texto: string): string | null {
+  if (!editor) return null
+  const html = editor.innerHTML.trim()
+  const vacio = !editor.innerText.trim()
+  const trozo = texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').split('\n').join('<br>')
+  editor.innerHTML = vacio ? trozo : html + (/<br>$|\n$/.test(html) || trozo.startsWith('<br>') ? '' : ' ') + trozo
+  return editor.innerHTML
 }
