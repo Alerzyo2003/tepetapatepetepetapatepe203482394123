@@ -41,6 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const [showMiMenu, setShowMiMenu] = useState(false)
 
   const searchRef = useRef<HTMLDivElement>(null)
+  const inputBusquedaRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => { setMounted(true) }, [])
 
@@ -69,11 +70,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   }, [session, perfil, mounted]);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
       if (searchRef.current && !searchRef.current.contains(event.target as Node)) setMostrarResultados(false)
     }
+    // Atajo: Ctrl+K (o Cmd+K) o "/" enfoca el buscador de pacientes desde cualquier pantalla
+    const atajo = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null
+      const escribiendo = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)
+      if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !escribiendo)) {
+        e.preventDefault(); inputBusquedaRef.current?.focus(); inputBusquedaRef.current?.select()
+      }
+      if (e.key === 'Escape' && t === inputBusquedaRef.current) { setMostrarResultados(false); inputBusquedaRef.current?.blur() }
+    }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('touchstart', handleClickOutside)
+    document.addEventListener('keydown', atajo)
+    return () => { document.removeEventListener('mousedown', handleClickOutside); document.removeEventListener('touchstart', handleClickOutside); document.removeEventListener('keydown', atajo) }
   }, [])
 
   useEffect(() => {
@@ -385,34 +397,39 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#FBF8F2] relative z-10">
               
               {/* TOPBAR CON Z-INDEX ELEVADO PARA EL BUSCADOR */}
-              <motion.header initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5 }} className="h-[88px] min-h-[88px] bg-white flex items-center justify-between px-6 md:px-10 shrink-0 border-b border-slate-200 relative z-50 shadow-sm">
-                <div className="flex items-center gap-4 w-full">
-                  <button className="md:hidden text-slate-500 hover:text-slate-900 transition-colors bg-slate-100 p-2 rounded-xl" onClick={() => setMobileMenuOpen(true)}>
+              <motion.header initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5 }} className="h-[72px] min-h-[72px] md:h-[88px] md:min-h-[88px] bg-white flex items-center justify-between gap-3 px-4 md:px-10 shrink-0 border-b border-slate-200 relative z-50 shadow-sm">
+                <div className="flex items-center gap-3 md:gap-4 w-full min-w-0">
+                  <button className="md:hidden shrink-0 text-slate-500 hover:text-slate-900 transition-colors bg-slate-100 p-2 rounded-xl" onClick={() => setMobileMenuOpen(true)}>
                     <Menu size={20}/>
                   </button>
                   
-                  {/* Buscador Superior con Contenedor Z-50 y Posicionamiento Seguro */}
-                  <div ref={searchRef} className="relative w-full max-w-[450px] hidden md:block z-50">
+                  {/* Buscador Superior (también en celular) */}
+                  <div ref={searchRef} className="relative flex-1 min-w-0 md:flex-none md:w-full max-w-[450px] z-50">
                     <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
                         {buscando ? <Loader2 size={16} className="animate-spin text-[#C9A24B]" /> : <Search size={16} className="transition-colors group-focus-within:text-[#C9A24B]" />}
                     </div>
                     <input
-                        type="text"
-                        placeholder="Buscar paciente por nombre o RUT..."
-                        className="w-full bg-slate-50 border border-slate-200 h-[44px] pl-11 pr-4 rounded-full text-sm text-slate-800 outline-none focus:border-[#C9A24B]/50 focus:bg-white placeholder:text-slate-400 transition-all shadow-inner group"
+                        ref={inputBusquedaRef}
+                        type="search"
+                        enterKeyHint="search"
+                        autoComplete="off"
+                        placeholder="Buscar paciente (nombre o RUT)"
+                        onKeyDown={(e) => { if (e.key === 'Enter' && resultados[0]) { router.push(`/pacientes/${resultados[0].id}`); setBusqueda(''); setMostrarResultados(false); (e.target as HTMLInputElement).blur(); } }}
+                        className="w-full bg-slate-50 border border-slate-200 h-[44px] pl-11 pr-4 md:pr-16 rounded-full text-sm text-slate-800 outline-none focus:border-[#C9A24B]/50 focus:bg-white placeholder:text-slate-400 transition-all shadow-inner group"
                         value={busqueda}
                         onChange={(e) => setBusqueda(e.target.value)}
                         onFocus={() => busqueda.length > 2 && setMostrarResultados(true)}
                     />
+                    <kbd className="hidden md:block absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400 border border-slate-200 rounded-md px-1.5 py-0.5 pointer-events-none">Ctrl K</kbd>
                     <AnimatePresence>
                         {mostrarResultados && (
-                            <motion.div initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.2 }} className="absolute top-full mt-3 w-full bg-white rounded-3xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.25)] border border-slate-100 overflow-hidden text-slate-900 z-[9999]">
+                            <motion.div initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.2 }} className="fixed left-3 right-3 top-[76px] md:absolute md:left-auto md:right-auto md:top-full md:mt-3 md:w-full bg-white rounded-3xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.25)] border border-slate-100 overflow-hidden text-slate-900 z-[9999]">
                                 {resultados.length > 0 ? (
                                     resultados.map(p => (
                                         <Link key={p.id} href={`/pacientes/${p.id}`} onClick={() => { setBusqueda(''); setMostrarResultados(false); }} className="flex items-center gap-4 p-4 hover:bg-[#FBF8F2] transition-colors border-b border-slate-50 last:border-b-0 group">
-                                            <div className="w-10 h-10 bg-[#C9A24B]/10 text-[#C9A24B] group-hover:bg-[#C9A24B] group-hover:text-white transition-colors rounded-full flex items-center justify-center font-black text-sm">{p.nombre[0]}{p.apellido[0]}</div>
-                                            <div>
-                                                <p className="font-bold text-[15px] text-slate-800 leading-tight group-hover:text-[#8A6D2F] transition-colors">{p.nombre} {p.apellido}</p>
+                                            <div className="w-10 h-10 shrink-0 bg-[#C9A24B]/10 text-[#C9A24B] group-hover:bg-[#C9A24B] group-hover:text-white transition-colors rounded-full flex items-center justify-center font-black text-sm">{p.nombre?.[0]}{p.apellido?.[0]}</div>
+                                            <div className="min-w-0">
+                                                <p className="font-bold text-[15px] text-slate-800 leading-tight group-hover:text-[#8A6D2F] transition-colors truncate">{p.nombre} {p.apellido}</p>
                                                 <p className="text-[11px] font-semibold text-slate-500 mt-0.5">{p.rut}</p>
                                             </div>
                                             <ChevronRight className="ml-auto text-slate-300 group-hover:text-[#C9A24B] transition-colors group-hover:translate-x-1" size={16} />
