@@ -4,6 +4,9 @@ import { type CookieOptions, createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { supabaseAdmin } from '@/lib/admin'
 import { automaticosActivos, correoConfigurado, emailValido, enviarCorreo, listaPrueba } from '@/lib/correo/enviar'
+import { plantillaIndicaciones, plantillaRecordatorioPresupuesto } from '@/lib/correo/plantillas'
+import { enviarIndicacionesPostAtencion, indicacionesActivas } from '@/lib/correo/indicaciones'
+import { candidatosPresupuesto, enviarRecordatoriosPresupuesto, presupuestosActivos } from '@/lib/correo/presupuestosSinComenzar'
 import { plantillaCobranza, plantillaConfirmacion, plantillaCumpleanos, plantillaDocumento, plantillaPrueba, plantillaReagendarInasistencia, plantillaReagendarRechazada, plantillaRecordatorio } from '@/lib/correo/plantillas'
 import { LOGO_BASE64, LOGO_CID } from '@/lib/correo/logo'
 import { cobranzaActiva, enviarAvisosDeuda } from '@/lib/correo/cobranza'
@@ -31,7 +34,7 @@ async function usuarioActual() {
 
 export async function estadoCorreo() {
   await usuarioActual()
-  return { configurado: correoConfigurado(), casilla: process.env.SMTP_USER || null, automaticos: automaticosActivos(), soloA: listaPrueba(), cobranza: cobranzaActiva() }
+  return { configurado: correoConfigurado(), casilla: process.env.SMTP_USER || null, automaticos: automaticosActivos(), soloA: listaPrueba(), cobranza: cobranzaActiva(), indicaciones: indicacionesActivas(), presupuestos: presupuestosActivos() }
 }
 
 export async function enviarConfirmacionCita(citaIds: string[]) {
@@ -240,6 +243,42 @@ export async function ejecutarCobranzaAhora() {
   }
 }
 
+// Indicaciones después de la atención: envía ahora las de las últimas 26 horas (máximo 8 por vez)
+export async function ejecutarIndicacionesAhora() {
+  try {
+    const u = await usuarioActual()
+    if (u.rol !== 'ADMIN') return { ok: false, error: 'Solo administración.' }
+    if (!correoConfigurado()) return { ok: false, error: 'Faltan las variables SMTP en Vercel.' }
+    if (!listaPrueba().length && !indicacionesActivas()) return { ok: false, error: 'Por seguridad, a mano solo se puede ejecutar en modo prueba (CORREO_SOLO_A) o con las indicaciones activadas (CORREOS_INDICACIONES).' }
+    return { ok: true, ...(await enviarIndicacionesPostAtencion({ max: 8, pausaMs: 3000 })) }
+  } catch (e: any) {
+    return { ok: false, error: e?.message || String(e) }
+  }
+}
+
+// Presupuestos sin comenzar: quiénes recibirían hoy el recordatorio
+export async function candidatosRecordatorioPresupuesto() {
+  try {
+    const u = await usuarioActual()
+    if (u.rol !== 'ADMIN') return { ok: false as const, error: 'Solo administración.' }
+    return { ok: true as const, candidatos: await candidatosPresupuesto() }
+  } catch (e: any) {
+    return { ok: false as const, error: e?.message || String(e) }
+  }
+}
+
+export async function ejecutarPresupuestosAhora() {
+  try {
+    const u = await usuarioActual()
+    if (u.rol !== 'ADMIN') return { ok: false, error: 'Solo administración.' }
+    if (!correoConfigurado()) return { ok: false, error: 'Faltan las variables SMTP en Vercel.' }
+    if (!listaPrueba().length && !presupuestosActivos()) return { ok: false, error: 'Por seguridad, a mano solo se puede ejecutar en modo prueba (CORREO_SOLO_A) o con el recordatorio de presupuestos activado (CORREOS_PRESUPUESTOS).' }
+    return { ok: true, ...(await enviarRecordatoriosPresupuesto({ max: 8, pausaMs: 3000 })) }
+  } catch (e: any) {
+    return { ok: false, error: e?.message || String(e) }
+  }
+}
+
 // Vista previa de cada tipo de correo (con datos de ejemplo), para ver cómo le llega al paciente
 export async function vistaPreviaCorreo(tipo: string) {
   await usuarioActual()
@@ -255,6 +294,12 @@ export async function vistaPreviaCorreo(tipo: string) {
     tipo === 'reagendar_inasistencia' ? plantillaReagendarInasistencia('Paciente', cita, 'https://agendar.clinicadignidad.cl/reagendar/ejemplo') :
     tipo === 'reagendar' ? plantillaReagendarRechazada('Paciente', cita, 'https://agendar.clinicadignidad.cl/reagendar/ejemplo') :
     tipo === 'cumpleanos' ? plantillaCumpleanos('Paciente') :
+    tipo === 'indicaciones' ? plantillaIndicaciones('Paciente', ['cirugia'], ['Exodoncia Simple (pieza 36)']) :
+    tipo === 'indicaciones_endodoncia' ? plantillaIndicaciones('Paciente', ['endodoncia'], ['Tratamiento Endodoncia Molar (pieza 46)']) :
+    tipo === 'indicaciones_ortodoncia' ? plantillaIndicaciones('Paciente', ['ortodoncia'], ['Instalación De Ortodoncia (Por Arcada)']) :
+    tipo === 'indicaciones_otras' ? plantillaIndicaciones('Paciente', ['protesis', 'periodoncia', 'blanqueamiento'], ['Prótesis Parcial de Acrílico', 'Pulido Radicular', 'Blanqueamiento']) :
+    tipo === 'presupuesto_recordatorio' ? plantillaRecordatorioPresupuesto('Paciente', [{ titulo: 'Endodoncia Molar, Corona Libre de Metal', total: 520000 }], 1) :
+    tipo === 'presupuesto_recordatorio_2' ? plantillaRecordatorioPresupuesto('Paciente', [{ titulo: 'Implante unitario', total: 890000 }], 2) :
     tipo === 'cobranza' ? plantillaCobranza('Paciente', 96000, [{ prestacion: 'Endodoncia Molar', saldo: 66000 }, { prestacion: 'Resina Simple', saldo: 30000 }]) :
     plantillaPrueba()
   return { asunto: r.asunto, html: r.html.replace(`cid:${LOGO_CID}`, `data:image/png;base64,${LOGO_BASE64}`) }
