@@ -14,6 +14,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import ModalRxTomada from '@/components/Modales/ModalRxTomada'
 import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
 import { pdfDeElemento } from '@/lib/correo/pdfCliente'
+import ModalAbonoTratamientos, { type TratamientoPorPagar, type PrestacionPorPagar, type MedioAbono } from '@/components/Pagos/ModalAbonoTratamientos'
 
 type MedioPago = {
     id: string;
@@ -36,6 +37,9 @@ export default function PagosPacientePage() {
   const [deudaTotalPlan, setDeudaTotalPlan] = useState(0)
   const [planesDetallados, setPlanesDetallados] = useState<any[]>([])
   const [historialPagos, setHistorialPagos] = useState<any[]>([])
+  // Tratamientos aprobados con prestaciones por pagar (realizadas o no), para "Ingresar abono a tratamiento/s"
+  const [tratamientosPorPagar, setTratamientosPorPagar] = useState<TratamientoPorPagar[]>([])
+  const [modalAbonoTratAbierto, setModalAbonoTratAbierto] = useState(false)
   const [listaBancos, setListaBancos] = useState<any[]>([])
  
   const [perfil, setPerfil] = useState<any>(null);
@@ -152,16 +156,22 @@ export default function PagosPacientePage() {
       const { data: pacData } = await supabase.from('pacientes').select('*').eq('id', paciente_id).single()
       setPacienteInfo(pacData)
 
-      const { data: presupuestosPaciente } = await supabase
+      // Todos los tratamientos del paciente: los aprobados forman la deuda exigible; para "abono a tratamiento/s"
+      // sirven todos (un tratamiento recién se aprueba al evolucionar algo), del más nuevo al más antiguo
+      const { data: todosLosPresupuestos } = await supabase
         .from('presupuestos')
-        .select('id, nombre_tratamiento')
+        .select('id, nombre_tratamiento, aprobado, estado, created_at, fecha_creacion')
         .eq('paciente_id', paciente_id)
-        .eq('aprobado', true)
+      const fechaPlan = (p: any) => new Date(p.fecha_creacion || p.created_at || 0).getTime();
+      const presupuestosOrdenados = [...(todosLosPresupuestos || [])].sort((a, b) => fechaPlan(b) - fechaPlan(a));
+      const presupuestosPaciente = presupuestosOrdenados.filter(p => p.aprobado === true);
+      const idsAprobados = new Set(presupuestosPaciente.map(p => p.id));
 
-      const idsPresupuestos = presupuestosPaciente?.map(p => p.id) || [];
+      const idsPresupuestos = presupuestosOrdenados.map(p => p.id);
       let itemsConDeuda: any[] = [];
       let deudaPlanCompleto = 0;
       let planesParaVista: any[] = [];
+      let tratamientosParaAbono: TratamientoPorPagar[] = [];
 
       if (idsPresupuestos.length > 0) {
         const { data: itemsData } = await supabase
@@ -187,18 +197,32 @@ export default function PagosPacientePage() {
             const prof = Array.isArray(item.profesional) ? item.profesional[0] : item.profesional;
             const doctor = prof ? `Dr/a. ${(prof as any).nombre || ''} ${(prof as any).apellido || ''}`.trim() : 'Sin asignar';
             return { ...item, deuda, nombreDisplay, doctor };
-        }).filter(item => item.deuda > 0 && (item.estado === 'realizado' || Number(item.progreso || 0) > 0));
+        });
+        // Para abonar a tratamientos sirven todas las prestaciones con algo por pagar, aunque no se hayan realizado
+        tratamientosParaAbono = presupuestosOrdenados.map(plan => ({
+            id: plan.id,
+            nombre: plan.nombre_tratamiento || 'Tratamiento General',
+            detalle: [
+                String(plan.estado || '').toLowerCase().includes('borrador') ? 'Borrador' : String(plan.estado || '').toLowerCase().includes('finaliz') ? 'Finalizado' : plan.aprobado ? 'Activo' : 'Sin aprobar',
+                (plan.fecha_creacion || plan.created_at) ? new Date(plan.fecha_creacion || plan.created_at).toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' }) : '',
+            ].filter(Boolean).join(' · '),
+            prestaciones: todosLosItemsMapeados
+                .filter(item => item.presupuesto_id === plan.id && item.deuda > 0 && String(item.estado || '').toLowerCase() !== 'cancelada')
+                .map(item => ({ ...item, precio_pactado: Number(item.precio_pactado || 0) }) as PrestacionPorPagar),
+        })).filter(t => t.prestaciones.length > 0);
+        const itemsExigibles = todosLosItemsMapeados.filter(item => idsAprobados.has(item.presupuesto_id) && item.deuda > 0 && (item.estado === 'realizado' || Number(item.progreso || 0) > 0));
 
         planesParaVista = (presupuestosPaciente || []).map(plan => {
-          const itemsDelPlan = todosLosItemsMapeados.filter(item => item.presupuesto_id === plan.id);
+          const itemsDelPlan = itemsExigibles.filter(item => item.presupuesto_id === plan.id);
           const deudaDelPlan = itemsDelPlan.reduce((acc, item) => acc + item.deuda, 0);
           return { id: plan.id, nombre: plan.nombre_tratamiento || 'Tratamiento General', deudaTotal: deudaDelPlan };
         }).filter(p => p.deudaTotal > 0);
 
-        deudaPlanCompleto = todosLosItemsMapeados.reduce((acc, item) => acc + item.deuda, 0);
-        itemsConDeuda = todosLosItemsMapeados.filter(item => String(item.estado || 'pendiente').toLowerCase() !== 'cancelada');
+        deudaPlanCompleto = itemsExigibles.reduce((acc, item) => acc + item.deuda, 0);
+        itemsConDeuda = itemsExigibles.filter(item => String(item.estado || 'pendiente').toLowerCase() !== 'cancelada');
       }
       setDeudas(itemsConDeuda);
+      setTratamientosPorPagar(tratamientosParaAbono);
       setDeudaTotalPlan(deudaPlanCompleto);
       setPlanesDetallados(planesParaVista);
 
@@ -555,6 +579,55 @@ export default function PagosPacientePage() {
     } catch (e: any) { toast.error("No se pudo confirmar el pago", { description: 'Revisa tu conexión y vuelve a apretar Pagar: si el pago ya había quedado registrado, no se duplicará.' }); } finally { setCargandoAccion(false); }
   }
 
+  // Abono a una o varias prestaciones (cualquier monto, aunque no estén realizadas). Mismo registro que un pago
+  // a tratamiento: cada línea queda en su prestación con el doctor de la prestación; al evolucionarla queda
+  // a nombre del doctor que la realiza, y en la liquidación se paga cuando esté 100% pagada y realizada.
+  const claveAbonoTratRef = useRef<{ huella: string; clave: string } | null>(null)
+  const procesarAbonoTratamientos = async (abonos: { prestacion: PrestacionPorPagar; monto: number }[], medio: MedioAbono) => {
+    const total = abonos.reduce((a, x) => a + x.monto, 0);
+    if (total <= 0) return toast.error('Elige al menos una prestación y un monto.');
+    const esSaldo = medio.metodo === 'Saldo a Favor';
+    const saldoActual = Number(pacienteInfo?.saldo_a_favor || 0);
+    if (esSaldo && total > saldoActual) return toast.error('El saldo a favor no alcanza.');
+    if (!esSaldo && !medio.boleta.trim()) return toast.error('Debe ingresar el número de boleta SII.');
+    if (medio.metodo === 'Transferencia' && (!medio.transferencia.trim() || !medio.banco.trim())) return toast.error('Faltan el N° de transferencia y el banco.');
+    const cajaId = await prepararMiCaja();
+    if (!cajaId) return;
+    setCargandoAccion(true);
+    try {
+      const fecha = new Date().toISOString();
+      const detalles = abonos.map(({ prestacion: it, monto }) => ({ id: it.id, prestacion: it.nombreDisplay, diente: it.diente_id ?? null, precio: it.precio_pactado, doctor: it.doctor, abonado_ahora: monto }));
+      const lineas = abonos.map(({ prestacion: it, monto }, k) => ({
+        paciente_id, monto, metodo_pago: medio.metodo,
+        numero_boleta: esSaldo ? 'S/N' : medio.boleta.trim(),
+        numero_referencia: medio.metodo === 'Transferencia' ? `${medio.banco.trim()} - Ref: ${medio.transferencia.trim()}` : null,
+        profesional_id: it.profesional_id ?? null, item_id: it.id, fecha_pago: fecha,
+        comentario: JSON.stringify([detalles[k]]), nota: medio.nota.trim() || null, caja_id: cajaId,
+      }));
+      const saldoUsado = esSaldo ? total : 0;
+      const { data: ids, error } = await supabase.rpc('registrar_pago', { p_lineas: lineas, p_saldo_usado: saldoUsado, p_clave: claveDe(claveAbonoTratRef, lineas, saldoUsado) });
+      if (error) throw error;
+      claveAbonoTratRef.current = null;
+      await registrarAuditoria(
+        'INSERT_ABONO_TRATAMIENTOS', 'pagos, presupuesto_items', (Array.isArray(ids) ? ids.map(String) : []).join(', '),
+        { saldo_a_favor_anterior: saldoActual },
+        { saldo_a_favor_nuevo: saldoActual - saldoUsado, abonos: detalles, total },
+        `Abonó $${total.toLocaleString('es-CL')} (${medio.metodo}) a ${abonos.length} prestación(es) de ${pacienteInfo?.nombre} ${pacienteInfo?.apellido}: ${detalles.map(d => `${d.prestacion}${d.diente ? ` (Pza ${d.diente})` : ''} $${d.abonado_ahora.toLocaleString('es-CL')}`).join('; ')}.${medio.nota.trim() ? ` Comentario: ${medio.nota.trim()}` : ''}`
+      );
+      toast.success(`Abono de $${total.toLocaleString('es-CL')} registrado.`);
+      setModalAbonoTratAbierto(false);
+      await cargarDatosFinancieros();
+      if (window.confirm('¿Desea imprimir el comprobante de este abono?')) {
+        imprimirComprobante({
+          monto: total, fecha_pago: fecha, comentario: JSON.stringify(detalles),
+          metodos_detalle: [{ metodo: medio.metodo, monto: total, boleta: esSaldo ? 'S/N' : medio.boleta.trim(), ref: medio.metodo === 'Transferencia' ? `${medio.banco} - Ref: ${medio.transferencia}` : null }],
+        });
+      }
+    } catch (e: any) {
+      toast.error('No se pudo registrar el abono', { description: String(e?.message || '').includes('insuficiente') ? 'El saldo a favor cambió: recarga la página.' : 'Revisa tu conexión y vuelve a intentarlo: si ya había quedado registrado, no se duplicará.' });
+    } finally { setCargandoAccion(false); }
+  }
+
   const reversarPago = async (pago: any) => {
     if (perfil?.rol !== 'ADMIN' && perfil?.rol !== 'RECEPCIONISTA') return toast.error('No tienes permisos para anular pagos.')
 
@@ -725,6 +798,15 @@ export default function PagosPacientePage() {
 
   return (
     <>
+      <ModalAbonoTratamientos
+        abierto={modalAbonoTratAbierto}
+        tratamientos={tratamientosPorPagar}
+        saldoAFavor={Number(pacienteInfo?.saldo_a_favor || 0)}
+        bancos={listaBancos}
+        cargando={cargandoAccion}
+        onClose={() => setModalAbonoTratAbierto(false)}
+        onConfirmar={procesarAbonoTratamientos}
+      />
       {modalRxAbierto && (
         <ModalRxTomada
           pacienteId={String(paciente_id)}
@@ -759,6 +841,9 @@ export default function PagosPacientePage() {
             <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
                 <button onClick={() => setModalRxAbierto(true)} className="bg-white text-[#0A111F] px-5 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-sm border border-[#C9A24B]/50 hover:bg-[#C9A24B]/10 transition-all flex items-center gap-2 whitespace-nowrap shrink-0">
                   <ScanLine size={15} className="text-[#C9A24B]" /> Rx tomada
+                </button>
+                <button disabled={!puedeVerFinanzas} onClick={() => setModalAbonoTratAbierto(true)} className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex flex-1 md:flex-none justify-center items-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50 border border-blue-500">
+                  <Plus size={16} strokeWidth={3} /> Ingresar abono a tratamiento/s
                 </button>
                 <button disabled={!puedeVerFinanzas} onClick={() => setModalAbonoLibreAbierto(true)} className="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white px-6 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 transition-all flex flex-1 md:flex-none justify-center items-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50 border border-emerald-400">
                   <Plus size={16} strokeWidth={3} /> Ingresar Saldo a Favor
