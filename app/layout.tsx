@@ -10,7 +10,7 @@ import {
   LayoutGrid, Stethoscope, Package, Beaker, Calculator,
   DoorOpen, BadgeDollarSign, Library, FileSignature, Ban,
   FileText, TrendingUp, FileSpreadsheet, ChevronRight,
-  Loader2, User, UserCheck, Building2, Menu, X, ChevronDown, Circle, Target
+  Loader2, UserCheck, Menu, X, ChevronDown, Target, Inbox, Wrench, Sun, Moon, Bell
 } from 'lucide-react'
 import Link from 'next/link'
 import './globals.css'
@@ -39,17 +39,39 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const [showAdminMenu, setShowAdminMenu] = useState(false)
   const [showReportMenu, setShowReportMenu] = useState(false)
   const [showMiMenu, setShowMiMenu] = useState(false)
+  const [showSolMenu, setShowSolMenu] = useState(false)
+  // Tema claro / oscuro: cada usuario lo elige y queda guardado en este equipo
+  const [tema, setTema] = useState<'claro' | 'oscuro'>('claro')
 
   const searchRef = useRef<HTMLDivElement>(null)
   const inputBusquedaRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => { setMounted(true) }, [])
+  useEffect(() => {
+    try { const t = localStorage.getItem('aureodent-tema'); if (t === 'oscuro' || t === 'claro') setTema(t) } catch {}
+    setMounted(true)
+  }, [])
+
+  const cambiarTema = (t: 'claro' | 'oscuro') => {
+    document.documentElement.classList.add('cambiando-tema')
+    setTema(t)
+    try { localStorage.setItem('aureodent-tema', t) } catch {}
+    setTimeout(() => document.documentElement.classList.remove('cambiando-tema'), 350)
+  }
+
+  // Al imprimir, siempre en claro
+  useEffect(() => {
+    const antes = () => document.documentElement.setAttribute('data-tema', 'claro')
+    const despues = () => document.documentElement.setAttribute('data-tema', tema)
+    window.addEventListener('beforeprint', antes); window.addEventListener('afterprint', despues)
+    return () => { window.removeEventListener('beforeprint', antes); window.removeEventListener('afterprint', despues) }
+  }, [tema])
 
   // Auto-abrir acordeones si estás en esa ruta
   useEffect(() => {
     if (pathname.startsWith('/administracion')) setShowAdminMenu(true);
     if (pathname.startsWith('/reportes')) setShowReportMenu(true);
-    if (pathname.startsWith('/mi-menu')) setShowMiMenu(true);
+    if (/^\/mi-menu\/solicitudes/.test(pathname)) setShowSolMenu(true);
+    else if (pathname.startsWith('/mi-menu')) setShowMiMenu(true);
   }, [pathname])
 
   // Notificaciones Supabase
@@ -173,300 +195,225 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     router.push('/login')
   }
 
+  const rol = perfil?.rol as string | undefined
+  const tiene = (roles: string[]) => !!rol && roles.includes(rol)
+  const cerrarMenu = () => setMobileMenuOpen(false)
+
   const modulosBasicos = [
-    { href: '/agenda', label: 'Agenda', icon: <Calendar size={20}/>, roles: ['ADMIN', 'RECEPCIONISTA', 'DENTISTA', 'ASISTENTE'] },
-    { href: '/pacientes', label: 'Pacientes', icon: <Users size={20}/>, roles: ['ADMIN', 'RECEPCIONISTA', 'DENTISTA', 'ASISTENTE'] },
-    { href: '/cajas', label: 'Cajas', icon: <Briefcase size={20}/>, roles: ['ADMIN', 'RECEPCIONISTA'] },
-    { href: '/seguimiento', label: 'Seguimiento', icon: <Target size={20}/>, roles: ['ADMIN', 'RECEPCIONISTA'] },
-    { href: '/perfil', label: 'Perfil', icon: <User size={20}/>, roles: ['ADMIN', 'RECEPCIONISTA', 'DENTISTA', 'ASISTENTE'] },
+    { href: '/agenda', label: 'Agenda', icon: <Calendar size={19}/>, roles: ['ADMIN', 'RECEPCIONISTA', 'DENTISTA', 'ASISTENTE'] },
+    { href: '/pacientes', label: 'Pacientes', icon: <Users size={19}/>, roles: ['ADMIN', 'RECEPCIONISTA', 'DENTISTA', 'ASISTENTE'] },
+    { href: '/cajas', label: 'Cajas', icon: <Briefcase size={19}/>, roles: ['ADMIN', 'RECEPCIONISTA'] },
+    { href: '/seguimiento', label: 'Seguimiento', icon: <Target size={19}/>, roles: ['ADMIN', 'RECEPCIONISTA'] },
   ]
+  const solicitudes = [
+    { href: '/mi-menu/solicitudes-agenda', label: 'De agenda', roles: ['ADMIN', 'RECEPCIONISTA', 'DENTISTA', 'ASISTENTE'], badge: solPend.total - solPend.general - solPend.recepcion },
+    { href: '/mi-menu/solicitudes', label: 'A administración', roles: ['RECEPCIONISTA', 'ASISTENTE', 'DENTISTA', 'ADMIN'], badge: solPend.general },
+    { href: '/mi-menu/solicitudes-recepcion', label: 'A recepción', roles: ['RECEPCIONISTA', 'ASISTENTE', 'DENTISTA', 'ADMIN'], badge: solPend.recepcion },
+  ]
+  const herramientas = [
+    { href: '/mi-menu/presupuestos-sin-aprobar', label: 'Presupuestos sin aprobar', roles: ['RECEPCIONISTA', 'ASISTENTE', 'ADMIN'] },
+    { href: '/mi-menu/plantillas', label: 'Mis plantillas', roles: ['DENTISTA', 'ADMIN'] },
+    { href: '/mi-menu/liquidacion', label: 'Mi liquidación', roles: ['DENTISTA', 'ADMIN'] },
+    { href: '/mi-menu/aranceles', label: 'Aranceles', roles: ['RECEPCIONISTA', 'DENTISTA', 'ADMIN'] },
+    { href: '/mi-menu/horarios-disponibles', label: 'Horarios disponibles', roles: ['DENTISTA', 'ADMIN'] },
+  ]
+  const totalSolicitudes = solPend.total
+
+  const ROL_TEXTO: Record<string, string> = { ADMIN: 'Administración', RECEPCIONISTA: 'Recepción', DENTISTA: 'Doctor(a)', ASISTENTE: 'Asistente' }
+
+  const tituloPagina = (() => {
+    if (/^\/pacientes\/[^/]+/.test(pathname)) return 'Ficha del paciente'
+    const todos = [...modulosBasicos,
+      ...solicitudes.map(x => ({ href: x.href, label: `Solicitudes ${x.label.toLowerCase()}` })), ...herramientas,
+      { href: '/perfil', label: 'Mi perfil' }, { href: '/diaria', label: 'Vista diaria' }, { href: '/devoluciones', label: 'Devoluciones' },
+      { href: '/reportes', label: 'Reportes' }, { href: '/administracion', label: 'Administración' }, { href: '/agenda/mapa', label: 'Mapa de box' }]
+    const m = todos.filter(t => pathname === t.href || pathname.startsWith(t.href + '/')).sort((a, b) => b.href.length - a.href.length)[0]
+    return m?.label || ''
+  })()
 
   if (!mounted) return <html lang="es"><body></body></html>
 
   return (
-    <html lang="es">
+    <html lang="es" data-tema={tema}>
       <head>
         <title>AureoDent</title>
       </head>
-      <body className="bg-[#FBF8F2] h-screen w-screen font-sans antialiased text-slate-800 overflow-hidden flex">
-        <Toaster richColors position="top-right" />
+      <body className="bg-[var(--ui-bg)] h-screen w-screen font-sans antialiased text-[var(--ui-text)] overflow-hidden flex">
+        <Toaster richColors position="top-right" theme={tema === 'oscuro' ? 'dark' : 'light'} />
         
         {!isAuthPage && session && (
           <>
-            {/* --- SIDEBAR OSCURO --- */}
+            {/* --- MENÚ LATERAL --- */}
             <aside 
-              className={`fixed md:relative inset-y-0 left-0 z-50 md:z-0 w-[280px] min-w-[280px] bg-[#0A111F] flex flex-col justify-between shrink-0 h-full transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none border-r border-white/5 ${
+              className={`fixed md:relative inset-y-0 left-0 z-50 md:z-0 w-[244px] min-w-[244px] bg-[var(--ui-sidebar)] border-r border-[var(--ui-line)] flex flex-col shrink-0 h-full transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none ${
                 mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
               }`}
             >
-              <div className="flex flex-col h-full overflow-y-auto custom-scrollbar">
-                
-                {/* Logo Area */}
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }} className="px-6 py-8 flex items-center justify-between md:justify-start gap-4 text-white shrink-0">
-                  <Link href="/" className="flex items-center gap-4 group transition-all" onClick={() => setMobileMenuOpen(false)}>
-                    <div className="relative shrink-0 w-11 h-11 rounded-2xl overflow-hidden border border-white/10 shadow-lg group-hover:scale-105 transition-transform duration-300">
-                      <img 
-                        src="/logo.png" 
-                        alt="Logo" 
-                        referrerPolicy="no-referrer" 
-                        className="w-full h-full object-cover" 
-                      />
+              <div className="h-16 px-4 flex items-center justify-between gap-3 shrink-0">
+                <Link href="/" className="flex items-center gap-2.5 group" onClick={cerrarMenu}>
+                  <div className="shrink-0 w-9 h-9 rounded-xl overflow-hidden ring-1 ring-[var(--ui-line)]">
+                    <img src="/logo.png" alt="Logo" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
+                  </div>
+                  <div className="flex flex-col leading-none">
+                    <span className="text-[16px] font-extrabold tracking-tight text-[var(--ui-text)]">Dignidad</span>
+                    <span className="text-[11px] font-medium text-[var(--ui-muted)] mt-1">AureoDent</span>
+                  </div>
+                </Link>
+                <button className="md:hidden text-[var(--ui-muted)] hover:text-[var(--ui-text)] p-1" onClick={cerrarMenu} aria-label="Cerrar menú"><X size={22}/></button>
+              </div>
+
+              <nav className="flex-1 overflow-y-auto custom-scrollbar px-3 pt-2 pb-4 space-y-0.5">
+                {modulosBasicos.filter(m => tiene(m.roles)).map((m) => (
+                  <ItemMenu key={m.href} href={m.href} label={m.label} icon={m.icon} activo={pathname.startsWith(m.href)} onClick={cerrarMenu} />
+                ))}
+
+                <div className="h-px bg-[var(--ui-line)] mx-2 !my-3" />
+
+                {solicitudes.some(m => tiene(m.roles)) && (
+                  <Acordeon titulo="Solicitudes" icon={<Inbox size={19}/>} abierto={showSolMenu} onToggle={() => setShowSolMenu(!showSolMenu)} badge={totalSolicitudes}>
+                    {solicitudes.filter(m => tiene(m.roles)).map(m => <SidebarSubLink key={m.href} href={m.href} label={m.label} badge={m.badge} onClick={cerrarMenu} />)}
+                  </Acordeon>
+                )}
+                {herramientas.some(m => tiene(m.roles)) && (
+                  <Acordeon titulo="Mis herramientas" icon={<Wrench size={19}/>} abierto={showMiMenu} onToggle={() => setShowMiMenu(!showMiMenu)}>
+                    {herramientas.filter(m => tiene(m.roles)).map(m => <SidebarSubLink key={m.href} href={m.href} label={m.label} onClick={cerrarMenu} />)}
+                  </Acordeon>
+                )}
+
+                {rol === 'ADMIN' && (
+                  <>
+                    <Acordeon titulo="Reportes" icon={<BarChart3 size={19}/>} abierto={showReportMenu} onToggle={() => setShowReportMenu(!showReportMenu)}>
+                      <SidebarSubLink href="/reportes/desempeno" label="Desempeño" onClick={cerrarMenu} />
+                      <SidebarSubLink href="/reportes/proyeccion" label="Proyección del día" onClick={cerrarMenu} />
+                      <SidebarSubLink href="/reportes/excel" label="Exportar Excel" onClick={cerrarMenu} />
+                    </Acordeon>
+                    <Acordeon titulo="Administración" icon={<LayoutGrid size={19}/>} abierto={showAdminMenu} onToggle={() => setShowAdminMenu(!showAdminMenu)}>
+                      <GroupTitle title="Clínica" />
+                      <SidebarSubLink href="/administracion/profesionales" label="Personal" onClick={cerrarMenu} />
+                      <SidebarSubLink href="/administracion/especialidades" label="Especialidades" onClick={cerrarMenu} />
+                      <SidebarSubLink href="/administracion/convenios" label="Convenios" onClick={cerrarMenu} />
+                      <SidebarSubLink href="/administracion/convenios/cuotas" label="Cuotas de convenios" onClick={cerrarMenu} />
+                      <SidebarSubLink href="/administracion/convenios/fonasa" label="Pagos Fonasa" onClick={cerrarMenu} />
+                      <SidebarSubLink href="/administracion/box" label="Gestión de box" onClick={cerrarMenu} />
+                      <SidebarSubLink href="/administracion/correos" label="Correos automáticos" onClick={cerrarMenu} />
+                      <GroupTitle title="Operaciones" />
+                      <SidebarSubLink href="/administracion/laboratorios" label="Laboratorios" onClick={cerrarMenu} />
+                      <SidebarSubLink href="/administracion/liquidaciones" label="Liquidaciones" onClick={cerrarMenu} />
+                      <SidebarSubLink href="/administracion/configuracion/pagos-pendientes" label="Pagos pendientes" onClick={cerrarMenu} />
+                      <SidebarSubLink href="/devoluciones" label="Devoluciones" onClick={cerrarMenu} />
+                      <GroupTitle title="Configuración" />
+                      <SidebarSubLink href="/administracion/configuracion/aranceles" label="Aranceles y precios" onClick={cerrarMenu} />
+                      <SidebarSubLink href="/administracion/configuracion/aranceles/plantillas" label="Plantillas" onClick={cerrarMenu} />
+                      <SidebarSubLink href="/administracion/configuracion/bancos" label="Bancos" onClick={cerrarMenu} />
+                      <SidebarSubLink href="/administracion/configuracion/documentos" label="Documentos clínicos" onClick={cerrarMenu} />
+                      <SidebarSubLink href="/administracion/configuracion/consentimientos" label="Consentimientos" onClick={cerrarMenu} />
+                    </Acordeon>
+                  </>
+                )}
+              </nav>
+
+              {/* Usuario: tema, perfil y salir */}
+              <div className="shrink-0 p-3 border-t border-[var(--ui-line)] space-y-2">
+                <div className="flex items-center p-1 rounded-xl bg-[var(--ui-soft)]">
+                  <button onClick={() => cambiarTema('claro')} className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[12px] font-semibold transition-colors ${tema === 'claro' ? 'bg-[var(--ui-card)] text-[var(--ui-text)] shadow-sm' : 'text-[var(--ui-muted)]'}`}>
+                    <Sun size={14}/> Claro
+                  </button>
+                  <button onClick={() => cambiarTema('oscuro')} className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-[12px] font-semibold transition-colors ${tema === 'oscuro' ? 'bg-[var(--ui-card)] text-[var(--ui-text)] shadow-sm' : 'text-[var(--ui-muted)]'}`}>
+                    <Moon size={14}/> Oscuro
+                  </button>
+                </div>
+                <div className="flex items-center gap-2.5 px-1">
+                  <Link href="/perfil" onClick={cerrarMenu} className="flex items-center gap-2.5 min-w-0 flex-1 rounded-xl p-1 -m-1 hover:bg-[var(--ui-soft)] transition-colors" title="Mi perfil">
+                    <div className="w-9 h-9 rounded-full bg-[var(--ui-accent-soft)] text-[var(--ui-accent-text)] flex items-center justify-center font-extrabold shrink-0">
+                      {perfil?.nombre_completo?.[0]?.toUpperCase() || 'U'}
                     </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-bold text-[#8A96A8] uppercase tracking-[0.2em] leading-none mb-1">Centro Médico</span>
-                      <span className="text-2xl font-black tracking-tight uppercase leading-none text-white group-hover:text-[#C9A24B] transition-colors">Dignidad</span>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-bold text-[var(--ui-text)] truncate capitalize">{perfil?.nombre_completo || 'Usuario'}</p>
+                      <p className="text-[11px] text-[var(--ui-muted)]">{(rol && ROL_TEXTO[rol]) || ''}</p>
                     </div>
                   </Link>
-                  <button className="md:hidden text-white/60 hover:text-white transition-colors p-1" onClick={() => setMobileMenuOpen(false)}><X size={24}/></button>
-                </motion.div>
-
-                {/* Enlaces y Acordeones */}
-                <nav className="flex-1 px-4 space-y-1.5 pb-10">
-                  
-                  {/* Enlaces Principales */}
-                  <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-                    {modulosBasicos.filter(m => m.roles.includes(perfil?.rol)).map((m) => {
-                      const isActive = pathname.startsWith(m.href);
-                      return (
-                        <Link 
-                            key={m.href} 
-                            href={m.href} 
-                            onClick={() => setMobileMenuOpen(false)}
-                            className={`flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all relative group ${
-                              isActive 
-                                ? 'bg-white/10 text-white shadow-inner' 
-                                : 'text-[#8A96A8] hover:text-white hover:bg-white/5'
-                            }`}
-                        >
-                          <div className={`transition-transform duration-300 ${isActive ? 'text-[#C9A24B]' : 'group-hover:text-[#C9A24B] group-hover:scale-110'}`}>
-                              {m.icon}
-                          </div>
-                          <span className={`text-[14px] tracking-wide ${isActive ? 'font-bold' : 'font-semibold'}`}>{m.label}</span>
-                          
-                          {isActive && <div className="absolute right-3 w-1.5 h-1.5 rounded-full bg-[#C9A24B] shadow-[0_0_8px_#C9A24B]" />}
-                        </Link>
-                      )
-                    })}
-                  </motion.div>
-
-                  <div className="h-4 border-b border-white/5 mx-2 my-2"></div>
-
-                 {/* Acordeón: Mi Menú (Dentistas, Recepcionistas, Asistentes y Admin) */}
-                  {['DENTISTA', 'RECEPCIONISTA', 'ASISTENTE', 'ADMIN'].includes(perfil?.rol) && (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="flex flex-col">
-                      <button onClick={() => setShowMiMenu(!showMiMenu)} className={`flex items-center justify-between px-4 py-3 rounded-xl transition-all group ${showMiMenu ? 'text-white bg-white/5' : 'text-[#8A96A8] hover:text-white hover:bg-white/5'}`}>
-                        <div className="flex items-center gap-3.5">
-                          <span className={`transition-transform duration-300 ${showMiMenu ? 'text-[#C9A24B]' : 'group-hover:text-[#C9A24B] group-hover:scale-110'}`}><Stethoscope size={20}/></span>
-                          <span className={`text-[14px] tracking-wide ${showMiMenu ? 'font-bold' : 'font-semibold'}`}>Mi menú</span>
-                          {solPend.total > 0 && <span className="rounded-full bg-[#C9A24B] px-1.5 py-0.5 text-center text-[10px] font-black leading-none text-[#0A111F]">{solPend.total}</span>}
-                        </div>
-                        <ChevronDown size={16} className={`transition-transform duration-300 ${showMiMenu ? 'rotate-180 text-[#C9A24B]' : ''}`} />
-                      </button>
-                      <AnimatePresence>
-                        {showMiMenu && (
-                          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                            <div className="flex flex-col border-l border-white/10 ml-[26px] mt-1 mb-2 space-y-1">
-                              
-                              {/* Solo Dentistas y Admins ven estas opciones */}
-                              {['DENTISTA', 'ADMIN'].includes(perfil?.rol) && (
-                                <>
-                                  <SidebarSubLink href="/mi-menu/plantillas" label="Plantillas" onClick={() => setMobileMenuOpen(false)} />
-                                  <SidebarSubLink href="/mi-menu/liquidacion" label="Liquidaciones" onClick={() => setMobileMenuOpen(false)} />
-                                </>
-                              )}
-
-                              {/* Recepcionistas, Dentistas y Admins ven los Aranceles */}
-                              {['RECEPCIONISTA', 'DENTISTA', 'ADMIN'].includes(perfil?.rol) && (
-                                <SidebarSubLink href="/mi-menu/aranceles" label="Ver Aranceles" onClick={() => setMobileMenuOpen(false)} />
-                              )}
-
-
-                              {/* Todo el personal: solicitudes a administración */}
-                              {['DENTISTA', 'ADMIN'].includes(perfil?.rol) && (
-                                <SidebarSubLink href="/mi-menu/horarios-disponibles" label="Horarios disponibles" onClick={() => setMobileMenuOpen(false)} />
-                              )}
-                              <SidebarSubLink href="/mi-menu/solicitudes-agenda" label="Solicitudes de agenda" badge={solPend.total - solPend.general - solPend.recepcion} onClick={() => setMobileMenuOpen(false)} />
-                              {['RECEPCIONISTA', 'ASISTENTE', 'DENTISTA', 'ADMIN'].includes(perfil?.rol) && (
-                                <SidebarSubLink href="/mi-menu/solicitudes" label="Solicitudes a administración" badge={solPend.general} onClick={() => setMobileMenuOpen(false)} />
-                              )}
-                              {['RECEPCIONISTA', 'ASISTENTE', 'DENTISTA', 'ADMIN'].includes(perfil?.rol) && (
-                                <SidebarSubLink href="/mi-menu/solicitudes-recepcion" label="Solicitudes a recepción" badge={solPend.recepcion} onClick={() => setMobileMenuOpen(false)} />
-                              )}
-
-                              {/* Recepcionistas, Asistentes y Admins: presupuestos sin aprobar */}
-                              {['RECEPCIONISTA', 'ASISTENTE', 'ADMIN'].includes(perfil?.rol) && (
-                                <SidebarSubLink href="/mi-menu/presupuestos-sin-aprobar" label="Presupuestos sin aprobar" onClick={() => setMobileMenuOpen(false)} />
-                              )}
-                              
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.div>
-                  )}
-
-                  {/* Acordeón: Reportes */}
-                  {perfil?.rol === 'ADMIN' && (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="flex flex-col">
-                      <button onClick={() => setShowReportMenu(!showReportMenu)} className={`flex items-center justify-between px-4 py-3 rounded-xl transition-all group ${showReportMenu ? 'text-white bg-white/5' : 'text-[#8A96A8] hover:text-white hover:bg-white/5'}`}>
-                        <div className="flex items-center gap-3.5">
-                          <span className={`transition-transform duration-300 ${showReportMenu ? 'text-[#C9A24B]' : 'group-hover:text-[#C9A24B] group-hover:scale-110'}`}><BarChart3 size={20}/></span>
-                          <span className={`text-[14px] tracking-wide ${showReportMenu ? 'font-bold' : 'font-semibold'}`}>Reportes</span>
-                        </div>
-                        <ChevronDown size={16} className={`transition-transform duration-300 ${showReportMenu ? 'rotate-180 text-[#C9A24B]' : ''}`} />
-                      </button>
-                      <AnimatePresence>
-                        {showReportMenu && (
-                          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                            <div className="flex flex-col border-l border-white/10 ml-[26px] mt-1 mb-2 space-y-1">
-                              <SidebarSubLink href="/reportes/desempeno" label="Desempeño" onClick={() => setMobileMenuOpen(false)} />
-                              <SidebarSubLink href="/reportes/proyeccion" label="Proyección del día" onClick={() => setMobileMenuOpen(false)} />
-                              <SidebarSubLink href="/reportes/excel" label="Exportar Excel" onClick={() => setMobileMenuOpen(false)} />
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.div>
-                  )}
-
-                  {/* Acordeón: Administración */}
-                  {perfil?.rol === 'ADMIN' && (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="flex flex-col">
-                      <button onClick={() => setShowAdminMenu(!showAdminMenu)} className={`flex items-center justify-between px-4 py-3 rounded-xl transition-all group ${showAdminMenu ? 'text-white bg-white/5' : 'text-[#8A96A8] hover:text-white hover:bg-white/5'}`}>
-                        <div className="flex items-center gap-3.5">
-                          <span className={`transition-transform duration-300 ${showAdminMenu ? 'text-[#C9A24B]' : 'group-hover:text-[#C9A24B] group-hover:scale-110'}`}><LayoutGrid size={20}/></span>
-                          <span className={`text-[14px] tracking-wide ${showAdminMenu ? 'font-bold' : 'font-semibold'}`}>Administración</span>
-                        </div>
-                        <ChevronDown size={16} className={`transition-transform duration-300 ${showAdminMenu ? 'rotate-180 text-[#C9A24B]' : ''}`} />
-                      </button>
-                      <AnimatePresence>
-                        {showAdminMenu && (
-                          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                            <div className="flex flex-col border-l border-white/10 ml-[26px] mt-2 mb-2 pb-2">
-                              
-                              <GroupTitle title="Clínica" />
-                              <SidebarSubLink href="/administracion/profesionales" label="Personal" onClick={() => setMobileMenuOpen(false)} />
-                              <SidebarSubLink href="/administracion/especialidades" label="Especialidades" onClick={() => setMobileMenuOpen(false)} />
-                              <SidebarSubLink href="/administracion/convenios" label="Convenios" onClick={() => setMobileMenuOpen(false)} />
-                              <SidebarSubLink href="/administracion/convenios/cuotas" label="Cuotas de convenios" onClick={() => setMobileMenuOpen(false)} />
-                              <SidebarSubLink href="/administracion/convenios/fonasa" label="Pagos Fonasa" onClick={() => setMobileMenuOpen(false)} />
-                              <SidebarSubLink href="/administracion/box" label="Gestión de Box" onClick={() => setMobileMenuOpen(false)} />
-                              <SidebarSubLink href="/administracion/correos" label="Correos automáticos" onClick={() => setMobileMenuOpen(false)} />
-
-                              <GroupTitle title="Operaciones" />
-                              <SidebarSubLink href="/administracion/laboratorios" label="Laboratorios" onClick={() => setMobileMenuOpen(false)} />
-                              <SidebarSubLink href="/administracion/liquidaciones" label="Liquidaciones" onClick={() => setMobileMenuOpen(false)} />
-                              <SidebarSubLink href="/administracion/configuracion/pagos-pendientes" label="Pagos Pendientes" onClick={() => setMobileMenuOpen(false)} />
-                              <SidebarSubLink href="/devoluciones" label="Devoluciones" onClick={() => setMobileMenuOpen(false)} />
-
-                              <GroupTitle title="Configuración" />
-                              <SidebarSubLink href="/administracion/configuracion/aranceles" label="Aranceles Precios" onClick={() => setMobileMenuOpen(false)} />
-                              <SidebarSubLink href="/administracion/configuracion/aranceles/plantillas" label="Plantillas" onClick={() => setMobileMenuOpen(false)} />
-                              <SidebarSubLink href="/administracion/configuracion/bancos" label="Bancos" onClick={() => setMobileMenuOpen(false)} />
-                              <SidebarSubLink href="/administracion/configuracion/documentos" label="Docs Clínicos" onClick={() => setMobileMenuOpen(false)} />
-                              <SidebarSubLink href="/administracion/configuracion/consentimientos" label="Consentimientos" onClick={() => setMobileMenuOpen(false)} />
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.div>
-                  )}
-                </nav>
-
-                {/* Footer Sidebar */}
-                <div className="p-8 shrink-0 relative overflow-hidden mt-auto">
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#101A2C] to-transparent pointer-events-none rounded-t-[3rem]"></div>
-                  <div className="relative z-10 flex flex-col items-center text-center opacity-80">
-                     <div className="text-[#C9A24B] mb-4">
-                        <svg width="24" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 20.5C12 20.5 15 19 16 16C17.3333 12 18 8 16 5C15 3 13 3 12 5C11 3 9 3 8 5C6 8 6.66667 12 8 16C9 19 12 20.5 12 20.5Z"/></svg>
-                     </div>
-                     <p className="text-[10px] font-bold text-slate-300 uppercase tracking-[0.15em] leading-relaxed max-w-[160px]">Cuidamos tu salud, cuidamos tu sonrisa.</p>
-                  </div>
+                  <button onClick={() => { if (window.confirm('¿Cerrar sesión?')) handleSignOut() }} className="p-2 rounded-lg text-[var(--ui-muted)] hover:text-red-600 hover:bg-red-50 transition-colors" title="Cerrar sesión" aria-label="Cerrar sesión">
+                    <LogOut size={17}/>
+                  </button>
                 </div>
               </div>
             </aside>
             
-            {/* Backdrop Móvil */}
             <AnimatePresence>
               {mobileMenuOpen && (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-[#0A111F]/80 backdrop-blur-sm z-40 md:hidden" onClick={() => setMobileMenuOpen(false)} />
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 md:hidden" onClick={cerrarMenu} />
               )}
             </AnimatePresence>
             
             {/* --- CONTENEDOR PRINCIPAL --- */}
-            <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#FBF8F2] relative z-10">
+            <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[var(--ui-bg)] relative z-10">
               
-              {/* TOPBAR CON Z-INDEX ELEVADO PARA EL BUSCADOR */}
-              <motion.header initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5 }} className="h-[72px] min-h-[72px] md:h-[88px] md:min-h-[88px] bg-white flex items-center justify-between gap-3 px-4 md:px-10 shrink-0 border-b border-slate-200 relative z-50 shadow-sm">
-                <div className="flex items-center gap-3 md:gap-4 w-full min-w-0">
-                  <button className="md:hidden shrink-0 text-slate-500 hover:text-slate-900 transition-colors bg-slate-100 p-2 rounded-xl" onClick={() => setMobileMenuOpen(true)}>
-                    <Menu size={20}/>
-                  </button>
+              <header className="h-16 min-h-16 bg-[var(--ui-card)]/80 backdrop-blur-md flex items-center gap-3 md:gap-6 px-3 md:px-8 shrink-0 border-b border-[var(--ui-line)] relative z-50">
+                <button className="md:hidden shrink-0 text-[var(--ui-muted)] hover:text-[var(--ui-text)] bg-[var(--ui-soft)] p-2 rounded-xl" onClick={() => setMobileMenuOpen(true)} aria-label="Abrir menú">
+                  <Menu size={20}/>
+                </button>
+
+                {tituloPagina && <h2 className="hidden lg:block text-[15px] font-bold text-[var(--ui-text)] whitespace-nowrap">{tituloPagina}</h2>}
                   
-                  {/* Buscador Superior (también en celular) */}
-                  <div ref={searchRef} className="relative flex-1 min-w-0 md:flex-none md:w-full max-w-[450px] z-50">
-                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
-                        {buscando ? <Loader2 size={16} className="animate-spin text-[#C9A24B]" /> : <Search size={16} className="transition-colors group-focus-within:text-[#C9A24B]" />}
+                <div ref={searchRef} className="relative flex-1 min-w-0 md:max-w-[460px] lg:mx-auto z-50">
+                    <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--ui-muted)] pointer-events-none">
+                        {buscando ? <Loader2 size={16} className="animate-spin text-[var(--ui-accent)]" /> : <Search size={16} />}
                     </div>
                     <input
                         ref={inputBusquedaRef}
                         type="search"
                         enterKeyHint="search"
                         autoComplete="off"
-                        placeholder="Buscar paciente (nombre o RUT)"
+                        placeholder="Buscar paciente por nombre o RUT"
                         onKeyDown={(e) => { if (e.key === 'Enter' && resultados[0]) { router.push(`/pacientes/${resultados[0].id}`); setBusqueda(''); setMostrarResultados(false); (e.target as HTMLInputElement).blur(); } }}
-                        className="w-full bg-slate-50 border border-slate-200 h-[44px] pl-11 pr-4 md:pr-16 rounded-full text-sm text-slate-800 outline-none focus:border-[#C9A24B]/50 focus:bg-white placeholder:text-slate-400 transition-all shadow-inner group"
+                        className="w-full bg-[var(--ui-soft)] border border-transparent h-10 pl-10 pr-4 md:pr-16 rounded-full text-[14px] text-[var(--ui-text)] outline-none focus:border-[var(--ui-accent)] focus:bg-[var(--ui-card)] placeholder:text-[var(--ui-muted)] transition-all"
                         value={busqueda}
                         onChange={(e) => setBusqueda(e.target.value)}
                         onFocus={() => busqueda.length > 2 && setMostrarResultados(true)}
                     />
-                    <kbd className="hidden md:block absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400 border border-slate-200 rounded-md px-1.5 py-0.5 pointer-events-none">Ctrl K</kbd>
+                    <kbd className="hidden md:block absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-[var(--ui-muted)] bg-[var(--ui-card)] border border-[var(--ui-line)] rounded-md px-1.5 py-0.5 pointer-events-none">Ctrl K</kbd>
                     <AnimatePresence>
                         {mostrarResultados && (
-                            <motion.div initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.2 }} className="fixed left-3 right-3 top-[76px] md:absolute md:left-auto md:right-auto md:top-full md:mt-3 md:w-full bg-white rounded-3xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.25)] border border-slate-100 overflow-hidden text-slate-900 z-[9999]">
+                            <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="fixed left-3 right-3 top-[68px] md:absolute md:left-0 md:right-0 md:top-full md:mt-2 bg-[var(--ui-card)] rounded-2xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.25)] border border-[var(--ui-line)] overflow-hidden z-[9999]">
                                 {resultados.length > 0 ? (
                                     resultados.map(p => (
-                                        <Link key={p.id} href={`/pacientes/${p.id}`} onClick={() => { setBusqueda(''); setMostrarResultados(false); }} className="flex items-center gap-4 p-4 hover:bg-[#FBF8F2] transition-colors border-b border-slate-50 last:border-b-0 group">
-                                            <div className="w-10 h-10 shrink-0 bg-[#C9A24B]/10 text-[#C9A24B] group-hover:bg-[#C9A24B] group-hover:text-white transition-colors rounded-full flex items-center justify-center font-black text-sm">{p.nombre?.[0]}{p.apellido?.[0]}</div>
+                                        <Link key={p.id} href={`/pacientes/${p.id}`} onClick={() => { setBusqueda(''); setMostrarResultados(false); }} className="flex items-center gap-3 px-4 py-3 hover:bg-[var(--ui-soft)] transition-colors border-b border-[var(--ui-line)] last:border-b-0 group">
+                                            <div className="w-9 h-9 shrink-0 bg-[var(--ui-accent-soft)] text-[var(--ui-accent-text)] rounded-full flex items-center justify-center font-bold text-[13px] uppercase">{p.nombre?.[0]}{p.apellido?.trim()?.[0]}</div>
                                             <div className="min-w-0">
-                                                <p className="font-bold text-[15px] text-slate-800 leading-tight group-hover:text-[#8A6D2F] transition-colors truncate">{p.nombre} {p.apellido}</p>
-                                                <p className="text-[11px] font-semibold text-slate-500 mt-0.5">{p.rut}</p>
+                                                <p className="font-semibold text-[14px] text-[var(--ui-text)] leading-tight truncate">{p.nombre} {p.apellido}</p>
+                                                <p className="text-[12px] text-[var(--ui-muted)] mt-0.5">{p.rut}</p>
                                             </div>
-                                            <ChevronRight className="ml-auto text-slate-300 group-hover:text-[#C9A24B] transition-colors group-hover:translate-x-1" size={16} />
+                                            <ChevronRight className="ml-auto text-[var(--ui-muted)] group-hover:text-[var(--ui-accent)] transition-colors" size={16} />
                                         </Link>
                                     ))
                                 ) : (
-                                    <div className="p-6 text-center text-sm text-slate-500 font-medium">No se encontraron resultados.</div>
+                                    <div className="p-5 text-center text-sm text-[var(--ui-muted)]">No se encontraron pacientes.</div>
                                 )}
                             </motion.div>
                         )}
                     </AnimatePresence>
-                  </div>
                 </div>
 
-                {/* Perfil (Fondo Claro) */}
-                <div className="flex items-center gap-4 cursor-pointer group shrink-0" onClick={handleSignOut} title="Cerrar Sesión">
-                  <div className="flex flex-col items-end text-right hidden sm:flex">
-                    <span className="text-[13px] font-bold text-slate-800 tracking-wide group-hover:text-[#C9A24B] transition-colors">{perfil?.nombre_completo || 'Usuario'}</span>
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">{perfil?.rol || ''}</span>
-                  </div>
-                  <div className="w-11 h-11 rounded-full bg-[#C9A24B] flex items-center justify-center font-black text-[#0A111F] shadow-md group-hover:scale-105 transition-transform text-lg border-[3px] border-white relative">
-                    {perfil?.nombre_completo?.[0] || 'U'}
-                    <div className="absolute -bottom-1 -right-1 bg-emerald-500 w-3.5 h-3.5 rounded-full border-2 border-white" />
-                  </div>
+                <div className="hidden sm:flex items-center gap-1 shrink-0">
+                  <button onClick={() => cambiarTema(tema === 'oscuro' ? 'claro' : 'oscuro')} className="p-2.5 rounded-full text-[var(--ui-muted)] hover:text-[var(--ui-text)] hover:bg-[var(--ui-soft)] transition-colors" title={tema === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} aria-label="Cambiar tema">
+                    {tema === 'oscuro' ? <Sun size={18}/> : <Moon size={18}/>}
+                  </button>
+                  <Link href="/mi-menu/solicitudes-agenda" className="relative p-2.5 rounded-full text-[var(--ui-muted)] hover:text-[var(--ui-text)] hover:bg-[var(--ui-soft)] transition-colors" title="Solicitudes pendientes" aria-label="Solicitudes">
+                    <Bell size={18}/>
+                    {totalSolicitudes > 0 && <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">{totalSolicitudes}</span>}
+                  </Link>
                 </div>
-              </motion.header>
+              </header>
 
-              {/* CONTENIDO PRINCIPAL DE LAS PÁGINAS */}
-              <motion.main initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }} className="flex-1 w-full h-full overflow-y-auto overflow-x-hidden relative bg-[#FBF8F2] custom-scrollbar block">
+              <main className="flex-1 w-full h-full overflow-y-auto overflow-x-hidden relative bg-[var(--ui-bg)] custom-scrollbar block">
                 {children}
-              </motion.main>
+              </main>
 
             </div>
           </>
         )}
 
-        {isAuthPage && <main className="flex-1 w-full bg-[#FBF8F2]">{children}</main>}
+        {isAuthPage && <main className="flex-1 w-full bg-[var(--ui-bg)]">{children}</main>}
         
         {!isAuthPage && session && <ChatGlobal session={session} />}
         {!isAuthPage && session && perfil && <AvisoSolicitudes userId={session.user.id} rol={perfil.rol} onPendientes={(total, general, recepcion) => setSolPend({ total, general, recepcion })} />}
@@ -475,34 +422,62 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   )
 }
 
+function ItemMenu({ href, label, icon, activo, onClick }: { href: string, label: string, icon: React.ReactNode, activo: boolean, onClick: () => void }) {
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      className={`relative flex items-center gap-3 px-3 py-2.5 text-[14px] rounded-xl transition-colors group ${
+        activo ? 'bg-[var(--ui-accent-soft)] text-[var(--ui-accent-text)] font-bold' : 'text-[var(--ui-muted)] font-semibold hover:text-[var(--ui-text)] hover:bg-[var(--ui-soft)]'
+      }`}
+    >
+      <span className="shrink-0">{icon}</span>
+      <span className="truncate">{label}</span>
+    </Link>
+  )
+}
+
+function Acordeon({ titulo, icon, abierto, onToggle, children, badge = 0 }: { titulo: string, icon: React.ReactNode, abierto: boolean, onToggle: () => void, children: React.ReactNode, badge?: number }) {
+  return (
+    <div className="flex flex-col">
+      <button onClick={onToggle} className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-colors text-[14px] ${abierto ? 'text-[var(--ui-text)] font-bold' : 'text-[var(--ui-muted)] font-semibold hover:text-[var(--ui-text)] hover:bg-[var(--ui-soft)]'}`}>
+        <span className="flex items-center gap-3">
+          {icon}
+          {titulo}
+        </span>
+        <span className="flex items-center gap-2">
+          {badge > 0 && <span className="min-w-[20px] rounded-full bg-red-500 px-1.5 py-0.5 text-center text-[11px] font-bold leading-none text-white">{badge}</span>}
+          <ChevronDown size={16} className={`transition-transform duration-200 ${abierto ? 'rotate-180' : ''}`} />
+        </span>
+      </button>
+      <AnimatePresence initial={false}>
+        {abierto && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+            <div className="flex flex-col ml-[22px] pl-3 border-l border-[var(--ui-line)] mt-0.5 mb-1.5">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
 function SidebarSubLink({ href, label, onClick, badge = 0 }: { href: string, label: string, onClick: () => void, badge?: number }) {
   const pathname = usePathname();
   const isActive = pathname === href;
-  
   return (
     <Link 
       href={href} 
       onClick={onClick}
-      className={`relative flex items-center gap-3 px-4 py-2 text-[13px] font-medium transition-all rounded-r-xl ${
-        isActive 
-          ? 'text-[#C9A24B] bg-gradient-to-r from-white/5 to-transparent' 
-          : 'text-[#8A96A8] hover:text-white hover:bg-white/5'
+      className={`flex items-center gap-2 px-3 py-[7px] text-[13px] rounded-lg transition-colors ${
+        isActive ? 'text-[var(--ui-accent-text)] font-bold bg-[var(--ui-accent-soft)]' : 'text-[var(--ui-muted)] font-medium hover:text-[var(--ui-text)] hover:bg-[var(--ui-soft)]'
       }`}
     >
-      <div className={`absolute -left-[5px] w-2 h-2 rounded-full border-2 border-[#0A111F] transition-colors ${isActive ? 'bg-[#C9A24B]' : 'bg-transparent border-transparent'}`} />
-      
-      {!isActive && <Circle size={4} className="text-white/20 ml-1" />}
-      <span className={isActive ? 'font-bold ml-1' : ''}>{label}</span>
-      {badge > 0 && <span className="ml-auto min-w-[18px] rounded-full bg-[#C9A24B] px-1.5 py-0.5 text-center text-[10px] font-black leading-none text-[#0A111F]">{badge}</span>}
+      <span className="truncate">{label}</span>
+      {badge > 0 && <span className="ml-auto min-w-[18px] rounded-full bg-red-500 px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-white">{badge}</span>}
     </Link>
   )
 }
 
 function GroupTitle({ title }: { title: string }) {
-  return (
-    <div className="mt-4 mb-1.5 px-4 flex items-center gap-2">
-      <span className="text-[9px] font-black text-white/30 uppercase tracking-[0.15em]">{title}</span>
-      <div className="flex-1 border-t border-white/5"></div>
-    </div>
-  )
+  return <p className="mt-3 mb-1 px-3 text-[10.5px] font-bold text-[var(--ui-muted)] uppercase tracking-[0.06em] opacity-70">{title}</p>
 }
