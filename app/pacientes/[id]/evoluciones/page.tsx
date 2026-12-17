@@ -371,37 +371,33 @@ export default function EvolucionesPage() {
 
   return (
     // [Se mantiene todo el código JSX original del componente sin alteraciones]
-    <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8 sm:p-4 text-left min-h-screen pb-20">
-      {/* HEADER PRINCIPAL */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 mb-6 sm:mb-12 bg-white/90 backdrop-blur-xl p-5 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-xl border border-white/60 relative overflow-hidden text-left">
-        <div className="flex items-center gap-4 relative z-10 text-left">
-          <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-4 rounded-[1.5rem] text-white shadow-xl shadow-blue-600/20">
-            <Clipboard size={24} strokeWidth={2.5} />
+    <div className="max-w-4xl mx-auto space-y-4 text-left min-h-screen pb-20">
+      {/* ENCABEZADO */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <Clipboard size={20} />
           </div>
-          <div className="text-left">
-            <h2 className="text-xl sm:text-2xl font-black text-slate-800 uppercase italic leading-none text-left">Ficha de Evoluciones</h2>
-            <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-1 text-left">Historial y Procedimientos Clínicos</p>
+          <div>
+            <h2 className="text-[20px] font-extrabold text-[#0F1B2D] leading-tight">Evoluciones</h2>
+            <p className="text-[13px] text-slate-500">Atenciones clínicas y notas internas</p>
           </div>
         </div>
-        
-        <div className="flex flex-wrap items-center gap-3 relative z-10">
-          <div className="bg-slate-100/80 backdrop-blur-md p-1.5 rounded-2xl flex items-center gap-1 border border-slate-200/80 shadow-sm">
-            <button onClick={() => setVerAnuladas(false)} className={`px-5 py-2.5 rounded-xl text-[9px] font-black uppercase transition-all ${!verAnuladas ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>
-              Activas ({evoluciones.filter(e => e.estado === 'activa').length})
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center p-1 bg-white rounded-xl border border-[#E6DFD2]">
+            <button onClick={() => setVerAnuladas(false)} className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${!verAnuladas ? 'bg-[#0F1B2D] text-white' : 'text-slate-600 hover:bg-[#F6F3ED]'}`}>
+              Activas <span className="opacity-70 tabular-nums">{evoluciones.filter(e => e.estado === 'activa').length}</span>
             </button>
-            <button onClick={() => setVerAnuladas(true)} className={`px-5 py-2.5 rounded-xl text-[9px] font-black uppercase transition-all ${verAnuladas ? 'bg-white text-red-500 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>
-              Anuladas ({evoluciones.filter(e => e.estado === 'anulada').length})
+            <button onClick={() => setVerAnuladas(true)} className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${verAnuladas ? 'bg-red-600 text-white' : 'text-slate-600 hover:bg-[#F6F3ED]'}`}>
+              Anuladas <span className="opacity-70 tabular-nums">{evoluciones.filter(e => e.estado === 'anulada').length}</span>
             </button>
           </div>
-
-          <div className="bg-slate-100/80 backdrop-blur-md p-1.5 rounded-2xl flex items-center gap-1 border border-slate-200/80 shadow-sm">
-            <button onClick={() => setSoloMisEvoluciones(!soloMias)} className={`px-5 py-2.5 rounded-xl text-[9px] font-black uppercase transition-all flex items-center gap-2 ${soloMias ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>
-              <User size={12}/> Mis Registros
-            </button>
-          </div>
-
-          <button onClick={() => { setEditandoId(null); setNuevaEv({ descripcion_procedimiento: '', observaciones: '' }); setModalAbierto(true); }} className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 active:scale-95 transition-all flex items-center gap-2 border border-blue-500">
-            <Plus size={16} strokeWidth={3}/> Registrar
+          <button onClick={() => setSoloMisEvoluciones(!soloMias)} className={`px-3.5 py-2 rounded-xl border text-[13px] font-semibold flex items-center gap-1.5 transition-colors ${soloMias ? 'bg-[#0F1B2D] text-white border-[#0F1B2D]' : 'bg-white text-slate-700 border-[#E6DFD2] hover:border-[#C9A24B]/60'}`}>
+            <User size={14}/> Solo mías
+          </button>
+          <button onClick={() => { setEditandoId(null); setNuevaEv({ descripcion_procedimiento: '', observaciones: '' }); setModalAbierto(true); }} className="px-4 py-2 rounded-xl bg-[#C9A24B] hover:bg-[#B8913F] text-[#0F1B2D] text-[13px] font-bold flex items-center gap-1.5 transition-colors">
+            <Plus size={16} strokeWidth={3}/> Nueva evolución
           </button>
         </div>
       </div>
@@ -431,7 +427,7 @@ export default function EvolucionesPage() {
               return (
                 <motion.div 
                   layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} key={ev.id} 
-                  className={`bg-white/90 backdrop-blur-xl p-4 sm:p-7 rounded-[2rem] sm:rounded-[2.5rem] shadow-xl border border-white/60 hover:shadow-2xl transition-all group relative overflow-hidden text-left ${ev.estado === 'anulada' ? 'opacity-60 bg-slate-50' : ''}`}
+                  className={`bg-white pl-6 pr-4 py-4 sm:pl-7 sm:pr-6 sm:py-5 rounded-2xl shadow-[0_1px_2px_rgba(15,27,45,0.04)] border border-[#E6DFD2] hover:shadow-md transition-all group relative overflow-hidden text-left ${ev.estado === 'anulada' ? 'opacity-60 bg-slate-50' : ''}`}
                 >
                   {/* Franja de color: azul = doctor; ámbar/violeta/celeste = administración/recepción/asistente */}
                   <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${ev.estado === 'anulada' ? 'bg-slate-300' : estilo.borde}`} />
@@ -474,11 +470,11 @@ export default function EvolucionesPage() {
                     {ev.autor.importada && <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-200">Dentalink</span>}
                   </div>
 
-                  <div className={`bg-slate-50/80 p-4 sm:p-6 rounded-3xl border [overflow-wrap:anywhere] ${ev.estado === 'anulada' ? 'border-slate-200' : 'border-slate-200/60'} relative z-10 text-left shadow-inner`}>
+                  <div className={`bg-[#FAF8F4] p-4 sm:p-5 rounded-xl border [overflow-wrap:anywhere] ${ev.estado === 'anulada' ? 'border-slate-200' : 'border-[#EFEAE0]'} relative z-10 text-left`}>
                     
                     {/* RENDERIZADO SEGURO DE HTML O TEXTO PLANO */}
                     <div 
-                        className={`text-xs text-slate-700 font-medium leading-relaxed text-left rich-text-content ${!isHtml ? 'whitespace-pre-wrap italic' : ''}`}
+                        className={`text-[14px] text-slate-700 leading-relaxed text-left rich-text-content ${!isHtml ? 'whitespace-pre-wrap italic' : ''}`}
                         dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(ev.descripcion_limpia || '') }}
                     />
 

@@ -816,37 +816,34 @@ export default function PagosPacientePage() {
           onGuardado={() => cargarDatosFinancieros()}
         />
       )}
-      <div className="sm:p-6 md:p-10 text-left h-full print:hidden max-w-full overflow-x-hidden">
+      <div className="sm:p-2 text-left h-full print:hidden max-w-full overflow-x-hidden">
         
         {/* CABECERA */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 mb-6 sm:mb-8 bg-white/90 backdrop-blur-xl p-5 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-xl border border-white/60">
-            <div className="flex items-center gap-4">
-              <div className="p-4 rounded-[1.5rem] bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-xl shadow-emerald-500/20">
-                <ReceiptText size={28} strokeWidth={2.5} />
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                <ReceiptText size={20} />
               </div>
               <div>
-                <h2 className="text-xl sm:text-2xl font-black uppercase italic tracking-tighter text-slate-800 leading-none">Caja y Recaudación</h2>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1 flex items-center gap-1.5">
-                  <User size={12}/> {pacienteInfo?.nombre} {pacienteInfo?.apellido}
-                </p>
-                <div className={`mt-3 inline-flex items-center gap-2 border px-3.5 py-1.5 rounded-xl shadow-sm ${saldoAFavor > 0 ? 'bg-emerald-50/80 border-emerald-200' : 'bg-slate-50 border-slate-200/80'}`}>
-                  <Wallet size={14} className={saldoAFavor > 0 ? 'text-emerald-600' : 'text-slate-400'} />
-                  <span className={`text-[10px] font-black uppercase tracking-widest ${saldoAFavor > 0 ? 'text-emerald-700' : 'text-slate-500'}`}>
-                    Billetera: <span className={saldoAFavor > 0 ? 'text-emerald-600' : 'text-slate-700'}>${saldoAFavor.toLocaleString('es-CL')}</span>
+                <h2 className="text-[20px] font-extrabold text-[#0F1B2D] leading-tight">Pagos</h2>
+                <p className="text-[13px] text-slate-500 flex items-center gap-2 flex-wrap">
+                  Cobros, abonos y saldo del paciente
+                  <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[12px] font-bold ${saldoAFavor > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'}`}>
+                    <Wallet size={13} /> Saldo a favor ${saldoAFavor.toLocaleString('es-CL')}
                   </span>
-                </div>
+                </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-                <button onClick={() => setModalRxAbierto(true)} className="bg-white text-[#0A111F] px-5 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-sm border border-[#C9A24B]/50 hover:bg-[#C9A24B]/10 transition-all flex items-center gap-2 whitespace-nowrap shrink-0">
-                  <ScanLine size={15} className="text-[#C9A24B]" /> Rx tomada
+            <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
+                <button disabled={!puedeVerFinanzas} onClick={() => setModalAbonoTratAbierto(true)} className="px-4 py-2.5 rounded-xl bg-[#C9A24B] hover:bg-[#B8913F] text-[#0F1B2D] text-[14px] font-bold flex justify-center items-center gap-2 whitespace-nowrap disabled:opacity-50 transition-colors">
+                  <Plus size={16} strokeWidth={3} /> Abonar a tratamiento/s
                 </button>
-                <button disabled={!puedeVerFinanzas} onClick={() => setModalAbonoTratAbierto(true)} className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex flex-1 md:flex-none justify-center items-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50 border border-blue-500">
-                  <Plus size={16} strokeWidth={3} /> Ingresar abono a tratamiento/s
+                <button disabled={!puedeVerFinanzas} onClick={() => setModalAbonoLibreAbierto(true)} className="px-4 py-2.5 rounded-xl bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50 text-[14px] font-bold flex justify-center items-center gap-2 whitespace-nowrap disabled:opacity-50 transition-colors">
+                  <Plus size={16} strokeWidth={3} /> Ingresar saldo a favor
                 </button>
-                <button disabled={!puedeVerFinanzas} onClick={() => setModalAbonoLibreAbierto(true)} className="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white px-6 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 transition-all flex flex-1 md:flex-none justify-center items-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50 border border-emerald-400">
-                  <Plus size={16} strokeWidth={3} /> Ingresar Saldo a Favor
+                <button onClick={() => setModalRxAbierto(true)} className="px-4 py-2.5 rounded-xl bg-white border border-[#E6DFD2] text-slate-700 hover:border-[#C9A24B]/60 text-[14px] font-semibold flex justify-center items-center gap-2 whitespace-nowrap transition-colors">
+                  <ScanLine size={15} className="text-[#B08A3C]" /> Rx tomada
                 </button>
             </div>
         </div>

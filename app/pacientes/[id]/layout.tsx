@@ -190,110 +190,68 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
   const medicamentos = antecedentes.filter(a => a.categoria === 'medicamento');
 
   return (
-    <div className="min-h-screen flex flex-col font-sans text-left bg-slate-50 print:block">
-      <header className="bg-white relative lg:sticky top-0 z-40 border-b border-slate-200 shadow-sm print:hidden max-w-full">
+    <div className="min-h-screen flex flex-col font-sans text-left bg-[#F6F3ED] print:block">
+      <header className="bg-white relative lg:sticky top-0 z-40 border-b border-[#E6DFD2] print:hidden max-w-full">
         
-        {/* SECCIÓN SUPERIOR: Info Paciente y Alertas */}
-        <div className="px-4 py-2.5 w-full mx-auto flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3">
-          
-         {/* Información del Paciente */}
-          <div className="flex items-center gap-3 min-w-0 w-full xl:w-auto">
-            <div className="bg-blue-600 p-2 rounded-xl text-white shrink-0">
-              <User size={18} />
+        {/* PACIENTE + ACCIONES */}
+        <div className="px-4 md:px-6 pt-4 pb-3 w-full flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
+          <div className="flex items-center gap-3.5 min-w-0 w-full lg:w-auto">
+            <a href="/agenda" className="hidden sm:flex w-9 h-9 items-center justify-center rounded-xl border border-[#E6DFD2] text-slate-500 hover:text-[#0F1B2D] hover:border-[#C9A24B]/60 transition-colors shrink-0" title="Volver a la agenda">
+              <ArrowLeft size={16} />
+            </a>
+            <div className="w-12 h-12 rounded-full bg-[#F3EAD6] text-[#8A6D2F] flex items-center justify-center font-extrabold text-[17px] uppercase shrink-0">
+              {paciente.nombre?.trim()?.[0]}{paciente.apellido?.trim()?.[0]}
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="text-base font-black uppercase text-slate-900 truncate leading-tight" title={`${paciente.nombre} ${paciente.apellido}`}>
+              <h1 className="text-[19px] md:text-[21px] font-extrabold text-[#0F1B2D] truncate leading-tight" title={`${paciente.nombre} ${paciente.apellido}`}>
                 {paciente.nombre} {paciente.apellido}
               </h1>
-              <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] text-slate-500 mt-0.5">
-                <span className="whitespace-nowrap font-bold text-slate-700">RUT: {paciente.rut}</span> 
-                <span className="hidden sm:inline text-slate-300">|</span> 
-                <span className="whitespace-nowrap">Edad: {calcularEdad(paciente.fecha_nacimiento)}</span> 
-                <span className="hidden sm:inline text-slate-300">|</span> 
-                <span className="text-purple-600 font-bold truncate">Convenio: {paciente.prevision || 'Ninguno'}</span>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-slate-500 mt-1">
+                <span className="font-semibold text-slate-700 tabular-nums">RUT {paciente.rut}</span>
+                <span>{calcularEdad(paciente.fecha_nacimiento)}</span>
+                {paciente.telefono && <span className="tabular-nums">{paciente.telefono}</span>}
+                <span className={`px-2 py-0.5 rounded-md text-[12px] font-semibold ${paciente.prevision && !/sin convenio|ninguno|particular/i.test(paciente.prevision) ? 'bg-violet-50 text-violet-700 border border-violet-200' : 'bg-slate-100 text-slate-500'}`}>
+                  {paciente.prevision || 'Sin convenio'}
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Alertas Médicas */}
-          <div className="grid grid-cols-3 gap-1.5 w-full xl:flex xl:w-auto">
-            <div onClick={() => abrirEdicionRapida('alerta')} className="min-w-0 xl:w-32 xl:shrink-0 bg-red-50 p-1.5 rounded-lg cursor-pointer">
-              <span className="text-[9px] font-bold text-red-600 uppercase block truncate">Alertas</span>
-              <p className="text-[10px] text-slate-800 truncate leading-tight">{alertas.length > 0 ? alertas[0].contenido : 'Ninguna'}</p>
-            </div>
-            <div onClick={() => abrirEdicionRapida('enfermedad')} className="min-w-0 xl:w-32 xl:shrink-0 bg-blue-50 p-1.5 rounded-lg cursor-pointer">
-              <span className="text-[9px] font-bold text-blue-600 uppercase block truncate">Enfermedades</span>
-              <p className="text-[10px] text-slate-800 truncate leading-tight">{enfermedades.length > 0 ? enfermedades[0].contenido : 'Ninguna'}</p>
-            </div>
-            <div onClick={() => abrirEdicionRapida('medicamento')} className="min-w-0 xl:w-32 xl:shrink-0 bg-purple-50 p-1.5 rounded-lg cursor-pointer">
-              <span className="text-[9px] font-bold text-purple-600 uppercase block truncate">Medicamentos</span>
-              <p className="text-[10px] text-slate-800 truncate leading-tight">{medicamentos.length > 0 ? medicamentos[0].contenido : 'Ninguno'}</p>
-            </div>
-          </div>
-
-        </div>
-
-        {/* SECCIÓN INFERIOR: Tabs y Botones de Acción */}
-        <div className="bg-slate-50 border-t border-slate-100 px-4 py-2 flex flex-col xl:flex-row items-center justify-between gap-3 w-full">
-          
-          {/* IZQUIERDA: Menú de Navegación */}
-          <div className="flex flex-wrap xl:flex-nowrap items-center gap-1 w-full xl:w-auto xl:overflow-x-auto scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-            <a href="/agenda" className="p-1.5 bg-white border border-slate-200 text-slate-400 rounded-lg hover:text-blue-600 transition-all shadow-sm mr-1 shrink-0" title="Volver a la Agenda">
-               <ArrowLeft size={12} strokeWidth={2.5}/>
-            </a>
-            <TabLink href={`/pacientes/${id}`} active={esFicha} icon={<ClipboardList size={11}/>} label="Ficha" />
-            <TabLink href={`/pacientes/${id}/datos`} active={pathname.includes('/datos')} icon={<UserCircle size={11}/>} label="Perfil" />
-            {puedeVerFinanzas && <TabLink href={`/pacientes/${id}/pagos`} active={pathname.includes('/pagos')} icon={<Coins size={11}/>} label="Pagos" />}
-            <TabLink href={`/pacientes/${id}/tratamientos`} active={pathname.includes('/tratamientos')} icon={<Wallet size={11}/>} label="Tratamientos" />
-            <TabLink href={`/pacientes/${id}/periodontograma`} active={pathname.includes('/periodontograma')} icon={<Activity size={11}/>} label="Periodontograma" />
-            <TabLink href={`/pacientes/${id}/archivos`} active={pathname.includes('/archivos')} icon={<ImageIcon size={11}/>} label="Archivos" />
-            <TabLink href={`/pacientes/${id}/odontograma`} active={pathname.includes('/odontograma')} icon={<Spline size={11}/>} label="Odontograma" />
-          </div>
-
-          {/* DERECHA: Botones Funcionales */}
-          <div className="grid grid-cols-2 sm:flex items-center sm:justify-end gap-2 w-full xl:w-auto shrink-0 border-t border-slate-100 xl:border-0 pt-2 xl:pt-0">
-              
-             <div className="contents sm:flex sm:gap-2">
-               {/* BOTÓN PARA ABRIR HISTORIAL */}
-               <button 
-                 onClick={() => setModalHistorialAbierto(true)} 
-                 className="bg-white border border-slate-200 flex items-center justify-center gap-1 text-slate-600 px-2.5 py-1.5 rounded-md text-[8px] font-black uppercase tracking-wide hover:bg-slate-50 shadow-sm transition-colors"
-               >
-                 <History size={10} /> 
-                 <span className="whitespace-nowrap">Historial</span>
-                 {/* Indicador de cantidad */}
-                 <span className="bg-slate-100 px-1 rounded-sm text-[8px] text-slate-500 border border-slate-200/50">
-                   {citasAnteriores.length}
-                 </span>
-               </button>
-
-               {/* BOTÓN PARA ABRIR PRÓXIMAS CITAS */}
-               <button 
-                 onClick={() => setModalCitasAbierto(true)} 
-                 className="bg-blue-50 border border-blue-100 flex items-center justify-center gap-1 text-blue-600 px-2.5 py-1.5 rounded-md text-[8px] font-black uppercase tracking-wide hover:bg-blue-100 shadow-sm transition-colors"
-               >
-                 <CalendarDays size={10} /> 
-                 <span className="whitespace-nowrap">Próximas</span>
-                 {/* Indicador de cantidad */}
-                 <span className="bg-blue-200/50 px-1 rounded-sm text-[8px] text-blue-700 border border-blue-200/50">
-                   {proximasCitas.length}
-                 </span>
-               </button>
-             </div>
-              
-             {puedeMarcarRx && (
-               <button onClick={() => setModalRxAbierto(true)} title="Marcar radiografías tomadas hoy para que queden por cobrar" className="bg-white border border-[#C9A24B]/60 flex items-center justify-center gap-1 text-[#8A6D2F] px-2.5 py-1.5 rounded-md text-[8px] font-black uppercase tracking-wide hover:bg-[#C9A24B]/10 shadow-sm transition-colors">
-                 <ScanLine size={10} /> <span className="whitespace-nowrap">Rx tomada</span>
-               </button>
-             )}
-
-             <button onClick={() => setModalAgendarAbierto(true)} className="bg-[#C9A24B] flex items-center justify-center gap-1 text-white px-2.5 py-1.5 rounded-md text-[8px] font-black uppercase tracking-wide hover:bg-[#B38D3A] shadow-sm transition-colors sm:flex-none sm:max-w-[120px]">
-                <CalendarClock size={10} /> <span className="whitespace-nowrap">Agendar Cita</span>
-             </button>
-              
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full lg:w-auto shrink-0">
+            <button onClick={() => setModalHistorialAbierto(true)} className={botonFicha} title="Citas anteriores">
+              <History size={15} className="text-[#B08A3C]" /> Citas pasadas <span className="text-slate-400 tabular-nums">{citasAnteriores.length}</span>
+            </button>
+            <button onClick={() => setModalCitasAbierto(true)} className={`${botonFicha} ${proximasCitas.length ? '!border-blue-200 !bg-blue-50 !text-blue-700' : ''}`} title="Próximas citas">
+              <CalendarDays size={15} /> Próximas <span className="tabular-nums font-extrabold">{proximasCitas.length}</span>
+            </button>
+            {puedeMarcarRx && (
+              <button onClick={() => setModalRxAbierto(true)} title="Marcar radiografías tomadas hoy para que queden por cobrar" className={botonFicha}>
+                <ScanLine size={15} className="text-[#B08A3C]" /> Rx tomada
+              </button>
+            )}
+            <button onClick={() => setModalAgendarAbierto(true)} className="px-4 py-2 rounded-xl bg-[#C9A24B] hover:bg-[#B8913F] text-[#0F1B2D] text-[13px] font-bold flex items-center justify-center gap-1.5 transition-colors">
+              <CalendarClock size={15} /> Agendar cita
+            </button>
           </div>
         </div>
 
+        {/* ANTECEDENTES: resaltan solo si hay algo que saber */}
+        <div className="px-4 md:px-6 pb-3 grid grid-cols-3 gap-2">
+          <ChipAntecedente etiqueta="Alertas" items={alertas.map(a => a.contenido)} vacio="Ninguna" tono="red" onClick={() => abrirEdicionRapida('alerta')} />
+          <ChipAntecedente etiqueta="Enfermedades" items={enfermedades.map(a => a.contenido)} vacio="Ninguna" tono="blue" onClick={() => abrirEdicionRapida('enfermedad')} />
+          <ChipAntecedente etiqueta="Medicamentos" items={medicamentos.map(a => a.contenido)} vacio="Ninguno" tono="violet" onClick={() => abrirEdicionRapida('medicamento')} />
+        </div>
+
+        {/* PESTAÑAS */}
+        <nav className="px-2 md:px-4 flex flex-wrap md:flex-nowrap md:overflow-x-auto no-scrollbar gap-x-1 border-t border-[#EFEAE0]">
+          <TabLink href={`/pacientes/${id}`} active={esFicha} icon={<ClipboardList size={15}/>} label="Ficha clínica" />
+          <TabLink href={`/pacientes/${id}/tratamientos`} active={pathname.includes('/tratamientos')} icon={<Wallet size={15}/>} label="Tratamientos" />
+          {puedeVerFinanzas && <TabLink href={`/pacientes/${id}/pagos`} active={pathname.includes('/pagos')} icon={<Coins size={15}/>} label="Pagos" />}
+          <TabLink href={`/pacientes/${id}/odontograma`} active={pathname.includes('/odontograma') && !pathname.includes('/periodontograma')} icon={<Spline size={15}/>} label="Odontograma" />
+          <TabLink href={`/pacientes/${id}/periodontograma`} active={pathname.includes('/periodontograma')} icon={<Activity size={15}/>} label="Periodontograma" />
+          <TabLink href={`/pacientes/${id}/archivos`} active={pathname.includes('/archivos')} icon={<ImageIcon size={15}/>} label="Archivos" />
+          <TabLink href={`/pacientes/${id}/datos`} active={pathname.includes('/datos')} icon={<UserCircle size={15}/>} label="Datos personales" />
+        </nav>
       </header>
 
       {modalRxAbierto && (
@@ -309,16 +267,16 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
 
       <div
         className={`flex-1 flex flex-col w-full ${conFondo ? 'bg-cover bg-center bg-no-repeat lg:bg-fixed print:bg-none print:bg-white' : ''}`}
-        style={imagenFondo ? { backgroundImage: `url('${imagenFondo}')` } : undefined}
+        style={imagenFondo ? { backgroundImage: `linear-gradient(rgba(246,243,237,0.86), rgba(246,243,237,0.86)), url('${imagenFondo}')` } : undefined}
       >
       <main className={`w-full mx-auto flex-1 overflow-hidden ${esTratamientos ? '' : 'p-4 lg:p-6 max-w-6xl'}`}>
         {esFicha && (
-          <nav className="bg-white p-2 rounded-2xl mb-4 border flex flex-wrap md:flex-nowrap gap-1 md:overflow-x-auto max-w-full scroll-smooth">
+          <nav className="bg-white p-1.5 rounded-2xl mb-5 border border-[#E6DFD2] flex flex-wrap md:flex-nowrap gap-1 md:overflow-x-auto no-scrollbar max-w-full">
             <SubTabLink href={`/pacientes/${id}`} active={pathname === `/pacientes/${id}`} label="Resumen" />
             <SubTabLink href={`/pacientes/${id}/evoluciones`} active={pathname.includes('/evoluciones')} label="Evoluciones" />
-            <SubTabLink href={`/pacientes/${id}/antecedentes`} active={pathname.includes('/antecedentes')} label="Ant. Médicos" />
-            <SubTabLink href={`/pacientes/${id}/rx-documentos`} active={pathname.includes('/rx-documentos')} label="RX y Multimedia" />
-            {puedeVerRecetas && <SubTabLink href={`/pacientes/${id}/recetas`} active={pathname.includes('/recetas')} label="Recetario" />}
+            <SubTabLink href={`/pacientes/${id}/antecedentes`} active={pathname.includes('/antecedentes')} label="Antecedentes médicos" />
+            <SubTabLink href={`/pacientes/${id}/rx-documentos`} active={pathname.includes('/rx-documentos')} label="RX y multimedia" />
+            {puedeVerRecetas && <SubTabLink href={`/pacientes/${id}/recetas`} active={pathname.includes('/recetas')} label="Recetas" />}
             <SubTabLink href={`/pacientes/${id}/documentos`} active={pathname.includes('/documentos')} label="Documentos" />
             <SubTabLink href={`/pacientes/${id}/consentimientos`} active={pathname.includes('/consentimientos')} label="Consentimientos" />
           </nav>
@@ -378,9 +336,11 @@ function TabLink({ href, active, icon, label }: any) {
     <Link
       href={href}
       prefetch={false}
-      className={`flex items-center gap-1 px-1.5 py-1 rounded-xl font-black text-[9px] uppercase tracking-wide transition-all shrink-0 ${active ? 'bg-white text-blue-600 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-800'}`}
+      className={`relative flex items-center gap-2 px-3 py-3 text-[13.5px] transition-colors shrink-0 ${active ? 'text-[#0F1B2D] font-bold' : 'text-slate-500 font-semibold hover:text-[#0F1B2D]'}`}
     >
-      {icon} <span className="whitespace-nowrap">{label}</span>
+      <span className={active ? 'text-[#B08A3C]' : 'text-slate-400'}>{icon}</span>
+      <span className="whitespace-nowrap">{label}</span>
+      {active && <span className="absolute left-2 right-2 bottom-0 h-[3px] rounded-t bg-[#C9A24B]" />}
     </Link>
   )
 }
@@ -390,9 +350,29 @@ function SubTabLink({ href, active, label }: any) {
     <Link
       href={href}
       prefetch={false}
-      className={`px-3 py-1.5 rounded-lg font-bold text-[9px] uppercase transition-all whitespace-nowrap shrink-0 ${active ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-slate-50'}`}
+      className={`px-3.5 py-2 rounded-xl text-[13px] transition-colors whitespace-nowrap shrink-0 ${active ? 'bg-[#0F1B2D] text-white font-bold' : 'text-slate-600 font-semibold hover:bg-[#F6F3ED]'}`}
     >
       {label}
     </Link>
+  )
+}
+
+const botonFicha = "px-3 py-2 rounded-xl border border-[#E6DFD2] bg-white text-slate-700 text-[13px] font-semibold flex items-center justify-center gap-1.5 hover:border-[#C9A24B]/60 transition-colors"
+
+function ChipAntecedente({ etiqueta, items, vacio, tono, onClick }: { etiqueta: string; items: string[]; vacio: string; tono: 'red' | 'blue' | 'violet'; onClick: () => void }) {
+  const hay = items.length > 0
+  const tonos = {
+    red: 'bg-red-50 border-red-200 text-red-800',
+    blue: 'bg-blue-50 border-blue-200 text-blue-800',
+    violet: 'bg-violet-50 border-violet-200 text-violet-800',
+  }
+  return (
+    <button type="button" onClick={onClick} title={hay ? `${etiqueta}: ${items.join(', ')} (clic para editar)` : `Agregar ${etiqueta.toLowerCase()}`}
+      className={`min-w-0 text-left px-2.5 sm:px-3 py-2 rounded-xl border transition-colors ${hay ? tonos[tono] : 'bg-[#FAF8F4] border-[#EFEAE0] text-slate-400 hover:border-[#E6DFD2]'}`}>
+      <span className={`block text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.04em] truncate ${hay ? '' : 'text-slate-400'}`}>
+        {tono === 'red' && hay ? '⚠ ' : ''}{etiqueta}{hay && items.length > 1 ? ` (${items.length})` : ''}
+      </span>
+      <span className={`block text-[13px] truncate leading-snug ${hay ? 'font-semibold text-slate-900' : ''}`}>{hay ? items.join(' · ') : vacio}</span>
+    </button>
   )
 }

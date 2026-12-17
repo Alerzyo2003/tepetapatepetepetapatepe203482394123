@@ -508,47 +508,42 @@ export default function ListaTratamientosPage() {
     // El layout no le pone padding a Tratamientos (maneja su propio fondo), así que aquí no se usan márgenes negativos:
     // con -m-5 el contenido quedaba cortado por los lados en el celular
     <div 
-      className="p-4 md:p-10 min-h-[calc(100vh-200px)] font-sans text-left pb-24 bg-cover bg-center bg-no-repeat" 
-      style={{ backgroundImage: "url('/fondo-pacientes.png')" }}
+      className="p-4 md:p-8 min-h-[calc(100vh-200px)] font-sans text-left pb-24 bg-cover bg-center bg-no-repeat" 
+      style={{ backgroundImage: "linear-gradient(rgba(246,243,237,0.86), rgba(246,243,237,0.86)), url('/fondo-pacientes.png')" }}
     >
-    <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
+    <div className="max-w-7xl mx-auto space-y-5">
         
         {/* HEADER PRINCIPAL */}
-        <div className="bg-white/90 backdrop-blur-xl p-5 md:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-xl border border-white/60 flex flex-col sm:flex-row gap-4 justify-between sm:items-center">
-          <div className="flex items-center gap-4">
-            <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-4 rounded-[1.5rem] text-white shadow-xl shadow-blue-600/20">
-              {puedeVerFinanzas ? <Wallet size={24} strokeWidth={2.5} /> : <StethoscopeIcon size={24} strokeWidth={2.5} />}
+        <div className="flex flex-col sm:flex-row gap-3 justify-between sm:items-center">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#F3EAD6] text-[#8A6D2F] flex items-center justify-center shrink-0">
+              {puedeVerFinanzas ? <Wallet size={20} /> : <StethoscopeIcon size={20} />}
             </div>
             <div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase italic tracking-tighter text-slate-800 leading-none">Tratamientos y Evoluciones</h2>
-              <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-1">Historial Clínico del Paciente</p>
+              <h2 className="text-[20px] font-extrabold text-[#0F1B2D] leading-tight">Tratamientos</h2>
+              <p className="text-[13px] text-slate-500">Presupuestos y planes del paciente. Ábrelo para evolucionar o editar.</p>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <Link prefetch={false} href={`/pacientes/${paciente_id}`} className="shrink-0 bg-slate-100 text-slate-600 px-5 py-3.5 rounded-2xl font-black text-[10px] uppercase hover:bg-slate-200 transition-all shadow-sm">
-              Volver
-            </Link>
-            <button onClick={() => setModalNuevoPlan(true)} className="flex-1 sm:flex-none justify-center bg-gradient-to-r from-blue-600 to-blue-700 text-white px-5 sm:px-7 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 transition-all flex items-center gap-2 border border-blue-500">
-              <Plus size={16} strokeWidth={3} /> Nuevo Tratamiento
-            </button>
-          </div>
+          <button onClick={() => setModalNuevoPlan(true)} className="justify-center px-4 py-2.5 rounded-xl bg-[#C9A24B] hover:bg-[#B8913F] text-[#0F1B2D] text-[14px] font-bold flex items-center gap-2 transition-colors">
+            <Plus size={16} strokeWidth={3} /> Nuevo tratamiento
+          </button>
         </div>
 
         {/* FILTROS */}
-        <div className="flex flex-wrap sm:flex-nowrap gap-2 sm:overflow-x-auto pb-2 custom-scrollbar">
+        <div className="inline-flex flex-wrap gap-1 p-1 bg-white rounded-xl border border-[#E6DFD2]">
           {['TODOS', 'EN CURSO', 'FINALIZADOS', ...(puedeVerFinanzas ? ['DEUDA'] : [])].map(f => (
-            <button key={f} onClick={() => setFiltroActivo(f)} className={`px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all border shadow-sm ${filtroActivo === f ? 'bg-slate-900 text-white border-slate-900 shadow-md' : 'bg-white/90 backdrop-blur-xl text-slate-600 border-white/80 hover:border-slate-300'}`}>
-              {f}
+            <button key={f} onClick={() => setFiltroActivo(f)} className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${filtroActivo === f ? 'bg-[#0F1B2D] text-white' : 'text-slate-600 hover:bg-[#F6F3ED]'}`}>
+              {({ TODOS: 'Todos', 'EN CURSO': 'En curso', FINALIZADOS: 'Finalizados', DEUDA: 'Con deuda' } as Record<string, string>)[f] || f}
             </button>
           ))}
         </div>
 
         {/* GRID DE PLANES */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {planesFiltrados.length === 0 ? (
-            <div className="lg:col-span-2 bg-white/90 backdrop-blur-xl p-20 rounded-[3rem] text-center border border-white/60 shadow-xl">
-              <FileText size={48} className="mx-auto text-slate-300 mb-4" />
-              <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest italic">Sin registros de tratamientos</p>
+            <div className="lg:col-span-2 bg-white p-14 rounded-2xl text-center border border-dashed border-[#E6DFD2]">
+              <FileText size={40} className="mx-auto text-slate-300 mb-3" />
+              <p className="text-[14px] font-semibold text-slate-500">No hay tratamientos en esta vista</p>
             </div>
           ) : (
             planesFiltrados.map((plan) => {
@@ -557,7 +552,7 @@ export default function ListaTratamientosPage() {
               <motion.div layout key={plan.id} onClick={() => {
                   const idReal = plan.id.startsWith('temp-') ? plan.id_dentalink : plan.id;
                   router.push(`/pacientes/${paciente_id}/tratamientos/${idReal}`);
-                }} className={`group bg-white/90 backdrop-blur-xl p-5 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] border ${configEstado.borderColor} transition-all cursor-pointer shadow-xl relative flex flex-col justify-between h-full`}>
+                }} className={`group bg-white p-5 sm:p-6 rounded-2xl border border-[#E6DFD2] hover:border-[#C9A24B]/70 hover:shadow-md transition-all cursor-pointer shadow-[0_1px_2px_rgba(15,27,45,0.04)] relative flex flex-col justify-between h-full`}>
                 
                 {puedeVerFinanzas && (
                   <div className="flex mb-3 sm:mb-0 sm:absolute sm:top-6 sm:right-6">
@@ -566,7 +561,7 @@ export default function ListaTratamientosPage() {
                   </div>
                 )}
 
-                <div className="flex items-start gap-4 sm:gap-5 mb-6 sm:mb-8">
+                <div className="flex items-start gap-4 mb-5">
                   <div className="bg-slate-100/80 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex flex-col items-center justify-center text-slate-500 shrink-0 border border-slate-200/60 shadow-inner">
                     <span className="text-[7px] font-black uppercase opacity-60">Folio</span>
                     <span className="text-xs font-black italic">#{String(plan.id_dentalink || plan.id).substring(0,4)}</span>
@@ -575,26 +570,26 @@ export default function ListaTratamientosPage() {
                     <span className={`text-[9px] font-black uppercase px-3 py-1 rounded-full mb-2 inline-block ${configEstado.tagColor}`}>
                       {configEstado.label}
                     </span>
-                    <h3 className="text-lg font-black text-slate-800 uppercase leading-tight mb-1.5 mt-0.5">{plan.nombre_tratamiento || plan.nombre || 'Diagnóstico'}</h3>
-                    <p className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1.5"><Stethoscope size={12} className="text-blue-600"/> {plan.nombreDoctor}</p>
+                    <h3 className="text-[17px] font-bold text-[#0F1B2D] leading-tight mb-1.5 mt-0.5">{plan.nombre_tratamiento || plan.nombre || 'Diagnóstico'}</h3>
+                    <p className="text-[13px] font-medium text-slate-500 flex items-center gap-1.5"><Stethoscope size={13} className="text-[#B08A3C]"/> {plan.nombreDoctor}</p>
                   </div>
                 </div>
 
-                <div className="mb-4 flex-1">
+                <div className="mb-4 flex-1 cursor-pointer">
                     <div className="flex justify-between items-end mb-2">
                       <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5"><Activity size={12}/> Progreso Clínico</p>
                       <p className="text-xs font-black text-slate-800">{plan.progresoClinico}%</p>
                     </div>
-                    <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden relative shadow-inner">
+                    <div className="w-full bg-[#F0ECE4] h-2 rounded-full overflow-hidden relative">
                       <div className={`h-full absolute left-0 top-0 rounded-full ${configEstado.progressColor}`} style={{ width: `${plan.progresoClinico}%` }} />
                     </div>
                 </div>
 
                 {puedeVerFinanzas && (
-                  <div className="flex justify-between items-end border-t border-slate-100/50 pt-6">
+                  <div className="flex justify-between items-end border-t border-[#EFEAE0] pt-4">
                     <div className="space-y-1">
                       <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Finanzas</p>
-                      <p className="text-[10px] font-bold text-slate-500">
+                      <p className="text-[13px] font-medium text-slate-500">
                         Total: ${Number(plan.totalCalculado).toLocaleString('es-CL')} <br/>
                         Abonado: <span className="text-emerald-600">${Number(plan.abonadoCalculado).toLocaleString('es-CL')}</span>
                       </p>
@@ -607,11 +602,11 @@ export default function ListaTratamientosPage() {
                 )}
 
                 {/* BOTONERA DE ACCIONES RÁPIDAS */}
-                <div className="border-t border-slate-100/50 pt-4 mt-4 flex flex-wrap justify-end gap-2 items-center">
+                <div className="border-t border-[#EFEAE0] pt-3 mt-4 flex flex-wrap justify-end gap-1.5 items-center">
                   {plan.estadoGeneral !== 'FINALIZADO' && plan.estadoGeneral !== 'FINALIZADO_CON_DEUDA' && plan.estadoGeneral !== 'IMPORTADO' && puedeVerFinanzas && (
                     <button
                       onClick={(e) => handleFinalizarPlan(e, plan)}
-                      className="px-3 py-1.5 bg-slate-50 hover:bg-emerald-50 text-slate-500 hover:text-emerald-600 rounded-lg border border-slate-200 transition-colors text-[10px] font-black uppercase flex items-center gap-1.5 shadow-sm"
+                      className="px-3 py-1.5 bg-slate-50 hover:bg-emerald-50 text-slate-500 hover:text-emerald-600 rounded-lg border border-slate-200 transition-colors text-[12px] font-semibold flex items-center gap-1.5"
                       title="Marcar como Finalizado (Bloquear para edición)"
                     >
                       <CheckCircle2 size={12} /> Finalizar
@@ -621,7 +616,7 @@ export default function ListaTratamientosPage() {
                   {(plan.estadoGeneral === 'FINALIZADO' || plan.estadoGeneral === 'FINALIZADO_CON_DEUDA') && plan.estadoGeneral !== 'IMPORTADO' && puedeVerFinanzas && (
                     <button
                       onClick={(e) => handleReanudarPlan(e, plan)}
-                      className="px-3 py-1.5 bg-slate-50 hover:bg-blue-50 text-slate-500 hover:text-blue-600 rounded-lg border border-slate-200 transition-colors text-[10px] font-black uppercase flex items-center gap-1.5 shadow-sm"
+                      className="px-3 py-1.5 bg-slate-50 hover:bg-blue-50 text-slate-500 hover:text-blue-600 rounded-lg border border-slate-200 transition-colors text-[12px] font-semibold flex items-center gap-1.5"
                       title="Reanudar Tratamiento"
                     >
                       <RefreshCcw size={12} /> Reanudar
@@ -631,7 +626,7 @@ export default function ListaTratamientosPage() {
                   {plan.estadoGeneral !== 'IMPORTADO' && puedeVerFinanzas && (
                     <button
                       onClick={(e) => abrirModalEditarPlan(e, plan)}
-                      className="px-3 py-1.5 bg-slate-50 hover:bg-amber-50 text-slate-500 hover:text-amber-600 rounded-lg border border-slate-200 transition-colors text-[10px] font-black uppercase flex items-center gap-1.5 shadow-sm"
+                      className="px-3 py-1.5 bg-slate-50 hover:bg-amber-50 text-slate-500 hover:text-amber-600 rounded-lg border border-slate-200 transition-colors text-[12px] font-semibold flex items-center gap-1.5"
                       title="Editar Nombre y Doctor"
                     >
                       <Settings size={12} /> Editar
@@ -642,7 +637,7 @@ export default function ListaTratamientosPage() {
                     <button
                       onClick={(e) => handleDuplicarPlan(e, plan)}
                       disabled={duplicandoId === plan.id}
-                      className="px-3 py-1.5 bg-slate-50 hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 rounded-lg border border-slate-200 transition-colors text-[10px] font-black uppercase flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+                      className="px-3 py-1.5 bg-slate-50 hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 rounded-lg border border-slate-200 transition-colors text-[12px] font-semibold flex items-center gap-1.5 disabled:opacity-50"
                       title="Crear una copia de este presupuesto"
                     >
                       {duplicandoId === plan.id ? <Loader2 size={12} className="animate-spin" /> : <Copy size={12} />} Duplicar
@@ -652,7 +647,7 @@ export default function ListaTratamientosPage() {
                   {puedeVerFinanzas && (
                     <button
                       onClick={(e) => handleEliminarPlan(e, plan)}
-                      className="px-3 py-1.5 bg-slate-50 hover:bg-red-50 text-slate-500 hover:text-red-600 rounded-lg border border-slate-200 transition-colors text-[10px] font-black uppercase flex items-center gap-1.5 shadow-sm"
+                      className="px-3 py-1.5 bg-slate-50 hover:bg-red-50 text-slate-500 hover:text-red-600 rounded-lg border border-slate-200 transition-colors text-[12px] font-semibold flex items-center gap-1.5"
                       title="Eliminar Plan Completamente"
                     >
                       <Trash2 size={12} /> Eliminar

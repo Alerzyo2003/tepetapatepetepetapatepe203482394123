@@ -347,53 +347,43 @@ export default function HistorialPage() {
   )
 
   return (
-    <div className="w-full pb-10 px-4 md:px-0 min-h-screen pt-4">
+    <div className="w-full pb-10 px-0 min-h-screen pt-1">
       <div className="max-w-5xl mx-auto space-y-6">
         
-        {/* HEADER */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-6 mb-10 pl-2">
-          <div className="flex items-center gap-4">
-            <div className="bg-[#e6f2f2] p-4 rounded-full text-[#104a5a]">
-              <History size={32} strokeWidth={2.5} />
+        {/* ENCABEZADO */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-6">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#F3EAD6] text-[#8A6D2F] flex items-center justify-center shrink-0">
+              <History size={20} />
             </div>
             <div>
-              <h2 className="text-[22px] md:text-2xl font-black text-[#0B2136] uppercase tracking-tight leading-none">Historial Clínico</h2>
-              <p className="text-slate-400 text-[10px] uppercase tracking-widest mt-1">Línea de tiempo detallada</p>
+              <h2 className="text-[20px] font-extrabold text-[#0F1B2D] leading-tight">Historial clínico</h2>
+              <p className="text-[13px] text-slate-500">Todo lo que ha pasado con el paciente, del más reciente al más antiguo</p>
             </div>
           </div>
 
-          <div className="flex flex-wrap w-full sm:w-auto items-center gap-3 print:hidden">
-          <button
-            onClick={() => { setImprimiendo(true); toast.info('Preparando resumen para imprimir...') }}
-            disabled={imprimiendo}
-            title="Imprimir o guardar en PDF el resumen completo de la ficha"
-            className="w-full sm:w-auto shrink-0 px-5 py-3 rounded-[1.2rem] bg-[#0B2136] text-white text-[10px] font-bold uppercase flex items-center justify-center gap-2 shadow-sm hover:bg-[#104a5a] transition-colors disabled:opacity-60"
-          >
-            {imprimiendo ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />} Imprimir resumen
-          </button>
-          <div className="flex flex-1 sm:flex-none items-center p-1 bg-white rounded-[1.2rem] border border-slate-100 shadow-sm">
-            <button 
-              onClick={() => setFiltro('todas')} 
-              className={`flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-[10px] font-bold uppercase transition-all flex items-center justify-center gap-2 ${
-                filtro === 'todas' ? 'bg-[#e6f2f2] text-[#104a5a] shadow-sm' : 'text-slate-500 hover:text-slate-700'
-              }`}
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
+            <div className="flex items-center p-1 bg-white rounded-xl border border-[#E6DFD2]">
+              <button onClick={() => setFiltro('todas')} className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors flex items-center gap-1.5 ${filtro === 'todas' ? 'bg-[#0F1B2D] text-white' : 'text-slate-600 hover:bg-[#F6F3ED]'}`}>
+                <Building2 size={14} /> Todo
+              </button>
+              <button onClick={() => setFiltro('mias')} className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors flex items-center gap-1.5 ${filtro === 'mias' ? 'bg-[#0F1B2D] text-white' : 'text-slate-600 hover:bg-[#F6F3ED]'}`}>
+                <User size={14} /> Solo míos
+              </button>
+            </div>
+            <button
+              onClick={() => { setImprimiendo(true); toast.info('Preparando resumen para imprimir...') }}
+              disabled={imprimiendo}
+              title="Imprimir o guardar en PDF el resumen completo de la ficha"
+              className="px-3.5 py-2 rounded-xl bg-white border border-[#E6DFD2] text-slate-700 text-[13px] font-semibold flex items-center gap-1.5 hover:border-[#C9A24B]/60 transition-colors disabled:opacity-60"
             >
-              <Building2 size={14} /> Todas
+              {imprimiendo ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} className="text-[#B08A3C]" />} Imprimir resumen
             </button>
-            <button 
-              onClick={() => setFiltro('mias')} 
-              className={`flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-[10px] font-bold uppercase transition-all flex items-center justify-center gap-2 ${
-                filtro === 'mias' ? 'bg-[#e6f2f2] text-[#104a5a] shadow-sm' : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              <User size={14} /> Mías
-            </button>
-          </div>
           </div>
         </div>
 
         {/* TIMELINE */}
-        <div className="w-full bg-slate-50/50 pb-10">
+        <div className="w-full pb-10">
           <AnimatePresence mode='popLayout'>
             {bitacoraFiltrada.map((item, idx) => {
               const autorInfo = item.autorInfo as { etiqueta: string; chip: string; nombre: string; extra: string | null } | null;
