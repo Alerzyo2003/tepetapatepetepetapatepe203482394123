@@ -219,15 +219,15 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
           <div className="grid grid-cols-3 gap-1.5 w-full xl:flex xl:w-auto">
             <div onClick={() => abrirEdicionRapida('alerta')} className="min-w-0 xl:w-32 xl:shrink-0 bg-red-50 p-1.5 rounded-lg cursor-pointer">
               <span className="text-[9px] font-bold text-red-600 uppercase block truncate">Alertas</span>
-              <p className="text-[10px] truncate leading-tight">{alertas.length > 0 ? alertas[0].contenido : 'Ninguna'}</p>
+              <p className="text-[10px] text-slate-800 truncate leading-tight">{alertas.length > 0 ? alertas[0].contenido : 'Ninguna'}</p>
             </div>
             <div onClick={() => abrirEdicionRapida('enfermedad')} className="min-w-0 xl:w-32 xl:shrink-0 bg-blue-50 p-1.5 rounded-lg cursor-pointer">
               <span className="text-[9px] font-bold text-blue-600 uppercase block truncate">Enfermedades</span>
-              <p className="text-[10px] truncate leading-tight">{enfermedades.length > 0 ? enfermedades[0].contenido : 'Ninguna'}</p>
+              <p className="text-[10px] text-slate-800 truncate leading-tight">{enfermedades.length > 0 ? enfermedades[0].contenido : 'Ninguna'}</p>
             </div>
             <div onClick={() => abrirEdicionRapida('medicamento')} className="min-w-0 xl:w-32 xl:shrink-0 bg-purple-50 p-1.5 rounded-lg cursor-pointer">
               <span className="text-[9px] font-bold text-purple-600 uppercase block truncate">Medicamentos</span>
-              <p className="text-[10px] truncate leading-tight">{medicamentos.length > 0 ? medicamentos[0].contenido : 'Ninguno'}</p>
+              <p className="text-[10px] text-slate-800 truncate leading-tight">{medicamentos.length > 0 ? medicamentos[0].contenido : 'Ninguno'}</p>
             </div>
           </div>
 
