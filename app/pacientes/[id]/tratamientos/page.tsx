@@ -508,31 +508,30 @@ export default function ListaTratamientosPage() {
     // El layout no le pone padding a Tratamientos (maneja su propio fondo), así que aquí no se usan márgenes negativos:
     // con -m-5 el contenido quedaba cortado por los lados en el celular
     <div 
-      className="p-4 md:p-8 min-h-[calc(100vh-200px)] font-sans text-left pb-24 bg-cover bg-center bg-no-repeat" 
-      style={{ backgroundImage: "linear-gradient(rgba(246,243,237,0.86), rgba(246,243,237,0.86)), url('/fondo-pacientes.png')" }}
+      className="p-4 md:p-8 min-h-[calc(100vh-200px)] font-sans text-left pb-24"
     >
     <div className="max-w-7xl mx-auto space-y-5">
         
         {/* HEADER PRINCIPAL */}
         <div className="flex flex-col sm:flex-row gap-3 justify-between sm:items-center">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#F3EAD6] text-[#8A6D2F] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[var(--ui-accent-soft)] text-[var(--ui-accent-text)] flex items-center justify-center shrink-0">
               {puedeVerFinanzas ? <Wallet size={20} /> : <StethoscopeIcon size={20} />}
             </div>
             <div>
-              <h2 className="text-[20px] font-extrabold text-[#0F1B2D] leading-tight">Tratamientos</h2>
+              <h2 className="text-[20px] font-extrabold text-[var(--ui-text)] leading-tight">Tratamientos</h2>
               <p className="text-[13px] text-slate-500">Presupuestos y planes del paciente. Ábrelo para evolucionar o editar.</p>
             </div>
           </div>
-          <button onClick={() => setModalNuevoPlan(true)} className="justify-center px-4 py-2.5 rounded-xl bg-[#C9A24B] hover:bg-[#B8913F] text-[#0F1B2D] text-[14px] font-bold flex items-center gap-2 transition-colors">
+          <button onClick={() => setModalNuevoPlan(true)} className="justify-center px-4 py-2.5 rounded-xl bg-[var(--ui-accent)] hover:bg-[var(--ui-accent-hover)] text-white text-[14px] font-bold flex items-center gap-2 transition-colors">
             <Plus size={16} strokeWidth={3} /> Nuevo tratamiento
           </button>
         </div>
 
         {/* FILTROS */}
-        <div className="inline-flex flex-wrap gap-1 p-1 bg-white rounded-xl border border-[#E6DFD2]">
+        <div className="inline-flex flex-wrap gap-1 p-1 bg-[var(--ui-card)] rounded-xl border border-[var(--ui-line)]">
           {['TODOS', 'EN CURSO', 'FINALIZADOS', ...(puedeVerFinanzas ? ['DEUDA'] : [])].map(f => (
-            <button key={f} onClick={() => setFiltroActivo(f)} className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${filtroActivo === f ? 'bg-[#0F1B2D] text-white' : 'text-slate-600 hover:bg-[#F6F3ED]'}`}>
+            <button key={f} onClick={() => setFiltroActivo(f)} className={`px-3.5 py-1.5 rounded-lg text-[13px] font-semibold transition-colors ${filtroActivo === f ? 'bg-[var(--ui-ink)] text-white' : 'text-slate-600 hover:bg-[var(--ui-soft)]'}`}>
               {({ TODOS: 'Todos', 'EN CURSO': 'En curso', FINALIZADOS: 'Finalizados', DEUDA: 'Con deuda' } as Record<string, string>)[f] || f}
             </button>
           ))}
@@ -541,7 +540,7 @@ export default function ListaTratamientosPage() {
         {/* GRID DE PLANES */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {planesFiltrados.length === 0 ? (
-            <div className="lg:col-span-2 bg-white p-14 rounded-2xl text-center border border-dashed border-[#E6DFD2]">
+            <div className="lg:col-span-2 bg-[var(--ui-card)] p-14 rounded-2xl text-center border border-dashed border-[var(--ui-line)]">
               <FileText size={40} className="mx-auto text-slate-300 mb-3" />
               <p className="text-[14px] font-semibold text-slate-500">No hay tratamientos en esta vista</p>
             </div>
@@ -552,7 +551,7 @@ export default function ListaTratamientosPage() {
               <motion.div layout key={plan.id} onClick={() => {
                   const idReal = plan.id.startsWith('temp-') ? plan.id_dentalink : plan.id;
                   router.push(`/pacientes/${paciente_id}/tratamientos/${idReal}`);
-                }} className={`group bg-white p-5 sm:p-6 rounded-2xl border border-[#E6DFD2] hover:border-[#C9A24B]/70 hover:shadow-md transition-all cursor-pointer shadow-[0_1px_2px_rgba(15,27,45,0.04)] relative flex flex-col justify-between h-full`}>
+                }} className={`group bg-[var(--ui-card)] p-5 sm:p-6 rounded-2xl border border-[var(--ui-line)] hover:border-[var(--ui-accent)] hover:shadow-md transition-all cursor-pointer shadow-[0_1px_2px_rgba(15,27,45,0.04)] relative flex flex-col justify-between h-full`}>
                 
                 {puedeVerFinanzas && (
                   <div className="flex mb-3 sm:mb-0 sm:absolute sm:top-6 sm:right-6">
@@ -570,8 +569,8 @@ export default function ListaTratamientosPage() {
                     <span className={`text-[9px] font-black uppercase px-3 py-1 rounded-full mb-2 inline-block ${configEstado.tagColor}`}>
                       {configEstado.label}
                     </span>
-                    <h3 className="text-[17px] font-bold text-[#0F1B2D] leading-tight mb-1.5 mt-0.5">{plan.nombre_tratamiento || plan.nombre || 'Diagnóstico'}</h3>
-                    <p className="text-[13px] font-medium text-slate-500 flex items-center gap-1.5"><Stethoscope size={13} className="text-[#B08A3C]"/> {plan.nombreDoctor}</p>
+                    <h3 className="text-[17px] font-bold text-[var(--ui-text)] leading-tight mb-1.5 mt-0.5">{plan.nombre_tratamiento || plan.nombre || 'Diagnóstico'}</h3>
+                    <p className="text-[13px] font-medium text-slate-500 flex items-center gap-1.5"><Stethoscope size={13} className="text-[var(--ui-accent)]"/> {plan.nombreDoctor}</p>
                   </div>
                 </div>
 
@@ -586,7 +585,7 @@ export default function ListaTratamientosPage() {
                 </div>
 
                 {puedeVerFinanzas && (
-                  <div className="flex justify-between items-end border-t border-[#EFEAE0] pt-4">
+                  <div className="flex justify-between items-end border-t border-[var(--ui-line)] pt-4">
                     <div className="space-y-1">
                       <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Finanzas</p>
                       <p className="text-[13px] font-medium text-slate-500">
@@ -602,7 +601,7 @@ export default function ListaTratamientosPage() {
                 )}
 
                 {/* BOTONERA DE ACCIONES RÁPIDAS */}
-                <div className="border-t border-[#EFEAE0] pt-3 mt-4 flex flex-wrap justify-end gap-1.5 items-center">
+                <div className="border-t border-[var(--ui-line)] pt-3 mt-4 flex flex-wrap justify-end gap-1.5 items-center">
                   {plan.estadoGeneral !== 'FINALIZADO' && plan.estadoGeneral !== 'FINALIZADO_CON_DEUDA' && plan.estadoGeneral !== 'IMPORTADO' && puedeVerFinanzas && (
                     <button
                       onClick={(e) => handleFinalizarPlan(e, plan)}
@@ -665,16 +664,16 @@ export default function ListaTratamientosPage() {
           <AnimatePresence>
             {modalNuevoPlan && (
               <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-md z-[9999] flex items-center justify-center p-4">
-                <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left border border-white/80">
+                <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-[var(--ui-card)]/95 backdrop-blur-2xl w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left border border-white/80">
                   <div className="bg-slate-900 p-8 text-white flex justify-between items-center">
                     <h2 className="text-xl font-black uppercase italic tracking-tighter">Nuevo Tratamiento</h2>
                     <button onClick={() => setModalNuevoPlan(false)} className="p-2 text-slate-400 hover:text-white transition-colors"><X size={20}/></button>
                   </div>
                   <div className="p-8 space-y-6">
-                    <div className="space-y-1.5"><label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Nombre del Plan</label><input autoFocus className="w-full p-4 bg-slate-50/80 hover:bg-white focus:bg-white rounded-2xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm" value={nuevoPlan.nombre} onChange={(e) => setNuevoPlan({...nuevoPlan, nombre: e.target.value})} placeholder="Ej: Rehabilitación Oral" /></div>
+                    <div className="space-y-1.5"><label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Nombre del Plan</label><input autoFocus className="w-full p-4 bg-slate-50/80 hover:bg-[var(--ui-card)] focus:bg-[var(--ui-card)] rounded-2xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm" value={nuevoPlan.nombre} onChange={(e) => setNuevoPlan({...nuevoPlan, nombre: e.target.value})} placeholder="Ej: Rehabilitación Oral" /></div>
                     <div className="space-y-1.5">
                       <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Especialista</label>
-                      <select className="w-full p-4 bg-slate-50/80 hover:bg-white focus:bg-white rounded-2xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm cursor-pointer" value={nuevoPlan.especialista_id} onChange={(e) => setNuevoPlan({...nuevoPlan, especialista_id: e.target.value})} disabled={perfil?.rol === 'DENTISTA'}>
+                      <select className="w-full p-4 bg-slate-50/80 hover:bg-[var(--ui-card)] focus:bg-[var(--ui-card)] rounded-2xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm cursor-pointer" value={nuevoPlan.especialista_id} onChange={(e) => setNuevoPlan({...nuevoPlan, especialista_id: e.target.value})} disabled={perfil?.rol === 'DENTISTA'}>
                         <option value="">SELECCIONAR...</option>
                         {profesionales.map(p => (
                           <option key={p.id} value={p.id}>
@@ -699,16 +698,16 @@ export default function ListaTratamientosPage() {
           <AnimatePresence>
             {modalEditarPlan && (
               <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-md z-[9999] flex items-center justify-center p-4">
-                <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left border border-white/80">
+                <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-[var(--ui-card)]/95 backdrop-blur-2xl w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left border border-white/80">
                   <div className="bg-amber-500 p-8 text-white flex justify-between items-center">
                     <h2 className="text-xl font-black uppercase italic tracking-tighter">Editar Tratamiento</h2>
                     <button onClick={() => setModalEditarPlan(false)} className="p-2 text-white/60 hover:text-white transition-colors"><X size={20}/></button>
                   </div>
                   <div className="p-8 space-y-6">
-                    <div className="space-y-1.5"><label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Nombre del Plan</label><input autoFocus className="w-full p-4 bg-slate-50/80 hover:bg-white focus:bg-white rounded-2xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm" value={planEnEdicion.nombre} onChange={(e) => setPlanEnEdicion({...planEnEdicion, nombre: e.target.value})} placeholder="Ej: Rehabilitación Oral" /></div>
+                    <div className="space-y-1.5"><label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Nombre del Plan</label><input autoFocus className="w-full p-4 bg-slate-50/80 hover:bg-[var(--ui-card)] focus:bg-[var(--ui-card)] rounded-2xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm" value={planEnEdicion.nombre} onChange={(e) => setPlanEnEdicion({...planEnEdicion, nombre: e.target.value})} placeholder="Ej: Rehabilitación Oral" /></div>
                     <div className="space-y-1.5">
                       <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Especialista</label>
-                      <select className="w-full p-4 bg-slate-50/80 hover:bg-white focus:bg-white rounded-2xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm cursor-pointer" value={planEnEdicion.especialista_id} onChange={(e) => setPlanEnEdicion({...planEnEdicion, especialista_id: e.target.value})}>
+                      <select className="w-full p-4 bg-slate-50/80 hover:bg-[var(--ui-card)] focus:bg-[var(--ui-card)] rounded-2xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm cursor-pointer" value={planEnEdicion.especialista_id} onChange={(e) => setPlanEnEdicion({...planEnEdicion, especialista_id: e.target.value})}>
                         <option value="">SELECCIONAR...</option>
                         {profesionales.map(p => (
                           <option key={p.id} value={p.id}>

@@ -405,12 +405,12 @@ export default function AgendaPage() {
       blue: 'text-blue-700 bg-blue-50 border-blue-200', emerald: 'text-emerald-700 bg-emerald-50 border-emerald-200', slate: 'text-slate-700 bg-slate-50 border-slate-200', red: 'text-red-600 bg-red-50 border-red-200',
     };
     const pendiente = cuenta > 0;
-    const cls = `shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-[13px] font-semibold transition-colors whitespace-nowrap ${pendiente ? tonos[tono] : 'bg-white border-[#E6DFD2] text-slate-700 hover:border-[#C9A24B]/60 hover:bg-[#FBF8F2]'}`;
+    const cls = `shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-[13px] font-semibold transition-colors whitespace-nowrap ${pendiente ? tonos[tono] : 'bg-[var(--ui-card)] border-[var(--ui-line)] text-slate-700 hover:border-[var(--ui-accent)] hover:bg-[var(--ui-soft)]'}`;
     const contenido = (
       <>
-        <span className={pendiente ? '' : 'text-[#B08A3C]'}>{icono}</span>
+        <span className={pendiente ? '' : 'text-[var(--ui-accent)]'}>{icono}</span>
         {texto}
-        {pendiente && <span className="min-w-[1.4rem] h-[1.4rem] px-1.5 rounded-full bg-white/80 border border-current/25 text-[12px] font-extrabold flex items-center justify-center tabular-nums">{cuenta}</span>}
+        {pendiente && <span className="min-w-[1.4rem] h-[1.4rem] px-1.5 rounded-full bg-[var(--ui-card)]/80 border border-current/25 text-[12px] font-extrabold flex items-center justify-center tabular-nums">{cuenta}</span>}
       </>
     );
     return href
@@ -419,13 +419,13 @@ export default function AgendaPage() {
   };
 
   return (
-    <div className="min-h-full bg-[#F6F3ED] font-sans text-slate-800 pb-32 md:pb-24 text-left p-4 sm:p-6 md:p-8">
+    <div className="min-h-full bg-[var(--ui-bg)] font-sans text-slate-800 pb-32 md:pb-24 text-left p-4 sm:p-6 md:p-8">
 
       {/* CABECERA: título + acciones principales */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
         <div>
-          <h1 className="text-[28px] md:text-[32px] font-extrabold tracking-tight text-[#0F1B2D] leading-none">
-            Agenda <span className="italic font-serif font-semibold" style={{ color: GOLD }}>Clínica</span>
+          <h1 className="text-[28px] md:text-[32px] font-extrabold tracking-tight text-[var(--ui-text)] leading-none">
+            Agenda
           </h1>
           <p className="text-[14px] text-slate-500 mt-2">
             {etiquetaFecha} · <span className="font-semibold text-slate-700">{citasFiltradas.length} {vistaAgenda === 'dia' ? (citasFiltradas.length === 1 ? 'cita' : 'citas') : 'citas en la semana'}</span>
@@ -433,17 +433,17 @@ export default function AgendaPage() {
           </p>
         </div>
         <div className="grid grid-cols-2 sm:flex items-center gap-2">
-          <button onClick={() => { setCitaReprogramar(null); setModal('buscarHora'); }} className="justify-center px-4 py-2.5 rounded-xl border border-[#C9A24B] bg-white text-[#8A6D2F] text-[14px] font-bold hover:bg-[#F3EAD6] transition-colors flex items-center gap-2">
+          <button onClick={() => { setCitaReprogramar(null); setModal('buscarHora'); }} className="justify-center px-4 py-2.5 rounded-xl border border-[var(--ui-accent)] bg-[var(--ui-card)] text-[var(--ui-accent-text)] text-[14px] font-bold hover:bg-[var(--ui-accent-soft)] transition-colors flex items-center gap-2">
             <Search size={16} /> Buscar hora libre
           </button>
-          <button onClick={() => abrirAgendar()} className="justify-center px-5 py-2.5 rounded-xl text-[14px] font-bold shadow-sm transition-colors flex items-center gap-2 text-[#0F1B2D] bg-[#C9A24B] hover:bg-[#B8913F]">
+          <button onClick={() => abrirAgendar()} className="justify-center px-5 py-2.5 rounded-xl text-[14px] font-bold shadow-sm transition-colors flex items-center gap-2 text-white bg-[var(--ui-accent)] hover:bg-[var(--ui-accent-hover)]">
             <Plus size={16} strokeWidth={3} /> Agendar cita
           </button>
         </div>
       </div>
 
       {/* ACCESOS: lo que está pendiente primero, herramientas después */}
-      <div className="bg-white border border-[#E6DFD2] rounded-2xl p-3 md:p-4 mb-5 flex flex-col lg:flex-row gap-3 lg:gap-6">
+      <div className="bg-[var(--ui-card)] border border-[var(--ui-line)] rounded-2xl p-3 md:p-4 mb-5 flex flex-col lg:flex-row gap-3 lg:gap-6">
         <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400 mb-2 px-0.5">Por atender</p>
           <div className="flex gap-2 overflow-x-auto no-scrollbar lg:flex-wrap pb-0.5">
@@ -469,49 +469,49 @@ export default function AgendaPage() {
       </div>
 
       {/* FILTROS: doctor, día/semana, fecha y búsqueda en una sola barra */}
-      <div className="bg-white border border-[#E6DFD2] rounded-2xl p-2 mb-6 flex flex-col xl:flex-row xl:items-center gap-2">
-        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F6F3ED] xl:w-[260px] shrink-0">
-          <Users size={16} className="text-[#B08A3C] shrink-0" />
+      <div className="bg-[var(--ui-card)] border border-[var(--ui-line)] rounded-2xl p-2 mb-6 flex flex-col xl:flex-row xl:items-center gap-2">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--ui-soft)] xl:w-[260px] shrink-0">
+          <Users size={16} className="text-[var(--ui-accent)] shrink-0" />
           <select className="text-[14px] font-semibold text-slate-700 bg-transparent outline-none cursor-pointer w-full disabled:cursor-not-allowed disabled:opacity-80" value={filtroEspecialista} onChange={(e) => setFiltroEspecialista(e.target.value)} disabled={!puedeVerAgendaCompleta}>
             {puedeVerAgendaCompleta && <option value="Todos">Todos los doctores</option>}
             {profesionales.filter(p => puedeVerAgendaCompleta || p.user_id === usuarioLogueado).map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
           </select>
         </div>
 
-        <div className="flex items-center bg-[#F6F3ED] rounded-xl p-1 shrink-0">
+        <div className="flex items-center bg-[var(--ui-soft)] rounded-xl p-1 shrink-0">
           {([['dia', List, 'Día'], ['semana', LayoutGrid, 'Semana']] as const).map(([v, Icono, txt]) => (
-            <button key={v} onClick={() => setVistaAgenda(v)} className={`flex-1 justify-center px-4 py-1.5 rounded-lg text-[13px] font-bold transition-all flex items-center gap-2 ${vistaAgenda === v ? 'bg-white text-[#0F1B2D] shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
+            <button key={v} onClick={() => setVistaAgenda(v)} className={`flex-1 justify-center px-4 py-1.5 rounded-lg text-[13px] font-bold transition-all flex items-center gap-2 ${vistaAgenda === v ? 'bg-[var(--ui-card)] text-[var(--ui-text)] shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
               <Icono size={15} /> {txt}
             </button>
           ))}
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <div className="flex-1 flex items-center justify-between bg-[#F6F3ED] rounded-xl px-1 py-0.5">
-            <button onClick={() => moverFecha(-1)} className="p-2 rounded-lg text-slate-500 hover:text-[#0F1B2D] hover:bg-white transition-colors" title={vistaAgenda === 'semana' ? 'Semana anterior' : 'Día anterior'}><ChevronLeft size={18} /></button>
+          <div className="flex-1 flex items-center justify-between bg-[var(--ui-soft)] rounded-xl px-1 py-0.5">
+            <button onClick={() => moverFecha(-1)} className="p-2 rounded-lg text-slate-500 hover:text-[var(--ui-text)] hover:bg-[var(--ui-card)] transition-colors" title={vistaAgenda === 'semana' ? 'Semana anterior' : 'Día anterior'}><ChevronLeft size={18} /></button>
             <div className="flex-1 relative flex items-center justify-center px-3 cursor-pointer" onClick={() => { try { dateInputRef.current?.showPicker(); } catch { dateInputRef.current?.focus(); } }}>
-              <CalendarIcon size={15} className="mr-2 text-[#B08A3C] shrink-0" />
+              <CalendarIcon size={15} className="mr-2 text-[var(--ui-accent)] shrink-0" />
               <span className="text-[14px] font-bold text-slate-800 capitalize min-w-[120px] text-center">{etiquetaFecha}</span>
               <input ref={dateInputRef} type="date" className="sr-only" value={getLocalDateISO(selectedDate)} onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setSelectedDate(new Date(Number(y), Number(m) - 1, Number(d))); } }} />
             </div>
-            <button onClick={() => moverFecha(1)} className="p-2 rounded-lg text-slate-500 hover:text-[#0F1B2D] hover:bg-white transition-colors" title={vistaAgenda === 'semana' ? 'Semana siguiente' : 'Día siguiente'}><ChevronRight size={18} /></button>
+            <button onClick={() => moverFecha(1)} className="p-2 rounded-lg text-slate-500 hover:text-[var(--ui-text)] hover:bg-[var(--ui-card)] transition-colors" title={vistaAgenda === 'semana' ? 'Semana siguiente' : 'Día siguiente'}><ChevronRight size={18} /></button>
           </div>
           {!esHoySeleccionado && (
-            <button onClick={() => setSelectedDate(new Date())} className="px-3.5 py-2.5 rounded-xl bg-[#0F1B2D] text-white text-[13px] font-bold hover:bg-[#17263C] transition-colors shrink-0">Hoy</button>
+            <button onClick={() => setSelectedDate(new Date())} className="px-3.5 py-2.5 rounded-xl bg-[var(--ui-ink)] text-white text-[13px] font-bold hover:opacity-90 transition-colors shrink-0">Hoy</button>
           )}
         </div>
 
         <div className="relative flex-1 min-w-0">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-          <input type="text" placeholder="Filtrar por paciente o RUT…" className="w-full pl-9 pr-9 py-2.5 bg-[#F6F3ED] border border-transparent rounded-xl text-base md:text-[14px] outline-none focus:border-[#C9A24B]/60 focus:bg-white transition-all" value={busquedaAgenda} onChange={(e) => setBusquedaAgenda(e.target.value)} />
+          <input type="text" placeholder="Filtrar por paciente o RUT…" className="w-full pl-9 pr-9 py-2.5 bg-[var(--ui-soft)] border border-transparent rounded-xl text-base md:text-[14px] outline-none focus:border-[var(--ui-accent)] focus:bg-[var(--ui-card)] transition-all" value={busquedaAgenda} onChange={(e) => setBusquedaAgenda(e.target.value)} />
           {busquedaAgenda && (
             <button onClick={() => setBusquedaAgenda('')} className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Limpiar búsqueda"><X size={15} /></button>
           )}
         </div>
 
         {vistaAgenda === 'dia' && filtroEspecialista !== 'Todos' && textoBox(boxDelDia, filtroEspecialista) && (
-          <Link prefetch={false} href="/agenda/mapa" className={`px-3.5 py-2.5 rounded-xl text-[13px] font-bold flex items-center justify-center gap-2 shrink-0 ${textoBox(boxDelDia, filtroEspecialista) === 'Sin box' ? 'bg-amber-50 border border-amber-200 text-amber-700' : 'bg-[#0F1B2D] text-white'}`} title="Box asignado por el sorteo del día">
-            <MapPin size={15} className="text-[#C9A24B]" />
+          <Link prefetch={false} href="/agenda/mapa" className={`px-3.5 py-2.5 rounded-xl text-[13px] font-bold flex items-center justify-center gap-2 shrink-0 ${textoBox(boxDelDia, filtroEspecialista) === 'Sin box' ? 'bg-amber-50 border border-amber-200 text-amber-700' : 'bg-[var(--ui-ink)] text-white'}`} title="Box asignado por el sorteo del día">
+            <MapPin size={15} className="text-[var(--ui-accent)]" />
             {textoBox(boxDelDia, filtroEspecialista) === 'Sin box'
               ? 'Sin box asignado'
               : `${filtroEspecialista === usuarioLogueado ? (esHoySeleccionado ? 'Hoy estás en el ' : 'Estás en el ') : ''}${textoBox(boxDelDia, filtroEspecialista)}`}
@@ -528,7 +528,7 @@ export default function AgendaPage() {
 
           {cambiandoFecha ? (
             <div className="flex flex-col items-center justify-center py-24 text-slate-400 gap-3 md:-ml-[140px]">
-              <Loader2 className="animate-spin text-[#C9A24B]" size={32} />
+              <Loader2 className="animate-spin text-[var(--ui-accent)]" size={32} />
               <p className="text-[11px] font-black uppercase tracking-widest">Cargando citas...</p>
             </div>
           ) : (
@@ -571,7 +571,7 @@ export default function AgendaPage() {
                 <button
                   onClick={() => { setSelectedDate(new Date(dia)); setVistaAgenda('dia'); }}
                   title="Ver este día"
-                  className={`rounded-xl p-3 md:p-2.5 text-center sticky top-24 md:top-28 z-10 border shadow-sm transition-colors ${esHoyCol ? 'bg-[#C9A24B] border-[#B38D3A]' : 'bg-white border-slate-200 hover:border-[#C9A24B]'}`}
+                  className={`rounded-xl p-3 md:p-2.5 text-center sticky top-24 md:top-28 z-10 border shadow-sm transition-colors ${esHoyCol ? 'bg-[var(--ui-accent)] border-[#B38D3A]' : 'bg-[var(--ui-card)] border-slate-200 hover:border-[#C9A24B]'}`}
                 >
                   <p className={`text-[10px] md:text-[9px] font-black uppercase ${esHoyCol ? 'text-white/80' : 'text-slate-500'}`}>{dia.toLocaleDateString('es-CL', { weekday: 'long' })}</p>
                   <p className={`text-lg md:text-base font-black ${esHoyCol ? 'text-white' : 'text-[#0A111F]'}`}>{dia.getDate()}</p>
@@ -657,7 +657,7 @@ function PantallaCarga() {
         <h2 className="text-xl font-black tracking-widest uppercase text-[#0A111F]">Cargando Agenda</h2>
         <p className="text-xs font-bold text-slate-400 mt-2">Sincronizando con la base de datos...</p>
         <div className="w-48 h-1 bg-slate-200 rounded-full mt-6 overflow-hidden">
-          <motion.div initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }} className="h-full bg-[#C9A24B] rounded-full" />
+          <motion.div initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }} className="h-full bg-[var(--ui-accent)] rounded-full" />
         </div>
       </motion.div>
     </div>

@@ -70,25 +70,25 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
       className="relative mb-4 z-10 flex md:block flex-col gap-2 group scroll-mt-28 focus-within:z-30 hover:z-20"
     >
       <div className="md:absolute md:-left-[140px] md:top-4 md:w-[80px] text-left md:text-right flex md:block items-center justify-between md:justify-start gap-2 mb-2 md:mb-0 px-2 md:px-0">
-        <p className="text-[20px] font-extrabold text-[#0F1B2D] leading-none tabular-nums group-hover:text-[#B08A3C] transition-colors">{horaDeStr(c.inicio)}</p>
+        <p className="text-[20px] font-extrabold text-[var(--ui-text)] leading-none tabular-nums group-hover:text-[var(--ui-accent)] transition-colors">{horaDeStr(c.inicio)}</p>
         <p className="text-[13px] font-medium text-slate-400 mt-1 tabular-nums">{horaDeStr(c.fin)}</p>
       </div>
 
       <motion.div
         initial={{ scale: 0 }} animate={{ scale: 1 }}
         transition={{ delay: Math.min(index, 10) * 0.05 + 0.2, type: 'spring' }}
-        className={`hidden md:block absolute -left-[45px] top-5 w-3 h-3 rounded-full bg-white border-[3px] shadow-[0_0_0_6px_#F6F3ED] z-20 group-hover:scale-125 transition-transform ${esSobrecupo ? 'border-red-500' : 'border-[#C9A24B]'}`}
+        className={`hidden md:block absolute -left-[45px] top-5 w-3 h-3 rounded-full bg-[var(--ui-card)] border-[3px] shadow-[0_0_0_6px_var(--ui-bg)] z-20 group-hover:scale-125 transition-transform ${esSobrecupo ? 'border-red-500' : 'border-[#C9A24B]'}`}
       />
 
-      <div className={`relative bg-white rounded-2xl shadow-[0_1px_2px_rgba(15,27,45,0.04)] hover:shadow-md transition-all border pl-5 pr-4 md:pl-6 md:pr-5 py-4 md:py-5 w-full flex flex-col gap-3 ${esSobrecupo ? 'border-red-200' : 'border-[#E6DFD2]'} ${claseFondoSemaforo(nivel)}`}>
+      <div className={`relative bg-[var(--ui-card)] rounded-2xl shadow-[0_1px_2px_rgba(15,27,45,0.04)] hover:shadow-md transition-all border pl-5 pr-4 md:pl-6 md:pr-5 py-4 md:py-5 w-full flex flex-col gap-3 ${esSobrecupo ? 'border-red-200' : 'border-[var(--ui-line)]'} ${claseFondoSemaforo(nivel)}`}>
         {/* Franja con el color del estado de la cita (antes era un color al azar por paciente) */}
-        <span className={`absolute left-0 top-0 bottom-0 w-1.5 rounded-l-2xl ${estado.dot === 'bg-white' ? estado.bg : estado.dot}`} />
+        <span className={`absolute left-0 top-0 bottom-0 w-1.5 rounded-l-2xl ${estado.dot === 'bg-[var(--ui-card)]' ? estado.bg : estado.dot}`} />
         <div className="flex flex-col sm:flex-row sm:justify-between items-start gap-3">
           <div className="flex items-start gap-3.5 w-full sm:w-auto min-w-0">
             <div className={`w-11 h-11 rounded-full ${theme.bg} ${theme.text} flex items-center justify-center font-bold text-base shrink-0`}>{getInitials(pNombre, pApellido)}</div>
 
             <div className="relative flex-1 min-w-0">
-              <h3 className="text-[16px] font-bold text-[#0F1B2D] leading-tight">{pNombre} {pApellido}</h3>
+              <h3 className="text-[16px] font-bold text-[var(--ui-text)] leading-tight">{pNombre} {pApellido}</h3>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[13px] text-slate-500">
                 <span>RUT {c.pacientes?.rut || 'S/N'}</span>
                 <span className="flex items-center gap-1"><Phone size={13} /> {c.pacientes?.telefono || 'Sin teléfono'}</span>
@@ -103,8 +103,8 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
               {/* Motivo y avisos */}
               <div className="flex flex-wrap gap-1.5 mt-2.5 items-center">
                 {c.motivo && !c.motivo.includes('Online') && (
-                  <span className="flex items-center gap-1.5 text-[13px] font-medium px-2 py-1 rounded-lg bg-[#F6F3ED] text-slate-700">
-                    <MessageSquareText size={13} className="text-[#B08A3C]" /> {c.motivo}
+                  <span className="flex items-center gap-1.5 text-[13px] font-medium px-2 py-1 rounded-lg bg-[var(--ui-soft)] text-slate-700">
+                    <MessageSquareText size={13} className="text-[var(--ui-accent)]" /> {c.motivo}
                   </span>
                 )}
                 {minEspera !== null && (
@@ -147,7 +147,7 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
             <div className={`w-2 h-2 rounded-full ${estado.dot}`}></div>
             <select value={c.estado || 'programada'} onChange={(e) => acciones.onCambiarEstado(c, e.target.value)} className={`appearance-none bg-transparent outline-none cursor-pointer pr-5 font-bold ${estado.text} text-base md:text-[13px]`} title="Cambiar estado de la cita">
               {Object.entries(ESTADOS_CITA).map(([key, val]) => (
-                <option key={key} value={key} className="text-slate-800 bg-white">
+                <option key={key} value={key} className="text-slate-800 bg-[var(--ui-card)]">
                   {key === 'en_espera' && c.hora_llegada && c.estado === 'en_espera' ? `Espera desde las ${horaDeStr(c.hora_llegada)}` : val.label}
                 </option>
               ))}
@@ -156,7 +156,7 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pt-3 border-t border-[#EFEAE0] gap-3">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pt-3 border-t border-[var(--ui-line)] gap-3">
           {/* Finanzas + quién agendó */}
           <div className="flex items-center gap-3 flex-wrap">
             {puedeVerFinanzas && c.requiereCobroInmediato ? (
@@ -192,15 +192,15 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
                 <CalendarPlus size={15} /> Control
               </button>
             )}
-            <Link prefetch={false} href={`/pacientes/${c.paciente_id}`} className={`${btnTexto} border-[#E6DFD2] bg-white text-slate-700 hover:border-[#C9A24B]/60`}>
-              <ClipboardList size={15} className="text-[#B08A3C]" /> Ficha
+            <Link prefetch={false} href={`/pacientes/${c.paciente_id}`} className={`${btnTexto} border-[var(--ui-line)] bg-[var(--ui-card)] text-slate-700 hover:border-[var(--ui-accent)]`}>
+              <ClipboardList size={15} className="text-[var(--ui-accent)]" /> Ficha
             </Link>
-            <Link prefetch={false} href={`/pacientes/${c.paciente_id}/tratamientos`} className={`${btnTexto} border-[#E6DFD2] bg-white text-slate-700 hover:border-[#C9A24B]/60`}>
-              <Activity size={15} className="text-[#B08A3C]" /> Tratamientos
+            <Link prefetch={false} href={`/pacientes/${c.paciente_id}/tratamientos`} className={`${btnTexto} border-[var(--ui-line)] bg-[var(--ui-card)] text-slate-700 hover:border-[var(--ui-accent)]`}>
+              <Activity size={15} className="text-[var(--ui-accent)]" /> Tratamientos
             </Link>
             {puedeVerFinanzas && (
-              <button onClick={() => acciones.onCaja(c)} className={`${btnTexto} border-[#E6DFD2] bg-white text-slate-700 hover:border-[#C9A24B]/60`} title="Ir a pagos del paciente">
-                <Coins size={15} className="text-[#B08A3C]" /> Cobrar
+              <button onClick={() => acciones.onCaja(c)} className={`${btnTexto} border-[var(--ui-line)] bg-[var(--ui-card)] text-slate-700 hover:border-[var(--ui-accent)]`} title="Ir a pagos del paciente">
+                <Coins size={15} className="text-[var(--ui-accent)]" /> Cobrar
               </button>
             )}
             <MenuMas>
@@ -232,9 +232,9 @@ export function TarjetaCitaSemana({ cita: c, delay, esSobrecupo, ahoraMs, puedeV
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay }}
-      className={`bg-white p-3.5 md:p-3 pl-4 md:pl-4 rounded-xl border shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group ${esSobrecupo ? 'border-red-200 bg-red-50/30' : 'border-[#E6DFD2]'} ${claseFondoSemaforo(nivel)}`}
+      className={`bg-[var(--ui-card)] p-3.5 md:p-3 pl-4 md:pl-4 rounded-xl border shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group ${esSobrecupo ? 'border-red-200 bg-red-50/30' : 'border-[var(--ui-line)]'} ${claseFondoSemaforo(nivel)}`}
     >
-      <span className={`absolute left-0 top-0 bottom-0 w-1 ${estado.dot === 'bg-white' ? estado.bg : estado.dot}`} />
+      <span className={`absolute left-0 top-0 bottom-0 w-1 ${estado.dot === 'bg-[var(--ui-card)]' ? estado.bg : estado.dot}`} />
       <div className="pl-1">
         <div className="flex flex-wrap gap-1 mb-1.5">
           {minEspera !== null && (
@@ -253,18 +253,18 @@ export function TarjetaCitaSemana({ cita: c, delay, esSobrecupo, ahoraMs, puedeV
         </div>
         <p className="text-sm md:text-[13px] font-bold text-slate-900 leading-tight mb-1 truncate">{pNombre} {pApellido}</p>
         <div className="flex items-center justify-between w-full mt-2">
-          <span className="text-[11px] md:text-[10px] font-black text-[#8A6D2F] bg-[#C9A24B]/10 px-1.5 py-0.5 rounded-md">{horaDeStr(c.inicio)}</span>
+          <span className="text-[11px] md:text-[10px] font-black text-[var(--ui-accent-text)] bg-[var(--ui-accent)]/10 px-1.5 py-0.5 rounded-md">{horaDeStr(c.inicio)}</span>
           <span className={`text-[9px] md:text-[8px] font-black uppercase ${estado.circleText}`}>
             {c.estado === 'en_espera' && c.hora_llegada ? `ESPERA DESDE LAS ${horaDeStr(c.hora_llegada)}` : estado.label}
           </span>
         </div>
       </div>
 
-      <div className="absolute inset-0 bg-white/95 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
-        <button onClick={() => acciones.onReprogramar(c)} className={`${btn} hover:bg-[#C9A24B]/10 hover:text-[#C9A24B]`} title="Reprogramar"><CalendarClock size={15} /></button>
+      <div className="absolute inset-0 bg-[var(--ui-card)]/95 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
+        <button onClick={() => acciones.onReprogramar(c)} className={`${btn} hover:bg-[var(--ui-accent)]/10 hover:text-[var(--ui-accent)]`} title="Reprogramar"><CalendarClock size={15} /></button>
         {puedeEnviarEnlaceReagendar(c) && <button onClick={() => acciones.onEnlaceReagendar(c)} className={`${btn} hover:bg-violet-100 hover:text-violet-600`} title="Enviar enlace para que el paciente reagende"><CalendarSync size={15} /></button>}
-        <button onClick={() => acciones.onPresupuesto(c)} className={`${btn} hover:bg-[#C9A24B]/10 hover:text-[#C9A24B]`} title="Enviar Presupuesto"><FileText size={15} /></button>
-        <button onClick={() => acciones.onRecordatorio(c)} className={`${btn} hover:bg-[#C9A24B]/10 hover:text-[#C9A24B]`} title="Enviar link de confirmación"><LinkIcon size={15} /></button>
+        <button onClick={() => acciones.onPresupuesto(c)} className={`${btn} hover:bg-[var(--ui-accent)]/10 hover:text-[var(--ui-accent)]`} title="Enviar Presupuesto"><FileText size={15} /></button>
+        <button onClick={() => acciones.onRecordatorio(c)} className={`${btn} hover:bg-[var(--ui-accent)]/10 hover:text-[var(--ui-accent)]`} title="Enviar link de confirmación"><LinkIcon size={15} /></button>
         <button onClick={() => acciones.onResena(c)} className={`${btn} hover:bg-amber-100 hover:text-amber-500`} title="Pedir reseña en Google Maps"><Star size={15} /></button>
         {puedeVerFinanzas && <button onClick={() => acciones.onCaja(c)} className={`${btn} hover:bg-amber-50 hover:text-amber-600`} title="Caja/Cobrar"><Coins size={15} /></button>}
         {c.sinProximaHora && acciones.onProximaHora && <button onClick={() => acciones.onProximaHora?.(c)} className={`${btn} text-amber-600 hover:bg-amber-100`} title={`Agendar próxima hora · ${c.sinProximaHora.texto}`}><CalendarPlus size={15} /></button>}
@@ -286,11 +286,11 @@ function MenuMas({ children }: { children: React.ReactNode }) {
   }, [abierto]);
   return (
     <div ref={ref} className="relative" onClick={(e) => { if ((e.target as HTMLElement).closest('[data-item-mas]')) setAbierto(false); }}>
-      <button type="button" onClick={() => setAbierto(v => !v)} aria-expanded={abierto} className={`px-3 py-1.5 border rounded-lg text-[13px] font-semibold transition-colors flex items-center gap-1 ${abierto ? 'bg-[#0F1B2D] text-white border-[#0F1B2D]' : 'bg-white text-slate-700 border-[#E6DFD2] hover:border-[#C9A24B]/60'}`}>
+      <button type="button" onClick={() => setAbierto(v => !v)} aria-expanded={abierto} className={`px-3 py-1.5 border rounded-lg text-[13px] font-semibold transition-colors flex items-center gap-1 ${abierto ? 'bg-[var(--ui-ink)] text-white border-[var(--ui-ink)]' : 'bg-[var(--ui-card)] text-slate-700 border-[var(--ui-line)] hover:border-[var(--ui-accent)]'}`}>
         Más <ChevronDown size={14} className={`transition-transform ${abierto ? 'rotate-180' : ''}`} />
       </button>
       {abierto && (
-        <div className="absolute right-0 bottom-full mb-2 sm:bottom-auto sm:top-full sm:mt-2 sm:mb-0 w-64 bg-white border border-[#E6DFD2] rounded-xl shadow-[0_16px_40px_-12px_rgba(15,27,45,0.3)] p-1.5 z-50">
+        <div className="absolute right-0 bottom-full mb-2 sm:bottom-auto sm:top-full sm:mt-2 sm:mb-0 w-64 bg-[var(--ui-card)] border border-[var(--ui-line)] rounded-xl shadow-[0_16px_40px_-12px_rgba(15,27,45,0.3)] p-1.5 z-50">
           {children}
         </div>
       )}
@@ -300,8 +300,8 @@ function MenuMas({ children }: { children: React.ReactNode }) {
 
 function ItemMas({ onClick, icono, texto, peligro = false }: { onClick: () => void; icono: React.ReactNode; texto: string; peligro?: boolean }) {
   return (
-    <button type="button" data-item-mas onClick={onClick} className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-left transition-colors ${peligro ? 'text-red-600 hover:bg-red-50' : 'text-slate-700 hover:bg-[#F6F3ED]'}`}>
-      <span className={peligro ? 'text-red-500' : 'text-[#B08A3C]'}>{icono}</span> {texto}
+    <button type="button" data-item-mas onClick={onClick} className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-left transition-colors ${peligro ? 'text-red-600 hover:bg-red-50' : 'text-slate-700 hover:bg-[var(--ui-soft)]'}`}>
+      <span className={peligro ? 'text-red-500' : 'text-[var(--ui-accent)]'}>{icono}</span> {texto}
     </button>
   );
 }
