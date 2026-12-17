@@ -21,7 +21,7 @@ const PASO = 5;
 const PASO_DIAS = 7;             // modo reprogramar: días con horas que se muestran (y se copian) por vez
 
 type Turno = 'cualquiera' | 'manana' | 'tarde';
-interface Filtro { profesional: string; duracion: number; turno: Turno; desde: string; }
+interface Filtro { profesional: string; duracion: number; turno: Turno; desde: string; hasta: string; } // hasta '' = sin límite
 
 interface Props {
   abierto: boolean;
@@ -39,7 +39,7 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
   const hoyISO = getLocalDateISO(new Date());
   const modoTodas = !!cita;
   const paso = modoTodas ? PASO_DIAS : PASO;
-  const [filtro, setFiltro] = useState<Filtro>({ profesional: 'Todos', duracion: 30, turno: 'cualquiera', desde: hoyISO });
+  const [filtro, setFiltro] = useState<Filtro>({ profesional: 'Todos', duracion: 30, turno: 'cualquiera', desde: hoyISO, hasta: '' });
   const [huecos, setHuecos] = useState<Hueco[]>([]);
   const [limite, setLimite] = useState(PASO);
   const [buscando, setBuscando] = useState(false);
@@ -51,7 +51,7 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
     const durCita = cita ? duracionMinutos(cita) : 0;
     const f: Filtro = {
       profesional: !puedeVerAgendaCompleta ? (usuarioLogueado || 'Todos') : (doctorCita || especialistaInicial),
-      duracion: durCita > 0 ? durCita : 30, turno: 'cualquiera', desde: hoyISO,
+      duracion: durCita > 0 ? durCita : 30, turno: 'cualquiera', desde: hoyISO, hasta: '',
     };
     setFiltro(f); setHuecos([]); setLimite(paso);
     buscar(f, paso);
@@ -61,6 +61,7 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
     setBuscando(true);
     try {
       const desdeISO = f.desde && f.desde > hoyISO ? f.desde : hoyISO;
+      const hastaISO = f.hasta && f.hasta >= desdeISO ? f.hasta : null; // null = sin límite
       let pros = profesionales.filter(p => p.user_id && (puedeVerAgendaCompleta || p.user_id === usuarioLogueado));
       if (f.profesional !== 'Todos') pros = pros.filter(p => p.user_id === f.profesional);
       if (pros.length === 0) { setHuecos([]); setAgotada(true); return; }
@@ -78,7 +79,9 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
       for (let t = 0; t < MAX_TRAMOS; t++) {
         const ini = new Date(desdeISO + 'T00:00:00'); ini.setDate(ini.getDate() + t * TRAMO_DIAS);
         const fin = new Date(ini); fin.setDate(fin.getDate() + TRAMO_DIAS - 1);
-        const iniISO = getLocalDateISO(ini); const finISO = getLocalDateISO(fin);
+        const iniISO = getLocalDateISO(ini);
+        if (hastaISO && iniISO > hastaISO) break; // ya se revisó todo el rango pedido
+        const finISO = hastaISO && getLocalDateISO(fin) > hastaISO ? hastaISO : getLocalDateISO(fin);
 
         const [bloqRes, citasRes] = await Promise.all([
           supabase.from('bloqueos_agenda').select('profesional_id, fecha, hora_inicio, hora_fin').in('profesional_id', proIds).gte('fecha', iniISO).lte('fecha', finISO),
@@ -102,6 +105,7 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
         for (let d = 0; d < TRAMO_DIAS; d++) {
           const dia = new Date(ini); dia.setDate(dia.getDate() + d);
           const fechaISO = getLocalDateISO(dia);
+          if (fechaISO > finISO) break;
 
           pros.forEach(pro => {
             const dispPro = (dispo || []).filter((x: any) => x.profesional_id === pro.user_id);
@@ -201,7 +205,7 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
         : 'Para cuando el paciente llama'}
     >
       {/* Filtros */}
-      <div className="px-6 md:px-8 py-4 border-b border-slate-100 bg-white grid grid-cols-2 md:grid-cols-4 gap-3 shrink-0">
+      <div className="px-6 md:px-8 py-4 border-b border-slate-100 bg-white grid grid-cols-2 md:grid-cols-5 gap-3 shrink-0">
         <div className="col-span-2 md:col-span-1 space-y-1">
           <label className={labelCls}>Especialista</label>
           <select className={selectCls} value={filtro.profesional} disabled={!puedeVerAgendaCompleta || buscando} onChange={e => cambiarFiltro({ profesional: e.target.value })}>
@@ -223,9 +227,15 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
             <option value="tarde">Tarde (desde 13:00)</option>
           </select>
         </div>
-        <div className="col-span-2 md:col-span-1 space-y-1">
+        <div className="space-y-1">
           <label className={labelCls}>Desde</label>
-          <input type="date" min={hoyISO} className={selectCls} value={filtro.desde} disabled={buscando} onChange={e => { if (e.target.value) cambiarFiltro({ desde: e.target.value }); }} />
+          <input type="date" min={hoyISO} className={selectCls} value={filtro.desde} disabled={buscando}
+            onChange={e => { const v = e.target.value; if (v) cambiarFiltro({ desde: v, hasta: filtro.hasta && filtro.hasta < v ? '' : filtro.hasta }); }} />
+        </div>
+        <div className="space-y-1">
+          <label className={labelCls}>Hasta <span className="normal-case tracking-normal font-bold">(opcional)</span></label>
+          <input type="date" min={filtro.desde || hoyISO} className={selectCls} value={filtro.hasta} disabled={buscando} title="Déjalo vacío para buscar sin fecha límite"
+            onChange={e => cambiarFiltro({ hasta: e.target.value })} />
         </div>
       </div>
 
@@ -239,7 +249,7 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
           <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-3 opacity-70">
             <CalendarIcon size={44} className="text-slate-300" />
             <p className="text-sm font-black uppercase tracking-widest text-slate-600">Sin horas disponibles</p>
-            <p className="text-xs text-center max-w-xs">No hay huecos en los próximos meses con estos filtros. Prueba con otro especialista, turno o una duración menor.</p>
+            <p className="text-xs text-center max-w-xs">{filtro.hasta ? `No hay huecos entre esas fechas con estos filtros. Prueba ampliando el "Hasta", con otro especialista, turno o una duración menor.` : 'No hay huecos en los próximos meses con estos filtros. Prueba con otro especialista, turno o una duración menor.'}</p>
           </div>
         ) : (
           <>
