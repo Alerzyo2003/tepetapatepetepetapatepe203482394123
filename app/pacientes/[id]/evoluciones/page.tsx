@@ -8,11 +8,12 @@ import {
   Stethoscope, Plus, Save, X, Loader2, 
   Clipboard, Trash2, Edit3, 
   Printer, EyeOff, User, Calendar, Clock,
-  Bold, Italic, Underline, Highlighter, Eraser, List, CheckCircle2
+  Bold, Italic, Underline, Highlighter, Eraser, List, CheckCircle2, ClipboardPen
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import BotonDictar from '@/components/Voz/BotonDictar'
+import { autorEvolucion, cargarDatosAutores, ESTILO_AUTOR, sinMarcaRegistrado, type DatosAutores } from '@/lib/autorEvolucion'
 
 // ── Prestaciones de cada evolución ──
 // Las evoluciones hechas desde el presupuesto guardan la lista en la columna "prestaciones".
@@ -72,7 +73,7 @@ export default function EvolucionesPage() {
   const [editandoId, setEditandoId] = useState<string | null>(null)
   const [mounted, setMounted] = useState(false)
   
-  const [profsPorUser, setProfsPorUser] = useState<Record<string, any>>({})
+  const [autores, setAutores] = useState<DatosAutores>({ profsPorId: {}, profsPorUser: {}, perfilesPorId: {} })
   const [reconstruidas, setReconstruidas] = useState<Record<string, PrestacionEvo[]>>({})
   const [verAnuladas, setVerAnuladas] = useState(false)
   const [soloMias, setSoloMisEvoluciones] = useState(false)
@@ -137,9 +138,8 @@ export default function EvolucionesPage() {
       
       if (!error) {
         setEvoluciones(data || [])
-        // Doctor de las evoluciones que no tienen especialista (las guardadas desde el presupuesto)
-        const { data: profs } = await supabase.from('profesionales').select('id, user_id, nombre, apellido')
-        if (profs) setProfsPorUser(Object.fromEntries(profs.filter((p: any) => p.user_id).map((p: any) => [p.user_id, p])))
+        // Doctores y usuarios: para mostrar quién escribió cada evolución (doctor o administración/recepción)
+        setAutores(await cargarDatosAutores(supabase))
         setReconstruidas(await reconstruirPrestaciones(data || []))
       }
     } catch (err) {
@@ -337,29 +337,18 @@ export default function EvolucionesPage() {
   }
 
   const evolucionesProcesadas = evoluciones.map(ev => {
-    let creadorNombre: string | null = null;
-    let descripcionLimpia = ev.descripcion_procedimiento;
-
-    if (!ev.profesionales) {
-        const match = ev.descripcion_procedimiento?.match(/\[REGISTRADO POR: (.*?)\]/);
-        if (match && match[1]) {
-            creadorNombre = match[1];
-            descripcionLimpia = ev.descripcion_procedimiento
-               .replace(/<p><strong>\[REGISTRADO POR: .*?\]<\/strong><\/p><br\/>/, '')
-               .replace(/^\[REGISTRADO POR: .*?\]\n\n/, '');
-        }
-    }
+    const creadorNombre: string | null = !ev.profesionales ? (ev.descripcion_procedimiento?.match(/\[REGISTRADO POR: (.*?)\]/)?.[1] || null) : null;
+    const descripcionLimpia = sinMarcaRegistrado(ev.descripcion_procedimiento);
+    const autor = autorEvolucion(ev, autores);
     const auto = (ev.observaciones || '').match(RE_AUTO);
     const prestacionesEvo: PrestacionEvo[] = Array.isArray(ev.prestaciones) && ev.prestaciones.length ? ev.prestaciones : (reconstruidas[ev.id] || []);
-    const profPorUser = !ev.profesionales && ev.profesional_id ? profsPorUser[ev.profesional_id] : null;
     return {
       ...ev, creador_nombre: creadorNombre, descripcion_limpia: descripcionLimpia,
       prestaciones_evo: prestacionesEvo,
       resumen_auto: auto ? { cantidad: Number(auto[1]), avance: Number(auto[2]) } : null,
       notas_internas: auto ? '' : ev.observaciones,
-      responsable: ev.profesionales ? `Dr/a. ${ev.profesionales.nombre} ${ev.profesionales.apellido}`
-        : profPorUser ? `Dr/a. ${profPorUser.nombre} ${profPorUser.apellido}` : creadorNombre || 'Sistema',
-      inicial: ev.profesionales?.nombre?.[0] || profPorUser?.nombre?.[0] || creadorNombre?.split(' ').map((n: string) => n[0]).join('') || 'S',
+      autor,
+      responsable: `${autor.tipo === 'doctor' ? 'Dr/a. ' : `${autor.etiqueta}: `}${autor.nombre}${autor.aNombreDe ? ` (a nombre de Dr/a. ${autor.aNombreDe})` : ''}`,
     };
   });
 
@@ -371,7 +360,7 @@ export default function EvolucionesPage() {
       if (especialistaId) {
         cumpleAutor = ev.especialista_id === especialistaId;
       } else if (sessionUserProfile?.nombre_completo) {
-        cumpleAutor = !ev.especialista_id && ev.creador_nombre === sessionUserProfile.nombre_completo;
+        cumpleAutor = ev.creado_por === sessionUser?.id || (!ev.especialista_id && ev.creador_nombre === sessionUserProfile.nombre_completo);
       } else {
         cumpleAutor = false;
       }
@@ -436,20 +425,24 @@ export default function EvolucionesPage() {
               const esCreadorOriginal = ev.creado_por === sessionUser?.id;
               const puedeModificar = true;
               const isHtml = /<[a-z][\s\S]*>/i.test(ev.descripcion_limpia);
+              const estilo = ESTILO_AUTOR[ev.autor.tipo as keyof typeof ESTILO_AUTOR];
+              const esDoctor = ev.autor.tipo === 'doctor';
               
               return (
                 <motion.div 
                   layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} key={ev.id} 
                   className={`bg-white/90 backdrop-blur-xl p-4 sm:p-7 rounded-[2rem] sm:rounded-[2.5rem] shadow-xl border border-white/60 hover:shadow-2xl transition-all group relative overflow-hidden text-left ${ev.estado === 'anulada' ? 'opacity-60 bg-slate-50' : ''}`}
                 >
+                  {/* Franja de color: azul = doctor; ámbar/violeta/celeste = administración/recepción/asistente */}
+                  <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${ev.estado === 'anulada' ? 'bg-slate-300' : estilo.borde}`} />
                   <div className="flex justify-between items-start gap-3 mb-4 sm:mb-5 relative z-10 text-left">
                     <div className="flex items-center gap-3 sm:gap-4 text-left min-w-0">
-                      <div className={`p-2.5 sm:p-3 rounded-2xl shadow-sm shrink-0 ${ev.estado === 'anulada' ? 'bg-slate-200 text-slate-500' : 'bg-blue-50 text-blue-600'}`}>
-                        <Stethoscope size={24}/>
+                      <div className={`p-2.5 sm:p-3 rounded-2xl shadow-sm shrink-0 ${ev.estado === 'anulada' ? 'bg-slate-200 text-slate-500' : `${estilo.fondoIcono} ${estilo.icono}`}`}>
+                        {esDoctor ? <Stethoscope size={24}/> : <ClipboardPen size={24}/>}
                       </div>
-                      <div className="text-left">
+                      <div className="text-left min-w-0">
                         <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight text-left">
-                          Atención Clínica {ev.estado === 'anulada' && '- ANULADA'}
+                          {esDoctor ? 'Atención Clínica' : `Nota de ${ev.autor.etiqueta}`} {ev.estado === 'anulada' && '- ANULADA'}
                         </h4>
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9px] text-slate-400 font-bold uppercase mt-1 text-left">
                           <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><Calendar size={12}/> {new Date(ev.fecha_registro).toLocaleDateString('es-CL', { day: '2-digit', month: 'long', year: 'numeric' })}</span>
@@ -471,6 +464,14 @@ export default function EvolucionesPage() {
                         </button>
                       )}
                     </div>
+                  </div>
+
+                  {/* Quién la escribió, bien visible */}
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-3 relative z-10">
+                    <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border ${estilo.chip}`}>{ev.autor.etiqueta}</span>
+                    <span className="text-sm font-bold text-slate-800 leading-tight">{esDoctor ? `Dr/a. ${ev.autor.nombre}` : ev.autor.nombre}</span>
+                    {ev.autor.aNombreDe && <span className="text-xs font-semibold text-slate-500">· a nombre de Dr/a. {ev.autor.aNombreDe}</span>}
+                    {ev.autor.importada && <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-200">Dentalink</span>}
                   </div>
 
                   <div className={`bg-slate-50/80 p-4 sm:p-6 rounded-3xl border [overflow-wrap:anywhere] ${ev.estado === 'anulada' ? 'border-slate-200' : 'border-slate-200/60'} relative z-10 text-left shadow-inner`}>
@@ -508,21 +509,9 @@ export default function EvolucionesPage() {
                     )}
                   </div>
                   
-                  <div className="text-right flex flex-col items-end shrink-0 mt-5 relative z-10">
-                    <span className="text-[7px] font-black text-slate-300 uppercase tracking-[0.2em] block mb-1">Responsable Clínico</span>
-                    <div className="flex items-center gap-2 bg-slate-100 px-3.5 py-1.5 rounded-full border border-slate-200/60">
-                        <div className="w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center text-[8px] text-white font-black uppercase shadow-sm">
-                          {ev.inicial}
-                        </div>
-                        <span className="text-[9px] font-black text-slate-700 uppercase italic">
-                          {ev.responsable}
-                        </span>
-                    </div>
-                  </div>
-
                   {/* ICONO DE FONDO FLOTANTE */}
                   <div className="absolute -bottom-6 -right-6 opacity-[0.03] rotate-12 group-hover:rotate-0 transition-transform duration-700 pointer-events-none text-slate-900">
-                      <Stethoscope size={150} />
+                      {esDoctor ? <Stethoscope size={150} /> : <ClipboardPen size={150} />}
                   </div>
                 </motion.div>
               )

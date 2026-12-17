@@ -8,12 +8,13 @@ import DOMPurify from 'isomorphic-dompurify'
 import {
   History, Clock, Calendar, Stethoscope, Loader2, Image as ImageIcon, 
   X, DollarSign, User, Wallet, Building2, ClipboardList, Info, 
-  Eye, CreditCard, ClipboardEdit, ClipboardCheck, Edit, Download, FileText, 
+  Eye, CreditCard, ClipboardEdit, ClipboardCheck, ClipboardPen, Edit, Download, FileText, ScanLine, Camera, 
   FileSignature, Home, Save, Bold, Italic, Underline, Highlighter, Eraser, List, Printer
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import BotonDictar from '@/components/Voz/BotonDictar'
+import { autorEvolucion, cargarDatosAutores, ESTILO_AUTOR, sinMarcaRegistrado } from '@/lib/autorEvolucion'
 
 // El comentario de los pagos guarda en JSON qué prestaciones se pagaron: se muestra legible
 const textoPago = (comentario?: string | null) => {
@@ -74,38 +75,54 @@ export default function HistorialPage() {
         { data: documentos },
         { data: pagos },
         { data: citas },
-        { data: profesionales }
+        autores
       ] = await Promise.all([
         // Solo traemos las columnas estrictamente necesarias
-        supabase.from('evoluciones').select('id, fecha_registro, descripcion_procedimiento, profesional_id').eq('paciente_id', paciente_id),
+        supabase.from('evoluciones').select('id, fecha_registro, descripcion_procedimiento, observaciones, profesional_id, especialista_id, dentista_id, creado_por').eq('paciente_id', paciente_id),
         supabase.from('presupuestos').select('id, created_at, nombre_tratamiento, total, estado, especialista_id').eq('paciente_id', paciente_id),
         supabase.from('documentos_pacientes').select('id, fecha_subida, titulo, nombre_archivo, descripcion, url_archivo, url_miniatura, tipo_archivo').eq('paciente_id', paciente_id),
         supabase.from('documentos_clinicos').select('id, fecha_creacion, titulo_documento, especialista_id, llenado_por').eq('paciente_id', paciente_id),
         supabase.from('pagos').select('id, presupuesto_id, fecha_pago, comentario, nota, detalle_cuota, monto, metodo_pago, estado').eq('paciente_id', paciente_id).neq('estado', 'Anulado'),
         supabase.from('citas').select('id, created_at, inicio, estado, motivo, profesional_id').eq('paciente_id', paciente_id),
-        supabase.from('profesionales').select('user_id, nombre, apellido')
+        cargarDatosAutores(supabase)
       ])
+      const drPorUser = (uid: any) => { const p = uid ? (autores.profsPorUser[uid] || autores.profsPorId[uid]) : null; return p ? `${p.nombre} ${p.apellido}`.trim() : null }
 
-      const evs = (evoluciones || []).map(e => ({
-        ...e,
-        tipo: 'evolucion',
-        fecha: e.fecha_registro,
-        titulo_header: 'EVOLUCIÓN CLÍNICA',
-        body_title: 'Evolución Clínica',
-        body_desc: e.descripcion_procedimiento,
-        desc_plana: e.descripcion_procedimiento,
-        leftIcon: <ClipboardEdit size={22} />,
-        rightIcon: <Stethoscope size={18} strokeWidth={2} />,
-        bgLine: 'bg-[#4361ee]', // Azul
-        bgIcon: 'bg-[#4361ee]/10',
-        textIcon: 'text-[#4361ee]'
-      }))
+      // Evoluciones: se distingue si la escribió un doctor o administración / recepción / asistente
+      const evs = (evoluciones || []).map(e => {
+        const autor = autorEvolucion(e, autores)
+        const est = ESTILO_AUTOR[autor.tipo]
+        const esDoctor = autor.tipo === 'doctor'
+        const texto = sinMarcaRegistrado(e.descripcion_procedimiento)
+        return {
+          ...e,
+          tipo: 'evolucion',
+          fecha: e.fecha_registro,
+          titulo_header: esDoctor ? 'Evolución clínica' : `Nota de ${autor.etiqueta.toLowerCase()}`,
+          body_title: esDoctor ? 'Evolución Clínica' : `Nota de ${autor.etiqueta}`,
+          body_desc: texto,
+          desc_plana: texto,
+          leftIcon: esDoctor ? <ClipboardEdit size={22} /> : <ClipboardPen size={22} />,
+          rightIcon: <Stethoscope size={18} strokeWidth={2} />,
+          bgLine: est.borde,
+          bgIcon: est.fondoIcono,
+          textIcon: est.icono,
+          chipHeader: est.chip,
+          autorInfo: {
+            etiqueta: autor.etiqueta, chip: est.chip,
+            nombre: esDoctor ? `Dr/a. ${autor.nombre}` : autor.nombre,
+            extra: autor.aNombreDe ? `a nombre de Dr/a. ${autor.aNombreDe}` : autor.importada ? 'importada de Dentalink' : null,
+          },
+        }
+      })
 
       const pres = (presupuestos || []).map(p => ({
         ...p,
         tipo: 'presupuesto',
         fecha: p.created_at,
-        titulo_header: 'PRESUPUESTO CREADO',
+        titulo_header: 'Presupuesto',
+        chipHeader: 'bg-purple-100 text-purple-700 border-purple-200',
+        autorInfo: drPorUser(p.especialista_id) ? { etiqueta: 'Doctor(a)', chip: ESTILO_AUTOR.doctor.chip, nombre: `Dr/a. ${drPorUser(p.especialista_id)}`, extra: null } : null,
         body_title: `Plan de Tratamiento: ${p.nombre_tratamiento || 'Nuevo Plan'}`,
         body_desc: <>Monto total: ${Number(p.total || 0).toLocaleString('es-CL')} | Estado: <span className="text-purple-700 font-bold uppercase">{p.estado}</span></>,
         desc_plana: `Monto total: $${Number(p.total || 0).toLocaleString('es-CL')} | Estado: ${p.estado}`,
@@ -126,29 +143,43 @@ export default function HistorialPage() {
       }
       const urlFirmada = (r: any) => (!r ? null : String(r).startsWith('http') ? r : firmadas[r] || null)
 
-      const arcs = (archivos || []).map(a => ({
-        ...a,
-        tipo: 'archivo',
-        fecha: a.fecha_subida,
-        titulo_header: 'DOCUMENTO AGREGADO',
-        body_title: `Archivo: ${a.titulo || a.nombre_archivo}`,
-        body_desc: <span>{a.descripcion || 'Archivo cargado al expediente.'}</span>,
-        desc_plana: a.descripcion || `Archivo cargado al expediente.`,
-        url_archivo: urlFirmada(a.url_archivo),
-        url_preview: (a.tipo_archivo || '').includes('image') ? (urlFirmada(a.url_miniatura) || urlFirmada(a.url_archivo)) : null,
-        leftIcon: <ImageIcon size={22} />,
-        rightIcon: <Download size={18} strokeWidth={2} />,
-        bgLine: 'bg-[#f59f00]', // Naranja
-        bgIcon: 'bg-[#f59f00]/10',
-        textIcon: 'text-[#f59f00]'
-      }))
+      // Archivos: radiografía, foto/imagen o documento (PDF) se ven distintos
+      const arcs = (archivos || []).map(a => {
+        const nombre = a.titulo || a.nombre_archivo || ''
+        const esImagen = (a.tipo_archivo || '').includes('image')
+        const esRx = esImagen && /(^|[^a-z])(rx|radiograf|panor|bite|retroalveolar|cone ?beam|cbct|teleradiograf)/i.test(`${nombre} ${a.descripcion || ''}`)
+        const clase = esRx
+          ? { header: 'Radiografía', titulo: 'Radiografía', icono: <ScanLine size={22} />, line: 'bg-slate-700', bg: 'bg-slate-200', text: 'text-slate-700', chip: 'bg-slate-800 text-white border-slate-800' }
+          : esImagen
+          ? { header: 'Foto / imagen', titulo: 'Imagen', icono: <Camera size={22} />, line: 'bg-pink-500', bg: 'bg-pink-50', text: 'text-pink-600', chip: 'bg-pink-100 text-pink-700 border-pink-200' }
+          : { header: 'Documento', titulo: 'Documento', icono: <FileText size={22} />, line: 'bg-[#f59f00]', bg: 'bg-[#f59f00]/10', text: 'text-[#f59f00]', chip: 'bg-orange-100 text-orange-700 border-orange-200' }
+        return {
+          ...a,
+          tipo: 'archivo',
+          fecha: a.fecha_subida,
+          titulo_header: clase.header,
+          chipHeader: clase.chip,
+          body_title: `${clase.titulo}: ${nombre}`,
+          body_desc: <span>{a.descripcion || 'Archivo cargado al expediente.'}</span>,
+          desc_plana: a.descripcion || `Archivo cargado al expediente.`,
+          url_archivo: urlFirmada(a.url_archivo),
+          url_preview: esImagen ? (urlFirmada(a.url_miniatura) || urlFirmada(a.url_archivo)) : null,
+          leftIcon: clase.icono,
+          rightIcon: <Download size={18} strokeWidth={2} />,
+          bgLine: clase.line,
+          bgIcon: clase.bg,
+          textIcon: clase.text
+        }
+      })
 
       const docs = (documentos || []).map(d => ({
         ...d,
         tipo: 'documento',
         fecha: d.fecha_creacion,
-        titulo_header: 'PRESTACIÓN REALIZADA',
-        body_title: d.titulo_documento || 'Documento Clínico',
+        titulo_header: 'Documento clínico',
+        chipHeader: 'bg-slate-100 text-slate-700 border-slate-200',
+        autorInfo: drPorUser(d.especialista_id) ? { etiqueta: 'Doctor(a)', chip: ESTILO_AUTOR.doctor.chip, nombre: `Dr/a. ${drPorUser(d.especialista_id)}`, extra: null } : null,
+        body_title: (d.titulo_documento || 'Documento Clínico').trim(),
         body_desc: <span>Documento generado y archivado.</span>,
         desc_plana: `Documento generado y archivado.`,
         leftIcon: <FileText size={22} />,
@@ -162,7 +193,9 @@ export default function HistorialPage() {
         ...c,
         tipo: 'cita',
         fecha: c.created_at || c.inicio,
-        titulo_header: 'CITA AGENDADA',
+        titulo_header: 'Cita',
+        chipHeader: 'bg-red-100 text-red-700 border-red-200',
+        autorInfo: drPorUser(c.profesional_id) ? { etiqueta: 'Doctor(a)', chip: ESTILO_AUTOR.doctor.chip, nombre: `Dr/a. ${drPorUser(c.profesional_id)}`, extra: null } : null,
         body_title: c.estado || 'Agendada',
         body_desc: <span>Observación: {c.motivo || 'Control rutinario sin novedades.'}</span>,
         desc_plana: `Observación: ${c.motivo || 'Control rutinario sin novedades.'}`,
@@ -192,7 +225,8 @@ export default function HistorialPage() {
           ...pg,
           tipo: 'pago',
           fecha: pg.fecha_pago || pg.created_at,
-          titulo_header: 'PAGO RECIBIDO',
+          titulo_header: 'Pago',
+          chipHeader: 'bg-teal-100 text-teal-800 border-teal-200',
           body_title: `Abono: ${conceptoReal}`,
           body_desc: <>Monto: ${Number(pg.monto || 0).toLocaleString('es-CL')} | Método: <span className="text-[#5a9c9b] font-medium">{pg.metodo_pago || 'No especificado'}</span></>,
           desc_plana: `Monto: $${Number(pg.monto || 0).toLocaleString('es-CL')} | Método: ${pg.metodo_pago || 'No especificado'}`,
@@ -219,7 +253,8 @@ export default function HistorialPage() {
            id: `grupo-${pres_id}`,
            tipo: 'grupo_pagos',
            fecha: maxDate,
-           titulo_header: 'PAGO RECIBIDO',
+           titulo_header: 'Pagos',
+           chipHeader: 'bg-teal-100 text-teal-800 border-teal-200',
            body_title: `Abonos de Plan: ${nombrePlan}`,
            body_desc: <span>Monto acumulado: ${total.toLocaleString('es-CL')} en {subPagos.length} pago(s)</span>,
            desc_plana: `Monto acumulado: $${total.toLocaleString('es-CL')} en ${subPagos.length} pago(s)`,
@@ -236,12 +271,7 @@ export default function HistorialPage() {
         new Date(b.fecha || 0).getTime() - new Date(a.fecha || 0).getTime()
       )
 
-      const final = total.map(item => ({
-        ...item,
-        autor: profesionales?.find((p: any) => p.user_id === (item.profesional_id || item.especialista_id || item.creado_por || item.usuario_id))
-      }))
-
-      setBitacora(final)
+      setBitacora(total)
     } catch (err) {
       console.error("Error en historial:", err)
     } finally {
@@ -280,7 +310,7 @@ export default function HistorialPage() {
   }
 
   const bitacoraFiltrada = bitacora.filter(item => {
-    if (filtro === 'mias') return (item.profesional_id || item.especialista_id || item.creado_por) === currentUserId
+    if (filtro === 'mias') return !!currentUserId && [item.creado_por, item.profesional_id, item.especialista_id].includes(currentUserId)
     return true
   })
 
@@ -366,8 +396,7 @@ export default function HistorialPage() {
         <div className="w-full bg-slate-50/50 pb-10">
           <AnimatePresence mode='popLayout'>
             {bitacoraFiltrada.map((item, idx) => {
-              const autor = item.autor as any;
-              const nombreDoctor = autor ? `Dr.(a) ${autor.nombre} ${autor.apellido}` : (item.tipo === 'presupuesto' ? 'Sistema' : 'Asistente Clínico');
+              const autorInfo = item.autorInfo as { etiqueta: string; chip: string; nombre: string; extra: string | null } | null;
               
               return (
                 <motion.div
@@ -409,6 +438,8 @@ export default function HistorialPage() {
                         <div className="flex-1 min-w-0 sm:pr-4 [overflow-wrap:anywhere]">
                           {/* En celular la fecha va dentro de la tarjeta (la columna de la izquierda se oculta) */}
                           <p className="sm:hidden text-[11px] font-medium text-[#5a9c9b] mb-0.5">{formatoFechaVisual(item.fecha)}</p>
+                          {/* Tipo de registro: evolución de doctor, nota de administración, radiografía, foto, documento, pago, cita… */}
+                          <span className={`inline-block text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border mb-1.5 ${item.chipHeader || 'bg-slate-100 text-slate-600 border-slate-200'}`}>{item.titulo_header}</span>
                           <h4 className="text-[14px] md:text-[15px] font-bold text-[#0B2136] leading-tight mb-1">
                             {item.body_title}
                           </h4>
@@ -466,11 +497,17 @@ export default function HistorialPage() {
                       )}
 
                       {/* FOOTER: CENTRO MÉDICO Y DOCTOR */}
-                      <div className="bg-slate-50/70 mx-4 mb-4 sm:mx-5 sm:mb-5 mt-1 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 flex items-center gap-2 text-[10px] md:text-[11px] text-slate-500 font-medium">
-                        <Building2 size={13} className="shrink-0 text-slate-400"/>
-                        <span className="sm:truncate uppercase min-w-0">
-                          CENTRO MEDICO Y DENTAL DIGNIDAD SPA, {nombreDoctor}. {formatoHora(item.fecha)}
-                        </span>
+                      <div className="bg-slate-50/70 mx-4 mb-4 sm:mx-5 sm:mb-5 mt-1 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        {autorInfo ? (
+                          <>
+                            <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border ${autorInfo.chip}`}>{autorInfo.etiqueta}</span>
+                            <span className="text-[12px] md:text-[13px] font-bold text-slate-800">{autorInfo.nombre}</span>
+                            {autorInfo.extra && <span className="text-[11px] font-medium text-slate-500">· {autorInfo.extra}</span>}
+                          </>
+                        ) : (
+                          <span className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500"><Building2 size={13} className="shrink-0 text-slate-400"/> Clínica Dignidad</span>
+                        )}
+                        <span className="text-[11px] font-medium text-slate-400 ml-auto">{formatoHora(item.fecha)}</span>
                       </div>
 
                     </div>
