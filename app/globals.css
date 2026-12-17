@@ -12,11 +12,10 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* La app es solo en modo claro: si el equipo tiene modo oscuro, no se cambian los colores
+   (antes la letra por defecto pasaba a gris claro y no se leía en los cuadros claros). */
+:root {
+  color-scheme: light;
 }
 
 body {
