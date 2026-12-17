@@ -398,148 +398,125 @@ export default function AgendaPage() {
   // ─────────────────────────────────────────────────────────────
   if (cargandoPagina) return <PantallaCarga />;
 
-  const botonCabecera = "w-full lg:w-auto justify-center px-2 md:px-5 py-2.5 rounded-lg border text-[10px] md:text-[11px] font-bold uppercase tracking-wider transition-colors flex items-center gap-2 bg-white";
+  // Botones de acceso: todos con el mismo estilo; el color va en el icono y, si hay pendientes, en el contador
+  const Acceso = ({ onClick, href, icono, texto, cuenta = 0, tono = 'slate', titulo }: { onClick?: () => void; href?: string; icono: React.ReactNode; texto: string; cuenta?: number; tono?: 'rose' | 'sky' | 'amber' | 'blue' | 'emerald' | 'slate' | 'red'; titulo?: string }) => {
+    const tonos: Record<string, string> = {
+      rose: 'text-rose-600 bg-rose-50 border-rose-200', sky: 'text-sky-700 bg-sky-50 border-sky-200', amber: 'text-amber-700 bg-amber-50 border-amber-200',
+      blue: 'text-blue-700 bg-blue-50 border-blue-200', emerald: 'text-emerald-700 bg-emerald-50 border-emerald-200', slate: 'text-slate-700 bg-slate-50 border-slate-200', red: 'text-red-600 bg-red-50 border-red-200',
+    };
+    const pendiente = cuenta > 0;
+    const cls = `shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-[13px] font-semibold transition-colors whitespace-nowrap ${pendiente ? tonos[tono] : 'bg-white border-[#E6DFD2] text-slate-700 hover:border-[#C9A24B]/60 hover:bg-[#FBF8F2]'}`;
+    const contenido = (
+      <>
+        <span className={pendiente ? '' : 'text-[#B08A3C]'}>{icono}</span>
+        {texto}
+        {pendiente && <span className="min-w-[1.4rem] h-[1.4rem] px-1.5 rounded-full bg-white/80 border border-current/25 text-[12px] font-extrabold flex items-center justify-center tabular-nums">{cuenta}</span>}
+      </>
+    );
+    return href
+      ? <Link prefetch={false} href={href} className={cls} title={titulo}>{contenido}</Link>
+      : <button type="button" onClick={onClick} className={cls} title={titulo}>{contenido}</button>;
+  };
 
   return (
-    <div className="min-h-full bg-[#FBF8F2] font-sans text-slate-800 pb-32 md:pb-24 text-left p-4 sm:p-6 md:p-10">
+    <div className="min-h-full bg-[#F6F3ED] font-sans text-slate-800 pb-32 md:pb-24 text-left p-4 sm:p-6 md:p-8">
 
-      {/* CABECERA */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-[#0A111F]">
-          Agenda <span className="italic font-serif" style={{ color: GOLD }}>Clínica</span>
-        </h1>
-
-        <div className="grid grid-cols-2 lg:flex lg:flex-wrap items-center gap-2 sm:gap-3 w-full xl:w-auto mt-4 xl:mt-0">
-          <button onClick={() => setModal('web')} className={`relative ${botonCabecera} border-blue-200 text-blue-600 hover:bg-blue-50`}>
-            <Globe size={14} /> Validar Web
-            {citasOnlinePendientes.length > 0 && (
-              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-black animate-pulse shadow-md">{citasOnlinePendientes.length}</span>
-            )}
+      {/* CABECERA: título + acciones principales */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+        <div>
+          <h1 className="text-[28px] md:text-[32px] font-extrabold tracking-tight text-[#0F1B2D] leading-none">
+            Agenda <span className="italic font-serif font-semibold" style={{ color: GOLD }}>Clínica</span>
+          </h1>
+          <p className="text-[14px] text-slate-500 mt-2">
+            {etiquetaFecha} · <span className="font-semibold text-slate-700">{citasFiltradas.length} {vistaAgenda === 'dia' ? (citasFiltradas.length === 1 ? 'cita' : 'citas') : 'citas en la semana'}</span>
+            {citasAnuladas.length > 0 && <> · <button onClick={() => setModal('anuladas')} className="font-semibold text-red-500 hover:text-red-700 underline-offset-2 hover:underline">{citasAnuladas.length} anuladas</button></>}
+          </p>
+        </div>
+        <div className="grid grid-cols-2 sm:flex items-center gap-2">
+          <button onClick={() => { setCitaReprogramar(null); setModal('buscarHora'); }} className="justify-center px-4 py-2.5 rounded-xl border border-[#C9A24B] bg-white text-[#8A6D2F] text-[14px] font-bold hover:bg-[#F3EAD6] transition-colors flex items-center gap-2">
+            <Search size={16} /> Buscar hora libre
           </button>
-          {puedeEnviarRecordatorios && (
-            <button onClick={() => setModal('recordatorios')} className={`${botonCabecera} border-emerald-200 text-emerald-600 hover:bg-emerald-50`}>
-              <BellRing size={14} /> Recordatorios
-            </button>
-          )}
-          {puedeEnviarRecordatorios && (
-            <button onClick={() => setModal('resenas')} className={`${botonCabecera} border-amber-200 text-amber-600 hover:bg-amber-50`}>
-              <Star size={14} /> Pedir Reseñas
-            </button>
-          )}
-          {puedeVerAgendaCompleta && (
-            <button onClick={() => setModal('inasistencias')} className={`relative ${botonCabecera} border-rose-200 text-rose-600 hover:bg-rose-50`} title="Pacientes que no asistieron: quiénes faltan por reagendar y quiénes ya tienen hora">
-              <CalendarX size={14} /> No Asistieron
-              {inasistenciasPorReagendar > 0 && (
-                <span className="absolute -top-2 -right-2 bg-rose-500 text-white text-[10px] min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full font-black shadow-md">{inasistenciasPorReagendar}</span>
-              )}
-            </button>
-          )}
-          {puedeVerAgendaCompleta && (
-            <button onClick={() => setModal('listaEspera')} className={`relative ${botonCabecera} border-sky-200 text-sky-700 hover:bg-sky-50`} title="Pacientes esperando que se libere una hora: a quién ofrecerle cada hora libre">
-              <Hourglass size={14} /> Lista de Espera
-              {enListaEspera > 0 && (
-                <span className="absolute -top-2 -right-2 bg-sky-500 text-white text-[10px] min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full font-black shadow-md">{enListaEspera}</span>
-              )}
-            </button>
-          )}
-          {puedeVerAgendaCompleta && (
-            <button onClick={() => setModal('sinHora')} className={`relative ${botonCabecera} border-amber-300 text-amber-700 hover:bg-amber-50`} title="Pacientes con tratamiento pendiente que no tienen otra hora agendada">
-              <CalendarPlus size={14} /> Sin Próxima Hora
-              {citasSinProximaHora.length > 0 && (
-                <span className="absolute -top-2 -right-2 bg-amber-500 text-white text-[10px] min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full font-black shadow-md">{citasSinProximaHora.length}</span>
-              )}
-            </button>
-          )}
-          <button onClick={() => setModal('hojaRuta')} className={`${botonCabecera} border-slate-200 text-slate-600 hover:bg-slate-50`}>
-            <ClipboardList className="text-[#C9A24B]" size={14} /> Hoja de Ruta
-          </button>
-          <button onClick={() => { setCitaReprogramar(null); setModal('buscarHora'); }} className={`${botonCabecera} border-[#C9A24B] text-[#8A6D2F] hover:bg-[#C9A24B]/10`}>
-            <Search size={14} /> Buscar Hora
-          </button>
-          {puedeVerFinanzas && (
-            <button onClick={() => setModal('bloqueo')} className={`${botonCabecera} border-red-200 text-red-500 hover:bg-red-50`}>
-              <Lock size={14} /> Bloquear
-            </button>
-          )}
-          <Link prefetch={false} href="/agenda/mapa" className={`${botonCabecera} border-slate-300 text-[#0A111F] hover:bg-slate-50`} title="Plano de la clínica: qué doctor está en cada box">
-            <MapPin className="text-[#C9A24B]" size={14} /> Mapa de Box
-          </Link>
-          <Link prefetch={false} href="/diaria" className={`${botonCabecera} border-[#C9A24B]/30 text-slate-600 hover:bg-[#C9A24B]/5`}>
-            <CalendarDays className="text-[#C9A24B]" size={14} /> <span className="truncate">Vista Diaria</span>
-          </Link>
-          <button onClick={() => setModal('huerfanas')} className={`${botonCabecera} border-amber-200 text-slate-600 hover:bg-amber-50`}>
-            <AlertTriangle className="text-amber-500" size={14} /> Huérfanas
-          </button>
-          <button onClick={() => abrirAgendar()} className="w-full lg:w-auto justify-center px-2 md:px-6 py-2.5 rounded-lg font-bold text-[10px] md:text-[11px] uppercase tracking-wider shadow-md transition-all flex items-center gap-2 text-[#0A111F] bg-[#C9A24B] hover:bg-[#B38D3A]">
-            <Plus size={14} strokeWidth={3} /> Agendar
+          <button onClick={() => abrirAgendar()} className="justify-center px-5 py-2.5 rounded-xl text-[14px] font-bold shadow-sm transition-colors flex items-center gap-2 text-[#0F1B2D] bg-[#C9A24B] hover:bg-[#B8913F]">
+            <Plus size={16} strokeWidth={3} /> Agendar cita
           </button>
         </div>
       </div>
 
-      {/* FILTROS */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-start gap-3 md:gap-4 mb-8">
-        <div className="bg-white border border-slate-200 rounded-full px-4 md:px-5 py-3 md:py-2 shadow-sm flex items-center gap-2 w-full md:w-auto">
-          <Users size={16} className="text-[#C9A24B] shrink-0" />
-          <select className="text-base sm:text-sm md:text-[11px] font-bold uppercase text-slate-600 bg-transparent outline-none cursor-pointer pr-4 w-full disabled:cursor-not-allowed disabled:opacity-80" value={filtroEspecialista} onChange={(e) => setFiltroEspecialista(e.target.value)} disabled={!puedeVerAgendaCompleta}>
-            {puedeVerAgendaCompleta && <option value="Todos">Todos los especialistas</option>}
+      {/* ACCESOS: lo que está pendiente primero, herramientas después */}
+      <div className="bg-white border border-[#E6DFD2] rounded-2xl p-3 md:p-4 mb-5 flex flex-col lg:flex-row gap-3 lg:gap-6">
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400 mb-2 px-0.5">Por atender</p>
+          <div className="flex gap-2 overflow-x-auto no-scrollbar lg:flex-wrap pb-0.5">
+            <Acceso onClick={() => setModal('web')} icono={<Globe size={15} />} texto="Citas web" cuenta={citasOnlinePendientes.length} tono="blue" titulo="Citas agendadas por la web que falta validar" />
+            {puedeVerAgendaCompleta && <Acceso onClick={() => setModal('inasistencias')} icono={<CalendarX size={15} />} texto="No asistieron" cuenta={inasistenciasPorReagendar} tono="rose" titulo="Pacientes que no asistieron: quiénes faltan por reagendar" />}
+            {puedeVerAgendaCompleta && <Acceso onClick={() => setModal('listaEspera')} icono={<Hourglass size={15} />} texto="Lista de espera" cuenta={enListaEspera} tono="sky" titulo="Pacientes esperando que se libere una hora" />}
+            {puedeVerAgendaCompleta && <Acceso onClick={() => setModal('sinHora')} icono={<CalendarPlus size={15} />} texto="Sin próxima hora" cuenta={citasSinProximaHora.length} tono="amber" titulo="Pacientes con tratamiento pendiente sin otra hora agendada" />}
+            <Acceso onClick={() => setModal('huerfanas')} icono={<AlertTriangle size={15} />} texto="Citas huérfanas" titulo="Citas sin paciente o sin doctor asignado" />
+          </div>
+        </div>
+        <div className="hidden lg:block w-px bg-[#E6DFD2] self-stretch" />
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400 mb-2 px-0.5">Herramientas</p>
+          <div className="flex gap-2 overflow-x-auto no-scrollbar lg:flex-wrap pb-0.5">
+            {puedeEnviarRecordatorios && <Acceso onClick={() => setModal('recordatorios')} icono={<BellRing size={15} />} texto="Recordatorios" />}
+            {puedeEnviarRecordatorios && <Acceso onClick={() => setModal('resenas')} icono={<Star size={15} />} texto="Pedir reseñas" />}
+            <Acceso onClick={() => setModal('hojaRuta')} icono={<ClipboardList size={15} />} texto="Hoja de ruta" />
+            <Acceso href="/diaria" icono={<CalendarDays size={15} />} texto="Vista diaria" />
+            <Acceso href="/agenda/mapa" icono={<MapPin size={15} />} texto="Mapa de box" titulo="Plano de la clínica: qué doctor está en cada box" />
+            {puedeVerFinanzas && <Acceso onClick={() => setModal('bloqueo')} icono={<Lock size={15} />} texto="Bloquear horario" />}
+          </div>
+        </div>
+      </div>
+
+      {/* FILTROS: doctor, día/semana, fecha y búsqueda en una sola barra */}
+      <div className="bg-white border border-[#E6DFD2] rounded-2xl p-2 mb-6 flex flex-col xl:flex-row xl:items-center gap-2">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F6F3ED] xl:w-[260px] shrink-0">
+          <Users size={16} className="text-[#B08A3C] shrink-0" />
+          <select className="text-[14px] font-semibold text-slate-700 bg-transparent outline-none cursor-pointer w-full disabled:cursor-not-allowed disabled:opacity-80" value={filtroEspecialista} onChange={(e) => setFiltroEspecialista(e.target.value)} disabled={!puedeVerAgendaCompleta}>
+            {puedeVerAgendaCompleta && <option value="Todos">Todos los doctores</option>}
             {profesionales.filter(p => puedeVerAgendaCompleta || p.user_id === usuarioLogueado).map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
           </select>
         </div>
 
-        <div className="flex items-center justify-between bg-white rounded-full p-1 border border-slate-200 shadow-sm w-full md:w-auto">
+        <div className="flex items-center bg-[#F6F3ED] rounded-xl p-1 shrink-0">
           {([['dia', List, 'Día'], ['semana', LayoutGrid, 'Semana']] as const).map(([v, Icono, txt]) => (
-            <button key={v} onClick={() => setVistaAgenda(v)} className={`flex-1 justify-center px-4 md:px-6 py-2.5 md:py-2 rounded-full text-sm md:text-[11px] font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${vistaAgenda === v ? 'bg-[#C9A24B] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
+            <button key={v} onClick={() => setVistaAgenda(v)} className={`flex-1 justify-center px-4 py-1.5 rounded-lg text-[13px] font-bold transition-all flex items-center gap-2 ${vistaAgenda === v ? 'bg-white text-[#0F1B2D] shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
               <Icono size={15} /> {txt}
             </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-2 w-full md:w-auto">
-          <div className="flex-1 flex items-center justify-between bg-white rounded-full px-2 md:px-4 py-2 md:py-1.5 border border-slate-200 shadow-sm">
-            <button onClick={() => moverFecha(-1)} className="p-2 text-slate-400 hover:text-[#0A111F] transition-colors" title={vistaAgenda === 'semana' ? 'Semana anterior' : 'Día anterior'}><ChevronLeft size={18} /></button>
-            <div className="flex-1 relative flex items-center justify-center px-4 md:px-6 cursor-pointer" onClick={() => { try { dateInputRef.current?.showPicker(); } catch { dateInputRef.current?.focus(); } }}>
-              <CalendarIcon size={16} className="mr-2 text-slate-400 shrink-0" />
-              <span className="text-[13px] md:text-[12px] font-bold text-slate-700 capitalize min-w-[120px] text-center">{etiquetaFecha}</span>
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="flex-1 flex items-center justify-between bg-[#F6F3ED] rounded-xl px-1 py-0.5">
+            <button onClick={() => moverFecha(-1)} className="p-2 rounded-lg text-slate-500 hover:text-[#0F1B2D] hover:bg-white transition-colors" title={vistaAgenda === 'semana' ? 'Semana anterior' : 'Día anterior'}><ChevronLeft size={18} /></button>
+            <div className="flex-1 relative flex items-center justify-center px-3 cursor-pointer" onClick={() => { try { dateInputRef.current?.showPicker(); } catch { dateInputRef.current?.focus(); } }}>
+              <CalendarIcon size={15} className="mr-2 text-[#B08A3C] shrink-0" />
+              <span className="text-[14px] font-bold text-slate-800 capitalize min-w-[120px] text-center">{etiquetaFecha}</span>
               <input ref={dateInputRef} type="date" className="sr-only" value={getLocalDateISO(selectedDate)} onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setSelectedDate(new Date(Number(y), Number(m) - 1, Number(d))); } }} />
             </div>
-            <button onClick={() => moverFecha(1)} className="p-2 text-slate-400 hover:text-[#0A111F] transition-colors" title={vistaAgenda === 'semana' ? 'Semana siguiente' : 'Día siguiente'}><ChevronRight size={18} /></button>
+            <button onClick={() => moverFecha(1)} className="p-2 rounded-lg text-slate-500 hover:text-[#0F1B2D] hover:bg-white transition-colors" title={vistaAgenda === 'semana' ? 'Semana siguiente' : 'Día siguiente'}><ChevronRight size={18} /></button>
           </div>
           {!esHoySeleccionado && (
-            <button onClick={() => setSelectedDate(new Date())} className="px-4 py-3 md:py-2.5 rounded-full bg-white border border-[#C9A24B]/40 text-[#8A6D2F] text-[11px] md:text-[10px] font-black uppercase tracking-widest shadow-sm hover:bg-[#C9A24B]/10 transition-colors shrink-0">Hoy</button>
+            <button onClick={() => setSelectedDate(new Date())} className="px-3.5 py-2.5 rounded-xl bg-[#0F1B2D] text-white text-[13px] font-bold hover:bg-[#17263C] transition-colors shrink-0">Hoy</button>
+          )}
+        </div>
+
+        <div className="relative flex-1 min-w-0">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+          <input type="text" placeholder="Filtrar por paciente o RUT…" className="w-full pl-9 pr-9 py-2.5 bg-[#F6F3ED] border border-transparent rounded-xl text-base md:text-[14px] outline-none focus:border-[#C9A24B]/60 focus:bg-white transition-all" value={busquedaAgenda} onChange={(e) => setBusquedaAgenda(e.target.value)} />
+          {busquedaAgenda && (
+            <button onClick={() => setBusquedaAgenda('')} className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Limpiar búsqueda"><X size={15} /></button>
           )}
         </div>
 
         {vistaAgenda === 'dia' && filtroEspecialista !== 'Todos' && textoBox(boxDelDia, filtroEspecialista) && (
-          <Link prefetch={false} href="/agenda/mapa" className={`px-4 py-3 md:py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest shadow-sm flex items-center justify-center gap-2 shrink-0 ${textoBox(boxDelDia, filtroEspecialista) === 'Sin box' ? 'bg-amber-50 border border-amber-200 text-amber-700' : 'bg-[#0A111F] text-white'}`} title="Box asignado por el sorteo del día">
-            <MapPin size={14} className="text-[#C9A24B]" />
+          <Link prefetch={false} href="/agenda/mapa" className={`px-3.5 py-2.5 rounded-xl text-[13px] font-bold flex items-center justify-center gap-2 shrink-0 ${textoBox(boxDelDia, filtroEspecialista) === 'Sin box' ? 'bg-amber-50 border border-amber-200 text-amber-700' : 'bg-[#0F1B2D] text-white'}`} title="Box asignado por el sorteo del día">
+            <MapPin size={15} className="text-[#C9A24B]" />
             {textoBox(boxDelDia, filtroEspecialista) === 'Sin box'
               ? 'Sin box asignado'
               : `${filtroEspecialista === usuarioLogueado ? (esHoySeleccionado ? 'Hoy estás en el ' : 'Estás en el ') : ''}${textoBox(boxDelDia, filtroEspecialista)}`}
           </Link>
         )}
-      </div>
-
-      {/* BUSCADOR + CONTADOR */}
-      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 mb-8">
-        <div className="relative w-full sm:max-w-lg">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-          <input type="text" placeholder="Buscar por paciente o RUT..." className="w-full pl-12 pr-10 py-3.5 bg-white border border-slate-200 rounded-full text-base md:text-sm outline-none shadow-sm focus:border-[#C9A24B] transition-all" value={busquedaAgenda} onChange={(e) => setBusquedaAgenda(e.target.value)} />
-          {busquedaAgenda && (
-            <button onClick={() => setBusquedaAgenda('')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Limpiar búsqueda"><X size={16} /></button>
-          )}
-        </div>
-        <div className="bg-white text-slate-700 px-6 py-3.5 md:py-3 rounded-full border border-slate-200 shadow-sm flex items-center justify-center gap-2 shrink-0">
-          <CalendarDays className="text-[#C9A24B]" size={17} />
-          <span className="font-bold text-sm md:text-xs uppercase tracking-widest">
-            {citasFiltradas.length} {vistaAgenda === 'dia' ? (esHoySeleccionado ? 'Citas hoy' : 'Citas del día') : 'Citas en la semana'}
-          </span>
-          {citasAnuladas.length > 0 && (
-            <>
-              <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-slate-300 mx-1"></span>
-              <button onClick={() => setModal('anuladas')} className="font-bold text-sm md:text-xs uppercase tracking-widest text-red-500 hover:text-red-700 transition-colors">{citasAnuladas.length} Anuladas</button>
-            </>
-          )}
-        </div>
       </div>
 
       {/* VISTA DÍA */}

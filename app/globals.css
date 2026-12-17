@@ -1,15 +1,28 @@
 @import "tailwindcss";
+@import "@fontsource-variable/manrope";
 
+/* ─────────────────────────────────────────────────────────────
+   AureoDent · Clínica Dignidad — base visual
+   Azul marino + dorado de la marca, fondo cálido, letra Manrope.
+   ───────────────────────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #F6F3ED;
+  --foreground: #1B2433;
+  --ad-navy: #0F1B2D;
+  --ad-navy-2: #17263C;
+  --ad-gold: #C9A24B;
+  --ad-gold-dark: #8A6D2F;
+  --ad-gold-soft: #F3EAD6;
+  --ad-cream: #F6F3ED;
+  --ad-line: #E6DFD2;
+  --ad-muted: #6B7280;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* La app es solo en modo claro: si el equipo tiene modo oscuro, no se cambian los colores
@@ -21,8 +34,35 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 0;
+  -webkit-font-smoothing: antialiased;
 }
+
+/* Números alineados en montos y horas */
+.tabular-nums, .font-mono { font-variant-numeric: tabular-nums; }
+
+/* ── Legibilidad: tamaños mínimos ──
+   Muchas pantallas usaban letra de 7-9 px (difícil de leer en el día a día).
+   Se suben a un mínimo cómodo sin tocar cada pantalla. */
+.text-\[7px\] { font-size: 9.5px !important; }
+.text-\[8px\] { font-size: 10px !important; }
+.text-\[9px\] { font-size: 10.5px !important; }
+.text-\[10px\] { font-size: 11px !important; }
+
+/* Espaciado de letras muy abierto en mayúsculas: más compacto y legible */
+.tracking-\[0\.2em\], .tracking-\[0\.25em\], .tracking-\[0\.3em\] { letter-spacing: 0.12em !important; }
+
+/* Foco visible para teclado (accesibilidad) */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ad-gold);
+  outline-offset: 2px;
+}
+
+/* Barras de desplazamiento discretas */
+.custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #d6cfc2; border-radius: 10px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
 
 /* --- CLASES PARA OCULTAR SCROLLBAR --- */
 .no-scrollbar::-webkit-scrollbar {
