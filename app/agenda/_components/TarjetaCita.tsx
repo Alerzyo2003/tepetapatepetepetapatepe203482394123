@@ -79,7 +79,11 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
         className={`hidden md:block absolute -left-[45px] top-5 w-3 h-3 rounded-full bg-white border-[3px] shadow-[0_0_0_6px_#FBF8F2] z-20 group-hover:scale-125 transition-transform ${esSobrecupo ? 'border-red-500' : 'border-[#C9A24B]'}`}
       />
 
-      <div className={`bg-white rounded-2xl shadow-sm hover:shadow-md transition-all border border-l-4 ${theme.border} p-5 md:p-6 w-full flex flex-col gap-4 hover:-translate-y-0.5 ${esSobrecupo ? 'border-red-100 shadow-[0_4px_12px_rgba(239,68,68,0.08)]' : 'border-slate-100'} ${claseFondoSemaforo(nivel)}`}>
+      {/* "No asistió": la hora quedó libre para agendar; la cita se ve en rojo translúcido para que se note */}
+      <div className={`rounded-2xl shadow-sm hover:shadow-md transition-all border border-l-4 p-5 md:p-6 w-full flex flex-col gap-4 hover:-translate-y-0.5 ${c.estado === 'no_asiste' ? 'bg-rose-50/70 border-rose-200 border-l-rose-400 opacity-75 hover:opacity-100' : `bg-white ${theme.border} ${esSobrecupo ? 'border-red-100 shadow-[0_4px_12px_rgba(239,68,68,0.08)]' : 'border-slate-100'} ${claseFondoSemaforo(nivel)}`}`}>
+        {c.estado === 'no_asiste' && (
+          <p className="-mb-2 text-[11px] font-bold text-rose-600 flex items-center gap-1.5"><Ban size={12} /> No asistió · esta hora quedó libre para agendar a otro paciente</p>
+        )}
         <div className="flex flex-col sm:flex-row sm:justify-between items-start gap-4 sm:gap-0">
           <div className="flex items-center gap-4 w-full sm:w-auto">
             <div className={`w-12 h-12 rounded-full ${theme.bg} ${theme.text} flex items-center justify-center font-bold text-lg shrink-0`}>{getInitials(pNombre, pApellido)}</div>
@@ -235,7 +239,7 @@ export function TarjetaCitaSemana({ cita: c, delay, esSobrecupo, ahoraMs, puedeV
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay }}
-      className={`bg-white p-3.5 md:p-3 rounded-xl border shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group border-l-4 ${theme.border} ${esSobrecupo ? 'border-t-red-100 border-r-red-100 border-b-red-100 bg-red-50/30' : 'border-slate-200'} ${claseFondoSemaforo(nivel)}`}
+      className={`p-3.5 md:p-3 rounded-xl border shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group border-l-4 ${c.estado === 'no_asiste' ? 'bg-rose-50/70 border-rose-200 border-l-rose-400 opacity-70 hover:opacity-100' : `bg-white ${theme.border} ${esSobrecupo ? 'border-t-red-100 border-r-red-100 border-b-red-100 bg-red-50/30' : 'border-slate-200'} ${claseFondoSemaforo(nivel)}`}`}
     >
       <div className="pl-1">
         <div className="flex flex-wrap gap-1 mb-1.5">

@@ -89,7 +89,7 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
           (async () => {
             const filas: any[] = [];
             for (let d = 0; ; d += 1000) {
-              const { data, error } = await supabase.from('citas').select('id, profesional_id, inicio, fin, estado_confirmacion, motivo').in('profesional_id', userIds).gte('inicio', `${iniISO}T00:00:00`).lte('inicio', `${finISO}T23:59:59`).neq('estado', 'cancelada').order('id').range(d, d + 999);
+              const { data, error } = await supabase.from('citas').select('id, profesional_id, inicio, fin, estado_confirmacion, motivo').in('profesional_id', userIds).gte('inicio', `${iniISO}T00:00:00`).lte('inicio', `${finISO}T23:59:59`).not('estado', 'in', '(cancelada,no_asiste)').order('id').range(d, d + 999);
               if (error) return { data: null, error };
               filas.push(...(data || []));
               if (!data || data.length < 1000) break;
