@@ -416,7 +416,7 @@ export default function AgendaPage() {
       {/* CABECERA: solo las tres acciones de todos los días; el resto va en "Más" */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#071B39]">
-          Agenda <span className="font-semibold" style={{ color: GOLD }}>Clínica</span>
+          Agenda <span className="font-bold" style={{ color: GOLD }}>Clínica</span>
         </h1>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -553,7 +553,7 @@ export default function AgendaPage() {
 
       {/* VISTA DÍA */}
       {vistaAgenda === 'dia' && (
-        <div className="relative pb-20 max-w-5xl">
+        <div className="relative pb-20">
 
           {cambiandoFecha ? (
             <div className="flex flex-col items-center justify-center py-24 text-slate-400 gap-3">
@@ -562,7 +562,7 @@ export default function AgendaPage() {
             </div>
           ) : (
             <AnimatePresence mode="wait">
-              <motion.div key={selectedDate.toISOString() + filtroEspecialista} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="flex flex-col gap-2.5">
+              <motion.div key={selectedDate.toISOString() + filtroEspecialista} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="flex flex-col gap-3">
                 {citasFiltradas.length > 0 ? citasFiltradas.map((c, i) => (
                   <TarjetaCitaDia
                     key={c.id}

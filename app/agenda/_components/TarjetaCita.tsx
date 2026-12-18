@@ -61,9 +61,11 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
   const duracion = duracionMinutos(c);
   const convenio = c.pacientes?.prevision && !/^\s*(sin convenio|particular|ninguno|-)?\s*$/i.test(String(c.pacientes.prevision)) ? String(c.pacientes.prevision).trim() : null;
   const agendadoPor = c.creado_por && usuariosMap[c.creado_por] ? usuariosMap[c.creado_por].split(' ')[0] : 'Web';
-  const icono = "p-2 md:p-1.5 rounded-lg text-slate-400 hover:bg-[#F4F6F9] transition-colors";
   const chip = "text-[11px] md:text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 w-max border";
   const botonContexto = "px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 border transition-colors";
+
+  const tinte = TINTE_ESTADO[c.estado] || TINTE_ESTADO.programada;
+  const cuadrado = "w-9 h-9 md:w-8 md:h-8 flex items-center justify-center rounded-lg border border-[#E3E8EF] bg-white text-slate-500 shadow-sm transition-colors";
 
   return (
     <motion.div
@@ -73,54 +75,40 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
       transition={{ delay: Math.min(index, 10) * 0.03, duration: 0.25, ease: 'easeOut' }}
       className="scroll-mt-28"
     >
-      <div className={`flex rounded-xl border border-l-4 shadow-sm hover:shadow-md transition-shadow overflow-hidden ${noAsistio ? 'bg-[#B01B48]/[0.04] border-[#B01B48]/20 border-l-[#B01B48] opacity-80 hover:opacity-100' : `bg-white ${estado.barra} ${esSobrecupo ? 'border-red-200' : 'border-[#E3E8EF]'} ${claseFondoSemaforo(nivel)}`}`}>
+      <div className={`flex flex-col sm:flex-row gap-3 p-2 rounded-2xl border border-l-4 shadow-sm hover:shadow-md transition-shadow ${noAsistio ? 'opacity-90 hover:opacity-100' : ''} ${tinte.fondo} ${estado.barra} ${esSobrecupo ? 'border-red-300' : tinte.borde} ${noAsistio ? '' : claseFondoSemaforo(nivel)}`}>
 
-        {/* Hora */}
-        <div className="w-[74px] md:w-[84px] shrink-0 flex flex-col items-center justify-center gap-0.5 py-3 border-r border-[#E3E8EF] bg-[#F4F6F9]/60">
-          <p className="text-lg md:text-xl font-bold text-[#071B39] leading-none tabular-nums">{horaDeStr(c.inicio)}</p>
-          <p className="text-[11px] font-semibold text-slate-400 tabular-nums">{horaDeStr(c.fin)}</p>
-          {duracion > 0 && <p className="text-[10px] font-bold text-[#047C91] bg-[#E6F6F9] px-1.5 rounded-full mt-1">{duracion} min</p>}
+        {/* Hora, con el color del estado */}
+        <div className={`sm:w-[112px] shrink-0 rounded-xl ${estado.bg} ${estado.text} flex sm:flex-col items-center justify-between sm:justify-center gap-1 px-4 sm:px-2 py-2.5 sm:py-3 shadow-sm`}>
+          <p className="text-2xl sm:text-[28px] font-extrabold leading-none tabular-nums">{horaDeStr(c.inicio)}</p>
+          <p className="text-sm font-semibold opacity-80 tabular-nums">{horaDeStr(c.fin)}</p>
+          {duracion > 0 && <p className={`text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 mt-0.5 ${tinte.pastilla}`}><Timer size={12} /> {duracion} min</p>}
         </div>
 
-        <div className="flex-1 min-w-0 p-3 md:p-4 flex flex-col gap-2">
-          {noAsistio && (
-            <p className="text-[11px] font-bold text-[#B01B48] flex items-center gap-1.5"><Ban size={12} /> No asistió · la hora quedó libre para otro paciente</p>
-          )}
-
-          {/* Paciente y estado */}
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <Link prefetch={false} href={`/pacientes/${c.paciente_id}`} className="block text-[15px] md:text-base font-bold text-[#071B39] leading-tight truncate hover:text-[#047C91]">{pNombre} {pApellido}</Link>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-xs text-slate-500">
-                <span className="flex items-center gap-1 font-semibold text-slate-600"><User size={12} className="text-[#0596AF]" /> Dr. {formatNombreDoctor(doctor?.nombre, doctor?.apellido)}</span>
-                <span className="text-slate-300">·</span>
-                <span className="flex items-center gap-1"><Phone size={12} /> {c.pacientes?.telefono || 'Sin teléfono'}</span>
-                <span className="text-slate-300 hidden sm:inline">·</span>
-                <span className="hidden sm:inline">RUT {c.pacientes?.rut || 'S/N'}</span>
-                {convenio && (
-                  <span className="flex items-center gap-1 px-1.5 py-px rounded-md bg-[#E6F6F9] text-[#047C91] font-bold text-[11px]" title="Convenio del paciente">
-                    <BadgePercent size={12} /> {convenio}
-                  </span>
-                )}
-              </div>
+        {/* Paciente */}
+        <div className="flex-1 min-w-0 py-1 sm:py-2 px-1 flex gap-3">
+          <div className={`hidden md:flex w-10 h-10 rounded-full items-center justify-center shrink-0 ${tinte.avatar}`}><User size={20} /></div>
+          <div className="min-w-0 flex-1 flex flex-col gap-1.5">
+            {noAsistio && (
+              <p className="text-[11px] font-bold text-[#B01B48] flex items-center gap-1.5"><Ban size={12} /> No asistió · la hora quedó libre para otro paciente</p>
+            )}
+            <Link prefetch={false} href={`/pacientes/${c.paciente_id}`} className="text-base md:text-lg font-extrabold text-[#071B39] leading-tight uppercase tracking-tight hover:text-[#047C91] break-words">{pNombre} {pApellido}</Link>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[13px] text-slate-600">
+              <span className="flex items-center gap-1.5 font-semibold"><User size={13} className="text-slate-400" /> Dr. {formatNombreDoctor(doctor?.nombre, doctor?.apellido)}</span>
+              <span className="flex items-center gap-1.5"><Phone size={13} className="text-slate-400" /> {c.pacientes?.telefono || 'Sin teléfono'}</span>
+              <span>RUT {c.pacientes?.rut || 'S/N'}</span>
+              {convenio && (
+                <span className="flex items-center gap-1 px-1.5 py-px rounded-md bg-[#E6F6F9] text-[#047C91] font-bold text-[11px]" title="Convenio del paciente">
+                  <BadgePercent size={12} /> {convenio}
+                </span>
+              )}
             </div>
 
-            <div className={`relative ${estado.bg} border ${estado.border} pl-2.5 pr-1 py-1 rounded-full flex items-center gap-1.5 text-[11px] font-bold ${estado.text} shrink-0`}>
-              <span className="shrink-0">{estado.icon}</span>
-              <select value={c.estado || 'programada'} onChange={(e) => acciones.onCambiarEstado(c, e.target.value)} className={`appearance-none bg-transparent outline-none cursor-pointer pr-5 font-bold ${estado.text} text-base md:text-[11px]`} title="Cambiar estado de la cita">
-                {Object.entries(ESTADOS_CITA).map(([key, val]) => (
-                  <option key={key} value={key} className="text-slate-800 bg-white">
-                    {key === 'en_espera' && c.hora_llegada && c.estado === 'en_espera' ? `En sala desde las ${horaDeStr(c.hora_llegada)}` : val.label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown className={`absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none ${estado.text} opacity-70`} size={12} />
-            </div>
-          </div>
-
-          {/* Avisos y motivo */}
-          {(minEspera !== null || c.inasistencias > 0 || esSobrecupo || c.sinProximaHora || c.motivo || c.estado_confirmacion === 'confirmado') && (
-            <div className="flex flex-wrap gap-1.5 items-center">
+            <div className="flex flex-wrap gap-1.5 items-center mt-0.5">
+              {c.motivo && !c.motivo.includes('Online') && (
+                <span className={`${chip} bg-white/80 text-[#047C91] border-[#0596AF]/25 !font-semibold max-w-full`}>
+                  <MessageSquareText size={12} className="shrink-0" /> <span className="truncate">{c.motivo}</span>
+                </span>
+              )}
               {minEspera !== null && (
                 <span className={`${chip} border-transparent ${claseBadgeSemaforo(nivel)}`} title={`Llegó a las ${horaDeStr(c.hora_llegada)}`}>
                   <Timer size={12} /> Esperando {minEspera} min
@@ -146,70 +134,92 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
               {c.estado_confirmacion === 'confirmado' && (
                 <span className={`${chip} bg-[#66932D]/10 text-[#557A25] border-[#66932D]/30`}><CheckCircle2 size={12} /> Confirmó por link</span>
               )}
-              {c.motivo && !c.motivo.includes('Online') && (
-                <span className={`${chip} bg-[#F4F6F9] text-slate-600 border-[#E3E8EF] !font-semibold max-w-full`}>
-                  <MessageSquareText size={12} className="shrink-0" /> <span className="truncate">{c.motivo}</span>
-                </span>
-              )}
+              {puedeVerFinanzas && (c.requiereCobroInmediato ? (
+                <button onClick={() => acciones.onCaja(c)} className={`${chip} bg-[#B01B48] text-white border-[#B01B48] animate-pulse`}>
+                  <Coins size={12} /> Por cobrar ${c.finanzas?.deuda_realizada.toLocaleString('es-CL')}
+                </button>
+              ) : c.estadoFinanciero === 'deuda' ? (
+                <span className={`${chip} bg-[#B01B48]/10 text-[#B01B48] border-[#B01B48]/20`}><Coins size={12} /> Deuda ${c.finanzas?.deuda.toLocaleString('es-CL')}</span>
+              ) : c.estadoFinanciero === 'saldado' ? (
+                <span className={`${chip} bg-[#66932D]/10 text-[#557A25] border-[#66932D]/25`}><Coins size={12} /> Al día</span>
+              ) : null)}
+              <span className="text-[10px] font-semibold text-slate-400">Agendó: {agendadoPor}</span>
             </div>
-          )}
-          {c.sinProximaHora && (
-            <p className="text-[11px] font-semibold text-[#8A5A00] -mt-1">{c.sinProximaHora.texto} · no tiene otra hora agendada</p>
-          )}
-
-          {/* Pie: cobro, acciones y accesos */}
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-2 pt-2 border-t border-slate-100">
-            {puedeVerFinanzas && (c.requiereCobroInmediato ? (
-              <button onClick={() => acciones.onCaja(c)} className="bg-[#B01B48] text-white px-2.5 py-1 rounded-lg text-[11px] font-bold animate-pulse">
-                Por cobrar ${c.finanzas?.deuda_realizada.toLocaleString('es-CL')}
-              </button>
-            ) : c.estadoFinanciero === 'deuda' ? (
-              <span className="bg-[#B01B48]/10 text-[#B01B48] px-2.5 py-1 rounded-lg text-[11px] font-bold">Deuda ${c.finanzas?.deuda.toLocaleString('es-CL')}</span>
-            ) : c.estadoFinanciero === 'saldado' ? (
-              <span className="bg-[#66932D]/10 text-[#557A25] px-2.5 py-1 rounded-lg text-[11px] font-bold">Al día</span>
-            ) : (
-              <span className="bg-[#F4F6F9] text-slate-500 px-2.5 py-1 rounded-lg text-[11px] font-bold">Sin saldo</span>
-            ))}
-            <span className="text-[10px] font-semibold text-slate-400">Agendó: {agendadoPor}</span>
-
-            {noAsistio && (
-              <button onClick={() => acciones.onInasistencia(c)} className={`${botonContexto} border-[#B01B48]/30 bg-[#B01B48]/5 text-[#B01B48] hover:bg-[#B01B48]/10`} title="Enviar WhatsApp para reagendar">
-                <MessageCircle size={13} /> Reagendar por WhatsApp
-              </button>
-            )}
-            {c.sinProximaHora && acciones.onProximaHora && (
-              <button onClick={() => acciones.onProximaHora?.(c)} className={`${botonContexto} border-[#FCB62C]/60 bg-[#FCB62C]/15 text-[#8A5A00] hover:bg-[#FCB62C]/25`} title={c.sinProximaHora.texto}>
-                <CalendarPlus size={13} /> Agendar próxima hora
-              </button>
-            )}
-            {c.estado === 'atendido' && requiereControl(c.motivo) && (
-              <button onClick={() => acciones.onControl(c)} className={`${botonContexto} border-[#66932D]/30 bg-[#66932D]/10 text-[#557A25] hover:bg-[#66932D]/20`} title={`Agendar control en ${DIAS_HASTA_CONTROL} días`}>
-                <CalendarPlus size={13} /> Agendar control
-              </button>
+            {c.sinProximaHora && (
+              <p className="text-[11px] font-semibold text-[#8A5A00]">{c.sinProximaHora.texto} · no tiene otra hora agendada</p>
             )}
 
-            <div className="ml-auto flex flex-wrap items-center gap-0.5">
-              <button onClick={() => acciones.onReprogramar(c)} className={`${icono} hover:text-[#0596AF]`} title="Reprogramar"><CalendarClock size={16} /></button>
-              {puedeEnviarEnlaceReagendar(c) && <button onClick={() => acciones.onEnlaceReagendar(c)} className={`${icono} hover:text-[#0596AF]`} title="Enviar enlace para que el paciente reagende"><CalendarSync size={16} /></button>}
-              <button onClick={() => acciones.onPresupuesto(c)} className={`${icono} hover:text-[#0596AF]`} title="Enviar presupuesto"><FileText size={16} /></button>
-              <button onClick={() => acciones.onRecordatorio(c)} className={`${icono} hover:text-[#0596AF]`} title="Enviar link de confirmación"><LinkIcon size={16} /></button>
-              <button onClick={() => acciones.onResena(c)} className={`${icono} hover:text-[#F2A817]`} title="Pedir reseña en Google Maps"><Star size={16} /></button>
-              {puedeVerFinanzas && <button onClick={() => acciones.onCaja(c)} className={`${icono} hover:text-[#F2A817]`} title="Caja / cobrar"><Coins size={16} /></button>}
-              <button onClick={() => acciones.onEliminar(c)} className={`${icono} hover:text-[#B01B48] hover:bg-[#B01B48]/5`} title="Eliminar"><Trash2 size={16} /></button>
-              <span className="w-px h-5 bg-slate-200 mx-1" />
-              <Link prefetch={false} href={`/pacientes/${c.paciente_id}`} className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-[#071B39] border border-[#E3E8EF] hover:bg-[#F4F6F9] flex items-center gap-1.5">
-                <ClipboardList size={13} /> Ficha
-              </Link>
-              <Link prefetch={false} href={`/pacientes/${c.paciente_id}/tratamientos`} className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-[#047C91] border border-[#0596AF]/30 hover:bg-[#E6F6F9] flex items-center gap-1.5">
-                <Activity size={13} /> Tratamientos
-              </Link>
+            {(noAsistio || (c.sinProximaHora && acciones.onProximaHora) || (c.estado === 'atendido' && requiereControl(c.motivo))) && (
+              <div className="flex flex-wrap gap-1.5 mt-0.5">
+                {noAsistio && (
+                  <button onClick={() => acciones.onInasistencia(c)} className={`${botonContexto} border-[#B01B48]/30 bg-white text-[#B01B48] hover:bg-[#B01B48]/5`} title="Enviar WhatsApp para reagendar">
+                    <MessageCircle size={13} /> Reagendar por WhatsApp
+                  </button>
+                )}
+                {c.sinProximaHora && acciones.onProximaHora && (
+                  <button onClick={() => acciones.onProximaHora?.(c)} className={`${botonContexto} border-[#FCB62C]/60 bg-white text-[#8A5A00] hover:bg-[#FCB62C]/15`} title={c.sinProximaHora.texto}>
+                    <CalendarPlus size={13} /> Agendar próxima hora
+                  </button>
+                )}
+                {c.estado === 'atendido' && requiereControl(c.motivo) && (
+                  <button onClick={() => acciones.onControl(c)} className={`${botonContexto} border-[#66932D]/30 bg-white text-[#557A25] hover:bg-[#66932D]/10`} title={`Agendar control en ${DIAS_HASTA_CONTROL} días`}>
+                    <CalendarPlus size={13} /> Agendar control
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Estado, acciones y accesos */}
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-3 px-1 pb-1 sm:p-2 sm:pl-4 border-t sm:border-t-0 sm:border-l border-black/[0.06] pt-2.5 sm:pt-2">
+          <div className="flex flex-col items-start gap-2">
+            <div className={`relative ${estado.bg} border ${estado.border} pl-3 pr-1 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-bold ${estado.text} shadow-sm`}>
+              <span className="shrink-0 [&_svg]:w-3.5 [&_svg]:h-3.5">{estado.icon}</span>
+              <select value={c.estado || 'programada'} onChange={(e) => acciones.onCambiarEstado(c, e.target.value)} className={`appearance-none bg-transparent outline-none cursor-pointer pr-6 font-bold ${estado.text} text-base md:text-xs`} title="Cambiar estado de la cita">
+                {Object.entries(ESTADOS_CITA).map(([key, val]) => (
+                  <option key={key} value={key} className="text-slate-800 bg-white">
+                    {key === 'en_espera' && c.hora_llegada && c.estado === 'en_espera' ? `En sala desde las ${horaDeStr(c.hora_llegada)}` : val.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className={`absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none ${estado.text} opacity-70`} size={13} />
             </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button onClick={() => acciones.onReprogramar(c)} className={`${cuadrado} hover:text-[#0596AF] hover:border-[#0596AF]/40`} title="Reprogramar"><CalendarClock size={16} /></button>
+              {puedeEnviarEnlaceReagendar(c) && <button onClick={() => acciones.onEnlaceReagendar(c)} className={`${cuadrado} hover:text-[#0596AF] hover:border-[#0596AF]/40`} title="Enviar enlace para que el paciente reagende"><CalendarSync size={16} /></button>}
+              <button onClick={() => acciones.onPresupuesto(c)} className={`${cuadrado} hover:text-[#0596AF] hover:border-[#0596AF]/40`} title="Enviar presupuesto"><FileText size={16} /></button>
+              <button onClick={() => acciones.onRecordatorio(c)} className={`${cuadrado} hover:text-[#0596AF] hover:border-[#0596AF]/40`} title="Enviar link de confirmación"><LinkIcon size={16} /></button>
+              <button onClick={() => acciones.onResena(c)} className={`${cuadrado} hover:text-[#F2A817] hover:border-[#FCB62C]/60`} title="Pedir reseña en Google Maps"><Star size={16} /></button>
+              {puedeVerFinanzas && <button onClick={() => acciones.onCaja(c)} className={`${cuadrado} hover:text-[#F2A817] hover:border-[#FCB62C]/60`} title="Caja / cobrar"><Coins size={16} /></button>}
+              <button onClick={() => acciones.onEliminar(c)} className={`${cuadrado} hover:text-[#B01B48] hover:border-[#B01B48]/30`} title="Eliminar"><Trash2 size={16} /></button>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 ml-auto">
+            <Link prefetch={false} href={`/pacientes/${c.paciente_id}`} className="h-10 px-4 rounded-full text-sm font-bold text-[#071B39] bg-white border border-[#E3E8EF] shadow-sm hover:bg-[#F4F6F9] flex items-center gap-1.5">
+              <ClipboardList size={15} /> Ficha
+            </Link>
+            <Link prefetch={false} href={`/pacientes/${c.paciente_id}/tratamientos`} className="h-10 px-4 rounded-full text-sm font-bold text-white bg-[#0596AF] hover:bg-[#04869D] shadow-sm flex items-center gap-1.5">
+              <Activity size={15} /> Tratamientos
+            </Link>
           </div>
         </div>
       </div>
     </motion.div>
   );
 }
+
+// Tinte de cada tarjeta según el estado: fondo suave, borde, círculo del paciente y pastilla de duración.
+const TINTE_ESTADO: Record<string, { fondo: string, borde: string, avatar: string, pastilla: string }> = {
+  programada: { fondo: 'bg-white', borde: 'border-[#E3E8EF]', avatar: 'bg-slate-100 text-slate-500', pastilla: 'bg-white text-slate-600' },
+  confirmado_tel: { fondo: 'bg-gradient-to-r from-[#E6F6F9] via-white to-[#E6F6F9]/60', borde: 'border-[#0596AF]/20', avatar: 'bg-[#0596AF]/15 text-[#047C91]', pastilla: 'bg-white/25 text-white' },
+  en_espera: { fondo: 'bg-gradient-to-r from-[#FCB62C]/[0.12] via-white to-[#FCB62C]/[0.08]', borde: 'border-[#FCB62C]/40', avatar: 'bg-[#FCB62C]/25 text-[#8A5A00]', pastilla: 'bg-white/40 text-[#071B39]' },
+  atendiendose: { fondo: 'bg-gradient-to-r from-[#12294F]/[0.07] via-white to-[#12294F]/[0.04]', borde: 'border-[#12294F]/20', avatar: 'bg-[#12294F]/10 text-[#12294F]', pastilla: 'bg-white/20 text-white' },
+  atendido: { fondo: 'bg-gradient-to-r from-[#66932D]/[0.09] via-white to-[#66932D]/[0.06]', borde: 'border-[#66932D]/25', avatar: 'bg-[#66932D]/15 text-[#557A25]', pastilla: 'bg-white/25 text-white' },
+  no_asiste: { fondo: 'bg-gradient-to-r from-[#B01B48]/[0.08] via-[#B01B48]/[0.03] to-[#B01B48]/[0.07]', borde: 'border-[#B01B48]/25', avatar: 'bg-[#B01B48]/15 text-[#B01B48]', pastilla: 'bg-white/25 text-white' },
+  cancelada: { fondo: 'bg-neutral-50', borde: 'border-neutral-200', avatar: 'bg-neutral-200 text-neutral-500', pastilla: 'bg-white text-neutral-600' },
+  reprogramada: { fondo: 'bg-white', borde: 'border-[#0596AF]/20', avatar: 'bg-[#E6F6F9] text-[#047C91]', pastilla: 'bg-white text-[#047C91]' },
+};
 
 // ─────────────────────────────────────────────────────────────
 // Vista semana (compacta, acciones al pasar el mouse)
