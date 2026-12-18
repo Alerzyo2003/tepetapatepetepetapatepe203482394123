@@ -525,10 +525,10 @@ export default function DetalleLiquidacionPage() {
   )
 
   return (
-    <main className="min-h-screen bg-[#F4F6F9] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
+    <main className="min-h-screen bg-[#F4F6F9] p-4 md:p-6 font-sans text-slate-900 relative overflow-hidden z-0">
 
 
-      <div className="max-w-7xl mx-auto space-y-8 relative z-10 print:hidden text-left">
+      <div className="max-w-7xl mx-auto space-y-5 relative z-10 print:hidden text-left">
 
         <Link href="/administracion/liquidaciones" className="flex items-center gap-2 text-slate-400 hover:text-[#142340] font-bold text-[11px] tracking-wide transition-all w-fit">
           <ChevronLeft size={16} /> Volver a liquidaciones
@@ -555,7 +555,7 @@ export default function DetalleLiquidacionPage() {
           </div>
         </div>
 
-        <div className="bg-white/95 backdrop-blur-sm p-8 md:p-10 rounded-3xl shadow-sm border border-slate-100 text-left">
+        <div className="bg-white/95 backdrop-blur-sm p-5 md:p-6 rounded-3xl shadow-sm border border-slate-100 text-left">
 
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-slate-100 pb-8 mb-8">
             <div className="text-left">
@@ -579,13 +579,13 @@ export default function DetalleLiquidacionPage() {
             <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full md:w-auto mt-4 md:mt-0">
               <button
                 onClick={handleExportExcel}
-                className="bg-emerald-600 text-white px-6 py-4 rounded-2xl hover:bg-emerald-700 transition-all shadow-md font-bold text-xs tracking-wide flex items-center justify-center gap-2 w-full sm:w-auto"
+                className="bg-emerald-600 text-white px-6 py-3 rounded-2xl hover:bg-emerald-700 transition-all shadow-md font-bold text-xs tracking-wide flex items-center justify-center gap-2 w-full sm:w-auto"
               >
                 <Download size={18} /> Descargar Excel
               </button>
               <button
                 onClick={handlePrint}
-                className="bg-[#142340] text-white px-6 py-4 rounded-2xl hover:bg-[#1F3356] transition-all shadow-md font-bold text-xs tracking-wide flex items-center justify-center gap-2 w-full sm:w-auto"
+                className="bg-[#142340] text-white px-6 py-3 rounded-2xl hover:bg-[#1F3356] transition-all shadow-md font-bold text-xs tracking-wide flex items-center justify-center gap-2 w-full sm:w-auto"
               >
                 <Printer size={18} /> Imprimir Reporte
               </button>
@@ -707,7 +707,7 @@ export default function DetalleLiquidacionPage() {
                 <div className="space-y-6">
                   {cierresCompletados.map((cierre) => (
                     <div key={cierre.id} className="overflow-hidden rounded-3xl border border-emerald-100 bg-white shadow-sm">
-                      <div className="p-6 md:p-8 flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-emerald-50/40">
+                      <div className="p-4 md:p-6 flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-emerald-50/40">
                         <div className="flex items-center gap-4">
                           <div className="p-3 rounded-2xl bg-emerald-100 text-emerald-600"><CheckCircle2 size={20} /></div>
                           <div>
@@ -898,7 +898,7 @@ export default function DetalleLiquidacionPage() {
                 initial={{ opacity: 0, y: 15, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 15, scale: 0.95 }}
-                className="bg-white rounded-[1.25rem] p-8 md:p-10 w-full max-w-md shadow-2xl text-left border border-slate-100 max-h-[90vh] overflow-y-auto"
+                className="bg-white rounded-[1.25rem] p-5 md:p-6 w-full max-w-md shadow-2xl text-left border border-slate-100 max-h-[90vh] overflow-y-auto"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex justify-between items-start mb-6 text-left">

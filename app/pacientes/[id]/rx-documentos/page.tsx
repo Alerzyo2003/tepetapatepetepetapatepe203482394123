@@ -535,7 +535,7 @@ export default function DocumentosPage() {
                 </div>
 
                 <div className="p-4 md:p-8 bg-white border-t border-slate-100 shrink-0">
-                   <button onClick={guardarNombresMultiples} className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-4 md:py-5 rounded-xl md:rounded-2xl font-bold text-xs tracking-wide shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-2 border border-blue-500">
+                   <button onClick={guardarNombresMultiples} className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 md:py-5 rounded-xl md:rounded-2xl font-bold text-xs tracking-wide shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-2 border border-blue-500">
                      <Save size={16} className="md:w-[18px] md:h-[18px]" strokeWidth={2.5} /> Guardar Títulos
                    </button>
                 </div>

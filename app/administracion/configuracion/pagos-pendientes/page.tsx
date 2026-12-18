@@ -68,13 +68,13 @@ export default function PagosPendientesPage() {
   )
 
   return (
-    <main className="min-h-screen bg-[#F4F6F9] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
+    <main className="min-h-screen bg-[#F4F6F9] p-4 md:p-6 font-sans text-slate-900 relative overflow-hidden z-0">
       
 
-      <div className="max-w-7xl mx-auto space-y-8 relative z-10 text-left">
+      <div className="max-w-7xl mx-auto space-y-5 relative z-10 text-left">
         
         {/* HEADER */}
-        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
+        <header className="bg-white/90 backdrop-blur-md p-4 md:p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full md:w-auto">
             <div className="bg-[#142340] w-16 h-16 rounded-full flex items-center justify-center text-[#1290A5] shadow-lg shrink-0">
               <Wallet size={28} />
@@ -103,7 +103,7 @@ export default function PagosPendientesPage() {
           <input 
             type="text"
             placeholder="BUSCAR DEUDOR POR NOMBRE O RUT..."
-            className="w-full bg-white/95 backdrop-blur-sm p-4 pl-12 pr-6 rounded-full border border-slate-200 shadow-sm outline-none focus:border-[#1290A5] transition-all font-bold text-xs uppercase text-slate-900 placeholder:text-slate-400"
+            className="w-full bg-white/95 backdrop-blur-sm px-3 py-2.5 pl-12 pr-6 rounded-full border border-slate-200 shadow-sm outline-none focus:border-[#1290A5] transition-all font-bold text-xs uppercase text-slate-900 placeholder:text-slate-400"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
           />

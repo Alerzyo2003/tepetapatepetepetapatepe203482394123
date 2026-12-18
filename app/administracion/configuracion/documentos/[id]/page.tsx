@@ -184,7 +184,7 @@ export default function ConstructorDocumentosPage() {
   )
 
   return (
-    <main className={`min-h-screen transition-all duration-500 text-left relative z-0 overflow-hidden ${modoVistaPrevia ? 'bg-slate-200 p-0 md:p-12' : 'bg-[#F4F6F9] p-6 md:p-8 font-sans'}`}>
+    <main className={`min-h-screen transition-all duration-500 text-left relative z-0 overflow-hidden ${modoVistaPrevia ? 'bg-slate-200 p-0 md:p-12' : 'bg-[#F4F6F9] p-4 md:p-6 font-sans'}`}>
       
 
       <AnimatePresence>
@@ -198,7 +198,7 @@ export default function ConstructorDocumentosPage() {
         )}
       </AnimatePresence>
 
-      <div className="max-w-6xl mx-auto space-y-8 relative z-10">
+      <div className="max-w-6xl mx-auto space-y-5 relative z-10">
         {!modoVistaPrevia && (
           <header className="bg-white/90 backdrop-blur-md p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 sticky top-6 z-50 transition-all">
             <div className="flex items-center gap-4 text-left w-full md:w-auto">
@@ -222,7 +222,7 @@ export default function ConstructorDocumentosPage() {
               <button onClick={() => setModoVistaPrevia(true)} className="flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-4 bg-slate-50 text-slate-500 rounded-2xl font-bold text-[11px] hover:bg-[#1290A5] hover:text-white transition-all shadow-sm border border-slate-100">
                 <Eye size={16}/> Vista Previa
               </button>
-              <button onClick={handleGuardar} disabled={guardando} className="flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-4 bg-[#142340] text-white rounded-2xl font-bold text-[11px] uppercase tracking-wide hover:bg-[#1F3356] transition-all shadow-lg disabled:opacity-50">
+              <button onClick={handleGuardar} disabled={guardando} className="flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-3 bg-[#142340] text-white rounded-2xl font-bold text-[11px] uppercase tracking-wide hover:bg-[#1F3356] transition-all shadow-lg disabled:opacity-50">
                 {guardando ? <Loader2 className="animate-spin" size={16}/> : <Save size={16}/>} Guardar
               </button>
             </div>
@@ -359,7 +359,7 @@ function RenderBloque({ bloque, modoVistaPrevia, onUpdate, onUpload, subiendoIma
           <div className="text-[#142340]/80 text-sm md:text-base leading-relaxed text-justify whitespace-pre-line" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(bloque.contenido) }} />
         ) : (
           <textarea 
-            className="w-full min-h-[120px] text-sm text-[#142340] bg-slate-50 p-4 md:p-6 rounded-2xl md:rounded-[1.25rem] outline-none resize-y border border-slate-200 focus:border-[#1290A5]/50 transition-colors placeholder:text-slate-400" 
+            className="w-full min-h-[120px] text-sm text-[#142340] bg-slate-50 px-3 py-2.5 md:p-6 rounded-xl md:rounded-[1.25rem] outline-none resize-y border border-slate-200 focus:border-[#1290A5]/50 transition-colors placeholder:text-slate-400" 
             value={bloque.contenido} 
             onChange={(e) => onUpdate('contenido', e.target.value)} 
             placeholder="Escribir instrucciones o texto informativo aquí..." 
@@ -370,7 +370,7 @@ function RenderBloque({ bloque, modoVistaPrevia, onUpdate, onUpload, subiendoIma
       {bloque.tipo === 'input' && (
         <input 
           readOnly={modoVistaPrevia} 
-          className={`w-full p-4 rounded-2xl text-sm font-bold outline-none transition-all ${modoVistaPrevia ? 'bg-transparent border-b-2 border-slate-200 rounded-none px-0' : 'bg-slate-50 border border-slate-200 focus:border-[#1290A5]/50'}`} 
+          className={`w-full px-3 py-2.5 rounded-xl text-sm font-bold outline-none transition-all ${modoVistaPrevia ? 'bg-transparent border-b-2 border-slate-200 rounded-none px-0' : 'bg-slate-50 border border-slate-200 focus:border-[#1290A5]/50'}`} 
           placeholder="..." 
         />
       )}
@@ -379,7 +379,7 @@ function RenderBloque({ bloque, modoVistaPrevia, onUpdate, onUpload, subiendoIma
         <textarea 
           readOnly={modoVistaPrevia} 
           rows={3} 
-          className={`w-full p-4 rounded-2xl text-sm font-bold outline-none resize-none transition-all ${modoVistaPrevia ? 'bg-transparent border-2 border-slate-100' : 'bg-slate-50 border border-slate-200 focus:border-[#1290A5]/50'}`} 
+          className={`w-full px-3 py-2.5 rounded-xl text-sm font-bold outline-none resize-none transition-all ${modoVistaPrevia ? 'bg-transparent border-2 border-slate-100' : 'bg-slate-50 border border-slate-200 focus:border-[#1290A5]/50'}`} 
           placeholder="..." 
         />
       )}
@@ -387,7 +387,7 @@ function RenderBloque({ bloque, modoVistaPrevia, onUpdate, onUpload, subiendoIma
       {bloque.tipo === 'desplegable' && (
         <div className="space-y-2">
           {modoVistaPrevia ? (
-            <select className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold outline-none appearance-none cursor-pointer">
+            <select className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold outline-none appearance-none cursor-pointer">
               <option>Seleccione...</option>
               {bloque.opciones?.map((o: any, i: number) => <option key={i}>{o}</option>)}
             </select>

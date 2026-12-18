@@ -883,7 +883,7 @@ export default function PagosPacientePage() {
             </div>
 
             {deudas.length > 0 && (
-              <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200/80 shadow-sm">
+              <div className="bg-white p-4 md:p-6 rounded-3xl border border-slate-200/80 shadow-sm">
                    <div className="flex justify-between items-center mb-6">
                        <h4 className="text-[11px] font-bold text-slate-400 tracking-wide flex items-center gap-2"><CheckSquare size={14} /> Selecciona tratamientos a pagar</h4>
                        <button onClick={() => { if (Object.keys(pagosSeleccionados).length === deudas.length) setPagosSeleccionados({}); else { const todos: Record<string, number> = {}; deudas.forEach(d => { todos[d.id] = d.deuda; }); setPagosSeleccionados(todos); } }} className="text-[11px] font-bold uppercase text-emerald-600 hover:text-emerald-800 transition-colors text-right">
@@ -1034,11 +1034,11 @@ export default function PagosPacientePage() {
                     <label className="text-[11px] font-bold text-slate-500 tracking-wide pl-1">Comentario (opcional)</label>
                     <textarea rows={2} maxLength={500} disabled={!puedeVerFinanzas || montoTotalAPagar <= 0}
                         placeholder="Ej: Paga el resto la próxima semana / pagó su hija"
-                        className="w-full p-4 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 outline-none focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/10 resize-none shadow-sm disabled:opacity-50"
+                        className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 outline-none focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/10 resize-none shadow-sm disabled:opacity-50"
                         value={notaPago} onChange={(e) => setNotaPago(e.target.value)} />
                 </div>
 
-                <button onClick={procesarPagoCaja} disabled={cargandoAccion || montoTotalAPagar <= 0 || !puedeVerFinanzas} className="w-full py-5 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-2xl font-bold text-sm uppercase tracking-wide shadow-xl shadow-emerald-500/25 hover:shadow-emerald-500/40 hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 flex items-center justify-center gap-3 border border-emerald-400">
+                <button onClick={procesarPagoCaja} disabled={cargandoAccion || montoTotalAPagar <= 0 || !puedeVerFinanzas} className="w-full py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-2xl font-bold text-sm uppercase tracking-wide shadow-xl shadow-emerald-500/25 hover:shadow-emerald-500/40 hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 flex items-center justify-center gap-3 border border-emerald-400">
                   {cargandoAccion ? <Loader2 className="animate-spin" size={20}/> : <CheckCircle2 size={20} strokeWidth={2.5}/>}
                   {montoTotalAPagar <= 0 ? 'Selecciona un tratamiento' : `Confirmar $${montoTotalAPagar.toLocaleString('es-CL')}`}
                 </button>
@@ -1206,7 +1206,7 @@ export default function PagosPacientePage() {
         {modalAbonoLibreAbierto && (
           <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/40 backdrop-blur-md p-4">
              <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-lg rounded-3xl shadow-2xl flex flex-col overflow-hidden text-left border border-white/80">
-                <div className="p-8 border-b border-emerald-100 bg-emerald-50/80 flex justify-between items-center shrink-0">
+                <div className="px-5 py-4 border-b border-emerald-100 bg-emerald-50/80 flex justify-between items-center shrink-0">
                    <div className="flex items-center gap-4">
                       <div className="p-3.5 bg-emerald-500 text-white rounded-2xl shadow-sm"><Wallet size={24}/></div>
                       <div>
@@ -1216,34 +1216,36 @@ export default function PagosPacientePage() {
                    </div>
                    <button onClick={() => setModalAbonoLibreAbierto(false)} className="p-2.5 text-emerald-500 hover:bg-emerald-100 rounded-2xl transition-colors"><X size={20}/></button>
                 </div>
-                <div className="p-8 space-y-6">
+                <div className="p-5 space-y-4">
+                  <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1.5">
                         <label className="text-[11px] font-bold text-slate-500 tracking-wide pl-1">Monto del abono libre ($)</label>
-                        <input type="number" placeholder="Ej: 50000" className="w-full p-4 bg-slate-50/80 hover:bg-white border rounded-2xl font-bold text-base text-emerald-600 outline-none focus:ring-4 transition-all shadow-sm" value={montoAbonoLibre} onChange={(e) => setMontoAbonoLibre(Number(e.target.value))} />
+                        <input type="number" placeholder="Ej: 50000" className="w-full px-3 py-2.5 bg-slate-50/80 hover:bg-white border rounded-xl font-bold text-base text-emerald-600 outline-none focus:ring-4 transition-all shadow-sm" value={montoAbonoLibre} onChange={(e) => setMontoAbonoLibre(Number(e.target.value))} />
                     </div>
                     <div className="space-y-1.5">
                         <label className="text-[11px] font-bold text-slate-500 tracking-wide pl-1">Método de Pago</label>
-                        <select className="w-full p-4 bg-slate-50/80 hover:bg-white border rounded-2xl font-bold text-xs uppercase outline-none focus:ring-4 transition-all shadow-sm" value={metodoAbonoLibre} onChange={(e) => setMetodoAbonoLibre(e.target.value)}>
+                        <select className="w-full px-3 py-2.5 bg-slate-50/80 hover:bg-white border rounded-xl font-bold text-xs uppercase outline-none focus:ring-4 transition-all shadow-sm" value={metodoAbonoLibre} onChange={(e) => setMetodoAbonoLibre(e.target.value)}>
                             <option value="Transferencia">Transferencia</option>
                             <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
                             <option value="Tarjeta de Débito">Tarjeta de Débito</option>
                             <option value="Efectivo">Efectivo</option>
                         </select>
                     </div>
+                  </div>
                     <div className="space-y-4">
                         <div className="space-y-1.5">
                             <label className="text-[11px] font-bold text-slate-500 tracking-wide pl-1">N° Boleta SII (*)</label>
-                            <input type="text" placeholder="Ej: 1542" className="w-full p-4 bg-slate-50/80 hover:bg-white border rounded-2xl font-bold text-xs uppercase outline-none focus:ring-4 transition-all shadow-sm" value={numeroBoletaAbonoLibre} onChange={(e) => setNumeroBoletaAbonoLibre(e.target.value)} />
+                            <input type="text" placeholder="Ej: 1542" className="w-full px-3 py-2.5 bg-slate-50/80 hover:bg-white border rounded-xl font-bold text-xs uppercase outline-none focus:ring-4 transition-all shadow-sm" value={numeroBoletaAbonoLibre} onChange={(e) => setNumeroBoletaAbonoLibre(e.target.value)} />
                         </div>
                         {metodoAbonoLibre === 'Transferencia' && (
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
                                     <label className="text-[11px] font-bold text-slate-500 tracking-wide pl-1">N° Transf (*)</label>
-                                    <input type="text" placeholder="Ej: TR-1092" className="w-full p-4 bg-slate-50/80 hover:bg-white border rounded-2xl font-bold text-xs uppercase shadow-sm" value={numeroTransferenciaAbonoLibre} onChange={(e) => setNumeroTransferenciaAbonoLibre(e.target.value)} />
+                                    <input type="text" placeholder="Ej: TR-1092" className="w-full px-3 py-2.5 bg-slate-50/80 hover:bg-white border rounded-xl font-bold text-xs uppercase shadow-sm" value={numeroTransferenciaAbonoLibre} onChange={(e) => setNumeroTransferenciaAbonoLibre(e.target.value)} />
                                 </div>
                                 <div className="space-y-1.5">
                                     <label className="text-[11px] font-bold text-slate-500 tracking-wide pl-1">Banco (*)</label>
-                                    <select className="w-full p-4 bg-slate-50/80 hover:bg-white border rounded-2xl font-bold text-xs uppercase shadow-sm appearance-none" value={bancoAbonoLibre} onChange={(e) => setBancoAbonoLibre(e.target.value)}>
+                                    <select className="w-full px-3 py-2.5 bg-slate-50/80 hover:bg-white border rounded-xl font-bold text-xs uppercase shadow-sm appearance-none" value={bancoAbonoLibre} onChange={(e) => setBancoAbonoLibre(e.target.value)}>
                                         <option value="" disabled>Seleccione</option>
                                         {listaBancos.map((b, idx) => <option key={idx} value={b.nombre}>{b.nombre}</option>)}
                                     </select>
@@ -1253,14 +1255,14 @@ export default function PagosPacientePage() {
                         <div className="space-y-1.5">
                             <label className="text-[11px] font-bold text-slate-500 tracking-wide pl-1">Comentario (opcional)</label>
                             <textarea rows={2} maxLength={500} placeholder="Ej: Abono para tratamiento de ortodoncia"
-                                className="w-full p-4 bg-slate-50/80 hover:bg-white border rounded-2xl text-xs font-medium outline-none focus:ring-4 transition-all shadow-sm resize-none"
+                                className="w-full px-3 py-2.5 bg-slate-50/80 hover:bg-white border rounded-xl text-xs font-medium outline-none focus:ring-4 transition-all shadow-sm resize-none"
                                 value={notaAbonoLibre} onChange={(e) => setNotaAbonoLibre(e.target.value)} />
                         </div>
                     </div>
                 </div>
-                <div className="p-8 border-t border-slate-100 bg-white/50 shrink-0 text-right flex gap-3">
+                <div className="px-5 py-3 border-t border-slate-100 bg-white/50 shrink-0 text-right flex gap-3">
                    <button onClick={() => setModalAbonoLibreAbierto(false)} className="w-full py-4 bg-slate-100 text-slate-600 rounded-2xl font-bold text-xs tracking-wide hover:bg-slate-200 transition-all shadow-sm">Cancelar</button>
-                   <button onClick={procesarAbonoLibre} disabled={cargandoAccion || !montoAbonoLibre} className="w-full py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-2xl font-bold text-xs uppercase shadow-xl hover:shadow-emerald-500/40 transition-all disabled:opacity-50 flex justify-center gap-2">
+                   <button onClick={procesarAbonoLibre} disabled={cargandoAccion || !montoAbonoLibre} className="w-full py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-2xl font-bold text-xs uppercase shadow-xl hover:shadow-emerald-500/40 transition-all disabled:opacity-50 flex justify-center gap-2">
                       {cargandoAccion ? <Loader2 className="animate-spin" size={16}/> : <Plus size={16} strokeWidth={3}/>} Ingresar Dinero
                    </button>
                 </div>

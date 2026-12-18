@@ -124,7 +124,7 @@ export default function GestionProfesionalesPage() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] p-8 pb-20 font-sans relative">
-      <div className="max-w-7xl mx-auto space-y-8">
+      <div className="max-w-7xl mx-auto space-y-5">
         
         {/* HEADER */}
         <header className="bg-white p-10 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6">
@@ -203,7 +203,7 @@ export default function GestionProfesionalesPage() {
                 </button>
               </div>
 
-              <div className="flex-1 p-10 space-y-8 overflow-y-auto">
+              <div className="flex-1 p-10 space-y-5 overflow-y-auto">
                 <div className="grid grid-cols-2 gap-4">
                   <Input label="Nombre" value={form.nombre} onChange={(v:any) => setForm({...form, nombre: v})} />
                   <Input label="Apellido" value={form.apellido} onChange={(v:any) => setForm({...form, apellido: v})} />
@@ -221,7 +221,7 @@ export default function GestionProfesionalesPage() {
                   <label className="text-[11px] font-bold text-slate-400 ml-3">Especialidad</label>
                   <select 
                     disabled={guardando}
-                    className="w-full bg-slate-50 p-5 rounded-2xl text-xs font-bold outline-none focus:ring-2 ring-blue-500/20 border-none shadow-inner" 
+                    className="w-full bg-slate-50 p-3 rounded-xl text-xs font-bold outline-none focus:ring-2 ring-blue-500/20 border-none shadow-inner" 
                     value={form.especialidad_id} 
                     onChange={(e) => setForm({...form, especialidad_id: e.target.value})}
                   >
@@ -248,7 +248,7 @@ export default function GestionProfesionalesPage() {
                 <button 
                   onClick={handleGuardar} 
                   disabled={guardando} 
-                  className="w-full bg-blue-600 text-white py-6 rounded-3xl font-bold text-xs uppercase flex items-center justify-center gap-3 shadow-xl hover:bg-slate-900 transition-all disabled:bg-slate-300"
+                  className="w-full bg-blue-600 text-white py-3 rounded-3xl font-bold text-xs uppercase flex items-center justify-center gap-3 shadow-xl hover:bg-slate-900 transition-all disabled:bg-slate-300"
                 >
                   {guardando ? <Loader2 className="animate-spin" /> : <Save size={18}/>}
                   {editandoProf ? 'Guardar Cambios' : 'Crear Acceso'}

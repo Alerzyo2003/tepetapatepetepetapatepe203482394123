@@ -86,7 +86,7 @@ export default function BancosPage() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] p-8 pb-20 font-sans">
-      <div className="max-w-5xl mx-auto space-y-8">
+      <div className="max-w-5xl mx-auto space-y-5">
         
         {/* HEADER */}
         <header className="bg-white p-10 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6">
@@ -113,7 +113,7 @@ export default function BancosPage() {
           <input 
             type="text"
             placeholder="Buscar banco..."
-            className="w-full bg-white p-5 pl-14 rounded-2xl border border-slate-100 shadow-sm outline-none focus:ring-2 ring-blue-500/20 font-bold text-xs transition-all"
+            className="w-full bg-white p-3 pl-14 rounded-xl border border-slate-100 shadow-sm outline-none focus:ring-2 ring-blue-500/20 font-bold text-xs transition-all"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
           />
@@ -198,7 +198,7 @@ export default function BancosPage() {
                   <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-4 block">Nombre de la Entidad</label>
                   <input 
                     autoFocus
-                    className="w-full p-5 bg-slate-50 rounded-2xl font-bold border-none outline-none focus:ring-2 ring-blue-500/20 shadow-inner uppercase"
+                    className="w-full p-3 bg-slate-50 rounded-xl font-bold border-none outline-none focus:ring-2 ring-blue-500/20 shadow-inner uppercase"
                     placeholder="Ej: BANCO ESTADO"
                     value={nombreBanco}
                     onChange={(e) => setNombreBanco(e.target.value)}
@@ -207,7 +207,7 @@ export default function BancosPage() {
                 <button 
                   onClick={handleGuardar}
                   disabled={guardando || !nombreBanco}
-                  className="w-full bg-slate-900 text-white py-6 rounded-[1.25rem] font-bold text-sm uppercase shadow-xl hover:bg-blue-600 transition-all flex items-center justify-center gap-3 disabled:bg-slate-200"
+                  className="w-full bg-slate-900 text-white py-3 rounded-[1.25rem] font-bold text-sm uppercase shadow-xl hover:bg-blue-600 transition-all flex items-center justify-center gap-3 disabled:bg-slate-200"
                 >
                   {guardando ? <Loader2 className="animate-spin" /> : <Save size={18} />} 
                   {editandoId ? 'Actualizar' : 'Guardar Banco'}

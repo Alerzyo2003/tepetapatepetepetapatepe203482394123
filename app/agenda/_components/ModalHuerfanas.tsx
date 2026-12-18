@@ -306,7 +306,7 @@ export default function ModalHuerfanas({ abierto, onClose, onCambio, filtroEspec
                             <div className="space-y-2 flex-1 w-full">
                               <label className="text-[11px] md:text-[9px] font-bold ml-2 flex items-center gap-1" style={{ color: GOLD }}><UserCheck size={14} /> Especialista a derivar</label>
                               <select
-                                className="w-full p-4 bg-white border border-[#1290A5]/40 rounded-xl font-bold text-base md:text-xs outline-none text-slate-700 disabled:cursor-not-allowed disabled:bg-slate-50"
+                                className="w-full px-3 py-2.5 bg-white border border-[#1290A5]/40 rounded-xl font-bold text-base md:text-xs outline-none text-slate-700 disabled:cursor-not-allowed disabled:bg-slate-50"
                                 value={nuevoEspecialista}
                                 onChange={(e) => { setNuevoEspecialista(e.target.value); setNuevaFecha(''); setNuevaHora(''); }}
                                 disabled={!puedeVerAgendaCompleta}

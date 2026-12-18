@@ -306,7 +306,7 @@ function PlantillasContenido() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] p-8 pb-20 font-sans relative">
-      <div className="max-w-7xl mx-auto space-y-8">
+      <div className="max-w-7xl mx-auto space-y-5">
         
         {/* NAVEGADOR SUPERIOR */}
         <div className="flex items-center gap-4">
@@ -337,7 +337,7 @@ function PlantillasContenido() {
                  <FolderPlus size={18} /> Crear Nueva Carpeta
                </button>
            ) : (
-               <button onClick={abrirCrear} className="bg-emerald-600 text-white px-10 py-5 rounded-3xl font-bold text-xs shadow-xl hover:bg-emerald-700 transition-all flex items-center gap-2 active:scale-95">
+               <button onClick={abrirCrear} className="bg-emerald-600 text-white px-10 py-3 rounded-3xl font-bold text-xs shadow-xl hover:bg-emerald-700 transition-all flex items-center gap-2 active:scale-95">
                  <Plus size={18} /> Crear Pack Clínico aquí
                </button>
            )}
@@ -429,7 +429,7 @@ function PlantillasContenido() {
                  <div className="flex items-center gap-3"><FolderPlus size={24} /><h2 className="text-xl font-bold uppercase tracking-tight">Nueva Sección</h2></div>
                  <button onClick={() => setModalSeccionAbierto(false)} className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center hover:bg-red-500 transition-all"><X size={16}/></button>
               </div>
-              <div className="p-8 space-y-6">
+              <div className="p-5 space-y-4">
                  <div>
                     <label className="text-[11px] font-bold text-slate-400 tracking-wide mb-2 block ml-2">Nombre de la Carpeta</label>
                     <input 
@@ -439,7 +439,7 @@ function PlantillasContenido() {
                        className="w-full p-5 bg-slate-50 rounded-2xl font-bold text-sm uppercase outline-none focus:ring-2 ring-blue-500/20 shadow-inner border border-slate-100" 
                     />
                  </div>
-                 <button onClick={crearSeccionNueva} className="w-full bg-slate-900 text-white py-5 rounded-2xl font-bold text-xs shadow-xl hover:bg-blue-700 transition-all flex items-center justify-center gap-2">
+                 <button onClick={crearSeccionNueva} className="w-full bg-slate-900 text-white py-3 rounded-2xl font-bold text-xs shadow-xl hover:bg-blue-700 transition-all flex items-center justify-center gap-2">
                     Crear Carpeta
                  </button>
               </div>
@@ -462,7 +462,7 @@ function PlantillasContenido() {
 
               <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
                  <div className="w-full md:w-1/2 flex flex-col bg-slate-50 border-r border-slate-100">
-                    <div className="p-6 border-b border-slate-100"><input type="text" placeholder="Buscar prestación para agregar..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} className="w-full py-4 px-6 rounded-2xl bg-white border-none text-xs font-bold outline-none shadow-sm focus:ring-2 ring-blue-500/20" /></div>
+                    <div className="px-5 py-4 border-b border-slate-100"><input type="text" placeholder="Buscar prestación para agregar..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} className="w-full py-4 px-6 rounded-2xl bg-white border-none text-xs font-bold outline-none shadow-sm focus:ring-2 ring-blue-500/20" /></div>
                     <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
                        {prestacionesFiltradas.slice(0, 100).map(p => {
                          const totalAgregados = itemsSeleccionados.filter(i => i.id === p.id).reduce((acc, curr) => acc + curr.cantidad, 0);
@@ -653,7 +653,7 @@ function PlantillasContenido() {
                            <span className="text-[11px] font-bold text-slate-400 tracking-wide">Suma Real Total</span>
                            <span className="text-xl font-bold text-emerald-600">${valorRealTotal.toLocaleString('es-CL')}</span>
                        </div>
-                       <button onClick={handleGuardarPlantilla} disabled={guardando || itemsSeleccionados.length === 0 || !nombrePlantilla.trim()} className="w-full bg-slate-900 text-white py-6 rounded-3xl font-bold text-xs uppercase shadow-xl hover:bg-emerald-600 transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:bg-slate-300">
+                       <button onClick={handleGuardarPlantilla} disabled={guardando || itemsSeleccionados.length === 0 || !nombrePlantilla.trim()} className="w-full bg-slate-900 text-white py-3 rounded-3xl font-bold text-xs uppercase shadow-xl hover:bg-emerald-600 transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:bg-slate-300">
                          {guardando ? <Loader2 className="animate-spin" size={18}/> : <Save size={18}/>} GUARDAR PACK
                        </button>
                     </div>

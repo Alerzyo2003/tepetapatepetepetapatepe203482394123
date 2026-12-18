@@ -88,7 +88,7 @@ export default function ArancelesPage() {
         <input 
           type="text" 
           placeholder="Buscar por nombre, categoría o código (Ej: Endodoncia, Limpieza)..." 
-          className="w-full pl-12 pr-4 py-4 bg-white border border-slate-200 rounded-2xl text-sm outline-none shadow-sm focus:border-[#1290A5] focus:ring-4 focus:ring-[#1290A5]/10 transition-all font-medium"
+          className="w-full pl-12 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm outline-none shadow-sm focus:border-[#1290A5] focus:ring-4 focus:ring-[#1290A5]/10 transition-all font-medium"
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
         />

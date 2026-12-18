@@ -140,9 +140,9 @@ export default function GestionCajasPage() {
   )
 
   return (
-    <main className="min-h-screen bg-white p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
+    <main className="min-h-screen bg-white p-4 md:p-6 font-sans text-slate-900 relative overflow-hidden z-0">
 
-      <div className="max-w-[1400px] mx-auto space-y-8 relative z-10">
+      <div className="max-w-[1400px] mx-auto space-y-5 relative z-10">
 
         <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div className="space-y-1">
@@ -216,7 +216,7 @@ export default function GestionCajasPage() {
 
         {/* HISTORIAL */}
         <section className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-sm border border-slate-100 overflow-hidden mt-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between p-6 md:p-8 border-b border-slate-100 gap-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between p-4 md:p-6 border-b border-slate-100 gap-4">
             <h2 className="text-sm font-bold uppercase text-[#142340] tracking-wide flex items-center gap-3">
               <div className="p-2 bg-[#F4F6F9] text-[#0B7181] rounded-lg"><History size={18} /></div>
               Registro Histórico
@@ -290,7 +290,7 @@ export default function GestionCajasPage() {
                   </div>
                   <div className="flex flex-col gap-3 pt-4">
                     <button disabled={abriendoCaja} onClick={handleAbrirCaja}
-                      className="w-full bg-[#142340] text-white py-4 rounded-2xl font-bold text-sm uppercase tracking-wide hover:bg-[#142340]/90 transition-all flex items-center justify-center gap-2 disabled:bg-slate-300">
+                      className="w-full bg-[#142340] text-white py-3 rounded-2xl font-bold text-sm uppercase tracking-wide hover:bg-[#142340]/90 transition-all flex items-center justify-center gap-2 disabled:bg-slate-300">
                       {abriendoCaja ? <Loader2 className="animate-spin" /> : 'Confirmar Apertura'}
                     </button>
                     <button onClick={() => setModalApertura(false)} className="py-3 text-xs font-bold text-slate-400 hover:text-red-500 transition-colors tracking-wider">Cancelar</button>
@@ -335,10 +335,10 @@ function TarjetaCaja({ caja, onVer, onCerrar, cerrando }: { caja: any; propia?: 
             </div>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto mt-6 md:mt-0">
-            <button onClick={onVer} className="bg-white/10 text-white px-8 py-4 rounded-2xl font-bold text-xs tracking-wide flex items-center justify-center gap-2.5 hover:bg-white/20 transition-all border border-white/20 w-full sm:w-auto">
+            <button onClick={onVer} className="bg-white/10 text-white px-8 py-3 rounded-2xl font-bold text-xs tracking-wide flex items-center justify-center gap-2.5 hover:bg-white/20 transition-all border border-white/20 w-full sm:w-auto">
               <Eye size={18} /> Ver Info
             </button>
-            <button onClick={onCerrar} disabled={cerrando} className="bg-[#0B7181] text-white px-8 py-4 rounded-2xl font-bold text-xs uppercase tracking-wide flex items-center justify-center gap-2.5 hover:bg-[#0B7181] transition-all shadow-lg shadow-[#0B7181]/20 w-full sm:w-auto disabled:opacity-60">
+            <button onClick={onCerrar} disabled={cerrando} className="bg-[#0B7181] text-white px-8 py-3 rounded-2xl font-bold text-xs uppercase tracking-wide flex items-center justify-center gap-2.5 hover:bg-[#0B7181] transition-all shadow-lg shadow-[#0B7181]/20 w-full sm:w-auto disabled:opacity-60">
               {cerrando ? <Loader2 size={18} className="animate-spin" /> : <Lock size={18} />} Cerrar Turno
             </button>
           </div>

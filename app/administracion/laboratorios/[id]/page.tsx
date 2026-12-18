@@ -142,7 +142,7 @@ export default function DetalleLaboratorio() {
   )
 
   return (
-    <main className="min-h-screen bg-[#F4F6F9] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
+    <main className="min-h-screen bg-[#F4F6F9] p-4 md:p-6 font-sans text-slate-900 relative overflow-hidden z-0">
       
 
       <div className="max-w-7xl mx-auto space-y-6 relative z-10 text-left">
@@ -168,7 +168,7 @@ export default function DetalleLaboratorio() {
                 <button onClick={abrirEditorLab} className="text-slate-300 hover:text-[#142340] transition-colors"><Edit3 size={16}/></button>
               </div>
               
-              <div className="space-y-8">
+              <div className="space-y-5">
                 <div>
                   <label className="text-[11px] font-bold text-slate-400 tracking-wide leading-none">Nombre Comercial</label>
                   <p className="text-xl font-bold text-[#142340] uppercase leading-tight mt-2">{laboratorio?.nombre}</p>
@@ -205,7 +205,7 @@ export default function DetalleLaboratorio() {
           {/* LISTA DE PRESTACIONES */}
           <div className="lg:col-span-2 space-y-6">
             <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-sm border border-slate-100 overflow-hidden text-left">
-              <div className="p-8 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[#F4F6F9]/50">
+              <div className="px-5 py-4 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[#F4F6F9]/50">
                 <h3 className="text-[11px] font-bold text-[#142340] tracking-wide flex items-center gap-2">
                   <Beaker size={14} className="text-[#1290A5]" /> Servicios Disponibles
                 </h3>
@@ -259,14 +259,14 @@ export default function DetalleLaboratorio() {
                   initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }}
                   className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left"
                 >
-                  <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-[#F4F6F9]">
+                  <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-[#F4F6F9]">
                     <h3 className="text-xl font-bold text-[#142340] uppercase tracking-tight">Nueva Prestación</h3>
                     <button onClick={() => setModalAbierto(false)} className="p-2 bg-white rounded-full text-slate-400 hover:text-red-500 transition-colors shadow-sm">
                       <X size={20}/>
                     </button>
                   </div>
 
-                  <div className="p-8 space-y-6">
+                  <div className="p-5 space-y-4">
                     <Input 
                       label="Nombre del Servicio" 
                       value={nuevaPres.nombre_prestacion} 
@@ -293,7 +293,7 @@ export default function DetalleLaboratorio() {
                     <button 
                       onClick={handleGuardarPrestacion}
                       disabled={guardando}
-                      className="w-full bg-[#142340] text-white py-5 rounded-2xl font-bold text-[11px] uppercase shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300 tracking-wide mt-4"
+                      className="w-full bg-[#142340] text-white py-3 rounded-2xl font-bold text-[11px] uppercase shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300 tracking-wide mt-4"
                     >
                       {guardando ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
                       Guardar Servicio
@@ -312,14 +312,14 @@ export default function DetalleLaboratorio() {
                   initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }}
                   className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left"
                 >
-                  <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-[#F4F6F9]">
+                  <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-[#F4F6F9]">
                     <h3 className="text-xl font-bold text-[#142340] uppercase tracking-tight">Editar Proveedor</h3>
                     <button onClick={() => setModalEditarLabAbierto(false)} className="p-2 bg-white rounded-full text-slate-400 hover:text-red-500 transition-colors shadow-sm">
                       <X size={20}/>
                     </button>
                   </div>
 
-                  <div className="p-8 space-y-6">
+                  <div className="p-5 space-y-4">
                     <Input 
                       label="Nombre Comercial" 
                       value={labForm.nombre} 
@@ -348,7 +348,7 @@ export default function DetalleLaboratorio() {
                     <button 
                       onClick={handleGuardarLab}
                       disabled={guardandoLab}
-                      className="w-full bg-[#142340] text-white py-5 rounded-2xl font-bold text-[11px] uppercase shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300 tracking-wide mt-4"
+                      className="w-full bg-[#142340] text-white py-3 rounded-2xl font-bold text-[11px] uppercase shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300 tracking-wide mt-4"
                     >
                       {guardandoLab ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
                       Actualizar Ficha

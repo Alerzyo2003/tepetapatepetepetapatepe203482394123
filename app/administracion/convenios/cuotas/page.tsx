@@ -84,7 +84,7 @@ export default function CuotasConveniosPage() {
   if (rol && rol !== 'ADMIN') return <div className="p-10 text-sm font-bold text-slate-500">Solo administración puede ver esta página.</div>
 
   return (
-    <div className="mx-auto max-w-5xl p-6 md:p-10">
+    <div className="mx-auto max-w-5xl p-4 md:p-6">
       <Link href="/administracion/convenios" className="mb-4 inline-flex items-center gap-1 text-[11px] font-bold tracking-wide text-slate-400 hover:text-[#1290A5]"><ChevronLeft size={14} /> Convenios</Link>
       <p className="text-[11px] font-bold tracking-wide text-[#1290A5]">Convenios en cuotas</p>
       <h1 className="text-2xl md:text-3xl font-bold text-[#142340]">Cuotas de sindicatos</h1>

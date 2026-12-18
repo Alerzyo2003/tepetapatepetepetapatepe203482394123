@@ -620,12 +620,12 @@ export default function BoxConfigPage() {
   const bloquesEspeciales = verEspecialesAnteriores ? todosEspeciales : todosEspeciales.filter(b => b.fecha_especifica >= hoyStr);
 
   return (
-    <main className="min-h-screen bg-[#F4F6F9] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
+    <main className="min-h-screen bg-[#F4F6F9] p-4 md:p-6 font-sans text-slate-900 relative overflow-hidden z-0">
       
 
-      <div className="max-w-7xl mx-auto space-y-8 relative z-10 text-left">
+      <div className="max-w-7xl mx-auto space-y-5 relative z-10 text-left">
         
-        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
+        <header className="bg-white/90 backdrop-blur-md p-4 md:p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full md:w-auto">
             <div className="bg-[#142340] w-16 h-16 rounded-full flex items-center justify-center text-[#1290A5] shadow-lg shrink-0">
               <LayoutGrid size={28} />
@@ -655,7 +655,7 @@ export default function BoxConfigPage() {
         </header>
 
         {!cargando && !profesionalId && (
-          <div className="bg-white/95 p-8 md:p-10 rounded-3xl shadow-sm border-2 border-[#1290A5]/40 space-y-6">
+          <div className="bg-white/95 p-5 md:p-6 rounded-3xl shadow-sm border-2 border-[#1290A5]/40 space-y-6">
             <div>
               <h2 className="text-lg font-bold text-[#142340] uppercase tracking-tight">¿A qué especialista le vas a modificar el horario?</h2>
               <p className="text-xs font-semibold text-slate-500 mt-1">Elige uno para ver y cambiar su horario, sus bloqueos y sus inasistencias. Se queda elegido aunque guardes cambios o recargues la página.</p>
@@ -673,9 +673,9 @@ export default function BoxConfigPage() {
 
         <div className={`grid grid-cols-1 lg:grid-cols-12 gap-8 ${profesionalId ? '' : 'hidden'}`}>
           
-          <div className="lg:col-span-4 space-y-8">
+          <div className="lg:col-span-4 space-y-5">
             
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white/95 backdrop-blur-sm p-8 md:p-10 rounded-3xl shadow-sm border border-slate-100 space-y-8">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white/95 backdrop-blur-sm p-5 md:p-6 rounded-3xl shadow-sm border border-slate-100 space-y-5">
               
               <div className="flex bg-slate-50 p-1.5 rounded-2xl gap-1 border border-slate-100 relative">
                 {nuevoBloque.id && (
@@ -711,7 +711,7 @@ export default function BoxConfigPage() {
                     <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-2 flex items-center gap-2">
                       <CalendarDays size={12} className="text-[#1290A5]"/> Día de Repetición
                     </label>
-                    <select className="w-full p-4 bg-slate-50 rounded-2xl font-bold text-xs border border-slate-200 shadow-sm outline-none focus:border-[#1290A5] text-slate-900 transition-colors" value={nuevoBloque.dia_semana} onChange={(e) => setNuevoBloque({...nuevoBloque, dia_semana: Number(e.target.value)})}>
+                    <select className="w-full px-3 py-2.5 bg-slate-50 rounded-xl font-bold text-xs border border-slate-200 shadow-sm outline-none focus:border-[#1290A5] text-slate-900 transition-colors" value={nuevoBloque.dia_semana} onChange={(e) => setNuevoBloque({...nuevoBloque, dia_semana: Number(e.target.value)})}>
                       {DIAS.map(d => <option key={d.id} value={d.id}>{d.label}</option>)}
                     </select>
                   </div>
@@ -720,18 +720,18 @@ export default function BoxConfigPage() {
                     <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-2 flex items-center gap-2">
                       <Calendar size={12} className="text-[#1290A5]"/> Fecha Única
                     </label>
-                    <input type="date" className="w-full p-4 bg-[#1290A5]/5 border-[#1290A5]/30 border rounded-2xl font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5] transition-colors shadow-sm" value={nuevoBloque.fecha_especifica} onChange={(e) => setNuevoBloque({...nuevoBloque, fecha_especifica: e.target.value})} />
+                    <input type="date" className="w-full px-3 py-2.5 bg-[#1290A5]/5 border-[#1290A5]/30 border rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5] transition-colors shadow-sm" value={nuevoBloque.fecha_especifica} onChange={(e) => setNuevoBloque({...nuevoBloque, fecha_especifica: e.target.value})} />
                   </div>
                 )}
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-2">Desde</label>
-                    <input type="time" className="w-full p-4 bg-slate-50 border border-slate-200 shadow-sm rounded-2xl font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5] transition-colors" value={nuevoBloque.hora_inicio} onChange={(e) => setNuevoBloque({...nuevoBloque, hora_inicio: e.target.value})} />
+                    <input type="time" className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 shadow-sm rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5] transition-colors" value={nuevoBloque.hora_inicio} onChange={(e) => setNuevoBloque({...nuevoBloque, hora_inicio: e.target.value})} />
                   </div>
                   <div className="space-y-2">
                     <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-2">Hasta</label>
-                    <input type="time" className="w-full p-4 bg-slate-50 border border-slate-200 shadow-sm rounded-2xl font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5] transition-colors" value={nuevoBloque.hora_fin} onChange={(e) => setNuevoBloque({...nuevoBloque, hora_fin: e.target.value})} />
+                    <input type="time" className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 shadow-sm rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5] transition-colors" value={nuevoBloque.hora_fin} onChange={(e) => setNuevoBloque({...nuevoBloque, hora_fin: e.target.value})} />
                   </div>
                 </div>
 
@@ -745,7 +745,7 @@ export default function BoxConfigPage() {
                 </div>
 
                 <div className="flex gap-2 mt-4">
-                  <button type="button" onClick={agregarBloque} disabled={guardando} className="flex-1 py-5 bg-[#142340] text-white rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300">
+                  <button type="button" onClick={agregarBloque} disabled={guardando} className="flex-1 py-3 bg-[#142340] text-white rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300">
                     {guardando ? <Loader2 className="animate-spin" size={18}/> : <Save size={18}/>} 
                     {nuevoBloque.id ? "Actualizar Horario" : "Guardar Horario"}
                   </button>
@@ -759,7 +759,7 @@ export default function BoxConfigPage() {
               )}
             </motion.div>
 
-            <div className="bg-red-50/50 p-8 md:p-10 rounded-3xl border border-red-100 shadow-sm space-y-8">
+            <div className="bg-red-50/50 p-5 md:p-6 rounded-3xl border border-red-100 shadow-sm space-y-5">
               
               {/* --- BLOQUEO INDIVIDUAL --- */}
               <div className="flex items-center gap-4 text-left">
@@ -773,13 +773,13 @@ export default function BoxConfigPage() {
               <div className="space-y-4 text-left">
                 <div className="space-y-2">
                   <label className="text-[11px] font-bold text-red-400 tracking-wide ml-2">Día a Cancelar</label>
-                  <input type="date" className="w-full p-4 bg-white border border-red-200 shadow-sm rounded-2xl font-bold text-xs text-red-900 outline-none focus:border-red-400 transition-colors" value={fechaInasistencia} onChange={(e) => setFechaInasistencia(e.target.value)} />
+                  <input type="date" className="w-full px-3 py-2.5 bg-white border border-red-200 shadow-sm rounded-xl font-bold text-xs text-red-900 outline-none focus:border-red-400 transition-colors" value={fechaInasistencia} onChange={(e) => setFechaInasistencia(e.target.value)} />
                 </div>
                 <div className="space-y-2">
                   <label className="text-[11px] font-bold text-red-400 tracking-wide ml-2">Motivo</label>
-                  <input type="text" placeholder="Ej: Licencia médica..." className="w-full p-4 bg-white border border-red-200 shadow-sm rounded-2xl font-bold text-xs text-red-900 outline-none focus:border-red-400 transition-colors placeholder:text-red-200" value={motivoInasistencia} onChange={(e) => setMotivoInasistencia(e.target.value)} />
+                  <input type="text" placeholder="Ej: Licencia médica..." className="w-full px-3 py-2.5 bg-white border border-red-200 shadow-sm rounded-xl font-bold text-xs text-red-900 outline-none focus:border-red-400 transition-colors placeholder:text-red-200" value={motivoInasistencia} onChange={(e) => setMotivoInasistencia(e.target.value)} />
                 </div>
-                <button onClick={validarInasistencia} disabled={guardando} className="w-full py-5 bg-red-600 text-white rounded-2xl font-bold text-[11px] tracking-wide shadow-lg shadow-red-600/20 hover:bg-red-700 transition-all flex items-center justify-center gap-3 mt-2 disabled:opacity-50">
+                <button onClick={validarInasistencia} disabled={guardando} className="w-full py-3 bg-red-600 text-white rounded-2xl font-bold text-[11px] tracking-wide shadow-lg shadow-red-600/20 hover:bg-red-700 transition-all flex items-center justify-center gap-3 mt-2 disabled:opacity-50">
                   Validar y Bloquear Doctor
                 </button>
               </div>
@@ -796,12 +796,12 @@ export default function BoxConfigPage() {
                 
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <input type="date" className="w-full p-4 bg-white border border-red-200 shadow-sm rounded-2xl font-bold text-xs text-red-900 outline-none focus:border-red-400 transition-colors" value={fechaGlobal} onChange={(e) => setFechaGlobal(e.target.value)} />
+                    <input type="date" className="w-full px-3 py-2.5 bg-white border border-red-200 shadow-sm rounded-xl font-bold text-xs text-red-900 outline-none focus:border-red-400 transition-colors" value={fechaGlobal} onChange={(e) => setFechaGlobal(e.target.value)} />
                   </div>
                   <div className="space-y-2">
-                    <input type="text" placeholder="Ej: Feriado Irrenunciable..." className="w-full p-4 bg-white border border-red-200 shadow-sm rounded-2xl font-bold text-xs text-red-900 outline-none focus:border-red-400 transition-colors placeholder:text-red-200" value={motivoGlobal} onChange={(e) => setMotivoGlobal(e.target.value)} />
+                    <input type="text" placeholder="Ej: Feriado Irrenunciable..." className="w-full px-3 py-2.5 bg-white border border-red-200 shadow-sm rounded-xl font-bold text-xs text-red-900 outline-none focus:border-red-400 transition-colors placeholder:text-red-200" value={motivoGlobal} onChange={(e) => setMotivoGlobal(e.target.value)} />
                   </div>
-                  <button onClick={bloquearDiaGlobal} disabled={guardando} className="w-full py-4 bg-red-950 text-white rounded-2xl font-bold text-[11px] tracking-wide shadow-lg hover:bg-red-900 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+                  <button onClick={bloquearDiaGlobal} disabled={guardando} className="w-full py-3 bg-red-950 text-white rounded-2xl font-bold text-[11px] tracking-wide shadow-lg hover:bg-red-900 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
                     Bloquear Clínica Completa
                   </button>
                 </div>
@@ -810,8 +810,8 @@ export default function BoxConfigPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-8 space-y-8">
-            <div className="bg-white/95 backdrop-blur-sm p-8 md:p-10 rounded-3xl shadow-sm border border-slate-100 min-h-full">
+          <div className="lg:col-span-8 space-y-5">
+            <div className="bg-white/95 backdrop-blur-sm p-5 md:p-6 rounded-3xl shadow-sm border border-slate-100 min-h-full">
               
               {bloqueosFuturos.length > 0 && (
                 <div className="space-y-6 mb-12">
@@ -977,7 +977,7 @@ export default function BoxConfigPage() {
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
                 className="bg-[#F4F6F9] w-full max-w-5xl max-h-[90vh] flex flex-col rounded-3xl shadow-2xl overflow-hidden text-left"
               >
-                <div className={`${modoModal === 'bloquear' ? 'bg-red-500' : 'bg-blue-600'} p-8 md:p-10 flex items-center justify-between shrink-0 shadow-sm relative z-10 transition-colors text-left`}>
+                <div className={`${modoModal === 'bloquear' ? 'bg-red-500' : 'bg-blue-600'} p-5 md:p-6 flex items-center justify-between shrink-0 shadow-sm relative z-10 transition-colors text-left`}>
                   <div className="flex items-center gap-5 text-white">
                     <div className="bg-white/20 p-3 rounded-2xl backdrop-blur-md">
                       {modoModal === 'bloquear' ? <AlertCircle size={32} /> : <Users size={32} />}
@@ -994,7 +994,7 @@ export default function BoxConfigPage() {
                   </button>
                 </div>
 
-                <div className="p-8 md:p-10 overflow-y-auto bg-[#F4F6F9] flex-1 space-y-6 custom-scrollbar text-left">
+                <div className="p-5 md:p-6 overflow-y-auto bg-[#F4F6F9] flex-1 space-y-6 custom-scrollbar text-left">
                   
                   {citasConflictivas.length === 0 ? (
                     <div className="py-20 flex flex-col items-center justify-center text-center">
@@ -1095,13 +1095,13 @@ export default function BoxConfigPage() {
                                         <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto flex-1">
                                           <div className="space-y-2 flex-1">
                                             <label className="text-[11px] font-bold text-[#1290A5] tracking-wide ml-2 flex items-center gap-1.5"><Stethoscope size={12}/> Derivar a Especialista</label>
-                                            <select className="w-full p-4 bg-white border border-[#1290A5]/30 shadow-sm rounded-2xl font-bold text-xs outline-none text-[#142340] focus:border-[#1290A5] transition-colors" value={nuevoEspecialista} onChange={(e) => setNuevoEspecialista(e.target.value)}>
+                                            <select className="w-full px-3 py-2.5 bg-white border border-[#1290A5]/30 shadow-sm rounded-xl font-bold text-xs outline-none text-[#142340] focus:border-[#1290A5] transition-colors" value={nuevoEspecialista} onChange={(e) => setNuevoEspecialista(e.target.value)}>
                                               {profesionales.map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
                                             </select>
                                           </div>
                                           <div className="space-y-2 sm:w-32 shrink-0">
                                             <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-2">Asignar Box</label>
-                                            <select className="w-full p-4 bg-white border border-slate-200 shadow-sm rounded-2xl font-bold text-xs outline-none focus:border-[#1290A5] transition-colors text-slate-800" value={nuevoBox} onChange={(e) => setNuevoBox(Number(e.target.value))}>
+                                            <select className="w-full px-3 py-2.5 bg-white border border-slate-200 shadow-sm rounded-xl font-bold text-xs outline-none focus:border-[#1290A5] transition-colors text-slate-800" value={nuevoBox} onChange={(e) => setNuevoBox(Number(e.target.value))}>
                                               <option value={1}>BOX 1</option><option value={2}>BOX 2</option><option value={3}>BOX 3</option>
                                             </select>
                                           </div>
@@ -1197,7 +1197,7 @@ export default function BoxConfigPage() {
                       <button onClick={() => setMostrarModalConflictos(false)} className="px-8 py-5 text-[11px] font-bold text-slate-400 tracking-wide hover:text-[#142340] transition-colors border border-slate-200 rounded-[1.25rem] hover:bg-slate-50 w-full md:w-auto text-center">
                         Cancelar y Cerrar
                       </button>
-                      <button onClick={ejecutarBloqueoFinal} disabled={guardando} className="flex-1 py-5 bg-[#142340] text-[#1290A5] border-2 border-[#142340] font-bold text-[11px] uppercase tracking-wide rounded-[1.25rem] shadow-xl hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
+                      <button onClick={ejecutarBloqueoFinal} disabled={guardando} className="flex-1 py-3 bg-[#142340] text-[#1290A5] border-2 border-[#142340] font-bold text-[11px] uppercase tracking-wide rounded-[1.25rem] shadow-xl hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
                         {guardando ? <Loader2 className="animate-spin" size={18}/> : <AlertCircle size={18}/>}
                         {citasConflictivas.length > 0 ? "Forzar Bloqueo del Día (Dejar Pendientes)" : "Confirmar Bloqueo de Agenda"}
                       </button>

@@ -516,10 +516,10 @@ export default function DocumentosClinicosPage() {
   if (cargando) return <div className="h-screen flex items-center justify-center"><Loader2 className="animate-spin text-blue-600" size={40} /></div>
 
   return (
-    <div className="max-w-7xl mx-auto p-4 md:p-10 pb-20 space-y-8 min-h-screen text-left relative font-sans text-slate-900">
+    <div className="max-w-7xl mx-auto p-4 md:p-10 pb-20 space-y-5 min-h-screen text-left relative font-sans text-slate-900">
       
       {/* HEADER PRINCIPAL */}
-      <header className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col md:flex-row items-center justify-between gap-4">
+      <header className="bg-white p-4 md:p-6 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-4 rounded-2xl text-white shadow-xl shadow-blue-600/20">
             <FileText size={24} strokeWidth={2.5} />
@@ -713,7 +713,7 @@ export default function DocumentosClinicosPage() {
 
                   {/* HOJA DE IMPRESIÓN / VISTA PREVIA */}
                   <div className="bg-white shadow-2xl border border-slate-200/80 rounded-3xl overflow-hidden text-slate-900" id="hoja-impresion">
-                    <div className="p-8 md:p-12 flex flex-col h-full text-left">
+                    <div className="p-5 md:p-8 flex flex-col h-full text-left">
                         <header className="flex justify-between items-start border-b border-slate-900 pb-6 mb-8">
                             <img src="/logo.png" className="w-16 h-16 rounded-full" />
                             <div className="text-right">
@@ -781,7 +781,7 @@ function RenderDinamico({ bloque, isReadOnly, onUpdate }: any) {
   const inputStyle = "w-full p-4 bg-slate-50/80 rounded-2xl text-[11px] font-bold border border-slate-200/60 outline-none focus:border-blue-500 focus:bg-white transition-all text-left text-slate-900 shadow-sm";
   switch (bloque.tipo) {
     case 'titulo': return <input className="text-lg font-bold uppercase w-full bg-transparent border-none focus:ring-0 text-left text-slate-800" placeholder="SUBTÍTULO..." value={bloque.contenido} onChange={(e) => onUpdate('contenido', e.target.value.toUpperCase())} readOnly={isReadOnly}/>
-    case 'texto': return isReadOnly ? <div className="text-[11px] text-slate-700 w-full min-h-[100px] leading-relaxed text-left" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(bloque.contenido) }} /> : <textarea className="text-[11px] text-slate-700 w-full bg-slate-50/80 p-4 rounded-2xl border border-slate-200/60 focus:border-blue-500 focus:bg-white focus:ring-0 min-h-[100px] resize-none leading-relaxed text-left outline-none shadow-sm" placeholder="CONTENIDO..." value={bloque.contenido} onChange={(e) => onUpdate('contenido', e.target.value)} readOnly={isReadOnly} />
+    case 'texto': return isReadOnly ? <div className="text-[11px] text-slate-700 w-full min-h-[100px] leading-relaxed text-left" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(bloque.contenido) }} /> : <textarea className="text-[11px] text-slate-700 w-full bg-slate-50/80 px-3 py-2.5 rounded-xl border border-slate-200/60 focus:border-blue-500 focus:bg-white focus:ring-0 min-h-[100px] resize-none leading-relaxed text-left outline-none shadow-sm" placeholder="CONTENIDO..." value={bloque.contenido} onChange={(e) => onUpdate('contenido', e.target.value)} readOnly={isReadOnly} />
     case 'separador': return <hr className="border-slate-300 border-t my-4" />
     case 'input': return (<div className="space-y-1.5 text-left"><input className="text-[11px] font-bold text-blue-600 uppercase bg-transparent border-none p-0 focus:ring-0 text-left" value={bloque.label} onChange={(e) => onUpdate('label', e.target.value.toUpperCase())} readOnly={isReadOnly} /><input className={inputStyle} value={bloque.valor_llenado} onChange={(e) => onUpdate('valor_llenado', e.target.value)} disabled={isReadOnly} /></div>)
     default: return null;

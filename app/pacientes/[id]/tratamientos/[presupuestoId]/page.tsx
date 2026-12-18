@@ -2431,7 +2431,7 @@ export default function DetalleTratamientoPage() {
                           </label>
                        </div>
 
-                       <button onClick={procesarExportacion} className="w-full bg-blue-600 text-white py-5 mt-4 rounded-2xl font-bold text-xs shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3">
+                       <button onClick={procesarExportacion} className="w-full bg-blue-600 text-white py-3 mt-4 rounded-2xl font-bold text-xs shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3">
                          <Download size={18}/> Generar Documento
                        </button>
                     </div>
@@ -2497,7 +2497,7 @@ export default function DetalleTratamientoPage() {
                       <button onClick={() => setModalEditarItem({abierto: false, item: null})} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
                     
-                    <div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                    <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto custom-scrollbar">
                        <div>
                            <p className="text-[11px] font-bold text-blue-500 tracking-wide mb-1">Prestación Seleccionada</p>
                            <p className="text-sm font-bold text-slate-800 leading-tight">{modalEditarItem.item?.display_nombre}</p>
@@ -2568,7 +2568,7 @@ export default function DetalleTratamientoPage() {
                           )}
                        </div>
 
-                       <button onClick={handleGuardarAjustes} className="w-full bg-slate-900 text-white py-5 rounded-2xl font-bold text-xs shadow-lg hover:bg-slate-800 transition-all">
+                       <button onClick={handleGuardarAjustes} className="w-full bg-slate-900 text-white py-3 rounded-2xl font-bold text-xs shadow-lg hover:bg-slate-800 transition-all">
                          Guardar Ajustes
                        </button>
                     </div>
@@ -2586,7 +2586,7 @@ export default function DetalleTratamientoPage() {
                       <button onClick={() => setModalAjustesMulti(false)} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
                     
-                    <div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                    <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto custom-scrollbar">
                        <div>
                            <p className="text-[11px] font-bold text-blue-500 tracking-wide mb-1">Aplicar a {itemsAEvolucionar.length} prestaciones</p>
                            <p className="text-xs font-bold text-slate-500 leading-tight">Los cambios se aplicarán a todos los tratamientos seleccionados. Los valores existentes serán sobreescritos.</p>
@@ -2646,7 +2646,7 @@ export default function DetalleTratamientoPage() {
                               </div>
                           )}
                        </div>
-                       <button onClick={handleGuardarAjustesMulti} disabled={guardandoMulti} className="w-full bg-slate-900 text-white py-5 rounded-2xl font-bold text-xs uppercase shadow-lg hover:bg-slate-800 transition-all flex items-center justify-center gap-2">
+                       <button onClick={handleGuardarAjustesMulti} disabled={guardandoMulti} className="w-full bg-slate-900 text-white py-3 rounded-2xl font-bold text-xs uppercase shadow-lg hover:bg-slate-800 transition-all flex items-center justify-center gap-2">
                          {guardandoMulti ? <Loader2 className="animate-spin"/> : <Save size={16}/>} Aplicar Cambios
                        </button>
                     </div>
@@ -2731,7 +2731,7 @@ export default function DetalleTratamientoPage() {
                       <input 
                          type="text" 
                          placeholder={tabPanel === 'prestaciones' ? "Buscar prestación..." : "Buscar pack o categoría..."}
-                         className="w-full py-3.5 pl-10 pr-9 rounded-xl bg-white text-xs font-bold border-2 border-slate-200 text-slate-900 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all placeholder:text-slate-400" 
+                         className="w-full py-2.5 pl-10 pr-9 rounded-xl bg-white text-xs font-bold border-2 border-slate-200 text-slate-900 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all placeholder:text-slate-400" 
                          value={busqueda} 
                          onChange={(e) => setBusqueda(e.target.value)} 
                       />
@@ -2878,7 +2878,7 @@ export default function DetalleTratamientoPage() {
                       <button onClick={() => setModalConfirmarPrestacion({abierto: false, prestacion: null})} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
                     
-                    <div className="p-8 space-y-6">
+                    <div className="p-5 space-y-4">
                        <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200">
                           <p className="text-[11px] font-bold text-slate-400 tracking-wide">Prestación</p>
                           <p className="text-sm font-bold text-slate-800">{modalConfirmarPrestacion.prestacion?.display_nombre}</p>
@@ -2903,7 +2903,7 @@ export default function DetalleTratamientoPage() {
                        </div>
                        <div>
                           <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-4 block mb-2">Guardar en Fase Clínica</label>
-                          <select className="w-full p-5 bg-slate-50 rounded-2xl font-bold border-none outline-none focus:ring-2 ring-blue-500/20 shadow-inner uppercase" value={seccionInput} onChange={(e) => setSeccionInput(e.target.value)}>
+                          <select className="w-full p-3 bg-slate-50 rounded-xl font-bold border-none outline-none focus:ring-2 ring-blue-500/20 shadow-inner uppercase" value={seccionInput} onChange={(e) => setSeccionInput(e.target.value)}>
                             {listaSecciones.map(sec => <option key={sec} value={sec}>{sec}</option>)}
                           </select>
                        </div>
@@ -3013,7 +3013,7 @@ export default function DetalleTratamientoPage() {
                                 }, 0).toLocaleString('es-CL')}
                             </span>
                          </div>
-                         <button onClick={handleAgregarPackCompletos} className="w-full md:w-auto bg-emerald-600 text-white px-10 py-5 rounded-2xl font-bold text-xs shadow-xl hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 active:scale-95">
+                         <button onClick={handleAgregarPackCompletos} className="w-full md:w-auto bg-emerald-600 text-white px-10 py-3 rounded-2xl font-bold text-xs shadow-xl hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 active:scale-95">
                             <Plus size={18}/> Insertar Pack en Paciente
                          </button>
                       </div>
@@ -3082,7 +3082,7 @@ export default function DetalleTratamientoPage() {
                           {perfil?.rol !== 'DENTISTA' && (
                             <div className="space-y-2 text-left">
                               <label className="text-[11px] font-bold text-slate-400 ml-2">Profesional Actuante</label>
-                              <select className="w-full p-4 rounded-xl bg-slate-50 font-bold text-xs uppercase border border-slate-200 text-slate-900 outline-none focus:border-blue-500 transition-all cursor-pointer" value={profesionalSeleccionado} onChange={(e) => setProfesionalSeleccionado(e.target.value)}>
+                              <select className="w-full px-3 py-2.5 rounded-xl bg-slate-50 font-bold text-xs uppercase border border-slate-200 text-slate-900 outline-none focus:border-blue-500 transition-all cursor-pointer" value={profesionalSeleccionado} onChange={(e) => setProfesionalSeleccionado(e.target.value)}>
                                   <option value="">Seleccione al profesional...</option>
                                   {profesionales.map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
                               </select>
@@ -3107,14 +3107,14 @@ export default function DetalleTratamientoPage() {
                               <label className="text-[11px] font-bold text-slate-400 ml-2">Observaciones / Evolución</label>
                               <BotonDictar textoActual={notaClinica} onTexto={(t) => setNotaClinica(prev => { const p = prev.replace(/\s+$/, ''); return p ? (t.startsWith('\n') ? p + t : p + (p.endsWith('\n') ? '' : ' ') + t) : t })} />
                             </div>
-                            <textarea placeholder="Ej: Se realiza exodoncia de pieza 18 sin complicaciones..." className="w-full p-4 rounded-xl bg-slate-50 font-medium text-sm border border-slate-200 outline-none focus:border-blue-500 transition-all resize-none h-32 custom-scrollbar" value={notaClinica} onChange={(e) => setNotaClinica(e.target.value)} />
+                            <textarea placeholder="Ej: Se realiza exodoncia de pieza 18 sin complicaciones..." className="w-full px-3 py-2.5 rounded-xl bg-slate-50 font-medium text-sm border border-slate-200 outline-none focus:border-blue-500 transition-all resize-none h-32 custom-scrollbar" value={notaClinica} onChange={(e) => setNotaClinica(e.target.value)} />
                           </div>
                         </div>
                       </div>
                    </div>
 
                    <div className="p-8 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
-                      <button onClick={ejecutarGuardadoEvolucion} disabled={guardandoEvolucion || itemsAEvolucionar.length === 0 || !profesionalSeleccionado || !notaClinica.trim()} className="bg-emerald-500 text-white px-10 py-5 rounded-2xl font-bold text-xs uppercase shadow-xl hover:bg-emerald-600 transition-all flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
+                      <button onClick={ejecutarGuardadoEvolucion} disabled={guardandoEvolucion || itemsAEvolucionar.length === 0 || !profesionalSeleccionado || !notaClinica.trim()} className="bg-emerald-500 text-white px-10 py-3 rounded-2xl font-bold text-xs uppercase shadow-xl hover:bg-emerald-600 transition-all flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
                         {guardandoEvolucion ? <Loader2 className="animate-spin" size={18}/> : <CheckCircle2 size={18}/>}
                         {guardandoEvolucion ? 'Firmando...' : 'Guardar y Firmar Evolución'}
                       </button>
@@ -3136,19 +3136,19 @@ export default function DetalleTratamientoPage() {
                       <button onClick={() => setModalNuevaSeccion(false)} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
                     
-                    <div className="p-8 space-y-6">
+                    <div className="p-5 space-y-4">
                        <div>
                           <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-4 block mb-2">Nombre de la Fase</label>
                           <input 
                             autoFocus
                             placeholder="Ej: Fase de Rehabilitación"
-                            className="w-full p-5 bg-slate-50 rounded-2xl font-bold border-none outline-none focus:ring-2 ring-blue-500/20 shadow-inner uppercase"
+                            className="w-full p-3 bg-slate-50 rounded-xl font-bold border-none outline-none focus:ring-2 ring-blue-500/20 shadow-inner uppercase"
                             value={nuevaSeccionNombre}
                             onChange={(e) => setNuevaSeccionNombre(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && handleCrearSeccion()}
                           />
                        </div>
-                       <button onClick={handleCrearSeccion} className="w-full bg-blue-600 text-white py-5 rounded-2xl font-bold text-xs shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3">
+                       <button onClick={handleCrearSeccion} className="w-full bg-blue-600 text-white py-3 rounded-2xl font-bold text-xs shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3">
                          <Plus size={18}/> Crear Fase
                        </button>
                     </div>
@@ -3164,7 +3164,7 @@ export default function DetalleTratamientoPage() {
                   <h3 className="font-bold text-lg uppercase tracking-tight">Detalles Pieza {verInfoElemento}</h3>
                   <button onClick={() => setVerInfoElemento(null)} className="p-2 hover:bg-white/10 rounded-full"><X size={20}/></button>
                 </div>
-                <div className="flex-1 overflow-y-auto p-8 space-y-8 text-left text-slate-800">
+                <div className="flex-1 overflow-y-auto p-8 space-y-5 text-left text-slate-800">
                    <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 flex flex-col items-center">
                       <div className="w-24 h-28 mb-4 pointer-events-none">
                         <DienteVisual id={typeof verInfoElemento === 'number' ? verInfoElemento : 0} estadoDiente={odontogramaEstado[verInfoElemento.toString()]} itemsDiente={typeof verInfoElemento === 'number' ? obtenerItemsDelDiente(verInfoElemento) : []} onFaceClick={()=>{}} onContextMenu={()=>{}} />
@@ -3347,7 +3347,7 @@ export default function DetalleTratamientoPage() {
                       <button onClick={() => setMostrarLeyenda(false)} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto p-8 space-y-8 custom-scrollbar">
+                    <div className="flex-1 overflow-y-auto p-8 space-y-5 custom-scrollbar">
                         <div>
                           <h4 className="text-xs font-bold uppercase text-slate-800 border-b border-slate-100 pb-2 mb-4 tracking-wide">1. Colores de Estado</h4>
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

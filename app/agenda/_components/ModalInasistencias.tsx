@@ -330,7 +330,7 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
           </span>
         </label>
       )}
-      <div className="flex-1 p-6 md:p-8 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-3">
+      <div className="flex-1 p-4 md:p-6 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-3">
         {cargando ? (
           <div className="flex flex-col items-center justify-center py-16 text-slate-400 gap-3">
             <Loader2 className="animate-spin text-[#1290A5]" size={28} />

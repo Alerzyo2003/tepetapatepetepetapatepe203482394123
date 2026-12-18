@@ -279,7 +279,7 @@ export default function PacienteArchivosPage() {
   )
 
   return (
-    <div className="p-8 space-y-8 animate-in fade-in duration-500 text-left">
+    <div className="p-8 space-y-5 animate-in fade-in duration-500 text-left">
       {/* HEADER DE SECCIÓN */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-left">
         <div className="text-left">
@@ -293,7 +293,7 @@ export default function PacienteArchivosPage() {
             <input 
               type="text"
               placeholder="Buscar archivo..."
-              className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-xs font-bold outline-none focus:ring-2 ring-blue-500/20 transition-all text-slate-900 shadow-inner border-none"
+              className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-xl text-xs font-bold outline-none focus:ring-2 ring-blue-500/20 transition-all text-slate-900 shadow-inner border-none"
               value={filtro}
               onChange={(e) => setFiltro(e.target.value)}
             />
@@ -466,7 +466,7 @@ export default function PacienteArchivosPage() {
                 className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden text-slate-900"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                   <div>
                     <h3 className="font-bold text-sm text-slate-800">Editar Archivo</h3>
                     <p className="text-[11px] font-bold text-slate-400 tracking-wide mt-1">Actualiza los detalles</p>
@@ -504,7 +504,7 @@ export default function PacienteArchivosPage() {
                   </div>
                 </div>
 
-                <div className="p-6 border-t border-slate-100 bg-slate-50/50 flex gap-3">
+                <div className="px-5 py-3 border-t border-slate-100 bg-slate-50/50 flex gap-3">
                   <button 
                     onClick={() => setModalEditar(null)}
                     disabled={guardandoEdicion}

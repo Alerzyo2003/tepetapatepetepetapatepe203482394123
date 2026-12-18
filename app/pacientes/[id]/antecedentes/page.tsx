@@ -99,7 +99,7 @@ export default function AntecedentesPage() {
     <div className="max-w-5xl mx-auto space-y-6 pt-4 md:pt-2 pb-20 px-4 md:px-0 text-left">
       
       {/* HEADER TIPO GLASSMORPHISM */}
-      <div className="bg-white/95 backdrop-blur-md p-6 md:p-10 rounded-[1.25rem] md:rounded-3xl shadow-sm border border-slate-100/50 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
+      <div className="bg-white/95 backdrop-blur-md p-4 md:p-6 rounded-[1.25rem] md:rounded-3xl shadow-sm border border-slate-100/50 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
         <div className="relative z-10 w-full">
           <div className="flex items-center gap-3 md:gap-4 mb-2">
              <div className="bg-blue-50/80 p-2.5 md:p-3 rounded-xl md:rounded-2xl text-blue-600 shadow-sm border border-blue-100/50 shrink-0">

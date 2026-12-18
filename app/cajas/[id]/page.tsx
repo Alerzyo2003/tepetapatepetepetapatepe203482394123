@@ -133,7 +133,7 @@ export default function DetalleCajaPage() {
   if (!caja) return <div className="p-20 text-center font-bold">CAJA NO ENCONTRADA</div>
 
   return (
-    <main className="min-h-screen bg-white p-6 md:p-10 font-sans text-slate-900 text-left relative overflow-hidden z-0">
+    <main className="min-h-screen bg-white p-4 md:p-6 font-sans text-slate-900 text-left relative overflow-hidden z-0">
       
 
       <div className="max-w-[1400px] mx-auto relative z-10">

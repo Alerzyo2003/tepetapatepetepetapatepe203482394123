@@ -655,7 +655,7 @@ export default function HistorialPage() {
                       </div>
                    </div>
 
-                   <div className="p-6 border-t border-slate-100 bg-white flex items-center justify-end gap-3 shrink-0">
+                   <div className="px-5 py-3 border-t border-slate-100 bg-white flex items-center justify-end gap-3 shrink-0">
                       <button onClick={() => setEvolucionAEditar(null)} className="px-6 py-3 rounded-xl text-slate-500 hover:bg-slate-100 font-bold text-xs tracking-wide transition-colors">Cancelar</button>
                       <button onClick={handleGuardarEdicion} disabled={guardandoEdicion || !textoEdicion.trim()} className="px-6 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 font-bold text-xs uppercase tracking-wide transition-colors flex items-center gap-2 disabled:opacity-50 shadow-md">
                          {guardandoEdicion ? <Loader2 size={16} className="animate-spin"/> : <Save size={16}/>} Guardar Cambios

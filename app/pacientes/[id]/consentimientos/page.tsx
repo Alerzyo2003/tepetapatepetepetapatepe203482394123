@@ -267,7 +267,7 @@ export default function ConsentimientosPacientePage() {
     <main className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 md:space-y-8 font-sans pb-20 text-left w-full overflow-hidden">
       
       {/* Header Responsivo */}
-      <header className="bg-white p-6 md:p-8 rounded-[1.25rem] md:rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 text-left">
+      <header className="bg-white p-4 md:p-6 rounded-[1.25rem] md:rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 text-left">
         <div className="flex items-center gap-4 md:gap-6 text-left">
           <div className="bg-slate-900 p-4 md:p-5 rounded-2xl md:rounded-[1.25rem] text-white shadow-xl shrink-0"><FileSignature className="w-6 h-6 md:w-8 md:h-8" /></div>
           <div className="text-left">
@@ -277,7 +277,7 @@ export default function ConsentimientosPacientePage() {
         </div>
         <button 
           onClick={handleAbrirModal} 
-          className="w-full md:w-auto bg-blue-600 text-white px-6 md:px-10 py-4 md:py-5 rounded-2xl md:rounded-[1.25rem] font-bold text-[11px] md:text-xs shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3 active:scale-95 whitespace-nowrap"
+          className="w-full md:w-auto bg-blue-600 text-white px-6 md:px-10 py-3 md:py-5 rounded-2xl md:rounded-[1.25rem] font-bold text-[11px] md:text-xs shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3 active:scale-95 whitespace-nowrap"
         >
           <Plus size={18} /> Generar Registro
         </button>
@@ -358,7 +358,7 @@ export default function ConsentimientosPacientePage() {
           {modalAbierto && (
             <div className="fixed inset-0 flex items-center justify-center p-4 md:p-6" style={{ zIndex: 999999 }}>
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setModalAbierto(false)} className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" />
-              <motion.div initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }} className="bg-white w-full max-w-lg rounded-3xl md:rounded-3xl shadow-2xl relative overflow-hidden p-6 md:p-10 space-y-6 md:space-y-8 text-left">
+              <motion.div initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }} className="bg-white w-full max-w-lg rounded-3xl md:rounded-3xl shadow-2xl relative overflow-hidden p-4 md:p-6 space-y-6 md:space-y-8 text-left">
                   <div className="flex justify-between items-start text-left">
                     <div className="text-left pr-4">
                       <h3 className="text-lg md:text-xl font-bold text-slate-800 uppercase leading-tight">Nuevo Registro</h3>
@@ -396,7 +396,7 @@ export default function ConsentimientosPacientePage() {
                   <button 
                     onClick={handleCrearConsentimiento} 
                     disabled={creando} 
-                    className="w-full bg-slate-900 text-white py-5 md:py-6 rounded-2xl md:rounded-[1.25rem] font-bold text-[11px] md:text-xs uppercase tracking-wide md:tracking-wide shadow-xl hover:bg-blue-600 transition-all flex items-center justify-center gap-2 md:gap-3 disabled:opacity-50"
+                    className="w-full bg-slate-900 text-white py-3 md:py-6 rounded-2xl md:rounded-[1.25rem] font-bold text-[11px] md:text-xs uppercase tracking-wide md:tracking-wide shadow-xl hover:bg-blue-600 transition-all flex items-center justify-center gap-2 md:gap-3 disabled:opacity-50"
                   >
                     {creando ? <Loader2 className="animate-spin" size={18} /> : <FileCheck size={18} />}
                     {creando ? 'Generando...' : 'Crear Documento Legal'}
@@ -414,7 +414,7 @@ export default function ConsentimientosPacientePage() {
           {modalEditarAbierto && (
             <div className="fixed inset-0 flex items-center justify-center p-4 md:p-6" style={{ zIndex: 999999 }}>
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setModalEditarAbierto(false)} className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" />
-              <motion.div initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }} className="bg-white w-full max-w-sm rounded-3xl md:rounded-3xl shadow-2xl relative overflow-hidden p-6 md:p-10 space-y-6 md:space-y-8 text-left">
+              <motion.div initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }} className="bg-white w-full max-w-sm rounded-3xl md:rounded-3xl shadow-2xl relative overflow-hidden p-4 md:p-6 space-y-6 md:space-y-8 text-left">
                   <div className="flex justify-between items-start text-left">
                     <div className="text-left pr-4">
                       <h3 className="text-lg md:text-xl font-bold text-slate-800 uppercase leading-tight">Reasignar</h3>
@@ -436,7 +436,7 @@ export default function ConsentimientosPacientePage() {
                   <button 
                     onClick={handleGuardarEdicion} 
                     disabled={editando} 
-                    className="w-full bg-blue-600 text-white py-5 md:py-6 rounded-2xl md:rounded-[1.25rem] font-bold text-[11px] md:text-xs uppercase tracking-wide md:tracking-wide shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-2 md:gap-3 disabled:opacity-50"
+                    className="w-full bg-blue-600 text-white py-3 md:py-6 rounded-2xl md:rounded-[1.25rem] font-bold text-[11px] md:text-xs uppercase tracking-wide md:tracking-wide shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-2 md:gap-3 disabled:opacity-50"
                   >
                     {editando ? <Loader2 className="animate-spin" size={18} /> : <CheckCircle2 size={18} />}
                     {editando ? 'Guardando...' : 'Guardar Cambios'}

@@ -543,7 +543,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
     <main className="min-h-screen bg-[#F8FAFC] font-sans p-2 md:p-4 pb-24">
       <div className="max-w-[1600px] mx-auto space-y-6">
         {/* HEADER */}
-        <header className="bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-slate-100 flex flex-col xl:flex-row justify-between items-center gap-6">
+        <header className="bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col xl:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-6">
             <div className="p-5 bg-blue-600 rounded-[1.25rem] text-white shadow-xl shadow-blue-200 shrink-0">
               <Stethoscope size={32} />
@@ -769,7 +769,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
                                     <div className="flex gap-4 w-full md:w-auto flex-1">
                                       <div className="space-y-2 flex-1">
                                         <label className="text-[9px] font-bold text-blue-400 ml-2 flex items-center gap-1"><User size={12}/> Especialista</label>
-                                        <select className="w-full p-4 bg-white border border-blue-200 rounded-xl font-bold text-xs outline-none text-slate-700" value={reagendaProps.especialistaId} onChange={(e) => setReagendaProps(prev => ({...prev, especialistaId: e.target.value}))}>
+                                        <select className="w-full px-3 py-2.5 bg-white border border-blue-200 rounded-xl font-bold text-xs outline-none text-slate-700" value={reagendaProps.especialistaId} onChange={(e) => setReagendaProps(prev => ({...prev, especialistaId: e.target.value}))}>
                                           <option value={doctorId}>Dr. {doctor.nombre} {doctor.apellido}</option>
                                         </select>
                                       </div>
@@ -883,7 +883,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
               <div className="flex flex-1 overflow-hidden">
                 {paso === 1 ? (
                   <>
-                    <aside className="w-[320px] border-r border-slate-100 p-8 bg-slate-50/50 space-y-8 overflow-y-auto hidden md:block">
+                    <aside className="w-[320px] border-r border-slate-100 p-8 bg-slate-50/50 space-y-5 overflow-y-auto hidden md:block">
                       <div className="p-6 rounded-[1.25rem] bg-white border border-slate-100 shadow-sm text-center">
                         <p className="text-[10px] font-bold text-slate-400 tracking-wide mb-2">Seleccionado</p>
                         <p className="text-5xl font-bold tracking-tight text-blue-600">{horasSeleccionadas.length}</p>
@@ -892,7 +892,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
                         <div className="space-y-3">
                           <label className="text-[10px] font-bold text-slate-500 tracking-wide pl-2">Especialista</label>
                           <select
-                            className="w-full p-4 bg-white border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 cursor-pointer shadow-sm transition-all"
+                            className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 cursor-pointer shadow-sm transition-all"
                             value={doctorId}
                             onChange={(e) => { setFiltro({ ...filtro, profesional_id: e.target.value }); setHorasSeleccionadas([]); }}
                           >
@@ -972,7 +972,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
                   </>
                 ) : (
                   <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-white">
-                    <div className="w-full md:w-1/2 border-r border-slate-100 p-8 md:p-12 bg-slate-50 overflow-y-auto space-y-6 custom-scrollbar text-left">
+                    <div className="w-full md:w-1/2 border-r border-slate-100 p-5 md:p-8 bg-slate-50 overflow-y-auto space-y-6 custom-scrollbar text-left">
                       <h3 className="text-xs font-bold tracking-wide text-slate-500 mb-6 flex items-center gap-3"><Timer size={18} /> Ajuste de Tiempos</h3>
                       {horasSeleccionadas.map((s, idx) => (
                         <div key={idx} className="bg-white p-6 rounded-[1.25rem] border border-slate-100 flex items-center justify-between shadow-sm hover:shadow-md transition-shadow">
@@ -981,7 +981,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
                             <p className="text-2xl font-bold text-slate-800 tracking-tight mt-1">{s.hora} hrs</p>
                           </div>
                           <select
-                            className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all cursor-pointer text-slate-700"
+                            className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all cursor-pointer text-slate-700"
                             value={s.duracion}
                             onChange={(e) => {
                               const newDur = Number(e.target.value);
@@ -999,7 +999,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
                         </div>
                       ))}
                     </div>
-                    <div className="w-full md:w-1/2 p-8 md:p-12 overflow-y-auto space-y-10 custom-scrollbar text-left">
+                    <div className="w-full md:w-1/2 p-5 md:p-8 overflow-y-auto space-y-10 custom-scrollbar text-left">
                       <div className="space-y-6">
                         <h3 className="text-xs font-bold tracking-wide text-slate-500">Paciente</h3>
                         {citaEnReprogramacion ? (
@@ -1014,15 +1014,15 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
                           <div className="space-y-5">
                             {modoNuevoPaciente ? (
                               <div className="grid grid-cols-1 gap-4 bg-white p-6 rounded-[1.25rem] border border-slate-100 shadow-sm">
-                                <input placeholder="Nombre" className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.nombre} onChange={e => setNuevoPaciente(prev => ({ ...prev, nombre: e.target.value }))} />
-                                <input placeholder="Apellido" className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.apellido} onChange={e => setNuevoPaciente(prev => ({ ...prev, apellido: e.target.value }))} />
-                                <input placeholder="RUT" className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.rut} onChange={e => setNuevoPaciente(prev => ({ ...prev, rut: e.target.value }))} />
+                                <input placeholder="Nombre" className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.nombre} onChange={e => setNuevoPaciente(prev => ({ ...prev, nombre: e.target.value }))} />
+                                <input placeholder="Apellido" className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.apellido} onChange={e => setNuevoPaciente(prev => ({ ...prev, apellido: e.target.value }))} />
+                                <input placeholder="RUT" className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.rut} onChange={e => setNuevoPaciente(prev => ({ ...prev, rut: e.target.value }))} />
                                 <AvisoRutRepetido rut={nuevoPaciente.rut} onUsarPaciente={usarPacienteDelRut} />
-                                <input placeholder="Teléfono" className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.telefono} onChange={e => setNuevoPaciente(prev => ({ ...prev, telefono: e.target.value }))} />
-                                <input type="email" placeholder="Email (opcional)" className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.email || ''} onChange={e => setNuevoPaciente(prev => ({ ...prev, email: e.target.value }))} />
+                                <input placeholder="Teléfono" className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.telefono} onChange={e => setNuevoPaciente(prev => ({ ...prev, telefono: e.target.value }))} />
+                                <input type="email" placeholder="Email (opcional)" className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.email || ''} onChange={e => setNuevoPaciente(prev => ({ ...prev, email: e.target.value }))} />
                                 <div className="space-y-1">
                                     <label className="text-[9px] font-bold text-slate-400 ml-2">Fecha de nacimiento (opcional)</label>
-                                    <input type="date" className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.fecha_nacimiento} onChange={e => setNuevoPaciente(prev => ({ ...prev, fecha_nacimiento: e.target.value }))} />
+                                    <input type="date" className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.fecha_nacimiento} onChange={e => setNuevoPaciente(prev => ({ ...prev, fecha_nacimiento: e.target.value }))} />
                                 </div>
                                 <SelectorConvenio value={nuevoPaciente.prevision || ''} onChange={v => setNuevoPaciente(prev => ({ ...prev, prevision: v }))}
                                   className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" labelClassName="text-[9px] font-bold text-slate-400 uppercase ml-2" />
@@ -1033,7 +1033,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
                                   <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-blue-500" size={18} />
                                   <input
                                     placeholder="Buscar por Nombre o RUT..."
-                                    className="w-full pl-12 pr-5 py-4 bg-white border border-slate-200 rounded-[1.25rem] text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 shadow-sm transition-all placeholder:normal-case"
+                                    className="w-full pl-12 pr-5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 shadow-sm transition-all placeholder:normal-case"
                                     value={busquedaPac || ''}
                                     onChange={e => { setBusquedaPac(e.target.value); buscarPacientes(e.target.value); }}
                                   />
@@ -1069,7 +1069,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
                           {!modoNuevoPaciente && tratamientosPaciente.length > 0 ? (
                             <div className="space-y-4 relative z-10">
                               <select
-                                className="w-full p-4 bg-white/10 rounded-2xl text-xs font-bold uppercase outline-none border border-white/5 focus:border-blue-400 text-white cursor-pointer transition-all"
+                                className="w-full px-3 py-2.5 bg-white/10 rounded-xl text-xs font-bold uppercase outline-none border border-white/5 focus:border-blue-400 text-white cursor-pointer transition-all"
                                 value={tratamientoSeleccionadoId || ''}
                                 onChange={(e) => {
                                   const val = e.target.value; setTratamientoSeleccionadoId(val);
@@ -1083,7 +1083,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
                               {(tratamientoSeleccionadoId === 'MANUAL' || !tratamientoSeleccionadoId) && (
                                 <input
                                   placeholder="Especifique motivo..."
-                                  className="w-full p-4 bg-white/10 rounded-2xl text-xs font-bold uppercase outline-none border border-white/5 focus:border-blue-400 text-white mt-2 transition-all placeholder:normal-case placeholder:text-slate-500"
+                                  className="w-full px-3 py-2.5 bg-white/10 rounded-xl text-xs font-bold uppercase outline-none border border-white/5 focus:border-blue-400 text-white mt-2 transition-all placeholder:normal-case placeholder:text-slate-500"
                                   value={nuevoTratamientoNombre || ''}
                                   onChange={(e) => setNuevoTratamientoNombre(e.target.value)}
                                 />
@@ -1092,7 +1092,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
                           ) : (
                             <input
                               placeholder="Ej: Evaluación General, Urgencia..."
-                              className="w-full p-4 bg-white/10 rounded-2xl text-xs font-bold uppercase outline-none border border-white/5 focus:border-blue-400 text-white relative z-10 transition-all placeholder:normal-case placeholder:text-slate-500"
+                              className="w-full px-3 py-2.5 bg-white/10 rounded-xl text-xs font-bold uppercase outline-none border border-white/5 focus:border-blue-400 text-white relative z-10 transition-all placeholder:normal-case placeholder:text-slate-500"
                               value={nuevoTratamientoNombre || ''}
                               onChange={(e) => setNuevoTratamientoNombre(e.target.value)}
                             />
@@ -1141,7 +1141,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
         {mostrarTicket && (
           <div className="fixed inset-0 z-[10001] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm">
             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative w-full max-w-sm">
-              <div className="bg-white rounded-3xl shadow-2xl p-10 text-center space-y-8">
+              <div className="bg-white rounded-3xl shadow-2xl p-10 text-center space-y-5">
                 <CheckCircle2 className="mx-auto text-emerald-500" size={64} />
                 <h2 className="text-3xl font-bold uppercase tracking-tight text-slate-800">¡Cita Lista!</h2>
                 <div className="text-left bg-slate-50 p-6 rounded-3xl border border-slate-100 space-y-4">

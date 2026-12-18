@@ -82,7 +82,7 @@ export default function ModalCitasWeb({ abierto, onClose, onCambio, citas, profe
       titulo="Citas Web Pendientes"
       subtitulo="Todas las solicitudes futuras · aprobar y notificar"
     >
-      <div className="flex-1 p-6 md:p-8 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-4">
+      <div className="flex-1 p-4 md:p-6 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-4">
         {citas.length === 0 ? (
           <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-4 opacity-60">
             <CheckCircle2 className="text-emerald-500" size={60} />

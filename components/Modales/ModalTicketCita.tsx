@@ -75,7 +75,7 @@ export default function ModalTicketCita({ isOpen, data, onClose }: any) {
           <p className="font-bold text-slate-800">{data.citas[0]?.fecha} • {data.citas[0]?.hora} hrs</p>
         </div>
 
-        <button onClick={enviarWhatsApp} className="w-full py-4 mb-2 bg-emerald-500 text-white rounded-2xl font-bold text-xs flex items-center justify-center gap-2">
+        <button onClick={enviarWhatsApp} className="w-full py-3 mb-2 bg-emerald-500 text-white rounded-2xl font-bold text-xs flex items-center justify-center gap-2">
           <MessageCircle size={16}/> Enviar Confirmación
         </button>
         <button onClick={onClose} className="w-full py-3 bg-slate-100 text-slate-600 rounded-2xl font-bold text-xs hover:bg-slate-200 transition-colors">

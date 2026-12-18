@@ -83,7 +83,7 @@ export default function AuditoriaGlobalPage() {
 
   return (
     <div className="min-h-screen bg-[#F4F6F9] p-6 md:p-12 font-sans text-slate-900 text-left relative">
-      <div className="max-w-7xl mx-auto space-y-8">
+      <div className="max-w-7xl mx-auto space-y-5">
         
         <Link href="/administracion" className="flex items-center gap-2 text-slate-400 hover:text-blue-600 font-bold text-[11px] tracking-wide transition-all">
           <ChevronLeft size={16}/> Volver a Administración
@@ -105,7 +105,7 @@ export default function AuditoriaGlobalPage() {
 
           <div className="flex flex-col sm:flex-row items-center gap-4 relative z-10 w-full md:w-auto">
             <select 
-               className="w-full sm:w-48 px-6 py-4 bg-white/10 border border-slate-700 rounded-2xl text-[11px] font-bold uppercase text-white outline-none focus:border-blue-500 focus:bg-white/20 transition-all cursor-pointer backdrop-blur-sm tracking-wide appearance-none"
+               className="w-full sm:w-48 px-6 py-2.5 bg-white/10 border border-slate-700 rounded-xl text-[11px] font-bold uppercase text-white outline-none focus:border-blue-500 focus:bg-white/20 transition-all cursor-pointer backdrop-blur-sm tracking-wide appearance-none"
                value={filtroTabla}
                onChange={(e) => setFiltroTabla(e.target.value)}
             >
@@ -117,7 +117,7 @@ export default function AuditoriaGlobalPage() {
               <input 
                 type="text" 
                 placeholder="Buscar usuario o detalle..." 
-                className="w-full pl-12 pr-6 py-4 bg-white/10 border border-slate-700 rounded-2xl text-xs font-bold text-white outline-none focus:border-blue-500 focus:bg-white/20 transition-all placeholder:text-slate-500 backdrop-blur-sm"
+                className="w-full pl-12 pr-6 py-2.5 bg-white/10 border border-slate-700 rounded-xl text-xs font-bold text-white outline-none focus:border-blue-500 focus:bg-white/20 transition-all placeholder:text-slate-500 backdrop-blur-sm"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
               />

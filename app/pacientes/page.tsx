@@ -444,7 +444,7 @@ export default function ClientesPage() {
               <div className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#1290A5] transition-colors">
                 {buscando ? <Loader2 size={18} className="animate-spin" /> : <Search size={18} />}
               </div>
-              <input type="text" placeholder="Filtrar por nombre, RUT o identificación..." className="w-full bg-white border border-slate-200 py-3.5 pl-14 pr-4 rounded-full shadow-sm outline-none font-bold text-sm text-slate-700 focus:border-[#1290A5] focus:ring-4 focus:ring-[#1290A5]/10 transition-all" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+              <input type="text" placeholder="Filtrar por nombre, RUT o identificación..." className="w-full bg-white border border-slate-200 py-2.5 pl-14 pr-4 rounded-full shadow-sm outline-none font-bold text-sm text-slate-700 focus:border-[#1290A5] focus:ring-4 focus:ring-[#1290A5]/10 transition-all" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
             </div>
             <button
               onClick={() => setFiltrosAbiertos(!filtrosAbiertos)}
@@ -644,7 +644,7 @@ export default function ClientesPage() {
                     <label className="text-[11px] font-bold text-slate-400 tracking-wide pl-2 mb-2 block">Motivo del bloqueo</label>
                     <textarea
                       placeholder="Ej: Deuda pendiente prolongada, Comportamiento inadecuado, etc."
-                      className="w-full bg-slate-50 border border-slate-200 p-4 rounded-2xl text-xs font-bold text-slate-800 outline-none focus:border-red-400 focus:ring-4 focus:ring-red-50 transition-all resize-none"
+                      className="w-full bg-slate-50 border border-slate-200 px-3 py-2.5 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-red-400 focus:ring-4 focus:ring-red-50 transition-all resize-none"
                       rows={3}
                       value={motivoBloqueo}
                       onChange={(e) => setMotivoBloqueo(e.target.value)}
@@ -723,7 +723,7 @@ export default function ClientesPage() {
                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-200">
                               <div className="space-y-2">
                                  <label className="text-[11px] font-bold text-slate-400 tracking-wide pl-2">Método de Pago</label>
-                                 <select className="w-full p-4 bg-white border border-slate-200 rounded-2xl font-bold text-xs uppercase outline-none focus:border-[#1290A5] focus:ring-4 focus:ring-[#1290A5]/10 transition-all cursor-pointer shadow-sm" value={metodoPago} onChange={(e) => setMetodoPago(e.target.value)}>
+                                 <select className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#1290A5] focus:ring-4 focus:ring-[#1290A5]/10 transition-all cursor-pointer shadow-sm" value={metodoPago} onChange={(e) => setMetodoPago(e.target.value)}>
                                      <option value="Tarjeta">Tarjeta (Débito/Crédito)</option>
                                      <option value="Efectivo">Efectivo</option>
                                      <option value="Transferencia">Transferencia</option>
@@ -735,7 +735,7 @@ export default function ClientesPage() {
                               </div>
                               <div className="space-y-2 text-left">
                                  <label className="text-[11px] font-bold text-slate-400 tracking-wide pl-2">Monto a Recaudar ($)</label>
-                                 <input type="number" placeholder="Ej: 50000" className="w-full p-4 bg-white border border-slate-200 rounded-2xl font-bold text-lg text-emerald-600 outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-sm placeholder:text-slate-300" value={montoIngresado} onChange={(e) => setMontoIngresado(Number(e.target.value))} />
+                                 <input type="number" placeholder="Ej: 50000" className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl font-bold text-lg text-emerald-600 outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 transition-all shadow-sm placeholder:text-slate-300" value={montoIngresado} onChange={(e) => setMontoIngresado(Number(e.target.value))} />
                               </div>
                               
                               {metodoPago !== 'Saldo a Favor' && (
@@ -746,7 +746,7 @@ export default function ClientesPage() {
                                    <input 
                                      type="text" 
                                      placeholder={metodoPago === 'Efectivo' ? 'Ej: 12345' : 'Ej: TX-98765'} 
-                                     className="w-full p-4 bg-white border border-slate-200 rounded-2xl font-bold text-xs outline-none focus:border-[#1290A5] placeholder:text-slate-300 uppercase transition-all shadow-sm" value={codigoTransaccion} onChange={(e) => setCodigoTransaccion(e.target.value)} />
+                                     className="w-full px-3 py-2.5 bg-white border border-slate-200 rounded-xl font-bold text-xs outline-none focus:border-[#1290A5] placeholder:text-slate-300 uppercase transition-all shadow-sm" value={codigoTransaccion} onChange={(e) => setCodigoTransaccion(e.target.value)} />
                                 </div>
                               )}
                            </div>
@@ -758,7 +758,7 @@ export default function ClientesPage() {
                    <button
                       onClick={procesarPagoCaja}
                       disabled={cargandoAccion || deudasPaciente.length === 0 || !montoIngresado}
-                      className="w-full py-5 rounded-2xl font-bold text-xs uppercase tracking-wide shadow-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 hover:brightness-110"
+                      className="w-full py-3 rounded-2xl font-bold text-xs uppercase tracking-wide shadow-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 hover:brightness-110"
                       style={{ background: NAVY, color: GOLD_LIGHT }}
                    >
                       {cargandoAccion ? <Loader2 className="animate-spin" size={18}/> : <Coins size={18}/>}

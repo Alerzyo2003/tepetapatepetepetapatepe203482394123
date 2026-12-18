@@ -154,13 +154,13 @@ export default function GestionStaffPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F4F6F9] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
+    <main className="min-h-screen bg-[#F4F6F9] p-4 md:p-6 font-sans text-slate-900 relative overflow-hidden z-0">
       
 
-      <div className="max-w-7xl mx-auto space-y-8 relative z-10 text-left">
+      <div className="max-w-7xl mx-auto space-y-5 relative z-10 text-left">
         
         {/* HEADER TIPO TARJETA BLANCA */}
-        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
+        <header className="bg-white/90 backdrop-blur-md p-4 md:p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full md:w-auto">
             <div className="bg-[#142340] w-16 h-16 rounded-full flex items-center justify-center text-white shadow-lg shrink-0">
               <UserCog size={28} />
@@ -283,13 +283,13 @@ export default function GestionStaffPage() {
                   </button>
                 </div>
 
-                <div className="flex-1 p-8 space-y-6 overflow-y-auto text-left custom-scrollbar">
+                <div className="flex-1 p-5 space-y-4 overflow-y-auto text-left custom-scrollbar">
                   <div className="space-y-3 text-left">
                     <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1 flex items-center gap-2 text-left">
                       <ShieldCheck size={12} className="text-[#1290A5]"/> Tipo de Cuenta
                     </label>
                     <select 
-                      className="w-full bg-slate-50 p-4 rounded-2xl text-xs font-bold border border-slate-200 shadow-sm outline-none text-slate-900 cursor-pointer text-left focus:border-[#1290A5] transition-colors" 
+                      className="w-full bg-slate-50 px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-200 shadow-sm outline-none text-slate-900 cursor-pointer text-left focus:border-[#1290A5] transition-colors" 
                       value={form.rol} 
                       onChange={(e) => setForm({...form, rol: e.target.value})}
                     >
@@ -327,7 +327,7 @@ export default function GestionStaffPage() {
                           <Stethoscope size={12} className="text-[#1290A5]"/> Especialidad Clínica
                       </label>
                       <select 
-                        className="w-full bg-slate-50 p-4 rounded-2xl text-xs font-bold border border-slate-200 shadow-sm outline-none text-slate-900 cursor-pointer text-left focus:border-[#1290A5] transition-colors" 
+                        className="w-full bg-slate-50 px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-200 shadow-sm outline-none text-slate-900 cursor-pointer text-left focus:border-[#1290A5] transition-colors" 
                         value={form.especialidad_id} 
                         onChange={(e) => setForm({...form, especialidad_id: e.target.value})}
                       >
@@ -346,8 +346,8 @@ export default function GestionStaffPage() {
                   )}
                 </div>
 
-                <div className="p-8 border-t border-slate-100 bg-white text-left shrink-0">
-                  <button onClick={handleGuardar} disabled={guardando} className="w-full bg-[#142340] text-white py-5 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300 text-left">
+                <div className="px-5 py-3 border-t border-slate-100 bg-white text-left shrink-0">
+                  <button onClick={handleGuardar} disabled={guardando} className="w-full bg-[#142340] text-white py-3 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300 text-left">
                     {guardando ? <Loader2 className="animate-spin" /> : <Save size={18}/>}
                     {editandoUser ? 'Guardar Cambios' : 'Generar Credenciales'}
                   </button>

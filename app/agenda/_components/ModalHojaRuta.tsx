@@ -164,7 +164,7 @@ export default function ModalHojaRuta({ abierto, onClose, fechaInicial, especial
         </button>
       </div>
 
-      <div className="flex-1 p-6 md:p-8 overflow-y-auto bg-slate-50/50 custom-scrollbar">
+      <div className="flex-1 p-4 md:p-6 overflow-y-auto bg-slate-50/50 custom-scrollbar">
         {cargando ? (
           <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-3">
             <Loader2 className="animate-spin text-[#1290A5]" size={32} />
@@ -176,7 +176,7 @@ export default function ModalHojaRuta({ abierto, onClose, fechaInicial, especial
             <p className="text-sm font-bold tracking-wide text-slate-600">Sin citas este día</p>
           </div>
         ) : (
-          <div className="space-y-8">
+          <div className="space-y-5">
             {porDoctor.map(([doctor, fs]) => {
               const conAlertas = fs.filter(f => f.alertas.length > 0).length;
               const primeras = fs.filter(f => f.primeraVez).length;

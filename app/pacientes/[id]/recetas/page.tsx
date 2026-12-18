@@ -425,7 +425,7 @@ export default function RecetasPage() {
                   {/* SELECTOR DE ESPECIALISTA */}
                   <div className="space-y-1.5 text-left">
                     <label className="text-[11px] md:text-[11px] font-bold text-slate-500 tracking-wide ml-1 block text-left">Especialista Responsable</label>
-                    <select className="w-full bg-slate-50/80 hover:bg-white focus:bg-white p-3.5 md:p-4 rounded-[1rem] md:rounded-2xl text-xs md:text-sm font-bold border border-slate-200/60 shadow-sm text-slate-800 outline-none focus:border-blue-500 appearance-none cursor-pointer" value={formData.profesional_id} onChange={(e) => setFormData({...formData, profesional_id: e.target.value})}>
+                    <select className="w-full bg-slate-50/80 hover:bg-white focus:bg-white px-3 py-2.5 md:p-4 rounded-[1rem] md:rounded-2xl text-xs md:text-sm font-bold border border-slate-200/60 shadow-sm text-slate-800 outline-none focus:border-blue-500 appearance-none cursor-pointer" value={formData.profesional_id} onChange={(e) => setFormData({...formData, profesional_id: e.target.value})}>
                       <option value="">-- Seleccione Profesional --</option>
                       {profesionales.map(p => <option key={p.user_id} value={p.user_id}>{p.nombre_completo}</option>)}
                     </select>
@@ -433,16 +433,16 @@ export default function RecetasPage() {
 
                   <div className="space-y-1.5 text-left">
                     <label className="text-[11px] md:text-[11px] font-bold text-slate-500 tracking-wide ml-1 block text-left">Vincular Tratamiento (Opcional)</label>
-                    <select className="w-full bg-slate-50/80 hover:bg-white focus:bg-white p-3.5 md:p-4 rounded-[1rem] md:rounded-2xl text-xs md:text-sm font-bold border border-slate-200/60 shadow-sm text-slate-800 outline-none focus:border-blue-500 appearance-none cursor-pointer" value={formData.presupuesto_id} onChange={(e) => setFormData({...formData, presupuesto_id: e.target.value})}>
+                    <select className="w-full bg-slate-50/80 hover:bg-white focus:bg-white px-3 py-2.5 md:p-4 rounded-[1rem] md:rounded-2xl text-xs md:text-sm font-bold border border-slate-200/60 shadow-sm text-slate-800 outline-none focus:border-blue-500 appearance-none cursor-pointer" value={formData.presupuesto_id} onChange={(e) => setFormData({...formData, presupuesto_id: e.target.value})}>
                       <option value="">Atención General</option>
                       {planes.map(p => <option key={p.id} value={p.id}>{p.nombre_tratamiento}</option>)}
                     </select>
                   </div>
                   <div className="space-y-1.5 text-left">
                     <label className="text-[11px] md:text-[11px] font-bold text-slate-500 tracking-wide ml-1 block text-left">Rp. Indicaciones</label>
-                    <textarea rows={8} className="w-full bg-slate-50/80 hover:bg-white focus:bg-white p-5 md:p-6 rounded-2xl md:rounded-[1.25rem] text-xs md:text-sm font-medium border border-slate-200/60 shadow-inner text-slate-800 outline-none focus:ring-4 ring-blue-500/10 leading-relaxed resize-none placeholder:text-slate-300" value={formData.indicaciones} onChange={(e) => setFormData({...formData, indicaciones: e.target.value})} placeholder="Rp. &#10;Medicamento..."/>
+                    <textarea rows={8} className="w-full bg-slate-50/80 hover:bg-white focus:bg-white p-3 md:p-6 rounded-xl md:rounded-[1.25rem] text-xs md:text-sm font-medium border border-slate-200/60 shadow-inner text-slate-800 outline-none focus:ring-4 ring-blue-500/10 leading-relaxed resize-none placeholder:text-slate-300" value={formData.indicaciones} onChange={(e) => setFormData({...formData, indicaciones: e.target.value})} placeholder="Rp. &#10;Medicamento..."/>
                   </div>
-                  <button onClick={guardarReceta} disabled={guardando} className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-4 md:py-5 rounded-[1rem] md:rounded-2xl font-bold text-[11px] md:text-xs uppercase tracking-wide md:tracking-wide shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 transition-all border border-blue-500 flex items-center justify-center gap-2">
+                  <button onClick={guardarReceta} disabled={guardando} className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 md:py-5 rounded-[1rem] md:rounded-2xl font-bold text-[11px] md:text-xs uppercase tracking-wide md:tracking-wide shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 transition-all border border-blue-500 flex items-center justify-center gap-2">
                     {guardando ? <Loader2 className="animate-spin" size={16}/> : <Save size={16}/>} 
                     {formData.id ? 'Guardar Cambios' : 'Generar Receta'}
                   </button>

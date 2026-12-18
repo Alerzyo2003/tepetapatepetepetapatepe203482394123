@@ -145,11 +145,11 @@ export default function PerfilPage() {
     : 'US'
 
   return (
-    <main className="min-h-screen p-6 md:p-10 pb-24 text-left font-sans">
-      <div className="max-w-6xl mx-auto space-y-8">
+    <main className="min-h-screen p-4 md:p-6 pb-24 text-left font-sans">
+      <div className="max-w-6xl mx-auto space-y-5">
 
         {/* HERO */}
-        <section className="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-8 md:p-10 flex flex-col md:flex-row items-center md:items-stretch gap-8 relative overflow-hidden">
+        <section className="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-5 md:p-6 flex flex-col md:flex-row items-center md:items-stretch gap-8 relative overflow-hidden">
           <div className="flex items-center gap-6 z-10">
             <div className="w-24 h-24 rounded-full bg-slate-900 border-4 border-blue-100 flex items-center justify-center text-white shrink-0 shadow-xl">
               <span className="text-2xl font-bold tracking-wide">{iniciales}</span>
@@ -171,7 +171,7 @@ export default function PerfilPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
           {/* MI SEGURIDAD */}
-          <section className="bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-slate-200/80 space-y-6">
+          <section className="bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-6">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl border border-blue-100 shrink-0 shadow-sm"><Lock size={20} strokeWidth={2.5} /></div>
               <div>
@@ -206,14 +206,14 @@ export default function PerfilPage() {
                   {showPass ? <EyeOff size={16}/> : <Eye size={16}/>}
                 </button>
               </div>
-              <button type="submit" disabled={guardando} className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-4 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-2 disabled:opacity-60 border border-blue-500">
+              <button type="submit" disabled={guardando} className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-2 disabled:opacity-60 border border-blue-500">
                 {guardando ? <Loader2 className="animate-spin" size={16}/> : <KeyRound size={16} strokeWidth={2.5}/>} Cambiar mi clave
               </button>
             </form>
           </section>
 
           {/* CONSEJOS DE SEGURIDAD */}
-          <section className="bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-slate-200/80 flex items-center gap-8 relative overflow-hidden">
+          <section className="bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-slate-200/80 flex items-center gap-8 relative overflow-hidden">
             <div className="flex-1 space-y-5 z-10">
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl border border-blue-100 shrink-0 shadow-sm"><ShieldCheck size={20} strokeWidth={2.5} /></div>
@@ -243,7 +243,7 @@ export default function PerfilPage() {
 
           {/* FIRMA DIGITAL (DENTISTAS) */}
           {puedeFirmar && (
-            <section className="bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-slate-200/80 space-y-6 lg:col-span-2">
+            <section className="bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-6 lg:col-span-2">
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-purple-50 text-purple-600 rounded-2xl border border-purple-100 shrink-0 shadow-sm"><Signature size={20} strokeWidth={2.5} /></div>
                 <div>
@@ -270,7 +270,7 @@ export default function PerfilPage() {
                   <div className="bg-slate-50/80 border-2 border-dashed border-slate-200 rounded-3xl h-56 overflow-hidden shadow-inner cursor-crosshair">
                     <SignatureCanvas ref={sigCanvas} penColor='black' canvasProps={{ className: 'w-full h-full' }} />
                   </div>
-                  <button onClick={guardarFirma} disabled={guardando} className="w-full bg-gradient-to-r from-purple-600 to-purple-700 text-white py-4 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all flex items-center justify-center gap-2 disabled:opacity-60 border border-purple-500">
+                  <button onClick={guardarFirma} disabled={guardando} className="w-full bg-gradient-to-r from-purple-600 to-purple-700 text-white py-3 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all flex items-center justify-center gap-2 disabled:opacity-60 border border-purple-500">
                     {guardando ? <Loader2 className="animate-spin" size={16}/> : <Save size={16} strokeWidth={2.5}/>} Guardar firma digital
                   </button>
                 </div>
@@ -281,7 +281,7 @@ export default function PerfilPage() {
 
         {/* GESTIÓN DE STAFF (SOLO ADMIN) */}
         {esAdmin && (
-          <section className="bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-slate-200/80 space-y-8">
+          <section className="bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-slate-200/80 space-y-5">
             <div className="flex items-center justify-between flex-wrap gap-4">
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl border border-blue-100 shrink-0 shadow-sm"><Users size={20} strokeWidth={2.5} /></div>
@@ -366,7 +366,7 @@ export default function PerfilPage() {
         {/* MODAL PARA RESETEO DE CLAVE */}
         {usuarioAEditar && (
           <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-md z-[999] flex items-center justify-center p-4">
-            <div className="bg-white/95 backdrop-blur-2xl p-8 md:p-10 rounded-3xl shadow-2xl w-full max-w-md space-y-6 relative border border-white/80">
+            <div className="bg-white/95 backdrop-blur-2xl p-5 md:p-6 rounded-3xl shadow-2xl w-full max-w-md space-y-6 relative border border-white/80">
               <button onClick={() => setUsuarioAEditar(null)} className="absolute right-6 top-6 p-2.5 text-slate-400 hover:bg-red-50 hover:text-red-500 rounded-2xl transition-colors">
                 <X size={18}/>
               </button>
@@ -390,7 +390,7 @@ export default function PerfilPage() {
                   <button onClick={() => setUsuarioAEditar(null)} className="flex-1 py-4 bg-slate-100 text-slate-600 rounded-2xl font-bold text-[11px] tracking-wide hover:bg-slate-200 transition-all shadow-sm">
                     Cancelar
                   </button>
-                  <button onClick={handleAdminResetPassword} disabled={guardando} className="flex-[2] py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-2 disabled:opacity-60 border border-blue-500">
+                  <button onClick={handleAdminResetPassword} disabled={guardando} className="flex-[2] py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-2 disabled:opacity-60 border border-blue-500">
                     {guardando ? <Loader2 className="animate-spin" size={14}/> : null} Confirmar Cambio
                   </button>
                 </div>

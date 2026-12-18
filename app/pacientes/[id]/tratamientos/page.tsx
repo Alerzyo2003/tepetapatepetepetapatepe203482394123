@@ -674,11 +674,11 @@ export default function ListaTratamientosPage() {
                     <h2 className="text-xl font-bold uppercase tracking-tight">Nuevo Tratamiento</h2>
                     <button onClick={() => setModalNuevoPlan(false)} className="p-2 text-slate-400 hover:text-white transition-colors"><X size={20}/></button>
                   </div>
-                  <div className="p-8 space-y-6">
-                    <div className="space-y-1.5"><label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1">Nombre del Plan</label><input autoFocus className="w-full p-4 bg-slate-50/80 hover:bg-white focus:bg-white rounded-2xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm" value={nuevoPlan.nombre} onChange={(e) => setNuevoPlan({...nuevoPlan, nombre: e.target.value})} placeholder="Ej: Rehabilitación Oral" /></div>
+                  <div className="p-5 space-y-4">
+                    <div className="space-y-1.5"><label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1">Nombre del Plan</label><input autoFocus className="w-full px-3 py-2.5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm" value={nuevoPlan.nombre} onChange={(e) => setNuevoPlan({...nuevoPlan, nombre: e.target.value})} placeholder="Ej: Rehabilitación Oral" /></div>
                     <div className="space-y-1.5">
                       <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1">Especialista</label>
-                      <select className="w-full p-4 bg-slate-50/80 hover:bg-white focus:bg-white rounded-2xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm cursor-pointer" value={nuevoPlan.especialista_id} onChange={(e) => setNuevoPlan({...nuevoPlan, especialista_id: e.target.value})} disabled={perfil?.rol === 'DENTISTA'}>
+                      <select className="w-full px-3 py-2.5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm cursor-pointer" value={nuevoPlan.especialista_id} onChange={(e) => setNuevoPlan({...nuevoPlan, especialista_id: e.target.value})} disabled={perfil?.rol === 'DENTISTA'}>
                         <option value="">SELECCIONAR...</option>
                         {profesionales.map(p => (
                           <option key={p.id} value={p.id}>
@@ -687,7 +687,7 @@ export default function ListaTratamientosPage() {
                         ))}
                       </select>
                     </div>
-                    <button onClick={handleCrearPlan} disabled={creandoPlan} className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-5 rounded-2xl font-bold text-xs uppercase tracking-wide shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-2 border border-blue-500 disabled:opacity-50">
+                    <button onClick={handleCrearPlan} disabled={creandoPlan} className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 rounded-2xl font-bold text-xs uppercase tracking-wide shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-2 border border-blue-500 disabled:opacity-50">
                       {creandoPlan ? <Loader2 className="animate-spin" size={18} /> : <CheckCircle2 size={18} />} Crear Plan
                     </button>
                   </div>
@@ -708,11 +708,11 @@ export default function ListaTratamientosPage() {
                     <h2 className="text-xl font-bold uppercase tracking-tight">Editar Tratamiento</h2>
                     <button onClick={() => setModalEditarPlan(false)} className="p-2 text-white/60 hover:text-white transition-colors"><X size={20}/></button>
                   </div>
-                  <div className="p-8 space-y-6">
-                    <div className="space-y-1.5"><label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1">Nombre del Plan</label><input autoFocus className="w-full p-4 bg-slate-50/80 hover:bg-white focus:bg-white rounded-2xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm" value={planEnEdicion.nombre} onChange={(e) => setPlanEnEdicion({...planEnEdicion, nombre: e.target.value})} placeholder="Ej: Rehabilitación Oral" /></div>
+                  <div className="p-5 space-y-4">
+                    <div className="space-y-1.5"><label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1">Nombre del Plan</label><input autoFocus className="w-full px-3 py-2.5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm" value={planEnEdicion.nombre} onChange={(e) => setPlanEnEdicion({...planEnEdicion, nombre: e.target.value})} placeholder="Ej: Rehabilitación Oral" /></div>
                     <div className="space-y-1.5">
                       <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1">Especialista</label>
-                      <select className="w-full p-4 bg-slate-50/80 hover:bg-white focus:bg-white rounded-2xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm cursor-pointer" value={planEnEdicion.especialista_id} onChange={(e) => setPlanEnEdicion({...planEnEdicion, especialista_id: e.target.value})}>
+                      <select className="w-full px-3 py-2.5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm cursor-pointer" value={planEnEdicion.especialista_id} onChange={(e) => setPlanEnEdicion({...planEnEdicion, especialista_id: e.target.value})}>
                         <option value="">SELECCIONAR...</option>
                         {profesionales.map(p => (
                           <option key={p.id} value={p.id}>
@@ -721,7 +721,7 @@ export default function ListaTratamientosPage() {
                         ))}
                       </select>
                     </div>
-                    <button onClick={handleGuardarEdicionPlan} disabled={guardandoEdicion} className="w-full bg-slate-900 text-white py-5 rounded-2xl font-bold text-xs uppercase tracking-wide shadow-xl transition-all flex items-center justify-center gap-2 hover:bg-slate-800 disabled:opacity-50">
+                    <button onClick={handleGuardarEdicionPlan} disabled={guardandoEdicion} className="w-full bg-slate-900 text-white py-3 rounded-2xl font-bold text-xs uppercase tracking-wide shadow-xl transition-all flex items-center justify-center gap-2 hover:bg-slate-800 disabled:opacity-50">
                       {guardandoEdicion ? <Loader2 className="animate-spin" size={18} /> : <CheckCircle2 size={18} />} Guardar Cambios
                     </button>
                   </div>

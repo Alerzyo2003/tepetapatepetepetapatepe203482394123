@@ -62,13 +62,13 @@ export default function LaboratoriosPage() {
   )
 
   return (
-    <main className="min-h-screen bg-[#F4F6F9] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
+    <main className="min-h-screen bg-[#F4F6F9] p-4 md:p-6 font-sans text-slate-900 relative overflow-hidden z-0">
       
 
-      <div className="max-w-7xl mx-auto space-y-8 relative z-10 text-left">
+      <div className="max-w-7xl mx-auto space-y-5 relative z-10 text-left">
         
         {/* HEADER TIPO TARJETA BLANCA */}
-        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
+        <header className="bg-white/90 backdrop-blur-md p-4 md:p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full md:w-auto">
             <div className="bg-[#142340] w-16 h-16 rounded-full flex items-center justify-center text-[#1290A5] shadow-lg shrink-0">
               <FlaskConical size={28} />
@@ -182,7 +182,7 @@ export default function LaboratoriosPage() {
                 initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }}
                 className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden text-left"
               >
-                <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-[#F4F6F9] text-left">
+                <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-[#F4F6F9] text-left">
                   <h3 className="text-xl font-bold text-[#142340] uppercase text-left tracking-tight">
                     Nuevo Laboratorio
                   </h3>
@@ -191,7 +191,7 @@ export default function LaboratoriosPage() {
                   </button>
                 </div>
 
-                <div className="p-8 space-y-6 text-left">
+                <div className="p-5 space-y-4 text-left">
                   <Input label="Nombre del Laboratorio" value={nuevoLab.nombre} onChange={(v: any) => setNuevoLab({...nuevoLab, nombre: v})} />
                   <Input label="Dirección Comercial" value={nuevoLab.direccion} icon={<MapPin size={14}/>} onChange={(v: any) => setNuevoLab({...nuevoLab, direccion: v})} />
                   <Input label="Teléfono de Contacto" value={nuevoLab.telefono} icon={<Phone size={14}/>} onChange={(v: any) => setNuevoLab({...nuevoLab, telefono: v})} />
@@ -200,7 +200,7 @@ export default function LaboratoriosPage() {
                   <button 
                     onClick={handleCrear}
                     disabled={guardando}
-                    className="w-full bg-[#142340] text-white py-5 rounded-2xl font-bold text-[11px] uppercase shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300 text-left tracking-wide mt-4"
+                    className="w-full bg-[#142340] text-white py-3 rounded-2xl font-bold text-[11px] uppercase shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300 text-left tracking-wide mt-4"
                   >
                     {guardando ? <Loader2 className="animate-spin" size={18}/> : <Save size={18} />}
                     Registrar Laboratorio

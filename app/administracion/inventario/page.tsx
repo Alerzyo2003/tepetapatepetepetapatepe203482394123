@@ -83,7 +83,7 @@ export default function InventarioPage() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] p-8 pb-20 font-sans">
-      <div className="max-w-7xl mx-auto space-y-8">
+      <div className="max-w-7xl mx-auto space-y-5">
         
         {/* HEADER */}
         <div className="bg-white p-10 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
@@ -118,7 +118,7 @@ export default function InventarioPage() {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
             <input 
               type="text" placeholder="Buscar insumo..." 
-              className="w-full bg-white p-4 pl-12 rounded-2xl text-xs font-bold border-none outline-none shadow-sm text-slate-900"
+              className="w-full bg-white px-3 py-2.5 pl-12 rounded-xl text-xs font-bold border-none outline-none shadow-sm text-slate-900"
               value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
             />
           </div>
@@ -178,7 +178,7 @@ export default function InventarioPage() {
         {modalCrear && (
           <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
             <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden text-left">
-              <div className="p-8 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
+              <div className="px-5 py-4 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
                 <h2 className="text-xl font-bold text-slate-800 uppercase text-left">Nuevo Insumo</h2>
                 <button onClick={() => setModalCrear(false)} className="text-slate-300 hover:text-red-500 transition-colors"><X size={24}/></button>
               </div>
@@ -190,7 +190,7 @@ export default function InventarioPage() {
                   <Input label="Precio Compra ($)" type="number" value={nuevoProd.precio_promedio_compra} onChange={(v: any) => setNuevoProd({...nuevoProd, precio_promedio_compra: parseInt(v)})} />
                   <Input label="Precio Venta ($)" type="number" value={nuevoProd.precio_venta} onChange={(v: any) => setNuevoProd({...nuevoProd, precio_venta: parseInt(v)})} />
                 </div>
-                <button onClick={handleCrearProducto} disabled={guardando} className="w-full bg-blue-600 text-white py-5 rounded-2xl font-bold text-xs uppercase shadow-xl hover:bg-slate-900 transition-all flex justify-center items-center gap-3">
+                <button onClick={handleCrearProducto} disabled={guardando} className="w-full bg-blue-600 text-white py-3 rounded-2xl font-bold text-xs uppercase shadow-xl hover:bg-slate-900 transition-all flex justify-center items-center gap-3">
                   {guardando ? <Loader2 className="animate-spin" /> : <Save size={18}/>} Registrar Producto
                 </button>
               </div>
@@ -209,7 +209,7 @@ export default function InventarioPage() {
                 <div className="space-y-2 text-left">
                   <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-2 text-left">Producto</label>
                   <select 
-                    className="w-full bg-slate-50 p-5 rounded-2xl text-xs font-bold outline-none border-none shadow-inner text-slate-900"
+                    className="w-full bg-slate-50 p-3 rounded-xl text-xs font-bold outline-none border-none shadow-inner text-slate-900"
                     value={egreso.producto_id} onChange={(e) => setEgreso({...egreso, producto_id: e.target.value})}
                   >
                     <option value="">Seleccionar...</option>
@@ -219,7 +219,7 @@ export default function InventarioPage() {
                 <Input label="Cantidad a Retirar" type="number" value={egreso.cantidad} onChange={(v: any) => setEgreso({...egreso, cantidad: parseInt(v)})} />
                 <div className="flex gap-4 pt-4 text-left">
                   <button onClick={() => setModalEgreso(false)} className="flex-1 py-5 text-slate-400 font-bold text-[11px]">Cancelar</button>
-                  <button onClick={handleEgreso} disabled={guardando} className="flex-1 bg-red-500 text-white py-5 rounded-2xl font-bold text-[11px] shadow-lg shadow-red-100 active:scale-95">Confirmar Egreso</button>
+                  <button onClick={handleEgreso} disabled={guardando} className="flex-1 bg-red-500 text-white py-3 rounded-2xl font-bold text-[11px] shadow-lg shadow-red-100 active:scale-95">Confirmar Egreso</button>
                 </div>
               </div>
             </motion.div>

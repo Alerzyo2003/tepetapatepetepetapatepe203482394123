@@ -131,13 +131,13 @@ export default function EspecialidadesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F4F6F9] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
+    <main className="min-h-screen bg-[#F4F6F9] p-4 md:p-6 font-sans text-slate-900 relative overflow-hidden z-0">
       
 
-      <div className="max-w-6xl mx-auto space-y-8 relative z-10 text-left">
+      <div className="max-w-6xl mx-auto space-y-5 relative z-10 text-left">
         
         {/* HEADER */}
-        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
+        <header className="bg-white/90 backdrop-blur-md p-4 md:p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full md:w-auto">
             <div className="bg-blue-600 w-16 h-16 rounded-full flex items-center justify-center text-white shadow-lg shadow-blue-600/30 shrink-0">
               <Tag size={28} />
@@ -250,7 +250,7 @@ export default function EspecialidadesPage() {
                   </button>
                 </div>
 
-                <div className="p-8 space-y-6">
+                <div className="p-5 space-y-4">
                   {/* INPUT NOMBRE */}
                   <div className="space-y-2 text-left">
                     <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-2 flex items-center gap-2">
@@ -259,7 +259,7 @@ export default function EspecialidadesPage() {
                     <input 
                       type="text" 
                       placeholder="Ej: Ortodoncia, Endodoncia..."
-                      className="w-full bg-slate-50 p-5 rounded-2xl text-xs font-bold border border-slate-200 shadow-sm outline-none focus:border-[#1290A5] transition-colors text-slate-900 placeholder:text-slate-400"
+                      className="w-full bg-slate-50 p-3 rounded-xl text-xs font-bold border border-slate-200 shadow-sm outline-none focus:border-[#1290A5] transition-colors text-slate-900 placeholder:text-slate-400"
                       value={nombre}
                       onChange={(e) => setNombre(e.target.value)}
                       autoFocus
@@ -296,7 +296,7 @@ export default function EspecialidadesPage() {
                   <button 
                     onClick={handleGuardar}
                     disabled={guardando}
-                    className="w-full bg-[#142340] text-white py-5 rounded-2xl font-bold text-[11px] uppercase shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300 tracking-wide mt-4"
+                    className="w-full bg-[#142340] text-white py-3 rounded-2xl font-bold text-[11px] uppercase shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300 tracking-wide mt-4"
                   >
                     {guardando ? <Loader2 className="animate-spin" /> : <Save size={18} />}
                     {editandoId ? 'Actualizar Especialidad' : 'Guardar Especialidad'}

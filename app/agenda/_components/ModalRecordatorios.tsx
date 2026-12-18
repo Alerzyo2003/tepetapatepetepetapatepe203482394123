@@ -234,7 +234,7 @@ export default function ModalRecordatorios({ abierto, onClose, profesionales, us
         </div>
       </div>
 
-      <div className="flex-1 p-6 md:p-8 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-3">
+      <div className="flex-1 p-4 md:p-6 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-3">
         {cargando ? (
           <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-3">
             <Loader2 className="animate-spin" size={36} />
@@ -315,7 +315,7 @@ export default function ModalRecordatorios({ abierto, onClose, profesionales, us
         })}
       </div>
 
-      <div className="p-6 md:p-8 border-t border-slate-100 bg-white shrink-0">
+      <div className="p-4 md:p-6 border-t border-slate-100 bg-white shrink-0">
         {grupoEnCurso ? (
           <div className="rounded-2xl border-2 border-violet-200 bg-violet-50 p-4">
             <p className="text-center text-xs font-bold tracking-wide text-violet-800 mb-3">¿Se envió el mensaje a {nombrePaciente(grupoEnCurso.paciente)}?</p>

@@ -336,13 +336,13 @@ if (tipoReparto === 'doctor') {
   )
 
   return (
-    <main className="min-h-screen bg-[#F4F6F9] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
+    <main className="min-h-screen bg-[#F4F6F9] p-4 md:p-6 font-sans text-slate-900 relative overflow-hidden z-0">
       
 
-      <div className="max-w-7xl mx-auto space-y-8 relative z-10 text-left">
+      <div className="max-w-7xl mx-auto space-y-5 relative z-10 text-left">
         
         {/* HEADER */}
-        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 text-left">
+        <header className="bg-white/90 backdrop-blur-md p-4 md:p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full lg:w-auto">
             <div className="bg-[#142340] w-16 h-16 rounded-full flex items-center justify-center text-[#1290A5] shadow-lg shrink-0">
               <Calculator size={28} />
@@ -372,7 +372,7 @@ if (tipoReparto === 'doctor') {
               <input 
                 type="text" 
                 placeholder="Buscar especialista..." 
-                className="w-full pl-12 pr-6 py-3.5 bg-slate-50 border border-slate-200 rounded-full text-xs font-bold outline-none focus:border-[#1290A5] transition-colors shadow-inner text-[#142340] placeholder:text-slate-400"
+                className="w-full pl-12 pr-6 py-2.5 bg-slate-50 border border-slate-200 rounded-full text-xs font-bold outline-none focus:border-[#1290A5] transition-colors shadow-inner text-[#142340] placeholder:text-slate-400"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
@@ -513,7 +513,7 @@ if (tipoReparto === 'doctor') {
                   <button onClick={() => setModalContrato({abierto: false, prof: null, porcentaje: 40})} className="p-2 bg-white rounded-full hover:text-red-500 transition-colors shadow-sm text-slate-400 text-left"><X size={20}/></button>
                 </div>
                 
-                <div className="p-8 space-y-6 text-left">
+                <div className="p-5 space-y-4 text-left">
                   <div className="text-left bg-slate-50 p-4 rounded-2xl border border-slate-100">
                     <p className="text-[11px] font-bold text-slate-400 tracking-wide text-left">Especialista</p>
                     <p className="text-sm font-bold text-[#142340] uppercase leading-tight mt-1.5 text-left">{modalContrato.prof?.nombreCompleto}</p>
@@ -526,7 +526,7 @@ if (tipoReparto === 'doctor') {
                         type="number" 
                         autoFocus 
                         min={0} max={100}
-                        className="w-full p-5 rounded-2xl bg-white font-bold text-xl text-[#1290A5] border border-slate-200 outline-none focus:border-[#1290A5] transition-colors text-center shadow-sm" 
+                        className="w-full p-3 rounded-xl bg-white font-bold text-xl text-[#1290A5] border border-slate-200 outline-none focus:border-[#1290A5] transition-colors text-center shadow-sm" 
                         value={modalContrato.porcentaje} 
                         onChange={(e) => setModalContrato({...modalContrato, porcentaje: Number(e.target.value)})} 
                       />
@@ -543,7 +543,7 @@ if (tipoReparto === 'doctor') {
                   <button 
                     onClick={handleGuardarContrato} 
                     disabled={guardandoContrato} 
-                    className="w-full bg-[#142340] text-white py-5 rounded-2xl font-bold text-xs uppercase tracking-wide shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:opacity-50 text-left mt-4"
+                    className="w-full bg-[#142340] text-white py-3 rounded-2xl font-bold text-xs uppercase tracking-wide shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:opacity-50 text-left mt-4"
                   >
                     {guardandoContrato ? <Loader2 size={18} className="animate-spin"/> : <Save size={18}/>}
                     Actualizar Contrato

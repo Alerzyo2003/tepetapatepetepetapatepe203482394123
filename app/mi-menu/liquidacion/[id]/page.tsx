@@ -432,7 +432,7 @@ export default function MiDetalleLiquidacionPage() {
       {/* ========================================================================= */}
       {/* VISTA WEB (OCULTA AL IMPRIMIR) */}
       {/* ========================================================================= */}
-      <div className="max-w-7xl mx-auto space-y-8 p-6 md:p-8 pb-20 print:hidden relative z-10 text-left">
+      <div className="max-w-7xl mx-auto space-y-5 p-4 md:p-6 pb-20 print:hidden relative z-10 text-left">
 
         <Link href="/mi-menu/liquidacion" className="flex items-center gap-2 text-slate-500 hover:text-[#1290A5] font-bold text-[11px] tracking-wide transition-all w-fit bg-white/50 backdrop-blur-sm px-4 py-2 rounded-xl border border-slate-200 hover:border-[#1290A5]/30 shadow-sm">
           <ChevronLeft size={14} /> Volver a mis liquidaciones
@@ -460,7 +460,7 @@ export default function MiDetalleLiquidacionPage() {
           </div>
         </div>
 
-        <div className="bg-white/95 backdrop-blur-sm p-8 md:p-10 rounded-3xl shadow-sm border border-slate-100 text-left">
+        <div className="bg-white/95 backdrop-blur-sm p-5 md:p-6 rounded-3xl shadow-sm border border-slate-100 text-left">
 
           {/* HEADER DEL REPORTE */}
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-slate-200 pb-8 mb-8 text-left">
@@ -487,10 +487,10 @@ export default function MiDetalleLiquidacionPage() {
               </div>
             </div>
             <div className="flex flex-col md:flex-row gap-3 w-full md:w-auto">
-              <button onClick={handleExportExcel} className="w-full md:w-auto bg-emerald-600 text-white px-6 py-4 rounded-2xl hover:bg-emerald-700 transition-all shadow-lg font-bold text-[11px] tracking-wide flex items-center justify-center gap-2 active:scale-95">
+              <button onClick={handleExportExcel} className="w-full md:w-auto bg-emerald-600 text-white px-6 py-3 rounded-2xl hover:bg-emerald-700 transition-all shadow-lg font-bold text-[11px] tracking-wide flex items-center justify-center gap-2 active:scale-95">
                 <Download size={16} /> Excel (Por Secciones)
               </button>
-              <button onClick={handlePrint} className="w-full md:w-auto bg-[#142340] text-[#1290A5] px-6 py-4 rounded-2xl hover:bg-[#1F3356] hover:text-white transition-all shadow-lg font-bold text-[11px] tracking-wide flex items-center justify-center gap-2 active:scale-95">
+              <button onClick={handlePrint} className="w-full md:w-auto bg-[#142340] text-[#1290A5] px-6 py-3 rounded-2xl hover:bg-[#1F3356] hover:text-white transition-all shadow-lg font-bold text-[11px] tracking-wide flex items-center justify-center gap-2 active:scale-95">
                 <Printer size={16} /> Imprimir Reporte
               </button>
             </div>
@@ -601,10 +601,10 @@ export default function MiDetalleLiquidacionPage() {
                   </div>
                 </div>
 
-                <div className="space-y-8">
+                <div className="space-y-5">
                   {cierresCompletados.map((cierre) => (
                     <div key={cierre.id} className="overflow-hidden rounded-[1.25rem] border border-slate-200 bg-white shadow-sm text-left">
-                      <div className="p-6 md:p-8 flex flex-col sm:flex-row justify-between sm:items-center gap-5 bg-slate-50 border-b border-slate-200">
+                      <div className="p-4 md:p-6 flex flex-col sm:flex-row justify-between sm:items-center gap-5 bg-slate-50 border-b border-slate-200">
                         <div className="flex items-center gap-4">
                           <div className="p-3 rounded-xl bg-emerald-100 text-emerald-600 shadow-sm"><CheckCircle2 size={20} /></div>
                           <div>
@@ -852,7 +852,7 @@ export default function MiDetalleLiquidacionPage() {
                 initial={{ opacity: 0, y: 15, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 15, scale: 0.95 }}
-                className="bg-white rounded-[1.25rem] p-8 md:p-10 w-full max-w-md shadow-2xl text-left border border-slate-100 max-h-[90vh] overflow-y-auto"
+                className="bg-white rounded-[1.25rem] p-5 md:p-6 w-full max-w-md shadow-2xl text-left border border-slate-100 max-h-[90vh] overflow-y-auto"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex justify-between items-start mb-6 text-left">

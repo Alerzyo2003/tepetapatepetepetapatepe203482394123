@@ -74,7 +74,7 @@ export default function ModalEnlaceReagendar({ cita, onClose, profesionales }: P
       titulo="Enlace para reagendar"
       subtitulo={nombrePaciente(cita.pacientes)}
     >
-      <div className="p-6 md:p-8 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-4">
+      <div className="p-4 md:p-6 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-4">
         <p className="text-sm font-bold text-slate-700">
           Cita actual: {capitalizar(fechaLarga(fecha, { weekday: 'short', day: 'numeric', month: 'short' }))} a las {horaDeStr(cita.inicio)} · {duracionMinutos(cita)} min
         </p>

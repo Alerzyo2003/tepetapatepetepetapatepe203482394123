@@ -189,7 +189,7 @@ export default function ConsentimientosConfigPage() {
                   <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-1 block">Nombre</label>
                   <input 
                     autoFocus
-                    className="w-full p-4 bg-slate-50 rounded-xl font-bold border-none outline-none focus:ring-2 ring-blue-500/10 text-[11px] uppercase"
+                    className="w-full px-3 py-2.5 bg-slate-50 rounded-xl font-bold border-none outline-none focus:ring-2 ring-blue-500/10 text-[11px] uppercase"
                     placeholder="Ej: CIRUGÍA"
                     value={nombreCons}
                     onChange={(e) => setNombreCons(e.target.value)}
@@ -198,7 +198,7 @@ export default function ConsentimientosConfigPage() {
                 <button 
                   onClick={handleGuardar}
                   disabled={guardando || !nombreCons}
-                  className="w-full bg-slate-900 text-white py-4 rounded-xl font-bold text-[11px] uppercase shadow-lg hover:bg-blue-600 transition-all flex items-center justify-center gap-2 disabled:bg-slate-200"
+                  className="w-full bg-slate-900 text-white py-3 rounded-xl font-bold text-[11px] uppercase shadow-lg hover:bg-blue-600 transition-all flex items-center justify-center gap-2 disabled:bg-slate-200"
                 >
                   {guardando ? <Loader2 className="animate-spin" size={12}/> : <Save size={14} />} 
                   Confirmar

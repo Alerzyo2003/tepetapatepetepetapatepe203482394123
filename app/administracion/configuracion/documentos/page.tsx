@@ -78,13 +78,13 @@ export default function DocumentosConfigPage() {
   )
 
   return (
-    <main className="min-h-screen bg-[#F4F6F9] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
+    <main className="min-h-screen bg-[#F4F6F9] p-4 md:p-6 font-sans text-slate-900 relative overflow-hidden z-0">
       
 
-      <div className="max-w-6xl mx-auto space-y-8 relative z-10 text-left">
+      <div className="max-w-6xl mx-auto space-y-5 relative z-10 text-left">
         
         {/* HEADER */}
-        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
+        <header className="bg-white/90 backdrop-blur-md p-4 md:p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full md:w-auto">
             <div className="bg-[#142340] w-16 h-16 rounded-full flex items-center justify-center text-[#1290A5] shadow-lg shrink-0">
               <FileText size={28} />
@@ -195,7 +195,7 @@ export default function DocumentosConfigPage() {
                 initial={{ scale: 0.95, opacity: 0, y: 10 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.95, opacity: 0, y: 10 }}
-                className="bg-white w-full max-w-sm rounded-3xl p-8 md:p-10 shadow-2xl relative border border-slate-100 text-left"
+                className="bg-white w-full max-w-sm rounded-3xl p-5 md:p-6 shadow-2xl relative border border-slate-100 text-left"
               >
                 <button onClick={() => setModalAbierto(false)} className="absolute top-8 right-8 p-2 bg-slate-50 rounded-full text-slate-400 hover:text-red-500 transition-colors shadow-sm">
                   <X size={20}/>
@@ -210,7 +210,7 @@ export default function DocumentosConfigPage() {
                     <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-2 block">Nombre del Documento</label>
                     <input 
                       autoFocus
-                      className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-xs uppercase outline-none focus:border-[#1290A5] text-slate-900 shadow-sm placeholder:text-slate-400"
+                      className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#1290A5] text-slate-900 shadow-sm placeholder:text-slate-400"
                       placeholder="Ej: CONSENTIMIENTOS"
                       value={nombreCat}
                       onChange={(e) => setNombreCat(e.target.value)}
@@ -219,7 +219,7 @@ export default function DocumentosConfigPage() {
                   <button 
                     onClick={handleGuardar}
                     disabled={guardando || !nombreCat}
-                    className="w-full bg-[#142340] text-white py-5 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300 mt-4"
+                    className="w-full bg-[#142340] text-white py-3 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300 mt-4"
                   >
                     {guardando ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />} 
                     Guardar Cambios

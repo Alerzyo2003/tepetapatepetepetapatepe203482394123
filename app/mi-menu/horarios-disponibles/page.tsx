@@ -58,7 +58,7 @@ export default function HorariosDisponiblesPage() {
   const dias = Object.keys(porDia).sort()
 
   return (
-    <div className="mx-auto max-w-4xl p-6 md:p-10">
+    <div className="mx-auto max-w-4xl p-4 md:p-6">
       <p className="text-[11px] font-bold tracking-wide text-[#1290A5]">Mi menú</p>
       <h1 className="text-2xl md:text-3xl font-bold text-[#142340]">Horarios disponibles</h1>
       <p className="mt-1 max-w-2xl text-[12px] font-semibold text-slate-500">

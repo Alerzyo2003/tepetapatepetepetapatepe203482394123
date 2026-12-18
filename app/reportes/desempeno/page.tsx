@@ -761,7 +761,7 @@ export default function PanelDesempenoNegocio() {
                 <MiniStat label="Citas por la web" value={`${a.citasWeb} (${porcentaje(ratio(a.citasWeb, a.citas), 0)})`} />
                 {a.webPendientes > 0 && <MiniStat label="Citas web sin confirmar" value={a.webPendientes} negativo />}
               </Card>
-              <Card className="lg:col-span-2 space-y-8">
+              <Card className="lg:col-span-2 space-y-5">
                 <div>
                   <SectionTitle icon={Clock} label="Demanda por hora" />
                   {a.demandaPorHora.length === 0 ? <EmptyState text="Sin citas este mes." /> : (

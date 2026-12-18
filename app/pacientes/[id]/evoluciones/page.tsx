@@ -530,7 +530,7 @@ export default function EvolucionesPage() {
                 initial={{ scale: 0.95, y: 15, opacity: 0 }} 
                 animate={{ scale: 1, y: 0, opacity: 1 }} 
                 exit={{ scale: 0.95, y: 15, opacity: 0 }} 
-                className="bg-white/95 backdrop-blur-2xl w-full max-w-2xl rounded-3xl p-8 md:p-12 shadow-2xl relative z-[1000] border border-white/80 my-8 text-slate-900"
+                className="bg-white/95 backdrop-blur-2xl w-full max-w-2xl rounded-3xl p-5 md:p-8 shadow-2xl relative z-[1000] border border-white/80 my-8 text-slate-900"
               >
                 <button onClick={cerrarModal} className="absolute top-8 right-8 p-3 bg-slate-100 rounded-2xl text-slate-400 hover:text-red-500 transition-all shadow-sm"><X size={20}/></button>
                 
@@ -594,7 +594,7 @@ export default function EvolucionesPage() {
                     <label className="text-[11px] font-bold text-slate-500 tracking-wide block mb-2 ml-1">Notas Internas (Opcional)</label>
                     <input 
                       type="text" 
-                      className="w-full p-5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-2xl font-medium text-slate-700 outline-none border border-slate-200/60 focus:border-blue-500/50 focus:ring-4 ring-blue-500/10 shadow-inner text-sm placeholder:text-slate-300" 
+                      className="w-full p-3 bg-slate-50/80 hover:bg-white focus:bg-white rounded-xl font-medium text-slate-700 outline-none border border-slate-200/60 focus:border-blue-500/50 focus:ring-4 ring-blue-500/10 shadow-inner text-sm placeholder:text-slate-300" 
                       value={nuevaEv.observaciones} 
                       onChange={(e) => setNuevaEv({...nuevaEv, observaciones: e.target.value})} 
                       placeholder="Solo visibles para ti..."
@@ -602,7 +602,7 @@ export default function EvolucionesPage() {
                   </div>
 
                   <div className="flex gap-3 pt-4">
-                    <button onClick={cerrarModal} className="flex-1 bg-slate-100 text-slate-600 py-5 rounded-2xl font-bold text-xs hover:bg-slate-200 transition-all shadow-sm">Cancelar</button>
+                    <button onClick={cerrarModal} className="flex-1 bg-slate-100 text-slate-600 py-3 rounded-2xl font-bold text-xs hover:bg-slate-200 transition-all shadow-sm">Cancelar</button>
                     <button 
                       onClick={guardarEvolucion} 
                       disabled={guardando || !nuevaEv.descripcion_procedimiento.replace(/<[^>]*>?/gm, '').trim()}

@@ -200,10 +200,10 @@ export default function DatosPersonalesPage() {
   )
 
   return (
-    <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="space-y-8 pb-24 text-left">
+    <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="space-y-5 pb-24 text-left">
       
       {/* HEADER PRINCIPAL */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white p-8 rounded-3xl shadow-sm border border-slate-200/80">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-200/80">
         <div className="flex items-center gap-5">
           <div className="bg-gradient-to-br from-slate-900 to-slate-800 p-4 rounded-2xl text-white shadow-xl shadow-slate-900/20">
             <User size={28} strokeWidth={2.5} />
@@ -216,7 +216,7 @@ export default function DatosPersonalesPage() {
         <button 
           onClick={handleGuardar}
           disabled={guardando}
-          className="w-full md:w-auto bg-gradient-to-r from-blue-600 to-blue-700 text-white px-8 py-4 rounded-2xl font-bold text-xs uppercase tracking-wide shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 transition-all flex items-center justify-center gap-2.5 disabled:opacity-50 active:scale-95 border border-blue-500"
+          className="w-full md:w-auto bg-gradient-to-r from-blue-600 to-blue-700 text-white px-8 py-3 rounded-2xl font-bold text-xs uppercase tracking-wide shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 transition-all flex items-center justify-center gap-2.5 disabled:opacity-50 active:scale-95 border border-blue-500"
         >
           {guardando ? <Loader2 className="animate-spin" size={18}/> : <Save size={18} strokeWidth={2.5}/>}
           {guardando ? 'Guardando...' : 'Guardar Cambios'}
@@ -224,17 +224,17 @@ export default function DatosPersonalesPage() {
       </div>
 
       {/* SECCIÓN DATOS REQUERIDOS */}
-      <section className="bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-slate-200/80 relative overflow-hidden">
+      <section className="bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-slate-200/80 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-blue-400 to-blue-600"></div>
         
-        <div className="flex items-center gap-3 mb-8 text-blue-600">
+        <div className="flex items-center gap-3 mb-4 text-blue-600">
           <div className="bg-blue-50 p-2 rounded-xl">
             <Info size={18} strokeWidth={2.5}/>
           </div>
           <h4 className="font-bold text-[11px] tracking-wide">Datos Requeridos</h4>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <InputGroup 
             label="Tipo de Paciente *" 
             type="select" 
@@ -254,12 +254,12 @@ export default function DatosPersonalesPage() {
       </section>
 
       {/* SECCIÓN CAMPOS OPCIONALES */}
-      <section className="bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-slate-200/80 relative overflow-hidden">
+      <section className="bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-slate-200/80 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-slate-400 to-slate-600"></div>
         
         <h4 className="text-slate-400 font-bold text-[11px] tracking-wide mb-8">Campos Opcionales</h4>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <InputGroup 
             label="Convenio (Previsión)" 
             type="select" 
@@ -280,15 +280,15 @@ export default function DatosPersonalesPage() {
           <InputGroup label="Actividad / Profesión" value={datos.actividad_profesion} onChange={(v:any) => setDatos({...datos, actividad_profesion: v})} icon={Briefcase} />
         </div>
 
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 pt-8 border-t border-slate-100">
+        <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4 pt-5 border-t border-slate-100">
           <InputGroup label="Nombre Apoderado" value={datos.apoderado_nombre} onChange={(v:any) => setDatos({...datos, apoderado_nombre: v})} icon={User} />
           <InputGroup label="RUT Apoderado" value={datos.apoderado_rut} onChange={(v:any) => setDatos({...datos, apoderado_rut: v})} icon={FileDigit} />
         </div>
 
-        <div className="mt-8 space-y-1.5 group">
+        <div className="mt-5 space-y-1.5 group">
           <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1 block group-focus-within:text-blue-600 transition-colors">Observaciones Internas</label>
           <textarea 
-            className="w-full p-5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-[1.25rem] font-medium text-slate-700 outline-none focus:ring-4 focus:ring-blue-500/10 border border-slate-200/60 focus:border-blue-500/50 transition-all shadow-sm resize-none placeholder:text-slate-300" 
+            className="w-full p-3 bg-slate-50/80 hover:bg-white focus:bg-white rounded-xl font-medium text-slate-700 outline-none focus:ring-4 focus:ring-blue-500/10 border border-slate-200/60 focus:border-blue-500/50 transition-all shadow-sm resize-none placeholder:text-slate-300" 
             rows={4}
             placeholder="Anotaciones médicas o detalles importantes..."
             value={datos.observaciones_personales || ''} 
@@ -304,7 +304,7 @@ export default function DatosPersonalesPage() {
 function InputGroup({ label, value, onChange, type = "text", options = [], icon: Icon }: any) {
   return (
     <div className="space-y-1.5 text-left group">
-      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide ml-1 block group-focus-within:text-blue-600 transition-colors">
+      <label className="text-xs font-semibold text-slate-500 ml-1 block group-focus-within:text-blue-600 transition-colors">
         {label}
       </label>
       {type === "select" ? (
@@ -315,7 +315,7 @@ function InputGroup({ label, value, onChange, type = "text", options = [], icon:
             </div>
           )}
           <select 
-            className={`w-full ${Icon ? 'pl-11' : 'pl-4'} pr-10 py-4 bg-slate-50/80 hover:bg-white focus:bg-white rounded-2xl font-bold text-xs text-slate-700 outline-none focus:ring-4 focus:ring-blue-500/10 border border-slate-200/60 focus:border-blue-500/50 transition-all cursor-pointer appearance-none shadow-sm`}
+            className={`w-full ${Icon ? 'pl-11' : 'pl-4'} pr-10 py-2.5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-xl font-bold text-xs text-slate-700 outline-none focus:ring-4 focus:ring-blue-500/10 border border-slate-200/60 focus:border-blue-500/50 transition-all cursor-pointer appearance-none shadow-sm`}
             value={value || ''} 
             onChange={(e) => onChange(e.target.value)}
           >
@@ -336,7 +336,7 @@ function InputGroup({ label, value, onChange, type = "text", options = [], icon:
           <input 
             type={type}
             placeholder="Completar..."
-            className={`w-full ${Icon ? 'pl-11' : 'pl-4'} pr-4 py-4 bg-slate-50/80 hover:bg-white focus:bg-white rounded-2xl font-bold text-xs text-slate-700 outline-none focus:ring-4 focus:ring-blue-500/10 border border-slate-200/60 focus:border-blue-500/50 transition-all shadow-sm placeholder:text-slate-300`}
+            className={`w-full ${Icon ? 'pl-11' : 'pl-4'} pr-4 py-2.5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-xl font-bold text-xs text-slate-700 outline-none focus:ring-4 focus:ring-blue-500/10 border border-slate-200/60 focus:border-blue-500/50 transition-all shadow-sm placeholder:text-slate-300`}
             value={value || ''} 
             onChange={(e) => onChange(e.target.value)}
           />

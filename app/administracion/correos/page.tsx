@@ -136,7 +136,7 @@ export default function CorreosPage() {
   const hoy = filas.filter(f => new Date(f.creado_en).toDateString() === new Date().toDateString())
 
   return (
-    <div className="mx-auto max-w-5xl p-6 md:p-10">
+    <div className="mx-auto max-w-5xl p-4 md:p-6">
       <p className="text-[11px] font-bold tracking-wide text-[#1290A5]">Administración</p>
       <h1 className="text-2xl md:text-3xl font-bold text-[#142340]">Correos automáticos</h1>
       <p className="mt-1 max-w-2xl text-[12px] font-semibold text-slate-500">

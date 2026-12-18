@@ -70,7 +70,7 @@ export default function ModalSinProximaHora({ abierto, onClose, citas, profesion
       titulo="Sin próxima hora"
       subtitulo="Tienen tratamiento pendiente y ninguna hora agendada"
     >
-      <div className="flex-1 p-6 md:p-8 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-6">
+      <div className="flex-1 p-4 md:p-6 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-6">
         {citas.length === 0 && (
           <p className="text-center text-sm font-bold text-slate-400 py-10">Todos los pacientes con tratamiento pendiente ya tienen su próxima hora. 🎉</p>
         )}

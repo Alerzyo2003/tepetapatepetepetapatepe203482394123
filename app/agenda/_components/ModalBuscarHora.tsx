@@ -239,7 +239,7 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
         </div>
       </div>
 
-      <div className="flex-1 p-6 md:p-8 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-2.5">
+      <div className="flex-1 p-4 md:p-6 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-2.5">
         {buscando && huecos.length === 0 ? (
           <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-3">
             <Loader2 className="animate-spin text-[#1290A5]" size={32} />

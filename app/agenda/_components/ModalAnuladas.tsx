@@ -27,7 +27,7 @@ export default function ModalAnuladas({ abierto, onClose, citas, profesionales, 
       titulo="Citas Anuladas"
       subtitulo="Pacientes que cancelaron"
     >
-      <div className="flex-1 p-6 md:p-8 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-4">
+      <div className="flex-1 p-4 md:p-6 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-4">
         {citas.length === 0 && <p className="text-center text-sm font-bold text-slate-400 py-10">No hay citas anuladas.</p>}
         {citas.map(cita => {
           const doctor = buscarDoctor(profesionales, cita.profesional_id);
