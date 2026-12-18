@@ -14,15 +14,17 @@ export const GOLD_LIGHT = '#E8CD8A';
 // ─────────────────────────────────────────────────────────────
 // Estados de cita
 // ─────────────────────────────────────────────────────────────
-export const ESTADOS_CITA: Record<string, { label: string, bg: string, border: string, text: string, dot: string, circleText: string, icon: any }> = {
-  programada: { label: 'No Conf.', bg: 'bg-slate-100', border: 'border-slate-300', text: 'text-slate-700', dot: 'bg-slate-400', circleText: 'text-slate-600', icon: <Clock size={14}/> },
-  confirmado_tel: { label: 'Confirmado', bg: 'bg-blue-500', border: 'border-blue-600', text: 'text-white', dot: 'bg-white', circleText: 'text-blue-600', icon: <Phone size={14}/> },
-  en_espera: { label: 'En Espera', bg: 'bg-amber-400', border: 'border-amber-500', text: 'text-amber-950', dot: 'bg-amber-900', circleText: 'text-amber-600', icon: <Timer size={14}/> },
-  atendiendose: { label: 'En Box', bg: 'bg-fuchsia-500', border: 'border-fuchsia-600', text: 'text-white', dot: 'bg-white', circleText: 'text-fuchsia-600', icon: <Activity size={14}/> },
-  atendido: { label: 'Atendido', bg: 'bg-emerald-400', border: 'border-emerald-500', text: 'text-emerald-950', dot: 'bg-emerald-900', circleText: 'text-emerald-600', icon: <CheckCircle2 size={14}/> },
-  no_asiste: { label: 'No Asistió', bg: 'bg-rose-500', border: 'border-rose-600', text: 'text-white', dot: 'bg-white', circleText: 'text-rose-600', icon: <Ban size={14}/> },
-  cancelada: { label: 'Anulada', bg: 'bg-neutral-300', border: 'border-neutral-400', text: 'text-neutral-700', dot: 'bg-neutral-500', circleText: 'text-neutral-600', icon: <Trash2 size={14}/> },
-  reprogramada: { label: 'Reprogramada', bg: 'bg-violet-500', border: 'border-violet-600', text: 'text-white', dot: 'bg-white', circleText: 'text-violet-600', icon: <RefreshCcw size={14}/> }
+// Colores de estado tomados de la paleta del logo: gris (por confirmar), turquesa (confirmada),
+// amarillo (en sala de espera), azul marino (en box), verde (atendida), magenta (no asistió).
+export const ESTADOS_CITA: Record<string, { label: string, bg: string, border: string, text: string, dot: string, circleText: string, barra: string, icon: any }> = {
+  programada: { label: 'Por confirmar', bg: 'bg-slate-100', border: 'border-slate-300', text: 'text-slate-700', dot: 'bg-slate-400', circleText: 'text-slate-500', barra: 'border-l-slate-300', icon: <Clock size={12}/> },
+  confirmado_tel: { label: 'Confirmada', bg: 'bg-[#0596AF]', border: 'border-[#047C91]', text: 'text-white', dot: 'bg-white', circleText: 'text-[#047C91]', barra: 'border-l-[#0596AF]', icon: <Phone size={12}/> },
+  en_espera: { label: 'En sala de espera', bg: 'bg-[#FCB62C]', border: 'border-[#F2A817]', text: 'text-[#071B39]', dot: 'bg-[#071B39]', circleText: 'text-[#B7790A]', barra: 'border-l-[#FCB62C]', icon: <Timer size={12}/> },
+  atendiendose: { label: 'En box', bg: 'bg-[#12294F]', border: 'border-[#071B39]', text: 'text-white', dot: 'bg-white', circleText: 'text-[#12294F]', barra: 'border-l-[#12294F]', icon: <Activity size={12}/> },
+  atendido: { label: 'Atendida', bg: 'bg-[#66932D]', border: 'border-[#557A25]', text: 'text-white', dot: 'bg-white', circleText: 'text-[#557A25]', barra: 'border-l-[#66932D]', icon: <CheckCircle2 size={12}/> },
+  no_asiste: { label: 'No asistió', bg: 'bg-[#B01B48]', border: 'border-[#8F163B]', text: 'text-white', dot: 'bg-white', circleText: 'text-[#B01B48]', barra: 'border-l-[#B01B48]', icon: <Ban size={12}/> },
+  cancelada: { label: 'Anulada', bg: 'bg-neutral-200', border: 'border-neutral-300', text: 'text-neutral-600', dot: 'bg-neutral-500', circleText: 'text-neutral-500', barra: 'border-l-neutral-300', icon: <Trash2 size={12}/> },
+  reprogramada: { label: 'Reprogramada', bg: 'bg-[#E6F6F9]', border: 'border-[#0596AF]/40', text: 'text-[#047C91]', dot: 'bg-[#047C91]', circleText: 'text-[#047C91]', barra: 'border-l-[#0596AF]/40', icon: <RefreshCcw size={12}/> }
 };
 
 export const SLOTS_HORARIOS = Array.from({ length: (21 - 8) * 4 + 1 }, (_, i) => {

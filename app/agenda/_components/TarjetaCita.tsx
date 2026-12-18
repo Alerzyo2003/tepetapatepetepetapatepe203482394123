@@ -76,11 +76,11 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
       <motion.div
         initial={{ scale: 0 }} animate={{ scale: 1 }}
         transition={{ delay: Math.min(index, 10) * 0.05 + 0.2, type: 'spring' }}
-        className={`hidden md:block absolute -left-[45px] top-5 w-3 h-3 rounded-full bg-white border-[3px] shadow-[0_0_0_6px_#FBF8F2] z-20 group-hover:scale-125 transition-transform ${esSobrecupo ? 'border-red-500' : 'border-[#0596AF]'}`}
+        className={`hidden md:block absolute -left-[45px] top-5 w-3 h-3 rounded-full bg-white border-[3px] shadow-[0_0_0_6px_#F4F6F9] z-20 group-hover:scale-125 transition-transform ${esSobrecupo ? 'border-red-500' : 'border-[#0596AF]'}`}
       />
 
       {/* "No asistió": la hora quedó libre para agendar; la cita se ve en rojo translúcido para que se note */}
-      <div className={`rounded-2xl shadow-sm hover:shadow-md transition-all border border-l-4 p-5 md:p-6 w-full flex flex-col gap-4 hover:-translate-y-0.5 ${c.estado === 'no_asiste' ? 'bg-rose-50/70 border-rose-200 border-l-rose-400 opacity-75 hover:opacity-100' : `bg-white ${theme.border} ${esSobrecupo ? 'border-red-100 shadow-[0_4px_12px_rgba(239,68,68,0.08)]' : 'border-slate-100'} ${claseFondoSemaforo(nivel)}`}`}>
+      <div className={`rounded-2xl shadow-sm hover:shadow-md transition-all border border-l-4 p-5 md:p-6 w-full flex flex-col gap-4 hover:-translate-y-0.5 ${c.estado === 'no_asiste' ? 'bg-rose-50/70 border-rose-200 border-l-[#B01B48] opacity-75 hover:opacity-100' : `bg-white ${estado.barra} ${esSobrecupo ? 'border-red-100 shadow-[0_4px_12px_rgba(239,68,68,0.08)]' : 'border-slate-100'} ${claseFondoSemaforo(nivel)}`}`}>
         {c.estado === 'no_asiste' && (
           <p className="-mb-2 text-[11px] font-bold text-rose-600 flex items-center gap-1.5"><Ban size={12} /> No asistió · esta hora quedó libre para agendar a otro paciente</p>
         )}
@@ -156,7 +156,7 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
 
           {/* Estado */}
           <div className={`relative ${estado.bg} border ${estado.border} shadow-sm px-3 py-2 md:py-1.5 rounded-full flex items-center gap-2 text-xs md:text-[10px] font-bold uppercase ${estado.text} transition-colors shrink-0 sm:ml-2 mt-2 sm:mt-0 self-start`}>
-            <div className={`w-2 h-2 rounded-full ${estado.dot}`}></div>
+            <span className="shrink-0">{estado.icon}</span>
             <select value={c.estado || 'programada'} onChange={(e) => acciones.onCambiarEstado(c, e.target.value)} className={`appearance-none bg-transparent outline-none cursor-pointer pr-5 font-bold ${estado.text} text-base md:text-[10px]`}>
               {Object.entries(ESTADOS_CITA).map(([key, val]) => (
                 <option key={key} value={key} className="text-slate-800 bg-white">
@@ -232,14 +232,13 @@ export function TarjetaCitaSemana({ cita: c, delay, esSobrecupo, ahoraMs, puedeV
   const estado = ESTADOS_CITA[c.estado] || ESTADOS_CITA.programada;
   const pNombre = c.pacientes?.nombre || 'S/N';
   const pApellido = c.pacientes?.apellido || '';
-  const theme = getAvatarColorClass(pNombre + pApellido);
   const { min: minEspera, nivel } = semaforoDe(c, ahoraMs);
   const btn = "p-2 md:p-1.5 text-slate-500 rounded-md transition-all";
 
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay }}
-      className={`p-3.5 md:p-3 rounded-xl border shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group border-l-4 ${c.estado === 'no_asiste' ? 'bg-rose-50/70 border-rose-200 border-l-rose-400 opacity-70 hover:opacity-100' : `bg-white ${theme.border} ${esSobrecupo ? 'border-t-red-100 border-r-red-100 border-b-red-100 bg-red-50/30' : 'border-slate-200'} ${claseFondoSemaforo(nivel)}`}`}
+      className={`p-3.5 md:p-3 rounded-xl border shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group border-l-4 ${c.estado === 'no_asiste' ? 'bg-rose-50/70 border-rose-200 border-l-[#B01B48] opacity-70 hover:opacity-100' : `bg-white ${estado.barra} ${esSobrecupo ? 'border-t-red-100 border-r-red-100 border-b-red-100 bg-red-50/30' : 'border-slate-200'} ${claseFondoSemaforo(nivel)}`}`}
     >
       <div className="pl-1">
         <div className="flex flex-wrap gap-1 mb-1.5">
@@ -260,8 +259,9 @@ export function TarjetaCitaSemana({ cita: c, delay, esSobrecupo, ahoraMs, puedeV
         <p className="text-sm md:text-xs font-bold text-slate-900 leading-tight mb-1 truncate">{pNombre} {pApellido}</p>
         <div className="flex items-center justify-between w-full mt-2">
           <span className="text-[11px] md:text-[10px] font-bold text-[#047C91] bg-[#0596AF]/10 px-1.5 py-0.5 rounded-md">{horaDeStr(c.inicio)}</span>
-          <span className={`text-[9px] md:text-[9px] font-bold uppercase ${estado.circleText}`}>
-            {c.estado === 'en_espera' && c.hora_llegada ? `ESPERA DESDE LAS ${horaDeStr(c.hora_llegada)}` : estado.label}
+          <span className={`text-[9px] md:text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full border inline-flex items-center gap-1 [&_svg]:w-2.5 [&_svg]:h-2.5 ${estado.bg} ${estado.border} ${estado.text}`}>
+            {estado.icon}
+            {c.estado === 'en_espera' && c.hora_llegada ? `Desde ${horaDeStr(c.hora_llegada)}` : estado.label}
           </span>
         </div>
       </div>
