@@ -74,7 +74,7 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
 
     // Optimizado: Selects específicos para reducir Egress
     const [citasRes, dispoRes, bloqueosRes] = await Promise.all([
-      supabase.from('citas').select('id, inicio, fin').eq('profesional_id', filtroAgenda.profesional_id).gte('inicio', `${inicioSemana}T00:00:00`).lte('inicio', `${finSemana}T23:59:59`).neq('estado', 'cancelada'),
+      supabase.from('citas').select('id, inicio, fin').eq('profesional_id', filtroAgenda.profesional_id).gte('inicio', `${inicioSemana}T00:00:00`).lte('inicio', `${finSemana}T23:59:59`).not('estado', 'in', '(cancelada,no_asiste)'),
       supabase.from('disponibilidad_profesional').select('dia_semana, hora_inicio, hora_fin, fecha_especifica').eq('profesional_id', filtroAgenda.profesional_id),
       profObj ? supabase.from('bloqueos_agenda').select('fecha, hora_inicio, hora_fin').eq('profesional_id', profObj.id).gte('fecha', inicioSemana).lte('fecha', finSemana) : Promise.resolve({ data: [] })
     ]);
