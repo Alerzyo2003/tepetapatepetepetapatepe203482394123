@@ -1,4 +1,5 @@
 'use client'
+import { toast } from 'sonner'
 import { useState, useEffect, useMemo } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -68,9 +69,9 @@ export default function DetalleConsentimientoPage() {
         })
         .eq('id', id)
       if (error) throw error
-      alert("✅ Consentimiento guardado")
+      toast.success("Consentimiento guardado")
     } catch (err: any) {
-      alert("Error al guardar")
+      toast.error("Error al guardar")
     } finally {
       setGuardando(false)
     }
@@ -90,7 +91,7 @@ export default function DetalleConsentimientoPage() {
       }]).select().single()
       if (error) throw error
       router.push(`/administracion/configuracion/consentimientos/${data.id}`)
-    } catch (err) { alert("Error al duplicar") } finally { setGuardando(false) }
+    } catch (err) { toast.error("Error al duplicar") } finally { setGuardando(false) }
   }
 
   const obtenerFechaHoraActual = () => {

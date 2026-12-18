@@ -1,4 +1,5 @@
 'use client'
+import { toast } from 'sonner'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { createPortal } from 'react-dom'
@@ -55,7 +56,7 @@ export default function EspecialidadesPage() {
   }
 
   const handleGuardar = async () => {
-    if (!nombre.trim()) return alert("El nombre es obligatorio")
+    if (!nombre.trim()) return toast.error("El nombre es obligatorio")
     setGuardando(true)
 
     const payload = { 
@@ -76,14 +77,14 @@ export default function EspecialidadesPage() {
       resetForm()
       fetchEspecialidades()
     } catch (error: any) {
-      alert("Error: " + (error.message.includes('unique') ? 'Esa especialidad ya existe' : error.message))
+      toast.error("Error: " + (error.message.includes('unique') ? 'Esa especialidad ya existe' : error.message))
     } finally {
       setGuardando(false)
     }
   }
 
   const eliminarEspecialidad = async (id: string, count: number) => {
-    if (count > 0) return alert("No puedes eliminar una especialidad que tiene profesionales asignados.")
+    if (count > 0) return toast.error("No puedes eliminar una especialidad que tiene profesionales asignados.")
     if (!confirm("¿Seguro que deseas eliminar esta especialidad?")) return
 
     await supabase.from('especialidades').delete().eq('id', id)

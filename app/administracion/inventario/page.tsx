@@ -1,4 +1,5 @@
 'use client'
+import { toast } from 'sonner'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { 
@@ -44,7 +45,7 @@ export default function InventarioPage() {
   }
 
   const handleCrearProducto = async () => {
-    if (!nuevoProd.nombre) return alert("El nombre es obligatorio")
+    if (!nuevoProd.nombre) return toast.error("El nombre es obligatorio")
     setGuardando(true)
     try {
       const { error } = await supabase.from('inventario_productos').insert([nuevoProd])
@@ -52,14 +53,14 @@ export default function InventarioPage() {
       setModalCrear(false)
       setNuevoProd({ nombre: '', stock_actual: 0, stock_seguridad: 5, precio_promedio_compra: 0, precio_venta: 0 })
       fetchProductos()
-    } catch (error: any) { alert(error.message) }
+    } catch (error: any) { toast.error(error.message) }
     finally { setGuardando(false) }
   }
 
   const handleEgreso = async () => {
     const prod = productos.find(p => p.id === egreso.producto_id)
-    if (!prod || egreso.cantidad <= 0) return alert("Datos inválidos")
-    if (prod.stock_actual < egreso.cantidad) return alert("Stock insuficiente")
+    if (!prod || egreso.cantidad <= 0) return toast.error("Datos inválidos")
+    if (prod.stock_actual < egreso.cantidad) return toast.error("Stock insuficiente")
 
     setGuardando(true)
     try {
@@ -70,7 +71,7 @@ export default function InventarioPage() {
       setModalEgreso(false)
       setEgreso({ producto_id: '', cantidad: 0 })
       fetchProductos()
-    } catch (error: any) { alert(error.message) }
+    } catch (error: any) { toast.error(error.message) }
     finally { setGuardando(false) }
   }
 

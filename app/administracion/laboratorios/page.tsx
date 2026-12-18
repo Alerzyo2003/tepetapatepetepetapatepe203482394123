@@ -1,4 +1,5 @@
 'use client'
+import { toast } from 'sonner'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 // 1. IMPORTAMOS CREATEPORTAL
@@ -41,7 +42,7 @@ export default function LaboratoriosPage() {
   }
 
   const handleCrear = async () => {
-    if (!nuevoLab.nombre) return alert("El nombre es obligatorio")
+    if (!nuevoLab.nombre) return toast.error("El nombre es obligatorio")
     setGuardando(true)
     try {
       const { error } = await supabase.from('laboratorios').insert([nuevoLab])
@@ -51,7 +52,7 @@ export default function LaboratoriosPage() {
       setNuevoLab({ nombre: '', direccion: '', telefono: '', detalle: '' })
       fetchLaboratorios()
     } catch (error: any) {
-      alert("Error al crear: " + error.message)
+      toast.error("Error al crear: " + error.message)
     } finally {
       setGuardando(false)
     }

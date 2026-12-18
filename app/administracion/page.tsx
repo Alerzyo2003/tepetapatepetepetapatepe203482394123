@@ -1,4 +1,5 @@
 'use client'
+import { toast } from 'sonner'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { crearCuentaProfesional, actualizarCuentaProfesional, eliminarCuentaProfesional } from './actions' 
@@ -43,7 +44,7 @@ export default function GestionProfesionalesPage() {
     
     // 2. Validaciones básicas
     if (!form.nombre.trim() || (!editandoProf && (!form.correo.trim() || !form.password.trim()))) {
-        return alert("Por favor, completa los campos obligatorios.");
+        return toast.error("Por favor, completa los campos obligatorios.");
     }
 
     setGuardando(true)
@@ -75,7 +76,7 @@ export default function GestionProfesionalesPage() {
           : `Creó una nueva cuenta para ${form.nombre} ${form.apellido} con el correo ${form.correo}.`
       }])
     } catch (error: any) {
-      alert("Ocurrió un error al guardar el profesional.")
+      toast.error("Ocurrió un error al guardar el profesional.")
     } finally { 
       setGuardando(false) 
     }
@@ -100,7 +101,7 @@ export default function GestionProfesionalesPage() {
           detalles: `Eliminó la cuenta del profesional ${editandoProf.nombre} ${editandoProf.apellido} (User ID: ${editandoProf.user_id}).`
       }])
     } catch (error: any) {
-        alert("Ocurrió un error al eliminar el profesional.")
+        toast.error("Ocurrió un error al eliminar el profesional.")
     } finally { 
         setGuardando(false) 
     }

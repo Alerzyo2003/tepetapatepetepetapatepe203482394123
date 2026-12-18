@@ -1,10 +1,11 @@
 'use client'
 // Tarjetas de cita: la grande para la vista día y la compacta para la vista semana.
 import Link from 'next/link'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import {
   Activity, AlertTriangle, BadgePercent, Ban, CalendarClock, CalendarPlus, CalendarSync, CheckCircle2, ChevronDown, ClipboardList, Coins,
-  FileText, Globe, Link as LinkIcon, MessageCircle, MessageSquareText, Phone, Star, Timer, Trash2, User,
+  FileText, Globe, Link as LinkIcon, MessageCircle, MessageSquareText, MoreHorizontal, Phone, Star, Timer, Trash2, User,
 } from 'lucide-react'
 import {
   buscarDoctor, claseBadgeSemaforo, DIAS_HASTA_CONTROL, ESTADOS_CITA, estiloInasistencias, formatNombreDoctor,
@@ -43,6 +44,28 @@ const semaforoDe = (c: any, ahoraMs: number) => {
 const claseFondoSemaforo = (n: NivelSemaforo) =>
   n === 'rojo' ? '!bg-red-50 !border-red-400 ring-2 ring-red-300' : n === 'naranja' ? '!bg-orange-50 !border-orange-300 ring-2 ring-orange-200' : '';
 
+const CUADRADO = "w-9 h-9 md:w-8 md:h-8 flex items-center justify-center rounded-lg border border-[#E3E8EF] bg-white text-slate-500 shadow-sm transition-colors";
+
+// Botón de ícono con su nombre visible al pasar el mouse
+function BotonAccion({ etiqueta, onClick, tono, children }: { etiqueta: string; onClick: () => void; tono: string; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={etiqueta} className={`group/btn relative ${CUADRADO} ${tono}`}>
+      {children}
+      <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 whitespace-nowrap rounded-md bg-[#071B39] px-2 py-1 text-[11px] font-semibold text-white opacity-0 group-hover/btn:opacity-100 transition-opacity z-20 shadow-lg">
+        {etiqueta}
+      </span>
+    </button>
+  );
+}
+
+function ItemMenu({ icono, texto, onClick, peligro }: { icono: ReactNode; texto: string; onClick: () => void; peligro?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-semibold text-left transition-colors ${peligro ? 'text-[#B01B48] hover:bg-[#B01B48]/10' : 'text-slate-700 hover:bg-[#E6F6F9] hover:text-[#047C91]'}`}>
+      <span className="shrink-0">{icono}</span> {texto}
+    </button>
+  );
+}
+
 // ─────────────────────────────────────────────────────────────
 // Vista día
 // ─────────────────────────────────────────────────────────────
@@ -65,9 +88,19 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
   const botonContexto = "px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 border transition-colors";
 
   const tinte = TINTE_ESTADO[c.estado] || TINTE_ESTADO.programada;
+  const [menuAcciones, setMenuAcciones] = useState(false);
+  const refMenu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuAcciones) return;
+    const cerrar = (e: MouseEvent) => { if (refMenu.current && !refMenu.current.contains(e.target as Node)) setMenuAcciones(false); };
+    const conEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuAcciones(false); };
+    document.addEventListener('mousedown', cerrar);
+    document.addEventListener('keydown', conEsc);
+    return () => { document.removeEventListener('mousedown', cerrar); document.removeEventListener('keydown', conEsc); };
+  }, [menuAcciones]);
+  const usarMenu = (accion: () => void) => { setMenuAcciones(false); accion(); };
   const porCobrar = !!(puedeVerFinanzas && c.requiereCobroInmediato);
   const montoPorCobrar = Number(c.finanzas?.deuda_realizada) || 0;
-  const cuadrado = "w-9 h-9 md:w-8 md:h-8 flex items-center justify-center rounded-lg border border-[#E3E8EF] bg-white text-slate-500 shadow-sm transition-colors";
 
   return (
     <motion.div
@@ -75,11 +108,11 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index, 10) * 0.03, duration: 0.25, ease: 'easeOut' }}
-      className="scroll-mt-28"
+      className={`scroll-mt-28 relative ${menuAcciones ? 'z-30' : ''}`}
     >
-      <div className={`rounded-2xl border border-l-4 shadow-sm hover:shadow-md transition-shadow overflow-hidden ${noAsistio ? 'opacity-90 hover:opacity-100' : ''} ${tinte.fondo} ${estado.barra} ${porCobrar ? 'border-red-600 ring-4 ring-red-500/25' : esSobrecupo ? 'border-red-400 ring-2 ring-red-300' : tinte.borde} ${noAsistio ? '' : claseFondoSemaforo(nivel)}`}>
+      <div className={`rounded-2xl border border-l-4 shadow-sm hover:shadow-md transition-shadow ${noAsistio ? 'opacity-90 hover:opacity-100' : ''} ${tinte.fondo} ${estado.barra} ${porCobrar ? 'border-red-600 ring-4 ring-red-500/25' : esSobrecupo ? 'border-red-400 ring-2 ring-red-300' : tinte.borde} ${noAsistio ? '' : claseFondoSemaforo(nivel)}`}>
         {porCobrar && (
-          <button onClick={() => acciones.onCaja(c)} className="w-full flex items-center justify-between gap-3 px-4 py-2 bg-red-600 hover:bg-red-700 text-white transition-colors text-left" title="Ir a caja para cobrar">
+          <button onClick={() => acciones.onCaja(c)} className="w-full flex items-center justify-between gap-3 px-4 py-2 rounded-tl-[12px] rounded-tr-[15px] bg-red-600 hover:bg-red-700 text-white transition-colors text-left" title="Ir a caja para cobrar">
             <span className="flex items-center gap-2 font-extrabold uppercase tracking-wide text-sm">
               <span className="relative flex w-7 h-7 items-center justify-center rounded-full bg-white text-red-600 shrink-0">
                 <span className="absolute inset-0 rounded-full bg-white animate-ping opacity-60" />
@@ -201,13 +234,23 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
               <ChevronDown className={`absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none ${estado.text} opacity-70`} size={13} />
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
-              <button onClick={() => acciones.onReprogramar(c)} className={`${cuadrado} hover:text-[#0596AF] hover:border-[#0596AF]/40`} title="Reprogramar"><CalendarClock size={16} /></button>
-              {puedeEnviarEnlaceReagendar(c) && <button onClick={() => acciones.onEnlaceReagendar(c)} className={`${cuadrado} hover:text-[#0596AF] hover:border-[#0596AF]/40`} title="Enviar enlace para que el paciente reagende"><CalendarSync size={16} /></button>}
-              <button onClick={() => acciones.onPresupuesto(c)} className={`${cuadrado} hover:text-[#0596AF] hover:border-[#0596AF]/40`} title="Enviar presupuesto"><FileText size={16} /></button>
-              <button onClick={() => acciones.onRecordatorio(c)} className={`${cuadrado} hover:text-[#0596AF] hover:border-[#0596AF]/40`} title="Enviar link de confirmación"><LinkIcon size={16} /></button>
-              <button onClick={() => acciones.onResena(c)} className={`${cuadrado} hover:text-[#F2A817] hover:border-[#FCB62C]/60`} title="Pedir reseña en Google Maps"><Star size={16} /></button>
-              {puedeVerFinanzas && <button onClick={() => acciones.onCaja(c)} className={`${cuadrado} hover:text-[#F2A817] hover:border-[#FCB62C]/60`} title="Caja / cobrar"><Coins size={16} /></button>}
-              <button onClick={() => acciones.onEliminar(c)} className={`${cuadrado} hover:text-[#B01B48] hover:border-[#B01B48]/30`} title="Eliminar"><Trash2 size={16} /></button>
+              <BotonAccion etiqueta="Reprogramar" onClick={() => acciones.onReprogramar(c)} tono="hover:text-[#0596AF] hover:border-[#0596AF]/40"><CalendarClock size={16} /></BotonAccion>
+              <BotonAccion etiqueta="Enviar link de confirmación" onClick={() => acciones.onRecordatorio(c)} tono="hover:text-[#0596AF] hover:border-[#0596AF]/40"><LinkIcon size={16} /></BotonAccion>
+              {puedeVerFinanzas
+                ? <BotonAccion etiqueta="Cobrar en caja" onClick={() => acciones.onCaja(c)} tono="hover:text-[#F2A817] hover:border-[#FCB62C]/60"><Coins size={16} /></BotonAccion>
+                : <BotonAccion etiqueta="Enviar presupuesto" onClick={() => acciones.onPresupuesto(c)} tono="hover:text-[#0596AF] hover:border-[#0596AF]/40"><FileText size={16} /></BotonAccion>}
+              <div ref={refMenu} className="relative">
+                <BotonAccion etiqueta="Más acciones" onClick={() => setMenuAcciones(v => !v)} tono={menuAcciones ? '!text-[#047C91] !border-[#0596AF]/50 !bg-[#E6F6F9]' : 'hover:text-[#071B39] hover:border-slate-300'}><MoreHorizontal size={16} /></BotonAccion>
+                {menuAcciones && (
+                  <div className="absolute right-0 xl:left-0 xl:right-auto top-full mt-1.5 z-40 w-64 bg-white rounded-xl border border-[#E3E8EF] shadow-xl p-1.5">
+                    {puedeVerFinanzas && <ItemMenu icono={<FileText size={16} />} texto="Enviar presupuesto" onClick={() => usarMenu(() => acciones.onPresupuesto(c))} />}
+                    {puedeEnviarEnlaceReagendar(c) && <ItemMenu icono={<CalendarSync size={16} />} texto="Enviar enlace para reagendar" onClick={() => usarMenu(() => acciones.onEnlaceReagendar(c))} />}
+                    <ItemMenu icono={<Star size={16} />} texto="Pedir reseña en Google" onClick={() => usarMenu(() => acciones.onResena(c))} />
+                    <div className="my-1 border-t border-slate-100" />
+                    <ItemMenu icono={<Trash2 size={16} />} texto="Eliminar cita" peligro onClick={() => usarMenu(() => acciones.onEliminar(c))} />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-2 sm:ml-0 xl:ml-auto">

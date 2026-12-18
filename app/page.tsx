@@ -5,10 +5,11 @@ import { supabase } from '@/lib/supabase' // Asegúrate de que esta ruta sea cor
 import {
   Loader2, Users, Wallet, Stethoscope, BarChart3, ArrowUpRight,
   Clock, CalendarDays, LayoutGrid, CheckCircle2, TrendingUp, TrendingDown,
-  BellRing, ChevronRight, Search, History
+  BellRing, ChevronRight, Search, History, Coins, Armchair, Plus, CalendarCheck
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
+import { obtenerFinanzasPacientes } from '@/app/agenda/_components/data'
 
 const GOLD = '#0596AF'
 
@@ -46,6 +47,7 @@ export default function WelcomeDashboard() {
   const [agendaHoy, setAgendaHoy] = useState<CitaHoy[]>([])
   const [notificaciones, setNotificaciones] = useState<Notificacion[]>([])
   const [pendientes, setPendientes] = useState(0)
+  const [porCobrarHoy, setPorCobrarHoy] = useState<{ total: number; pacientes: { id: string; nombre: string; monto: number }[] }>({ total: 0, pacientes: [] })
   const [resumenTurno, setResumenTurno] = useState({ total: 0, atendidos: 0, restantes: 0 })
   const [stats, setStats] = useState({
     pacientes: 0, pacientesVar: 0,
@@ -117,6 +119,22 @@ export default function WelcomeDashboard() {
         pacientes: Array.isArray(c.pacientes) ? c.pacientes[0] : c.pacientes,
       })) as CitaHoy[]
       setAgendaHoy(citasHoy)
+
+      // ---- Por cobrar de los pacientes de hoy (solo lectura, mismo cálculo que la agenda) ----
+      if (isAdmin || isRecepcionista) {
+        const idsPac = [...new Set(citasHoy.map(c => c.pacientes?.id).filter(Boolean) as string[])]
+        try {
+          const fin = await obtenerFinanzasPacientes(idsPac)
+          const lista = idsPac
+            .map(pid => {
+              const p = citasHoy.find(c => c.pacientes?.id === pid)?.pacientes
+              return { id: pid, nombre: ((p?.nombre || '') + ' ' + (p?.apellido || '')).trim(), monto: fin[pid]?.deuda_realizada || 0 }
+            })
+            .filter(x => x.monto > 0)
+            .sort((a, b) => b.monto - a.monto)
+          setPorCobrarHoy({ total: lista.reduce((t, x) => t + x.monto, 0), pacientes: lista })
+        } catch (e) { console.error('Error calculando por cobrar:', e) }
+      }
 
       const confirmadasHoy = citasHoy.filter(c => ESTADOS_CONFIRMADOS.includes(c.estado)).length
 const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
@@ -234,7 +252,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
     if (isAdmin || isRecepcionista) {
       accesos.push({ titulo: 'Nuevo Paciente', desc: 'Registrar ficha clínica', icono: <Users size={22} />, href: '/pacientes/nuevo' })
       accesos.push({ titulo: 'Nueva Cita', desc: 'Agendar paciente', icono: <CalendarDays size={22} />, href: '/semana' })
-      accesos.push({ titulo: 'Caja y Pagos', desc: 'Gestión de ingresos', icono: <Wallet size={22} />, href: '/caja' })
+      accesos.push({ titulo: 'Caja y Pagos', desc: 'Gestión de ingresos', icono: <Wallet size={22} />, href: '/cajas' })
       accesos.push({ titulo: isAdmin ? 'Reportes' : 'Diario Global', desc: isAdmin ? 'Estadísticas y análisis' : 'Disponibilidad de doctores', icono: isAdmin ? <BarChart3 size={22} /> : <LayoutGrid size={22} />, href: isAdmin ? '/reportes/desempeno' : '/semana' })
     } else if (isDentista) {
       accesos.push({ titulo: 'Mi Agenda', desc: 'Citas y pacientes del día', icono: <CalendarDays size={22} />, href: '/agenda' })
@@ -266,14 +284,30 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
   }
 
   if (!mounted || cargando || !datosListos) return (
-    <div className="h-screen w-full flex flex-col items-center justify-center gap-4 bg-[#F4F6F9]">
-      <Loader2 className="animate-spin" style={{ color: GOLD }} size={44} />
-      <p className="font-semibold text-xs tracking-wide text-slate-400">Preparando entorno…</p>
-    </div>
+    <main className="min-h-screen bg-[#F4F6F9] p-4 md:p-8" aria-busy="true" aria-label="Cargando inicio">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-6 items-start animate-pulse">
+        <div className="space-y-6">
+          <div className="h-44 rounded-3xl bg-slate-300/60" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">{[0, 1, 2].map(k => <div key={k} className="h-28 rounded-2xl bg-white border border-[#E3E8EF]" />)}</div>
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+            <div className="lg:col-span-3 h-72 rounded-3xl bg-white border border-[#E3E8EF] p-7 space-y-4">
+              {[0, 1, 2, 3, 4].map(k => <div key={k} className="h-6 rounded bg-slate-100" />)}
+            </div>
+            <div className="lg:col-span-2 h-72 rounded-3xl bg-white border border-[#E3E8EF]" />
+          </div>
+        </div>
+        <div className="space-y-4">{[0, 1, 2].map(k => <div key={k} className="h-32 rounded-[1.25rem] bg-white border border-[#E3E8EF]" />)}</div>
+      </div>
+    </main>
   )
 
   const accesos = getAccesosRapidos()
   const proximas = agendaHoy.filter(c => new Date(c.fin) >= fechaHora).slice(0, 4)
+  const enSalaEspera = agendaHoy.filter(c => c.estado === 'en_espera')
+  const restantesHoy = agendaHoy.filter(c => !['atendido', 'no_asiste'].includes(c.estado) && !c.hora_fin_atencion).length
+  const verFinanzas = isAdmin || isRecepcionista
+  const primerosNombres = (nombres: string[], max: number) =>
+    nombres.slice(0, max).map(n => capitalizar(n.split(' ')[0] || '')).join(', ') + (nombres.length > max ? ' y ' + (nombres.length - max) + ' más' : '')
 
   const containerVariants = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.08 } } }
   const itemVariants = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 110 } } }
@@ -334,6 +368,35 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
             </motion.div>
           )}
 
+          {/* INICIO DEL DÍA: lo que hay que mirar al abrir la clínica */}
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className={'grid grid-cols-1 gap-4 ' + (verFinanzas ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
+            <PanelDia
+              icono={<CalendarCheck size={20} />} color="#0596AF" fondo="#E6F6F9"
+              titulo="Citas de hoy"
+              valor={agendaHoy.length.toString()}
+              detalle={agendaHoy.length === 0 ? 'No hay citas agendadas' : restantesHoy + ' por atender · ' + (agendaHoy.length - restantesHoy) + ' listas'}
+              boton="Abrir agenda" href="/agenda"
+            />
+            {verFinanzas && (
+              <PanelDia
+                icono={<Coins size={20} />} color={porCobrarHoy.total > 0 ? '#DC2626' : '#66932D'} fondo={porCobrarHoy.total > 0 ? '#FEE2E2' : '#EEF5E6'}
+                titulo="Por cobrar hoy"
+                valor={'$' + porCobrarHoy.total.toLocaleString('es-CL')}
+                detalle={porCobrarHoy.pacientes.length === 0 ? 'Nadie de hoy tiene tratamientos realizados sin pagar' : primerosNombres(porCobrarHoy.pacientes.map(p => p.nombre), 2)}
+                boton={porCobrarHoy.pacientes.length === 0 ? 'Ver cajas' : (porCobrarHoy.pacientes.length === 1 ? 'Cobrar' : 'Cobrar al primero')}
+                href={porCobrarHoy.pacientes.length > 0 ? '/pacientes/' + porCobrarHoy.pacientes[0].id + '/pagos' : '/cajas'}
+                alerta={porCobrarHoy.total > 0}
+              />
+            )}
+            <PanelDia
+              icono={<Armchair size={20} />} color="#B45309" fondo="#FFF4DB"
+              titulo="En sala de espera"
+              valor={enSalaEspera.length.toString()}
+              detalle={enSalaEspera.length === 0 ? 'Nadie esperando ahora' : primerosNombres(enSalaEspera.map(c => c.pacientes?.nombre || ''), 3)}
+              boton="Ver en la agenda" href="/agenda"
+            />
+          </motion.div>
+
           {/* AGENDA + ACCESOS RÁPIDOS */}
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
 
@@ -349,7 +412,16 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
               </div>
 
               {agendaHoy.length === 0 ? (
-                <p className="text-sm text-slate-400 py-8 text-center">No hay citas agendadas para hoy.</p>
+                <div className="flex flex-col items-center text-center py-8">
+                  <div className="w-12 h-12 rounded-2xl bg-[#E6F6F9] flex items-center justify-center mb-3"><CalendarDays size={22} style={{ color: GOLD }} /></div>
+                  <p className="text-sm font-semibold text-slate-700">No hay citas agendadas para hoy</p>
+                  <p className="text-xs text-slate-400 mt-1">Cuando agenden a alguien aparecerá aquí.</p>
+                  {verFinanzas && (
+                    <Link href="/agenda" className="mt-4 inline-flex items-center gap-2 px-4 h-10 rounded-lg font-bold text-sm text-[#071B39] bg-[#FCB62C] hover:bg-[#F2A817]">
+                      <Plus size={16} strokeWidth={3} /> Agendar cita
+                    </Link>
+                  )}
+                </div>
               ) : (
                 <div className="space-y-1">
                   {agendaHoy.map((c) => {
@@ -464,12 +536,14 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
 
           {/* Pendientes */}
           {(isAdmin || isRecepcionista) && (
-            <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-6 flex items-center justify-between">
-              <div>
-                <h4 className="text-sm font-semibold text-slate-800">Pendientes</h4>
-                <p className="text-xs text-slate-400 mt-1">{pendientes} cita{pendientes !== 1 ? 's' : ''} por confirmar</p>
-              </div>
-              <ChevronRight size={18} className="text-slate-300" />
+            <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }}>
+              <Link href="/agenda" className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-6 flex items-center justify-between hover:border-[#0596AF]/50 transition-colors">
+                <div>
+                  <h4 className="text-sm font-semibold text-slate-800">Pendientes</h4>
+                  <p className="text-xs text-slate-400 mt-1">{pendientes} cita{pendientes !== 1 ? 's' : ''} por confirmar</p>
+                </div>
+                <ChevronRight size={18} className="text-slate-300" />
+              </Link>
             </motion.div>
           )}
 
@@ -510,6 +584,24 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
 }
 
 // ---------------------------------------------------------------------------
+function PanelDia({ icono, color, fondo, titulo, valor, detalle, boton, href, alerta }: { icono: ReactNode; color: string; fondo: string; titulo: string; valor: string; detalle: string; boton: string; href: string; alerta?: boolean }) {
+  return (
+    <div className={'bg-white rounded-2xl border shadow-sm p-5 flex flex-col ' + (alerta ? 'border-red-300 ring-2 ring-red-500/15' : 'border-[#E3E8EF]')}>
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: fondo, color }}>{icono}</div>
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-slate-500">{titulo}</p>
+          <p className="text-2xl font-bold tracking-tight tabular-nums" style={{ color: alerta ? color : '#071B39' }}>{valor}</p>
+        </div>
+      </div>
+      <p className="text-xs text-slate-500 mt-2 line-clamp-2 min-h-[2rem]">{detalle}</p>
+      <Link href={href} className={'mt-3 inline-flex items-center justify-center gap-1 h-9 rounded-lg text-[13px] font-bold transition-colors ' + (alerta ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-[#F4F6F9] text-[#071B39] hover:bg-[#E6F6F9]')}>
+        {boton} <ChevronRight size={14} />
+      </Link>
+    </div>
+  )
+}
+
 function StatCard({ icon, label, value, delta, variants }: { icon: ReactNode; label: string; value: string; delta?: number; variants?: any }) {
   const up = (delta ?? 0) >= 0
   return (

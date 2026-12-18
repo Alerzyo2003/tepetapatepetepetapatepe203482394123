@@ -1,7 +1,7 @@
 'use client'
 // Agenda Clínica: carga de datos, filtros, lista de citas y conexión con los modales.
 // Cada modal vive en ./_components y maneja su propio estado.
-import { useState, useEffect, useMemo, useRef, type ReactNode } from 'react'
+import { Fragment, useState, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -18,7 +18,7 @@ import { useAgendaRealtime, useAvisoPacienteEspera, useReloj } from './_componen
 import AvisoPacienteEspera from './_components/AvisoPacienteEspera'
 import {
   abrirWhatsApp, calcularSinProximaHora, construirMensajeInasistencia, construirMensajeResena, duracionMinutos,
-  esWebPendiente, ESTADOS_CITA, fechaISODeStr, getDiasLunesSabado, getLocalDateISO, GOLD, nombrePaciente,
+  esWebPendiente, ESTADOS_CITA, fechaISODeStr, getDiasLunesSabado, getLocalDateISO, getMinsFromDateStr, GOLD, horaDeStr, nombrePaciente,
 } from './_components/utils'
 import type { AgendarConfig, Hueco, Profesional } from './_components/types'
 import { TarjetaCitaDia, TarjetaCitaSemana, type AccionesCita } from './_components/TarjetaCita'
@@ -244,6 +244,40 @@ export default function AgendaPage() {
     if (!term) return citasDia;
     return citasDia.filter(c => nombrePaciente(c.pacientes).toLowerCase().includes(term) || (c.pacientes?.rut || '').toLowerCase().includes(term));
   }, [citasDia, busquedaAgenda]);
+
+  // Línea de "ahora": en el día de hoy marca dónde va la hora actual entre las citas
+  const minutoAhora = (() => { const d = new Date(ahoraMs); return d.getHours() * 60 + d.getMinutes(); })();
+  const indiceAhora = esHoySeleccionado
+    ? (() => { const i = citasFiltradas.findIndex(c => getMinsFromDateStr(c.inicio) > minutoAhora); return i === -1 ? citasFiltradas.length : i; })()
+    : -1;
+  const horaAhoraTexto = new Date(ahoraMs).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
+  const scrollAhoraHecho = useRef('');
+  useEffect(() => {
+    if (vistaAgenda !== 'dia' || !esHoySeleccionado || cambiandoFecha || citasFiltradas.length === 0) return;
+    if (scrollAhoraHecho.current === hoyISO) return;
+    const t = setTimeout(() => {
+      const el = document.getElementById('linea-ahora');
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); scrollAhoraHecho.current = hoyISO; }
+    }, 450);
+    return () => clearTimeout(t);
+  }, [vistaAgenda, esHoySeleccionado, cambiandoFecha, hoyISO, citasFiltradas.length]);
+
+  // Reagendar arrastrando (vista semana): se abre el calendario con el nuevo día ya marcado y se confirma con Guardar
+  const [citaArrastrada, setCitaArrastrada] = useState<any>(null);
+  const [diaDestino, setDiaDestino] = useState<string | null>(null);
+  const ESTADOS_SIN_ARRASTRE = ['atendido', 'cancelada', 'no_asiste', 'atendiendose'];
+  const puedeArrastrar = (c: any) => !ESTADOS_SIN_ARRASTRE.includes(c.estado || 'programada');
+  const soltarEnDia = (diaISO: string) => {
+    const cita = citaArrastrada;
+    setCitaArrastrada(null); setDiaDestino(null);
+    if (!cita) return;
+    if (cita.inicio.startsWith(diaISO)) return;
+    if (diaISO < hoyISO) { toast.error('No se puede mover una cita a un día que ya pasó'); return; }
+    const hora = horaDeStr(cita.inicio);
+    const dur = duracionMinutos(cita) > 0 ? duracionMinutos(cita) : 30;
+    abrirAgendar({ ...configReprogramar(cita), duracion: dur, semanaInicio: diaISO, diaSugerido: diaISO, horas: [{ fecha: diaISO, hora, duracion: dur }], validarHoras: true });
+    toast.info(`Nueva hora propuesta: ${hora} hrs`, { description: 'Revisa el calendario y confirma con Guardar.' });
+  };
 
   // El sobrecupo se calcula sobre TODAS las citas (no depende del buscador)
   const sobrecupoIds = useMemo(() => {
@@ -556,16 +590,25 @@ export default function AgendaPage() {
         <div className="relative pb-20">
 
           {cambiandoFecha ? (
-            <div className="flex flex-col items-center justify-center py-24 text-slate-400 gap-3">
-              <Loader2 className="animate-spin text-[#0596AF]" size={32} />
-              <p className="text-[11px] font-bold tracking-wide">Cargando citas...</p>
+            <div className="flex flex-col gap-3" aria-busy="true" aria-label="Cargando citas">
+              {[0, 1, 2, 3].map(k => (
+                <div key={k} className="flex gap-3 p-2 rounded-2xl bg-white border border-[#E3E8EF] animate-pulse">
+                  <div className="w-[76px] h-20 rounded-xl bg-slate-200 shrink-0" />
+                  <div className="flex-1 flex flex-col justify-center gap-2.5 py-2">
+                    <div className="h-4 w-2/5 rounded bg-slate-200" />
+                    <div className="h-3 w-3/5 rounded bg-slate-100" />
+                    <div className="h-3 w-1/4 rounded bg-slate-100" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : (
             <AnimatePresence mode="wait">
               <motion.div key={selectedDate.toISOString() + filtroEspecialista} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="flex flex-col gap-3">
                 {citasFiltradas.length > 0 ? citasFiltradas.map((c, i) => (
+                  <Fragment key={c.id}>
+                  {i === indiceAhora && <LineaAhora hora={horaAhoraTexto} />}
                   <TarjetaCitaDia
-                    key={c.id}
                     cita={c}
                     index={i}
                     esSobrecupo={sobrecupoIds.has(c.id)}
@@ -575,11 +618,22 @@ export default function AgendaPage() {
                     profesionales={profesionales}
                     usuariosMap={usuariosMap}
                   />
+                  {i === citasFiltradas.length - 1 && indiceAhora === citasFiltradas.length && <LineaAhora hora={horaAhoraTexto} final />}
+                  </Fragment>
                 )) : (
-                  <div className="flex flex-col items-center justify-center opacity-60 py-20 text-center text-slate-500 rounded-2xl border-2 border-dashed border-slate-200">
-                    <CalendarIcon size={48} className="mb-3 text-slate-300" />
-                    <h3 className="font-bold uppercase text-base tracking-wide text-slate-700">{busquedaAgenda ? 'Sin resultados' : 'Agenda Libre'}</h3>
-                    <p className="mt-1 font-bold text-xs tracking-wide">{busquedaAgenda ? 'Ningún paciente coincide con la búsqueda.' : 'No hay citas programadas para este día.'}</p>
+                  <div className="flex flex-col items-center justify-center py-16 px-6 text-center rounded-2xl border-2 border-dashed border-slate-200 bg-white/60">
+                    <div className="w-14 h-14 rounded-2xl bg-[#E6F6F9] flex items-center justify-center mb-3">
+                      {busquedaAgenda ? <Search size={26} className="text-[#0596AF]" /> : <CalendarIcon size={26} className="text-[#0596AF]" />}
+                    </div>
+                    <h3 className="font-bold text-base text-[#071B39]">{busquedaAgenda ? 'Sin resultados' : 'No hay citas este día'}</h3>
+                    <p className="mt-1 text-sm text-slate-500 max-w-xs">{busquedaAgenda ? 'Ningún paciente coincide con la búsqueda.' : 'La agenda está libre. Puedes agendar una cita ahora.'}</p>
+                    {busquedaAgenda ? (
+                      <button onClick={() => setBusquedaAgenda('')} className="mt-4 px-4 h-10 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:border-[#0596AF]">Limpiar búsqueda</button>
+                    ) : (
+                      <button onClick={() => abrirAgendar({ semanaInicio: getLocalDateISO(selectedDate), diaSugerido: getLocalDateISO(selectedDate) })} className="mt-4 px-4 h-10 rounded-lg font-bold text-sm flex items-center gap-2 text-[#071B39] bg-[#FCB62C] hover:bg-[#F2A817]">
+                        <Plus size={16} strokeWidth={3} /> Agendar cita
+                      </button>
+                    )}
                   </div>
                 )}
               </motion.div>
@@ -596,7 +650,13 @@ export default function AgendaPage() {
             const esHoyCol = diaISO === hoyISO;
             const citasEsteDia = citasFiltradas.filter(c => c.inicio.startsWith(diaISO));
             return (
-              <motion.div key={diaISO} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: diaIndex * 0.05 }} className="flex flex-col gap-3 md:gap-2">
+              <motion.div
+                key={diaISO}
+                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: diaIndex * 0.05 }}
+                onDragOver={(e) => { if (!citaArrastrada) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (diaDestino !== diaISO) setDiaDestino(diaISO); }}
+                onDrop={(e) => { e.preventDefault(); soltarEnDia(diaISO); }}
+                className={`flex flex-col gap-3 md:gap-2 rounded-xl transition-colors ${citaArrastrada && diaDestino === diaISO && !citaArrastrada.inicio.startsWith(diaISO) ? 'bg-[#E6F6F9] ring-2 ring-[#0596AF]' : ''}`}
+              >
                 <button
                   onClick={() => { setSelectedDate(new Date(dia)); setVistaAgenda('dia'); }}
                   title="Ver este día"
@@ -608,8 +668,15 @@ export default function AgendaPage() {
                 </button>
                 <div className="flex flex-col gap-3 md:gap-2.5">
                   {citasEsteDia.length > 0 ? citasEsteDia.map((c, i) => (
-                    <TarjetaCitaSemana
+                    <div
                       key={c.id}
+                      draggable={puedeArrastrar(c)}
+                      onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(c.id)); setCitaArrastrada(c); }}
+                      onDragEnd={() => { setCitaArrastrada(null); setDiaDestino(null); }}
+                      title={puedeArrastrar(c) ? 'Arrastra a otro día para reagendar' : undefined}
+                      className={`${puedeArrastrar(c) ? 'cursor-grab active:cursor-grabbing' : ''} ${citaArrastrada?.id === c.id ? 'opacity-50' : ''}`}
+                    >
+                    <TarjetaCitaSemana
                       cita={c}
                       delay={diaIndex * 0.05 + Math.min(i, 8) * 0.05}
                       esSobrecupo={sobrecupoIds.has(c.id)}
@@ -617,9 +684,10 @@ export default function AgendaPage() {
                       puedeVerFinanzas={puedeVerFinanzas}
                       acciones={acciones}
                     />
+                    </div>
                   )) : (
-                    <div className="h-24 md:h-20 flex items-center justify-center border-2 border-dashed border-slate-200 rounded-xl opacity-40">
-                      <span className="text-[10px] md:text-[9px] font-bold text-slate-400 tracking-wide">Sin citas</span>
+                    <div className={`h-24 md:h-20 flex items-center justify-center border-2 border-dashed rounded-xl ${citaArrastrada ? 'border-[#0596AF]/50 opacity-100' : 'border-slate-200 opacity-40'}`}>
+                      <span className="text-[10px] md:text-[9px] font-bold text-slate-400 tracking-wide">{citaArrastrada ? 'Suelta aquí' : 'Sin citas'}</span>
                     </div>
                   )}
                 </div>
@@ -671,6 +739,16 @@ export default function AgendaPage() {
       <ModalInasistencias abierto={modal === 'inasistencias'} onClose={cerrarModal} profesionales={profesionales} usuarioLogueado={usuarioLogueado} filtroEspecialista={filtroEspecialista} onReagendar={reagendarInasistencia} />
       <ModalListaEspera abierto={modal === 'listaEspera' && puedeVerAgendaCompleta} onClose={cerrarModal} profesionales={profesionales} usuarioLogueado={usuarioLogueado} filtroEspecialista={filtroEspecialista} onAgendar={agendarDesdeListaEspera} onCambio={contarEspera} />
       <ModalHojaRuta abierto={modal === 'hojaRuta'} onClose={cerrarModal} fechaInicial={getLocalDateISO(selectedDate)} especialistaInicial={filtroEspecialista} profesionales={profesionales} usuarioLogueado={usuarioLogueado} puedeVerAgendaCompleta={puedeVerAgendaCompleta} />
+    </div>
+  );
+}
+
+function LineaAhora({ hora, final }: { hora: string; final?: boolean }) {
+  return (
+    <div id="linea-ahora" className={`scroll-mt-32 flex items-center gap-2 ${final ? 'mt-1' : '-my-0.5'}`} aria-label={`Hora actual ${hora}`}>
+      <span className="w-2.5 h-2.5 rounded-full bg-[#B01B48] ring-4 ring-[#B01B48]/15 shrink-0" />
+      <span className="text-[11px] font-extrabold text-[#B01B48] whitespace-nowrap">Ahora · {hora}</span>
+      <span className="flex-1 h-[2px] bg-[#B01B48]/70 rounded-full" />
     </div>
   );
 }

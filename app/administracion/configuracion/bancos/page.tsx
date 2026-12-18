@@ -1,4 +1,5 @@
 'use client'
+import { toast } from 'sonner'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { 
@@ -57,7 +58,7 @@ export default function BancosPage() {
       setEditandoId(null)
       fetchBancos()
     } catch (err: any) {
-      alert("Error: " + err.message)
+      toast.error("Error: " + err.message)
     } finally {
       setGuardando(false)
     }
@@ -70,7 +71,7 @@ export default function BancosPage() {
     if (!error) {
       setBancos(bancos.filter(b => b.id !== id))
     } else {
-      alert("No se pudo eliminar. Es posible que esté siendo usado en registros de pagos.")
+      toast.error("No se pudo eliminar. Es posible que esté siendo usado en registros de pagos.")
     }
   }
 

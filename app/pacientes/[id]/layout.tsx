@@ -1,11 +1,13 @@
 'use client'
+import { toast } from 'sonner'
 import { useEffect, useState } from 'react'
 import { useParams, usePathname, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import { User, ClipboardList, Activity, Wallet, ArrowLeft, UserCircle, Loader2, Coins, Lock, Spline, CalendarClock, ImageIcon, History, CalendarDays, ScanLine } from 'lucide-react'
+import { User, ClipboardList, Activity, Wallet, ArrowLeft, UserCircle, Loader2, Coins, Lock, Spline, CalendarClock, ImageIcon, History, CalendarDays, ScanLine, AlertTriangle, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import dynamic from 'next/dynamic'
+import { obtenerFinanzasPacientes } from '@/app/agenda/_components/data'
 
 // --- LAZY LOADING DE MODALES ---
 const ModalAgendarCita = dynamic(() => import('@/components/Modales/ModalAgendarCita'), { ssr: false })
@@ -29,6 +31,7 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
   const [citasAnteriores, setCitasAnteriores] = useState<any[]>([])
   
   const [perfil, setPerfil] = useState<any>(null)
+  const [finanzas, setFinanzas] = useState<{ deuda: number; deuda_realizada: number } | null>(null)
 
   // Estados de Modales
   const [modalHistorialAbierto, setModalHistorialAbierto] = useState(false)
@@ -55,7 +58,7 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
       );
     } catch (error) {
       console.error('Error al actualizar el motivo de la cita:', error);
-      alert('No se pudo actualizar el motivo. Inténtalo de nuevo.');
+      toast.error('No se pudo actualizar el motivo. Inténtalo de nuevo.');
     }
   };
 
@@ -132,6 +135,15 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
     } catch (err) { console.error(err) }
   }
 
+  // Saldo del paciente (solo lectura, mismo cálculo que la agenda); solo para administración y recepción
+  const rolFinanzas = ['ADMIN', 'RECEPCIONISTA'].includes(perfil?.rol);
+  useEffect(() => {
+    if (!id || !rolFinanzas) return;
+    let vivo = true;
+    obtenerFinanzasPacientes([id]).then(f => { if (vivo) setFinanzas(f[id] || null); }).catch(() => {});
+    return () => { vivo = false; };
+  }, [id, rolFinanzas, pathname]);
+
   const abrirEdicionRapida = (categoria: 'alerta' | 'enfermedad' | 'medicamento') => {
     setCategoriaActiva(categoria);
     setModalEdicionAntecedentes(true);
@@ -147,9 +159,21 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
   const citaDeHoy = [...citasAnteriores, ...proximasCitas].find((c: any) => String(c.inicio || '').startsWith(hoyLocal) && !['cancelada', 'no_asiste'].includes(c.estado));
 
   if (!paciente) return (
-    <div className="h-screen w-full flex flex-col items-center justify-center bg-slate-50">
-      <Loader2 size={32} className="animate-spin text-[#0596AF] mb-4" />
-      <h3 className="text-base font-semibold text-slate-500">Cargando ficha…</h3>
+    <div className="min-h-screen w-full bg-[#F4F6F9]" aria-busy="true" aria-label="Cargando ficha">
+      <div className="bg-white border-b border-slate-200 px-4 py-3 animate-pulse">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-full bg-slate-200" />
+          <div className="flex-1 space-y-2">
+            <div className="h-4 w-48 rounded bg-slate-200" />
+            <div className="h-3 w-72 max-w-full rounded bg-slate-100" />
+          </div>
+          <div className="hidden xl:flex gap-1.5">{[0, 1, 2].map(k => <div key={k} className="w-36 h-12 rounded-xl bg-slate-100" />)}</div>
+        </div>
+        <div className="flex gap-2 mt-3">{[0, 1, 2, 3, 4].map(k => <div key={k} className="h-9 w-24 rounded-xl bg-slate-100" />)}</div>
+      </div>
+      <div className="p-4 grid gap-4 md:grid-cols-2 animate-pulse">
+        {[0, 1, 2, 3].map(k => <div key={k} className="h-40 rounded-2xl bg-white border border-slate-200" />)}
+      </div>
     </div>
   )
 
@@ -195,15 +219,38 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
                 <span className="hidden sm:inline text-slate-300">|</span> 
                 <span className="text-purple-600 font-semibold truncate">Convenio: {paciente.prevision || 'Ninguno'}</span>
               </div>
+              {puedeVerFinanzas && finanzas && (
+                <div className="flex flex-wrap gap-1.5 mt-1.5">
+                  {finanzas.deuda_realizada > 0 && (
+                    <Link href={`/pacientes/${id}/pagos`} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold hover:bg-red-700" title="Tratamientos ya realizados que faltan por pagar">
+                      <Coins size={12} /> Por cobrar {pesos(finanzas.deuda_realizada)}
+                    </Link>
+                  )}
+                  {finanzas.deuda > 0 ? (
+                    <Link href={`/pacientes/${id}/pagos`} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFF4DB] text-[#8A5A00] border border-[#FCB62C]/50 text-[11px] font-bold hover:border-[#FCB62C]" title="Saldo pendiente de los presupuestos aprobados">
+                      <Wallet size={12} /> Saldo pendiente {pesos(finanzas.deuda)}
+                    </Link>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EEF5E6] text-[#4E7322] text-[11px] font-bold"><ShieldCheck size={12} /> Sin saldo pendiente</span>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
           {/* Alertas Médicas */}
           <div className="grid grid-cols-3 gap-1.5 w-full xl:flex xl:w-auto">
-            <div onClick={() => abrirEdicionRapida('alerta')} className="min-w-0 xl:w-36 xl:shrink-0 bg-red-50 p-2 rounded-xl cursor-pointer hover:ring-1 hover:ring-slate-200 transition">
-              <span className="text-[11px] font-semibold text-red-600 block truncate">Alertas</span>
-              <p className="text-xs text-slate-800 truncate leading-tight mt-0.5">{alertas.length > 0 ? alertas[0].contenido : 'Ninguna'}</p>
-            </div>
+            {alertas.length > 0 ? (
+              <div onClick={() => abrirEdicionRapida('alerta')} title={alertas.map(a => a.contenido).join(' · ')} className="min-w-0 xl:w-44 xl:shrink-0 bg-red-600 text-white p-2 rounded-xl cursor-pointer shadow-sm shadow-red-600/30 ring-2 ring-red-600/20 hover:bg-red-700 transition">
+                <span className="text-[11px] font-bold flex items-center gap-1 truncate"><AlertTriangle size={13} className="shrink-0" /> {alertas.length === 1 ? 'Alerta médica' : `${alertas.length} alertas médicas`}</span>
+                <p className="text-xs font-semibold truncate leading-tight mt-0.5">{alertas[0].contenido}</p>
+              </div>
+            ) : (
+              <div onClick={() => abrirEdicionRapida('alerta')} className="min-w-0 xl:w-36 xl:shrink-0 bg-slate-50 border border-slate-100 p-2 rounded-xl cursor-pointer hover:ring-1 hover:ring-slate-200 transition">
+                <span className="text-[11px] font-semibold text-slate-500 block truncate">Alertas</span>
+                <p className="text-xs text-slate-500 truncate leading-tight mt-0.5">Ninguna</p>
+              </div>
+            )}
             <div onClick={() => abrirEdicionRapida('enfermedad')} className="min-w-0 xl:w-36 xl:shrink-0 bg-blue-50 p-2 rounded-xl cursor-pointer hover:ring-1 hover:ring-slate-200 transition">
               <span className="text-[11px] font-semibold text-blue-600 block truncate">Enfermedades</span>
               <p className="text-xs text-slate-800 truncate leading-tight mt-0.5">{enfermedades.length > 0 ? enfermedades[0].contenido : 'Ninguna'}</p>
@@ -355,6 +402,8 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
     </div>
   )
 }
+const pesos = (n: number) => `$${Math.round(n).toLocaleString('es-CL')}`
+
 function TabLink({ href, active, icon, label }: any) {
   return (
     <Link

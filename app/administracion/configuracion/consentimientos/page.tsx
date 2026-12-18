@@ -1,4 +1,5 @@
 'use client'
+import { toast } from 'sonner'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { 
@@ -46,7 +47,7 @@ export default function ConsentimientosConfigPage() {
       setNombreCons('')
       setEditandoId(null)
       fetchConsentimientos()
-    } catch (err) { alert("Error al guardar") } finally { setGuardando(false) }
+    } catch (err) { toast.error("Error al guardar") } finally { setGuardando(false) }
   }
 
   const toggleEstado = async (id: string, estadoActual: string) => {

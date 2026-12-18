@@ -1,4 +1,5 @@
 'use client'
+import { toast } from 'sonner'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
@@ -234,7 +235,7 @@ export default function PanelDesempenoNegocio() {
       })
     } catch (e) {
       console.error(e)
-      alert('No se pudo generar el Excel.')
+      toast.error('No se pudo generar el Excel.')
     } finally {
       setExportando(false)
     }

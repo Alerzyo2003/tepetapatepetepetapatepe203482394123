@@ -324,6 +324,17 @@ function FormularioAgendar({
     if (modoNuevoPaciente && (!nuevoPaciente.nombre || !nuevoPaciente.apellido)) return toast.error("Faltan datos del nuevo paciente", { description: "Nombre y Apellido son obligatorios." });
     if (!modoNuevoPaciente && !pacienteSeleccionado) return toast.error("Selecciona un paciente");
 
+    // Hora propuesta al arrastrar en la semana: mismas reglas que al elegir un horario en el calendario
+    if (config.validarHoras) {
+      for (const h of horasSeleccionadas) {
+        const d = h.duracion || filtro.duracionDefault;
+        if (bloqueosSemana.some(b => b.fecha === h.fecha && (!b.hora_inicio || !b.hora_fin))) return toast.error("Ese día está completamente bloqueado.", { description: 'Elige otro horario en el calendario.' });
+        if (esHorarioBloqueado(h.fecha, h.hora, d)) return toast.error("El horario propuesto está bloqueado por el especialista.", { description: 'Elige otro horario en el calendario.' });
+        if (!esHorarioLaboral(h.fecha, h.hora, d)) return toast.error("El horario propuesto está fuera del horario laboral del especialista.", { description: 'Elige otro horario en el calendario.' });
+        if (esCitaOcupada(h.fecha, h.hora, d) && !window.confirm(`⚠️ El horario propuesto choca con otra cita existente. ¿Deseas forzar un SOBRECUPO?`)) return;
+      }
+    }
+
     setCargandoAccion(true);
     try {
       let pId = pacienteSeleccionado?.id;
@@ -412,6 +423,7 @@ function FormularioAgendar({
         }).catch(() => {});
       }
 
+      toast.success(citaEnReprogramacion ? 'Cita reprogramada' : (ordenadas.length > 1 ? `${ordenadas.length} citas agendadas` : 'Cita agendada'));
       onGuardadoOk({ paciente: pNombreFull.toUpperCase(), citas: ordenadas, telefono: pTelefono, citaId: citaIdConfirmacion, profesionalId: filtro.profesional_id });
     } catch (e: any) {
       console.error(e);

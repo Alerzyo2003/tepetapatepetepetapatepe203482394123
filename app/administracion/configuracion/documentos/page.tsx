@@ -52,7 +52,7 @@ export default function DocumentosConfigPage() {
       setEditandoId(null)
       fetchCategorias()
     } catch (err) { 
-      alert("Error al guardar la categoría") 
+      toast.error("Error al guardar la categoría") 
     } finally { 
       setGuardando(false) 
     }
