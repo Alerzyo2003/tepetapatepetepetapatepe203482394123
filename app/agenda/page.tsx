@@ -245,22 +245,12 @@ export default function AgendaPage() {
     return citasDia.filter(c => nombrePaciente(c.pacientes).toLowerCase().includes(term) || (c.pacientes?.rut || '').toLowerCase().includes(term));
   }, [citasDia, busquedaAgenda]);
 
-  // Línea de "ahora": en el día de hoy marca dónde va la hora actual entre las citas
+  // Línea de "ahora": en el día de hoy marca dónde va la hora actual entre las citas (sin mover la vista)
   const minutoAhora = (() => { const d = new Date(ahoraMs); return d.getHours() * 60 + d.getMinutes(); })();
   const indiceAhora = esHoySeleccionado
     ? (() => { const i = citasFiltradas.findIndex(c => getMinsFromDateStr(c.inicio) > minutoAhora); return i === -1 ? citasFiltradas.length : i; })()
     : -1;
   const horaAhoraTexto = new Date(ahoraMs).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
-  const scrollAhoraHecho = useRef('');
-  useEffect(() => {
-    if (vistaAgenda !== 'dia' || !esHoySeleccionado || cambiandoFecha || citasFiltradas.length === 0) return;
-    if (scrollAhoraHecho.current === hoyISO) return;
-    const t = setTimeout(() => {
-      const el = document.getElementById('linea-ahora');
-      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); scrollAhoraHecho.current = hoyISO; }
-    }, 450);
-    return () => clearTimeout(t);
-  }, [vistaAgenda, esHoySeleccionado, cambiandoFecha, hoyISO, citasFiltradas.length]);
 
   // Reagendar arrastrando (vista semana): se abre el calendario con el nuevo día ya marcado y se confirma con Guardar
   const [citaArrastrada, setCitaArrastrada] = useState<any>(null);
