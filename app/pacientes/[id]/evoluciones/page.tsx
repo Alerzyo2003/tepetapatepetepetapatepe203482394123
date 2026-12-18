@@ -379,28 +379,28 @@ export default function EvolucionesPage() {
             <Clipboard size={24} strokeWidth={2.5} />
           </div>
           <div className="text-left">
-            <h2 className="text-xl sm:text-2xl font-black text-slate-800 uppercase leading-none text-left">Ficha de Evoluciones</h2>
-            <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-1 text-left">Historial y Procedimientos Clínicos</p>
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-800 uppercase leading-none text-left">Ficha de Evoluciones</h2>
+            <p className="text-slate-400 text-[11px] font-bold tracking-wide mt-1 text-left">Historial y Procedimientos Clínicos</p>
           </div>
         </div>
         
         <div className="flex flex-wrap items-center gap-3 relative z-10">
           <div className="bg-slate-100/80 backdrop-blur-md p-1.5 rounded-2xl flex items-center gap-1 border border-slate-200/80 shadow-sm">
-            <button onClick={() => setVerAnuladas(false)} className={`px-5 py-2.5 rounded-xl text-[9px] font-black uppercase transition-all ${!verAnuladas ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>
+            <button onClick={() => setVerAnuladas(false)} className={`px-5 py-2.5 rounded-xl text-[11px] font-bold transition-all ${!verAnuladas ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>
               Activas ({evoluciones.filter(e => e.estado === 'activa').length})
             </button>
-            <button onClick={() => setVerAnuladas(true)} className={`px-5 py-2.5 rounded-xl text-[9px] font-black uppercase transition-all ${verAnuladas ? 'bg-white text-red-500 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>
+            <button onClick={() => setVerAnuladas(true)} className={`px-5 py-2.5 rounded-xl text-[11px] font-bold transition-all ${verAnuladas ? 'bg-white text-red-500 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>
               Anuladas ({evoluciones.filter(e => e.estado === 'anulada').length})
             </button>
           </div>
 
           <div className="bg-slate-100/80 backdrop-blur-md p-1.5 rounded-2xl flex items-center gap-1 border border-slate-200/80 shadow-sm">
-            <button onClick={() => setSoloMisEvoluciones(!soloMias)} className={`px-5 py-2.5 rounded-xl text-[9px] font-black uppercase transition-all flex items-center gap-2 ${soloMias ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>
+            <button onClick={() => setSoloMisEvoluciones(!soloMias)} className={`px-5 py-2.5 rounded-xl text-[11px] font-bold transition-all flex items-center gap-2 ${soloMias ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>
               <User size={12}/> Mis Registros
             </button>
           </div>
 
-          <button onClick={() => { setEditandoId(null); setNuevaEv({ descripcion_procedimiento: '', observaciones: '' }); setModalAbierto(true); }} className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 active:scale-95 transition-all flex items-center gap-2 border border-blue-500">
+          <button onClick={() => { setEditandoId(null); setNuevaEv({ descripcion_procedimiento: '', observaciones: '' }); setModalAbierto(true); }} className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3.5 rounded-2xl font-bold text-[11px] shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 active:scale-95 transition-all flex items-center gap-2 border border-blue-500">
             <Plus size={16} strokeWidth={3}/> Registrar
           </button>
         </div>
@@ -412,12 +412,12 @@ export default function EvolucionesPage() {
           {cargando ? (
             <div className="flex flex-col items-center justify-center p-20 gap-4">
               <Loader2 className="animate-spin text-blue-600" size={40} />
-              <p className="text-slate-400 font-black text-[10px] uppercase tracking-widest animate-pulse text-center">Cargando Evoluciones...</p>
+              <p className="text-slate-400 font-bold text-[11px] tracking-wide animate-pulse text-center">Cargando Evoluciones...</p>
             </div>
           ) : evolucionesFiltradas.length === 0 ? (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-20 text-center flex flex-col items-center gap-4 bg-white rounded-3xl shadow-sm border border-slate-200/80">
               <Clipboard className="text-slate-300" size={48} />
-              <p className="text-slate-400 font-black uppercase text-xs tracking-widest text-center">No hay registros de actividad todavía</p>
+              <p className="text-slate-400 font-bold text-xs tracking-wide text-center">No hay registros de actividad todavía</p>
             </motion.div>
           ) : (
             evolucionesFiltradas.map((ev) => {
@@ -441,10 +441,10 @@ export default function EvolucionesPage() {
                         {esDoctor ? <Stethoscope size={24}/> : <ClipboardPen size={24}/>}
                       </div>
                       <div className="text-left min-w-0">
-                        <h4 className="text-xs font-black text-slate-800 uppercase tracking-tight text-left">
+                        <h4 className="text-xs font-bold text-slate-800 uppercase tracking-tight text-left">
                           {esDoctor ? 'Atención Clínica' : `Nota de ${ev.autor.etiqueta}`} {ev.estado === 'anulada' && '- ANULADA'}
                         </h4>
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9px] text-slate-400 font-bold uppercase mt-1 text-left">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400 font-bold uppercase mt-1 text-left">
                           <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><Calendar size={12}/> {new Date(ev.fecha_registro).toLocaleDateString('es-CL', { day: '2-digit', month: 'long', year: 'numeric' })}</span>
                           <span className="mx-1 hidden sm:inline">•</span>
                           <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><Clock size={12}/> {new Date(ev.fecha_registro).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })} hrs</span>
@@ -468,10 +468,10 @@ export default function EvolucionesPage() {
 
                   {/* Quién la escribió, bien visible */}
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-3 relative z-10">
-                    <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border ${estilo.chip}`}>{ev.autor.etiqueta}</span>
+                    <span className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${estilo.chip}`}>{ev.autor.etiqueta}</span>
                     <span className="text-sm font-bold text-slate-800 leading-tight">{esDoctor ? `Dr/a. ${ev.autor.nombre}` : ev.autor.nombre}</span>
                     {ev.autor.aNombreDe && <span className="text-xs font-semibold text-slate-500">· a nombre de Dr/a. {ev.autor.aNombreDe}</span>}
-                    {ev.autor.importada && <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-200">Dentalink</span>}
+                    {ev.autor.importada && <span className="text-[11px] font-bold tracking-wider px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-200">Dentalink</span>}
                   </div>
 
                   <div className={`bg-slate-50/80 p-4 sm:p-6 rounded-3xl border [overflow-wrap:anywhere] ${ev.estado === 'anulada' ? 'border-slate-200' : 'border-slate-200/60'} relative z-10 text-left shadow-inner`}>
@@ -484,11 +484,11 @@ export default function EvolucionesPage() {
 
                     {(ev.prestaciones_evo.length > 0 || ev.resumen_auto) && (
                       <div className="mt-4 pt-4 border-t border-slate-200/60">
-                        <span className="text-[9px] font-black text-blue-600 uppercase tracking-widest block mb-2">Prestaciones evolucionadas</span>
+                        <span className="text-[11px] font-bold text-blue-600 tracking-wide block mb-2">Prestaciones evolucionadas</span>
                         {ev.prestaciones_evo.length > 0 ? (
                           <div className="flex flex-wrap gap-1.5">
                             {ev.prestaciones_evo.map((p: PrestacionEvo, i: number) => (
-                              <span key={p.id || i} className="inline-flex items-center gap-1.5 text-[10px] font-bold text-slate-700 bg-white border border-slate-200 rounded-lg px-2.5 py-1 shadow-sm">
+                              <span key={p.id || i} className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded-lg px-2.5 py-1 shadow-sm">
                                 <CheckCircle2 size={12} className="text-emerald-500 shrink-0" /> {textoPrestacion(p)}
                               </span>
                             ))}
@@ -503,7 +503,7 @@ export default function EvolucionesPage() {
 
                     {ev.notas_internas && puedeModificar && (
                       <div className="mt-4 pt-4 border-t border-slate-200/60">
-                        <span className="text-[9px] font-black text-amber-500 uppercase tracking-widest block mb-1">Notas Internas:</span>
+                        <span className="text-[11px] font-bold text-amber-500 tracking-wide block mb-1">Notas Internas:</span>
                         <p className="text-xs text-slate-500 italic">{ev.notas_internas}</p>
                       </div>
                     )}
@@ -539,16 +539,16 @@ export default function EvolucionesPage() {
                     {editandoId ? <Edit3 size={28}/> : <Clipboard size={28}/>}
                   </div>
                   <div className="text-left">
-                    <h2 className="text-2xl font-black uppercase text-slate-800 leading-none">
+                    <h2 className="text-2xl font-bold uppercase text-slate-800 leading-none">
                       {editandoId ? "Editar Registro" : "Nueva Evolución"}
                     </h2>
-                    <p className="text-slate-400 text-[10px] font-black uppercase mt-2 tracking-[0.2em]">Ficha Clínica Digital</p>
+                    <p className="text-slate-400 text-[11px] font-bold mt-2 tracking-wide">Ficha Clínica Digital</p>
                   </div>
                 </div>
                 
                 <div className="space-y-6 text-left">
                   <div>
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2 ml-1">Detalle del Procedimiento *</label>
+                    <label className="text-[11px] font-bold text-slate-500 tracking-wide block mb-2 ml-1">Detalle del Procedimiento *</label>
                     
                     {/* CONTENEDOR DEL EDITOR ENRIQUECIDO */}
                     <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-sm flex flex-col focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10 transition-all">
@@ -591,7 +591,7 @@ export default function EvolucionesPage() {
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2 ml-1">Notas Internas (Opcional)</label>
+                    <label className="text-[11px] font-bold text-slate-500 tracking-wide block mb-2 ml-1">Notas Internas (Opcional)</label>
                     <input 
                       type="text" 
                       className="w-full p-5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-2xl font-medium text-slate-700 outline-none border border-slate-200/60 focus:border-blue-500/50 focus:ring-4 ring-blue-500/10 shadow-inner text-sm placeholder:text-slate-300" 
@@ -602,11 +602,11 @@ export default function EvolucionesPage() {
                   </div>
 
                   <div className="flex gap-3 pt-4">
-                    <button onClick={cerrarModal} className="flex-1 bg-slate-100 text-slate-600 py-5 rounded-2xl font-black text-xs uppercase hover:bg-slate-200 transition-all shadow-sm">Cancelar</button>
+                    <button onClick={cerrarModal} className="flex-1 bg-slate-100 text-slate-600 py-5 rounded-2xl font-bold text-xs hover:bg-slate-200 transition-all shadow-sm">Cancelar</button>
                     <button 
                       onClick={guardarEvolucion} 
                       disabled={guardando || !nuevaEv.descripcion_procedimiento.replace(/<[^>]*>?/gm, '').trim()}
-                      className={`flex-[2.5] py-5 rounded-2xl font-black text-sm uppercase tracking-[0.15em] shadow-xl transition-all flex items-center justify-center gap-2.5 text-white border disabled:opacity-50 ${editandoId ? 'bg-amber-500 hover:bg-amber-600 border-amber-400 shadow-amber-500/20' : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:shadow-blue-500/40 border-blue-500 shadow-blue-500/25'}`}
+                      className={`flex-[2.5] py-5 rounded-2xl font-bold text-sm uppercase tracking-wide shadow-xl transition-all flex items-center justify-center gap-2.5 text-white border disabled:opacity-50 ${editandoId ? 'bg-amber-500 hover:bg-amber-600 border-amber-400 shadow-amber-500/20' : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:shadow-blue-500/40 border-blue-500 shadow-blue-500/25'}`}
                     >
                       {guardando ? <Loader2 size={18} className="animate-spin" /> : <Save size={18} strokeWidth={2.5}/>} 
                       {editandoId ? "Actualizar" : "Guardar Registro"}

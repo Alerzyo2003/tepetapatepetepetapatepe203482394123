@@ -85,9 +85,9 @@ export default function CuotasConveniosPage() {
 
   return (
     <div className="mx-auto max-w-5xl p-6 md:p-10">
-      <Link href="/administracion/convenios" className="mb-4 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-slate-400 hover:text-[#1290A5]"><ChevronLeft size={14} /> Convenios</Link>
-      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1290A5]">Convenios en cuotas</p>
-      <h1 className="text-3xl font-black text-[#142340]">Cuotas de sindicatos</h1>
+      <Link href="/administracion/convenios" className="mb-4 inline-flex items-center gap-1 text-[11px] font-bold tracking-wide text-slate-400 hover:text-[#1290A5]"><ChevronLeft size={14} /> Convenios</Link>
+      <p className="text-[11px] font-bold tracking-wide text-[#1290A5]">Convenios en cuotas</p>
+      <h1 className="text-2xl md:text-3xl font-bold text-[#142340]">Cuotas de sindicatos</h1>
       <p className="mt-1 max-w-2xl text-[12px] font-semibold text-slate-500">
         Pacientes del convenio con su deuda (solo de tratamientos ya iniciados). Cada cuota que registres aquí queda como pago del paciente (en tu caja) y entra a la liquidación del doctor en el mes en que se paga, sin esperar a que el tratamiento esté pagado al 100%.
       </p>
@@ -97,16 +97,16 @@ export default function CuotasConveniosPage() {
       <div className="mt-6 flex flex-wrap gap-2">
         {convenios.map(c => (
           <button key={c.id} onClick={() => { setConvenioSel(c.nombre_convenio); setAbierto(null) }}
-            className={`rounded-full border px-4 py-2 text-[11px] font-black uppercase tracking-wider transition ${convenioSel === c.nombre_convenio ? 'border-[#142340] bg-[#142340] text-white' : 'border-slate-200 bg-white text-slate-500 hover:border-[#1290A5]'}`}>
+            className={`rounded-full border px-4 py-2 text-[11px] font-bold uppercase tracking-wider transition ${convenioSel === c.nombre_convenio ? 'border-[#142340] bg-[#142340] text-white' : 'border-slate-200 bg-white text-slate-500 hover:border-[#1290A5]'}`}>
             {c.nombre_convenio.trim()}
           </button>
         ))}
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">
-        <div className="rounded-2xl border border-slate-100 bg-white p-4"><p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400"><Users size={12} /> Pacientes con deuda</p><p className="mt-1 text-2xl font-black text-[#142340]">{filas.filter(p => p.deuda > 0).length}</p></div>
-        <div className="rounded-2xl border border-slate-100 bg-white p-4"><p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400"><Wallet size={12} /> Deuda del convenio</p><p className="mt-1 text-2xl font-black text-[#142340]">{clp(totalDeuda)}</p></div>
-        <div className="col-span-2 rounded-2xl border border-slate-100 bg-white p-4 md:col-span-1"><p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Máximo de cuotas</p><p className="mt-1 text-2xl font-black text-[#142340]">{convActual?.max_cuotas ?? 6}</p></div>
+        <div className="rounded-2xl border border-slate-100 bg-white p-4"><p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-slate-400"><Users size={12} /> Pacientes con deuda</p><p className="mt-1 text-2xl font-bold text-[#142340]">{filas.filter(p => p.deuda > 0).length}</p></div>
+        <div className="rounded-2xl border border-slate-100 bg-white p-4"><p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-slate-400"><Wallet size={12} /> Deuda del convenio</p><p className="mt-1 text-2xl font-bold text-[#142340]">{clp(totalDeuda)}</p></div>
+        <div className="col-span-2 rounded-2xl border border-slate-100 bg-white p-4 md:col-span-1"><p className="text-[11px] font-bold tracking-wide text-slate-400">Máximo de cuotas</p><p className="mt-1 text-2xl font-bold text-[#142340]">{convActual?.max_cuotas ?? 6}</p></div>
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -124,13 +124,13 @@ export default function CuotasConveniosPage() {
           <div key={p.id} className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
             <button onClick={() => setAbierto(abierto === p.id ? null : p.id)} className="flex w-full items-center gap-4 px-5 py-4 text-left">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-black uppercase text-[#142340]">{p.nombre} {p.apellido}</p>
-                <p className="text-[10px] font-semibold text-slate-400">{p.rut || 'Sin RUT'} · {p.items.length} prestación(es)</p>
+                <p className="truncate text-[13px] font-bold uppercase text-[#142340]">{p.nombre} {p.apellido}</p>
+                <p className="text-[11px] font-semibold text-slate-400">{p.rut || 'Sin RUT'} · {p.items.length} prestación(es)</p>
               </div>
               <div className="text-right">
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Deuda</p>
-                <p className={`text-[15px] font-black ${p.deuda > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>{clp(p.deuda)}</p>
-                <p className="text-[10px] font-semibold text-slate-400">de {clp(p.total)} · pagado {clp(p.abonado)}</p>
+                <p className="text-[11px] font-bold tracking-wide text-slate-400">Deuda</p>
+                <p className={`text-[15px] font-bold ${p.deuda > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>{clp(p.deuda)}</p>
+                <p className="text-[11px] font-semibold text-slate-400">de {clp(p.total)} · pagado {clp(p.abonado)}</p>
               </div>
               <ChevronDown size={16} className={`shrink-0 text-slate-300 transition ${abierto === p.id ? 'rotate-180' : ''}`} />
             </button>
@@ -244,28 +244,28 @@ function PagoCuota({ paciente, doctores, bancos, user, convenio, onListo }: any)
                 <div key={g.id} className="rounded-xl border border-slate-200 bg-white p-3">
                   <div className="flex flex-wrap items-center gap-3">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[12px] font-black uppercase text-[#142340]">{g.nombre}</p>
-                      <p className="text-[10px] font-semibold text-slate-400">{g.items.length} prestación(es) con deuda · total {clp(g.precio)} · pagado {clp(g.abonado)}</p>
+                      <p className="truncate text-[12px] font-bold uppercase text-[#142340]">{g.nombre}</p>
+                      <p className="text-[11px] font-semibold text-slate-400">{g.items.length} prestación(es) con deuda · total {clp(g.precio)} · pagado {clp(g.abonado)}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Deuda</p>
-                      <p className="text-[14px] font-black text-rose-600">{clp(g.deuda)}</p>
+                      <p className="text-[11px] font-bold tracking-wide text-slate-400">Deuda</p>
+                      <p className="text-[14px] font-bold text-rose-600">{clp(g.deuda)}</p>
                     </div>
                     <div className="w-36"><input type="number" min={0} value={montos[g.id] || ''} onChange={e => setMontos({ ...montos, [g.id]: e.target.value })} placeholder="Cuota $" className={inputCls} /></div>
                   </div>
-                  <button type="button" onClick={() => setVer(ver === g.id ? null : g.id)} className="mt-1 text-[10px] font-black uppercase tracking-widest text-[#0B7181] hover:underline">
+                  <button type="button" onClick={() => setVer(ver === g.id ? null : g.id)} className="mt-1 text-[11px] font-bold uppercase tracking-wide text-[#0B7181] hover:underline">
                     {ver === g.id ? 'Ocultar reparto' : 'Ver reparto por prestación'}
                   </button>
                   {ver === g.id && (
                     <table className="mt-2 w-full text-left">
-                      <thead><tr className="text-[9px] font-black uppercase tracking-widest text-slate-400"><th className="py-1">Prestación</th><th>Doctor</th><th className="text-right">Deuda</th><th className="text-right">Recibirá</th></tr></thead>
+                      <thead><tr className="text-[11px] font-bold uppercase tracking-wide text-slate-400"><th className="py-1">Prestación</th><th>Doctor</th><th className="text-right">Deuda</th><th className="text-right">Recibirá</th></tr></thead>
                       <tbody>
                         {g.items.map((i: any, k: number) => (
                           <tr key={i.id} className="border-t border-slate-100 text-[11px] font-semibold text-slate-700">
                             <td className="py-1.5 pr-2">{i.nombre_prestacion}{i.diente_id ? ` (${i.diente_id})` : ''}</td>
                             <td className="pr-2">{doctores[i.profesional_id] || '—'}</td>
                             <td className="text-right">{clp(i.deuda)}</td>
-                            <td className="text-right font-black text-emerald-700">{m > 0 ? clp(partes[k] || 0) : '—'}</td>
+                            <td className="text-right font-bold text-emerald-700">{m > 0 ? clp(partes[k] || 0) : '—'}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -275,7 +275,7 @@ function PagoCuota({ paciente, doctores, bancos, user, convenio, onListo }: any)
               )
             })}
           </div>
-          <p className="mt-2 text-[10px] font-semibold text-slate-400">La cuota se divide entre las prestaciones en proporción a lo que cada una debe, para que los doctores reciban su parte de forma pareja.</p>
+          <p className="mt-2 text-[11px] font-semibold text-slate-400">La cuota se divide entre las prestaciones en proporción a lo que cada una debe, para que los doctores reciban su parte de forma pareja.</p>
           <div className="mt-3 grid gap-2 md:grid-cols-4">
             <select value={metodo} onChange={e => setMetodo(e.target.value)} className={inputCls}>{METODOS.map(m => <option key={m}>{m}</option>)}</select>
             {metodo === 'Transferencia' && <>
@@ -286,8 +286,8 @@ function PagoCuota({ paciente, doctores, bancos, user, convenio, onListo }: any)
             <input value={nota} onChange={e => setNota(e.target.value)} placeholder="Nota (ej: cuota 2 de 3)" className={`${inputCls} md:col-span-2`} />
           </div>
           <div className="mt-3 flex items-center justify-end gap-4">
-            <p className="text-[12px] font-black text-slate-500">Total cuota: <span className="text-[#142340]">{clp(total)}</span></p>
-            <button onClick={registrar} disabled={guardando || total <= 0} className="inline-flex items-center gap-2 rounded-xl bg-[#142340] px-5 py-2.5 text-[11px] font-black uppercase tracking-widest text-white disabled:opacity-40">
+            <p className="text-[12px] font-bold text-slate-500">Total cuota: <span className="text-[#142340]">{clp(total)}</span></p>
+            <button onClick={registrar} disabled={guardando || total <= 0} className="inline-flex items-center gap-2 rounded-xl bg-[#142340] px-5 py-2.5 text-[11px] font-bold uppercase tracking-wide text-white disabled:opacity-40">
               {guardando && <Loader2 size={14} className="animate-spin" />} Registrar cuota
             </button>
           </div>

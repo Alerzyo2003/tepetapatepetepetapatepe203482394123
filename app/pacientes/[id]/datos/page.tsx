@@ -195,7 +195,7 @@ export default function DatosPersonalesPage() {
   if (cargando) return (
     <div className="h-[70vh] flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-blue-600" size={45} />
-      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Cargando Ficha Maestra...</p>
+      <p className="text-[11px] font-bold text-slate-400 tracking-wide">Cargando Ficha Maestra...</p>
     </div>
   )
 
@@ -209,14 +209,14 @@ export default function DatosPersonalesPage() {
             <User size={28} strokeWidth={2.5} />
           </div>
           <div>
-            <h3 className="text-2xl font-black tracking-tight text-slate-800 uppercase leading-none">Información Personal</h3>
-            <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-1">Edición y Control de Ficha Maestra</p>
+            <h3 className="text-2xl font-bold tracking-tight text-slate-800 uppercase leading-none">Información Personal</h3>
+            <p className="text-slate-400 text-[11px] font-bold tracking-wide mt-1">Edición y Control de Ficha Maestra</p>
           </div>
         </div>
         <button 
           onClick={handleGuardar}
           disabled={guardando}
-          className="w-full md:w-auto bg-gradient-to-r from-blue-600 to-blue-700 text-white px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-[0.2em] shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 transition-all flex items-center justify-center gap-2.5 disabled:opacity-50 active:scale-95 border border-blue-500"
+          className="w-full md:w-auto bg-gradient-to-r from-blue-600 to-blue-700 text-white px-8 py-4 rounded-2xl font-bold text-xs uppercase tracking-wide shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 transition-all flex items-center justify-center gap-2.5 disabled:opacity-50 active:scale-95 border border-blue-500"
         >
           {guardando ? <Loader2 className="animate-spin" size={18}/> : <Save size={18} strokeWidth={2.5}/>}
           {guardando ? 'Guardando...' : 'Guardar Cambios'}
@@ -231,7 +231,7 @@ export default function DatosPersonalesPage() {
           <div className="bg-blue-50 p-2 rounded-xl">
             <Info size={18} strokeWidth={2.5}/>
           </div>
-          <h4 className="font-black text-[11px] uppercase tracking-widest">Datos Requeridos</h4>
+          <h4 className="font-bold text-[11px] tracking-wide">Datos Requeridos</h4>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -257,7 +257,7 @@ export default function DatosPersonalesPage() {
       <section className="bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-slate-200/80 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-slate-400 to-slate-600"></div>
         
-        <h4 className="text-slate-400 font-black text-[10px] uppercase tracking-[0.3em] mb-8">Campos Opcionales</h4>
+        <h4 className="text-slate-400 font-bold text-[11px] tracking-wide mb-8">Campos Opcionales</h4>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <InputGroup 
@@ -286,7 +286,7 @@ export default function DatosPersonalesPage() {
         </div>
 
         <div className="mt-8 space-y-1.5 group">
-          <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 block group-focus-within:text-blue-600 transition-colors">Observaciones Internas</label>
+          <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1 block group-focus-within:text-blue-600 transition-colors">Observaciones Internas</label>
           <textarea 
             className="w-full p-5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-[1.25rem] font-medium text-slate-700 outline-none focus:ring-4 focus:ring-blue-500/10 border border-slate-200/60 focus:border-blue-500/50 transition-all shadow-sm resize-none placeholder:text-slate-300" 
             rows={4}
@@ -304,7 +304,7 @@ export default function DatosPersonalesPage() {
 function InputGroup({ label, value, onChange, type = "text", options = [], icon: Icon }: any) {
   return (
     <div className="space-y-1.5 text-left group">
-      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 block group-focus-within:text-blue-600 transition-colors">
+      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide ml-1 block group-focus-within:text-blue-600 transition-colors">
         {label}
       </label>
       {type === "select" ? (

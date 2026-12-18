@@ -133,14 +133,14 @@ export default function GestionProfesionalesPage() {
               <Stethoscope size={32} />
             </div>
             <div>
-              <h1 className="text-3xl font-black text-slate-800 uppercase leading-none">Gestión de Staff</h1>
-              <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-2">Administración de accesos</p>
+              <h1 className="text-2xl md:text-3xl font-bold text-slate-800 leading-none">Gestión de Staff</h1>
+              <p className="text-slate-400 text-[11px] font-bold tracking-wide mt-2">Administración de accesos</p>
             </div>
           </div>
           <button 
             disabled={cargando}
             onClick={() => { resetForm(); setModalAbierto(true); }} 
-            className="bg-slate-900 text-white px-10 py-5 rounded-3xl font-black text-xs uppercase hover:bg-blue-600 transition-all shadow-xl active:scale-95 disabled:opacity-50"
+            className="bg-slate-900 text-white px-10 py-5 rounded-3xl font-bold text-xs hover:bg-blue-600 transition-all shadow-xl active:scale-95 disabled:opacity-50"
           >
             <Plus size={18}/> Nuevo Profesional
           </button>
@@ -165,10 +165,10 @@ export default function GestionProfesionalesPage() {
                         <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-all mb-6">
                             <UserCircle size={32} />
                         </div>
-                        <h3 className="text-xl font-black text-slate-800 uppercase">{prof.nombre} {prof.apellido}</h3>
-                        <p className="text-blue-500 text-[10px] font-bold uppercase mt-1">{prof.especialidades?.nombre || 'General'}</p>
+                        <h3 className="text-xl font-bold text-slate-800 uppercase">{prof.nombre} {prof.apellido}</h3>
+                        <p className="text-blue-500 text-[11px] font-bold uppercase mt-1">{prof.especialidades?.nombre || 'General'}</p>
                         <div className="mt-8 pt-6 border-t border-slate-50 flex items-center justify-between text-slate-300 group-hover:text-blue-400">
-                            <span className="text-[9px] font-black uppercase">Editar / Borrar</span>
+                            <span className="text-[11px] font-bold">Editar / Borrar</span>
                             <ChevronRight size={18} />
                         </div>
                     </motion.div>
@@ -191,7 +191,7 @@ export default function GestionProfesionalesPage() {
               className="bg-white w-full max-w-lg h-[calc(100vh-120px)] mt-24 rounded-3xl shadow-2xl flex flex-col relative z-10 overflow-hidden border border-slate-100"
             >
               <div className="p-10 flex justify-between items-center border-b border-slate-100 bg-slate-50/50">
-                <h2 className="text-2xl font-black text-slate-800 uppercase leading-none">
+                <h2 className="text-2xl font-bold text-slate-800 uppercase leading-none">
                    {editandoProf ? 'Editar Perfil' : 'Nuevo Acceso'}
                 </h2>
                 <button 
@@ -211,14 +211,14 @@ export default function GestionProfesionalesPage() {
 
                 {!editandoProf && (
                   <div className="space-y-4 bg-blue-50/50 p-6 rounded-3xl border border-blue-100">
-                    <p className="text-[10px] font-black text-blue-600 uppercase flex items-center gap-2"><KeyRound size={12}/> Credenciales</p>
+                    <p className="text-[11px] font-bold text-blue-600 flex items-center gap-2"><KeyRound size={12}/> Credenciales</p>
                     <Input label="Email" value={form.correo} icon={<Mail size={14}/>} onChange={(v:any) => setForm({...form, correo: v})} />
                     <Input label="Contraseña" value={form.password} type="password" icon={<Lock size={14}/>} onChange={(v:any) => setForm({...form, password: v})} />
                   </div>
                 )}
 
                 <div className="space-y-3">
-                  <label className="text-[10px] font-black text-slate-400 uppercase ml-3">Especialidad</label>
+                  <label className="text-[11px] font-bold text-slate-400 ml-3">Especialidad</label>
                   <select 
                     disabled={guardando}
                     className="w-full bg-slate-50 p-5 rounded-2xl text-xs font-bold outline-none focus:ring-2 ring-blue-500/20 border-none shadow-inner" 
@@ -235,7 +235,7 @@ export default function GestionProfesionalesPage() {
                     <button 
                       disabled={guardando}
                       onClick={handleEliminar} 
-                      className="w-full p-5 bg-red-50 text-red-500 hover:bg-red-500 hover:text-white rounded-2xl font-black text-[10px] uppercase transition-all flex items-center justify-center gap-2 border border-red-100"
+                      className="w-full p-5 bg-red-50 text-red-500 hover:bg-red-500 hover:text-white rounded-2xl font-bold text-[11px] uppercase transition-all flex items-center justify-center gap-2 border border-red-100"
                     >
                       {guardando ? <Loader2 className="animate-spin" size={16}/> : <Trash2 size={16}/>} 
                       Eliminar cuenta
@@ -248,7 +248,7 @@ export default function GestionProfesionalesPage() {
                 <button 
                   onClick={handleGuardar} 
                   disabled={guardando} 
-                  className="w-full bg-blue-600 text-white py-6 rounded-3xl font-black text-xs uppercase flex items-center justify-center gap-3 shadow-xl hover:bg-slate-900 transition-all disabled:bg-slate-300"
+                  className="w-full bg-blue-600 text-white py-6 rounded-3xl font-bold text-xs uppercase flex items-center justify-center gap-3 shadow-xl hover:bg-slate-900 transition-all disabled:bg-slate-300"
                 >
                   {guardando ? <Loader2 className="animate-spin" /> : <Save size={18}/>}
                   {editandoProf ? 'Guardar Cambios' : 'Crear Acceso'}
@@ -265,7 +265,7 @@ export default function GestionProfesionalesPage() {
 function Input({ label, value, onChange, icon, type = "text" }: any) {
   return (
     <div className="space-y-2">
-      <label className="text-[10px] font-black text-slate-400 uppercase ml-3 flex items-center gap-2">{icon} {label}</label>
+      <label className="text-[11px] font-bold text-slate-400 uppercase ml-3 flex items-center gap-2">{icon} {label}</label>
       <input 
         type={type} 
         value={value || ''} 

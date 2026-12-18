@@ -136,7 +136,7 @@ export default function PerfilPage() {
   if (cargando) return (
     <div className="h-screen flex flex-col items-center justify-center gap-4 bg-slate-50">
       <Loader2 className="animate-spin text-blue-600" size={45} />
-      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Cargando perfil de usuario...</p>
+      <p className="text-[11px] font-bold tracking-wide text-slate-400">Cargando perfil de usuario...</p>
     </div>
   )
 
@@ -152,11 +152,11 @@ export default function PerfilPage() {
         <section className="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-8 md:p-10 flex flex-col md:flex-row items-center md:items-stretch gap-8 relative overflow-hidden">
           <div className="flex items-center gap-6 z-10">
             <div className="w-24 h-24 rounded-full bg-slate-900 border-4 border-blue-100 flex items-center justify-center text-white shrink-0 shadow-xl">
-              <span className="text-2xl font-black tracking-widest">{iniciales}</span>
+              <span className="text-2xl font-bold tracking-wide">{iniciales}</span>
             </div>
             <div className="text-left">
-              <h1 className="text-2xl md:text-3xl font-black text-slate-800 uppercase tracking-tight leading-none">{datos.nombre_completo || 'Usuario'}</h1>
-              <div className="mt-3 inline-flex items-center gap-2 bg-blue-50 text-blue-700 text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-full border border-blue-200 shadow-sm">
+              <h1 className="text-2xl md:text-3xl font-bold text-slate-800 uppercase tracking-tight leading-none">{datos.nombre_completo || 'Usuario'}</h1>
+              <div className="mt-3 inline-flex items-center gap-2 bg-blue-50 text-blue-700 text-[11px] font-bold uppercase tracking-wide px-4 py-2 rounded-full border border-blue-200 shadow-sm">
                 <ShieldCheck size={14} strokeWidth={2.5} /> {finalRole}
               </div>
             </div>
@@ -175,8 +175,8 @@ export default function PerfilPage() {
             <div className="flex items-center gap-3">
               <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl border border-blue-100 shrink-0 shadow-sm"><Lock size={20} strokeWidth={2.5} /></div>
               <div>
-                <h2 className="text-base font-black text-slate-800 uppercase tracking-tight leading-none">Mi Seguridad</h2>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Gestiona la seguridad de tu cuenta</p>
+                <h2 className="text-base font-bold text-slate-800 tracking-tight leading-none">Mi Seguridad</h2>
+                <p className="text-[11px] font-bold text-slate-400 tracking-wide mt-1">Gestiona la seguridad de tu cuenta</p>
               </div>
             </div>
 
@@ -206,7 +206,7 @@ export default function PerfilPage() {
                   {showPass ? <EyeOff size={16}/> : <Eye size={16}/>}
                 </button>
               </div>
-              <button type="submit" disabled={guardando} className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-2 disabled:opacity-60 border border-blue-500">
+              <button type="submit" disabled={guardando} className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-4 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-2 disabled:opacity-60 border border-blue-500">
                 {guardando ? <Loader2 className="animate-spin" size={16}/> : <KeyRound size={16} strokeWidth={2.5}/>} Cambiar mi clave
               </button>
             </form>
@@ -217,7 +217,7 @@ export default function PerfilPage() {
             <div className="flex-1 space-y-5 z-10">
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl border border-blue-100 shrink-0 shadow-sm"><ShieldCheck size={20} strokeWidth={2.5} /></div>
-                <h2 className="text-base font-black text-slate-800 uppercase tracking-tight leading-none">Consejos de seguridad</h2>
+                <h2 className="text-base font-bold text-slate-800 tracking-tight leading-none">Consejos de seguridad</h2>
               </div>
               <ul className="space-y-3.5">
                 {[
@@ -247,8 +247,8 @@ export default function PerfilPage() {
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-purple-50 text-purple-600 rounded-2xl border border-purple-100 shrink-0 shadow-sm"><Signature size={20} strokeWidth={2.5} /></div>
                 <div>
-                  <h2 className="text-base font-black text-slate-800 uppercase tracking-tight leading-none">Firma Médica</h2>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Se usa en tus documentos clínicos</p>
+                  <h2 className="text-base font-bold text-slate-800 tracking-tight leading-none">Firma Médica</h2>
+                  <p className="text-[11px] font-bold text-slate-400 tracking-wide mt-1">Se usa en tus documentos clínicos</p>
                 </div>
               </div>
 
@@ -257,20 +257,20 @@ export default function PerfilPage() {
                   <div className="bg-slate-50/80 border-2 border-dashed border-slate-200 rounded-3xl p-8 flex items-center justify-center shadow-inner">
                     <img src={firmaGuardada} alt="Firma" className="max-h-32 object-contain mix-blend-multiply" />
                   </div>
-                  <button onClick={() => setFirmaGuardada(null)} className="text-red-500 text-[10px] font-black uppercase tracking-widest hover:underline flex items-center justify-center gap-2 mx-auto">
+                  <button onClick={() => setFirmaGuardada(null)} className="text-red-500 text-[11px] font-bold tracking-wide hover:underline flex items-center justify-center gap-2 mx-auto">
                     <Trash2 size={14} strokeWidth={2.5} /> Reemplazar firma
                   </button>
                 </div>
               ) : (
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Dibuja tu firma abajo:</p>
-                    <button onClick={() => sigCanvas.current?.clear()} className="text-[10px] font-black text-blue-600 uppercase hover:underline">Limpiar</button>
+                    <p className="text-[11px] font-bold text-slate-400 tracking-wide ml-1">Dibuja tu firma abajo:</p>
+                    <button onClick={() => sigCanvas.current?.clear()} className="text-[11px] font-bold text-blue-600 hover:underline">Limpiar</button>
                   </div>
                   <div className="bg-slate-50/80 border-2 border-dashed border-slate-200 rounded-3xl h-56 overflow-hidden shadow-inner cursor-crosshair">
                     <SignatureCanvas ref={sigCanvas} penColor='black' canvasProps={{ className: 'w-full h-full' }} />
                   </div>
-                  <button onClick={guardarFirma} disabled={guardando} className="w-full bg-gradient-to-r from-purple-600 to-purple-700 text-white py-4 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all flex items-center justify-center gap-2 disabled:opacity-60 border border-purple-500">
+                  <button onClick={guardarFirma} disabled={guardando} className="w-full bg-gradient-to-r from-purple-600 to-purple-700 text-white py-4 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 transition-all flex items-center justify-center gap-2 disabled:opacity-60 border border-purple-500">
                     {guardando ? <Loader2 className="animate-spin" size={16}/> : <Save size={16} strokeWidth={2.5}/>} Guardar firma digital
                   </button>
                 </div>
@@ -286,8 +286,8 @@ export default function PerfilPage() {
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl border border-blue-100 shrink-0 shadow-sm"><Users size={20} strokeWidth={2.5} /></div>
                 <div>
-                  <h2 className="text-base font-black text-slate-800 uppercase tracking-tight leading-none">Gestión de Staff</h2>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Administra los usuarios y permisos del equipo</p>
+                  <h2 className="text-base font-bold text-slate-800 tracking-tight leading-none">Gestión de Staff</h2>
+                  <p className="text-[11px] font-bold text-slate-400 tracking-wide mt-1">Administra los usuarios y permisos del equipo</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -296,7 +296,7 @@ export default function PerfilPage() {
                 </button>
                 <button
                   onClick={() => setMostrarListaStaff(!mostrarListaStaff)}
-                  className="px-5 py-3 bg-white border border-slate-200/80 rounded-xl font-black text-[10px] uppercase tracking-widest text-blue-600 hover:bg-slate-50 transition-all flex items-center gap-2 shadow-sm"
+                  className="px-5 py-3 bg-white border border-slate-200/80 rounded-xl font-bold text-[11px] tracking-wide text-blue-600 hover:bg-slate-50 transition-all flex items-center gap-2 shadow-sm"
                 >
                   <Users size={14} strokeWidth={2.5} /> Ver Equipo <ChevronRight size={14} className={`transition-transform ${mostrarListaStaff ? 'rotate-90' : ''}`} />
                 </button>
@@ -308,29 +308,29 @@ export default function PerfilPage() {
               <div className="bg-slate-50/80 border border-slate-200/60 rounded-2xl p-5 flex items-center gap-4 shadow-sm">
                 <div className="p-3 bg-blue-100 text-blue-600 rounded-xl shrink-0 shadow-sm"><Users size={20} strokeWidth={2.5} /></div>
                 <div>
-                  <p className="text-2xl font-black text-slate-800 leading-none">{totalActivos}</p>
-                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">Usuarios Activos</p>
+                  <p className="text-2xl font-bold text-slate-800 leading-none">{totalActivos}</p>
+                  <p className="text-[11px] font-bold text-slate-400 tracking-wide mt-1">Usuarios Activos</p>
                 </div>
               </div>
               <div className="bg-slate-50/80 border border-slate-200/60 rounded-2xl p-5 flex items-center gap-4 shadow-sm">
                 <div className="p-3 bg-emerald-100 text-emerald-600 rounded-xl shrink-0 shadow-sm"><ShieldCheck size={20} strokeWidth={2.5} /></div>
                 <div>
-                  <p className="text-2xl font-black text-slate-800 leading-none">{rolesUnicos}</p>
-                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">Roles Asignados</p>
+                  <p className="text-2xl font-bold text-slate-800 leading-none">{rolesUnicos}</p>
+                  <p className="text-[11px] font-bold text-slate-400 tracking-wide mt-1">Roles Asignados</p>
                 </div>
               </div>
               <div className="bg-slate-50/80 border border-slate-200/60 rounded-2xl p-5 flex items-center gap-4 shadow-sm">
                 <div className="p-3 bg-purple-100 text-purple-600 rounded-xl shrink-0 shadow-sm"><UserPlus size={20} strokeWidth={2.5} /></div>
                 <div>
-                  <p className="text-2xl font-black text-slate-800 leading-none">{pendientes}</p>
-                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">Pendientes</p>
+                  <p className="text-2xl font-bold text-slate-800 leading-none">{pendientes}</p>
+                  <p className="text-[11px] font-bold text-slate-400 tracking-wide mt-1">Pendientes</p>
                 </div>
               </div>
               <div className="bg-slate-50/80 border border-slate-200/60 rounded-2xl p-5 flex items-center gap-4 shadow-sm">
                 <div className="p-3 bg-amber-100 text-amber-600 rounded-xl shrink-0 shadow-sm"><Ban size={20} strokeWidth={2.5} /></div>
                 <div>
-                  <p className="text-2xl font-black text-slate-800 leading-none">{bloqueados}</p>
-                  <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">Bloqueados</p>
+                  <p className="text-2xl font-bold text-slate-800 leading-none">{bloqueados}</p>
+                  <p className="text-[11px] font-bold text-slate-400 tracking-wide mt-1">Bloqueados</p>
                 </div>
               </div>
             </div>
@@ -341,18 +341,18 @@ export default function PerfilPage() {
                 {listaUsuarios.length === 0 ? (
                   <div className="col-span-full flex flex-col items-center justify-center py-10 text-slate-300 gap-2">
                     <ShieldQuestion size={32} />
-                    <p className="text-[10px] font-black uppercase tracking-widest">Sin usuarios registrados</p>
+                    <p className="text-[11px] font-bold tracking-wide">Sin usuarios registrados</p>
                   </div>
                 ) : listaUsuarios.map(u => (
                   <div key={u.id} className="p-5 bg-white rounded-2xl border border-slate-200/80 flex flex-col justify-between gap-4 shadow-sm">
                     <div className="text-left">
-                      <p className="text-[9px] font-black text-blue-600 uppercase tracking-widest">{u.rol}</p>
-                      <h3 className="font-black text-sm text-slate-800 uppercase truncate mt-0.5">{u.nombre_completo}</h3>
-                      <p className="text-[10px] font-bold text-slate-400 mt-1">{u.rut || 'S/R'}</p>
+                      <p className="text-[11px] font-bold text-blue-600 uppercase tracking-wide">{u.rol}</p>
+                      <h3 className="font-bold text-sm text-slate-800 uppercase truncate mt-0.5">{u.nombre_completo}</h3>
+                      <p className="text-[11px] font-bold text-slate-400 mt-1">{u.rut || 'S/R'}</p>
                     </div>
                     <button
                       onClick={() => setUsuarioAEditar({id: u.id, nombre: u.nombre_completo})}
-                      className="w-full py-3 bg-slate-50 border border-slate-200/80 rounded-xl text-[9px] font-black uppercase tracking-widest text-slate-700 hover:bg-slate-900 hover:text-white transition-all flex items-center justify-center gap-2 shadow-sm"
+                      className="w-full py-3 bg-slate-50 border border-slate-200/80 rounded-xl text-[11px] font-bold tracking-wide text-slate-700 hover:bg-slate-900 hover:text-white transition-all flex items-center justify-center gap-2 shadow-sm"
                     >
                       <KeyRound size={12} strokeWidth={2.5} /> Cambiar Clave
                     </button>
@@ -374,8 +374,8 @@ export default function PerfilPage() {
                 <div className="w-14 h-14 mx-auto bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center border border-blue-100 mb-4 shadow-sm">
                   <KeyRound size={22} strokeWidth={2.5} />
                 </div>
-                <h3 className="text-lg font-black text-slate-800 uppercase tracking-tight">Nueva Contraseña</h3>
-                <p className="text-[10px] font-black text-blue-600 mt-1 uppercase tracking-widest">{usuarioAEditar.nombre}</p>
+                <h3 className="text-lg font-bold text-slate-800 uppercase tracking-tight">Nueva Contraseña</h3>
+                <p className="text-[11px] font-bold text-blue-600 mt-1 uppercase tracking-wide">{usuarioAEditar.nombre}</p>
               </div>
               <div className="space-y-4">
                 <input
@@ -387,10 +387,10 @@ export default function PerfilPage() {
                   placeholder="Escribe la clave aquí"
                 />
                 <div className="flex gap-3">
-                  <button onClick={() => setUsuarioAEditar(null)} className="flex-1 py-4 bg-slate-100 text-slate-600 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-slate-200 transition-all shadow-sm">
+                  <button onClick={() => setUsuarioAEditar(null)} className="flex-1 py-4 bg-slate-100 text-slate-600 rounded-2xl font-bold text-[11px] tracking-wide hover:bg-slate-200 transition-all shadow-sm">
                     Cancelar
                   </button>
-                  <button onClick={handleAdminResetPassword} disabled={guardando} className="flex-[2] py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-2 disabled:opacity-60 border border-blue-500">
+                  <button onClick={handleAdminResetPassword} disabled={guardando} className="flex-[2] py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-2 disabled:opacity-60 border border-blue-500">
                     {guardando ? <Loader2 className="animate-spin" size={14}/> : null} Confirmar Cambio
                   </button>
                 </div>

@@ -91,7 +91,7 @@ export default function AntecedentesPage() {
   if (cargando) return (
     <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
       <Loader2 className="animate-spin text-blue-600" size={40} />
-      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 animate-pulse">Cargando Anamnesis...</p>
+      <p className="text-[11px] font-bold tracking-wide text-slate-400 animate-pulse">Cargando Anamnesis...</p>
     </div>
   )
 
@@ -106,8 +106,8 @@ export default function AntecedentesPage() {
                <Activity size={24} className="md:w-6 md:h-6 w-5 h-5" strokeWidth={2.5} />
              </div>
              <div>
-               <h3 className="text-xl md:text-2xl font-black tracking-tight text-slate-800 uppercase leading-none">Anamnesis Médica</h3>
-               <p className="text-slate-400 text-[9px] md:text-[10px] font-bold uppercase tracking-widest md:tracking-[0.2em] mt-1">Ficha de control y riesgos sistémicos</p>
+               <h3 className="text-xl md:text-2xl font-bold tracking-tight text-slate-800 uppercase leading-none">Anamnesis Médica</h3>
+               <p className="text-slate-400 text-[11px] md:text-[11px] font-bold tracking-wide md:tracking-wide mt-1">Ficha de control y riesgos sistémicos</p>
              </div>
           </div>
         </div>
@@ -179,12 +179,12 @@ function SeccionDesplegable({ titulo, categoria, icon, color, opciones, seleccio
           <div className={`w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-xl md:rounded-xl border shadow-sm shrink-0 ${theme.light}`}>
             {icon}
           </div>
-          <h4 className="font-black text-slate-800 uppercase text-[13px] md:text-[15px] tracking-tight text-left leading-none">{titulo}</h4>
+          <h4 className="font-bold text-slate-800 uppercase text-[13px] md:text-[15px] tracking-tight text-left leading-none">{titulo}</h4>
         </div>
         
         <button 
           onClick={() => setAbierto(!abierto)}
-          className={`flex items-center justify-center gap-1.5 md:gap-2 px-3 md:px-5 py-2 md:py-2.5 rounded-lg md:rounded-xl font-black text-[9px] md:text-[10px] uppercase transition-all shadow-sm border shrink-0 ${
+          className={`flex items-center justify-center gap-1.5 md:gap-2 px-3 md:px-5 py-2 md:py-2.5 rounded-lg md:rounded-xl font-bold text-[11px] md:text-[11px] uppercase transition-all shadow-sm border shrink-0 ${
             abierto 
             ? 'bg-slate-800 text-white border-slate-700 shadow-md' 
             : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-white hover:text-slate-800'
@@ -204,7 +204,7 @@ function SeccionDesplegable({ titulo, categoria, icon, color, opciones, seleccio
             exit={{ opacity: 0, y: -5, scale: 0.98, transition: { duration: 0.15 } }}
             className="absolute top-[75px] md:top-[90px] left-2 right-2 md:left-4 md:right-4 bg-white rounded-2xl md:rounded-[1.25rem] p-5 md:p-7 z-30 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.2)] border border-slate-200/80 text-left"
           >
-            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest md:tracking-[0.2em] mb-3 md:mb-4 text-left flex items-center gap-2">
+            <p className="text-[11px] font-bold text-slate-400 tracking-wide md:tracking-wide mb-3 md:mb-4 text-left flex items-center gap-2">
               <CheckCircle2 size={12}/> Selección Rápida
             </p>
             
@@ -215,7 +215,7 @@ function SeccionDesplegable({ titulo, categoria, icon, color, opciones, seleccio
                   <button 
                     key={opt}
                     onClick={() => onToggle(categoria, opt)}
-                    className={`px-3 md:px-4 py-2 md:py-2.5 rounded-lg md:rounded-xl text-[9px] md:text-[10px] font-black uppercase transition-all border ${
+                    className={`px-3 md:px-4 py-2 md:py-2.5 rounded-lg md:rounded-xl text-[11px] md:text-[11px] font-bold uppercase transition-all border ${
                       isActive 
                       ? `${theme.active} shadow-sm` 
                       : `bg-slate-50 text-slate-600 border-slate-200 hover:bg-white ${theme.hover}`
@@ -228,7 +228,7 @@ function SeccionDesplegable({ titulo, categoria, icon, color, opciones, seleccio
             </div>
 
             <div className="border-t border-slate-100 pt-4 md:pt-5 text-left">
-               <p className="text-[8px] md:text-[9px] font-black text-slate-400 uppercase tracking-widest md:tracking-[0.2em] mb-2 md:mb-3 text-left">Añadir Registro Personalizado</p>
+               <p className="text-[11px] md:text-[11px] font-bold text-slate-400 tracking-wide md:tracking-wide mb-2 md:mb-3 text-left">Añadir Registro Personalizado</p>
                <div className="flex flex-col sm:flex-row gap-2 text-left">
                   <input 
                     type="text" 
@@ -253,7 +253,7 @@ function SeccionDesplegable({ titulo, categoria, icon, color, opciones, seleccio
                     className={`text-white p-3 md:p-3.5 rounded-lg md:rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 ${theme.active.split(' ')[0]} hover:opacity-90`}
                   >
                     <Plus size={16} className="md:w-[18px] md:h-[18px]" strokeWidth={2.5}/>
-                    <span className="sm:hidden text-[10px] font-black uppercase">Agregar</span>
+                    <span className="sm:hidden text-[11px] font-bold">Agregar</span>
                   </button>
                </div>
             </div>
@@ -266,14 +266,14 @@ function SeccionDesplegable({ titulo, categoria, icon, color, opciones, seleccio
         {(seleccionados as any[]).length === 0 ? (
           <div className="h-full min-h-[100px] md:min-h-[120px] flex flex-col items-center justify-center gap-2 md:gap-3 border-2 border-dashed border-slate-200/60 bg-slate-50/50 rounded-2xl md:rounded-2xl">
             <div className="text-slate-300 opacity-50 scale-75 md:scale-100">{icon}</div>
-            <p className="text-[8px] md:text-[9px] text-slate-400 font-black uppercase tracking-widest md:tracking-[0.2em]">No registra {titulo.toLowerCase()}</p>
+            <p className="text-[11px] md:text-[11px] text-slate-400 font-bold tracking-wide md:tracking-wide">No registra {titulo.toLowerCase()}</p>
           </div>
         ) : (
           (seleccionados as any[]).map((p: any) => (
             <div key={p.id} className="flex justify-between items-center bg-slate-50/80 px-4 md:px-5 py-3 md:py-3.5 rounded-xl md:rounded-2xl group border border-slate-100 hover:border-slate-200 hover:bg-white transition-all text-left shadow-sm">
               <div className="flex items-center gap-2.5 md:gap-3 text-left">
                 <div className={`w-1.5 h-1.5 rounded-full ${theme.active.split(' ')[0]}`}></div>
-                <span className="text-[10px] md:text-[11px] font-black text-slate-700 uppercase tracking-tight text-left leading-none mt-0.5">{p.contenido}</span>
+                <span className="text-[11px] md:text-[11px] font-bold text-slate-700 uppercase tracking-tight text-left leading-none mt-0.5">{p.contenido}</span>
               </div>
               <button 
                 onClick={() => onToggle(categoria, p.contenido)} 

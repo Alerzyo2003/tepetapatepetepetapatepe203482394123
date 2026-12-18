@@ -10,7 +10,8 @@ import {
   LayoutGrid, Stethoscope, Package, Beaker, Calculator,
   DoorOpen, BadgeDollarSign, Library, FileSignature, Ban,
   FileText, TrendingUp, FileSpreadsheet, ChevronRight,
-  Loader2, User, UserCheck, Building2, Menu, X, ChevronDown, Circle, Target
+  Loader2, User, UserCheck, Building2, Menu, X, ChevronDown, Circle, Target,
+  Home, ArrowLeft, UserPlus
 } from 'lucide-react'
 import Link from 'next/link'
 import './globals.css'
@@ -175,6 +176,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   }
 
   const modulosBasicos = [
+    { href: '/', label: 'Inicio', icon: <Home size={20}/>, roles: ['ADMIN', 'RECEPCIONISTA', 'DENTISTA', 'ASISTENTE'] },
     { href: '/agenda', label: 'Agenda', icon: <Calendar size={20}/>, roles: ['ADMIN', 'RECEPCIONISTA', 'DENTISTA', 'ASISTENTE'] },
     { href: '/pacientes', label: 'Pacientes', icon: <Users size={20}/>, roles: ['ADMIN', 'RECEPCIONISTA', 'DENTISTA', 'ASISTENTE'] },
     { href: '/cajas', label: 'Cajas', icon: <Briefcase size={20}/>, roles: ['ADMIN', 'RECEPCIONISTA'] },
@@ -225,9 +227,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <nav className="flex-1 px-3 space-y-1 pb-8">
                   
                   {/* Enlaces Principales */}
+                  <p className="px-4 pt-1 pb-2 text-[11px] font-semibold tracking-wider text-white/35">Día a día</p>
                   <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
                     {modulosBasicos.filter(m => m.roles.includes(perfil?.rol)).map((m) => {
-                      const isActive = pathname.startsWith(m.href);
+                      const isActive = m.href === '/' ? pathname === '/' : pathname.startsWith(m.href);
                       return (
                         <Link 
                             key={m.href} 
@@ -249,7 +252,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     })}
                   </motion.div>
 
-                  <div className="h-4 border-b border-white/5 mx-2 my-2"></div>
+                  <p className="px-4 pt-5 pb-2 text-[11px] font-semibold tracking-wider text-white/35">Más opciones</p>
 
                  {/* Acordeón: Mi Menú (Dentistas, Recepcionistas, Asistentes y Admin) */}
                   {['DENTISTA', 'RECEPCIONISTA', 'ASISTENTE', 'ADMIN'].includes(perfil?.rol) && (
@@ -258,7 +261,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         <div className="flex items-center gap-3.5">
                           <span className={`transition-transform duration-300 ${showMiMenu ? 'text-[#5CC6D6]' : 'group-hover:text-[#5CC6D6]'}`}><Stethoscope size={20}/></span>
                           <span className={`text-[14px] ${showMiMenu ? 'font-semibold' : 'font-medium'}`}>Mi menú</span>
-                          {solPend.total > 0 && <span className="rounded-full bg-[#1290A5] px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-white">{solPend.total}</span>}
+                          {solPend.total > 0 && <span className="rounded-full bg-[#1290A5] px-1.5 py-0.5 text-center text-[11px] font-bold leading-none text-white">{solPend.total}</span>}
                         </div>
                         <ChevronDown size={16} className={`transition-transform duration-300 ${showMiMenu ? 'rotate-180 text-[#1290A5]' : ''}`} />
                       </button>
@@ -397,8 +400,26 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <Menu size={20}/>
                   </button>
                   
+                  {/* Dónde estoy: título de la pantalla y botón para volver */}
+                  {(() => {
+                    const ub = ubicacion(pathname)
+                    return (
+                      <div className="hidden lg:flex items-center gap-2 min-w-0 shrink-0 max-w-[280px] xl:max-w-[340px]">
+                        {ub.atras && (
+                          <button type="button" onClick={() => router.back()} title="Volver" className="shrink-0 w-9 h-9 rounded-xl border border-[#E3E8EF] text-slate-500 hover:text-[#0B7181] hover:border-[#1290A5]/50 hover:bg-[#E7F5F7] flex items-center justify-center transition-colors">
+                            <ArrowLeft size={18} />
+                          </button>
+                        )}
+                        <div className="min-w-0">
+                          {ub.seccion && <p className="text-[11px] font-medium text-slate-400 leading-none mb-1 truncate">{ub.seccion}</p>}
+                          <p className="text-[15px] font-bold text-slate-800 leading-none truncate">{ub.titulo}</p>
+                        </div>
+                      </div>
+                    )
+                  })()}
+
                   {/* Buscador Superior (también en celular) */}
-                  <div ref={searchRef} className="relative flex-1 min-w-0 md:flex-none md:w-full max-w-[450px] z-50">
+                  <div ref={searchRef} className="relative flex-1 min-w-0 md:flex-none md:w-full max-w-[420px] z-50 lg:ml-4">
                     <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
                         {buscando ? <Loader2 size={16} className="animate-spin text-[#1290A5]" /> : <Search size={16} className="transition-colors group-focus-within:text-[#1290A5]" />}
                     </div>
@@ -414,14 +435,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         onChange={(e) => setBusqueda(e.target.value)}
                         onFocus={() => busqueda.length > 2 && setMostrarResultados(true)}
                     />
-                    <kbd className="hidden md:block absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400 border border-slate-200 rounded-md px-1.5 py-0.5 pointer-events-none">Ctrl K</kbd>
+                    <kbd className="hidden md:block absolute right-4 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 border border-slate-200 rounded-md px-1.5 py-0.5 pointer-events-none">Ctrl K</kbd>
                     <AnimatePresence>
                         {mostrarResultados && (
                             <motion.div initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.2 }} className="fixed left-3 right-3 top-[68px] md:absolute md:left-auto md:right-auto md:top-full md:mt-2 md:w-full bg-white rounded-2xl shadow-[0_20px_50px_-12px_rgba(15,23,42,0.25)] border border-slate-100 overflow-hidden text-slate-900 z-[9999]">
                                 {resultados.length > 0 ? (
                                     resultados.map(p => (
                                         <Link key={p.id} href={`/pacientes/${p.id}`} onClick={() => { setBusqueda(''); setMostrarResultados(false); }} className="flex items-center gap-4 p-4 hover:bg-[#F4F6F9] transition-colors border-b border-slate-50 last:border-b-0 group">
-                                            <div className="w-10 h-10 shrink-0 bg-[#1290A5]/10 text-[#1290A5] group-hover:bg-[#1290A5] group-hover:text-white transition-colors rounded-full flex items-center justify-center font-black text-sm">{p.nombre?.[0]}{p.apellido?.[0]}</div>
+                                            <div className="w-10 h-10 shrink-0 bg-[#1290A5]/10 text-[#1290A5] group-hover:bg-[#1290A5] group-hover:text-white transition-colors rounded-full flex items-center justify-center font-bold text-sm">{p.nombre?.[0]}{p.apellido?.[0]}</div>
                                             <div className="min-w-0">
                                                 <p className="font-bold text-[15px] text-slate-800 leading-tight group-hover:text-[#0B7181] transition-colors truncate">{p.nombre} {p.apellido}</p>
                                                 <p className="text-[11px] font-semibold text-slate-500 mt-0.5">{p.rut}</p>
@@ -437,6 +458,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     </AnimatePresence>
                   </div>
                 </div>
+
+                {['ADMIN', 'RECEPCIONISTA'].includes(perfil?.rol) && (
+                  <Link href="/pacientes/nuevo" className="hidden xl:flex shrink-0 items-center gap-2 h-[42px] px-4 rounded-xl bg-[#1290A5] hover:bg-[#0E7A8C] text-white text-sm font-semibold shadow-sm shadow-[#1290A5]/25 transition-colors">
+                    <UserPlus size={17} /> Nuevo paciente
+                  </Link>
+                )}
 
                 {/* Perfil con menú */}
                 <div className="relative shrink-0">
@@ -504,6 +531,65 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   )
 }
 
+// Nombre de la pantalla actual para mostrar arriba, y si conviene un botón para volver
+const NOMBRES_RUTA: Record<string, [string, string]> = {
+  '/': ['Inicio', ''],
+  '/agenda': ['Agenda', 'Día a día'],
+  '/agenda/mapa': ['Mapa de box', 'Agenda'],
+  '/semana': ['Agenda semanal', 'Agenda'],
+  '/semana/doctorsemana': ['Semana del profesional', 'Agenda'],
+  '/diaria': ['Agenda diaria', 'Agenda'],
+  '/pacientes': ['Pacientes', 'Día a día'],
+  '/pacientes/nuevo': ['Nuevo paciente', 'Pacientes'],
+  '/cajas': ['Cajas', 'Día a día'],
+  '/seguimiento': ['Seguimiento', 'Día a día'],
+  '/perfil': ['Mi perfil', ''],
+  '/devoluciones': ['Devoluciones', 'Administración'],
+  '/mi-menu/plantillas': ['Plantillas', 'Mi menú'],
+  '/mi-menu/liquidacion': ['Mis liquidaciones', 'Mi menú'],
+  '/mi-menu/aranceles': ['Aranceles', 'Mi menú'],
+  '/mi-menu/horarios-disponibles': ['Horarios disponibles', 'Mi menú'],
+  '/mi-menu/solicitudes-agenda': ['Solicitudes de agenda', 'Mi menú'],
+  '/mi-menu/solicitudes': ['Solicitudes a administración', 'Mi menú'],
+  '/mi-menu/solicitudes-recepcion': ['Solicitudes a recepción', 'Mi menú'],
+  '/mi-menu/presupuestos-sin-aprobar': ['Presupuestos sin aprobar', 'Mi menú'],
+  '/reportes/desempeno': ['Desempeño', 'Reportes'],
+  '/reportes/proyeccion': ['Proyección del día', 'Reportes'],
+  '/reportes/excel': ['Exportar Excel', 'Reportes'],
+  '/administracion': ['Administración', ''],
+  '/administracion/auditoria': ['Auditoría', 'Administración'],
+  '/administracion/profesionales': ['Personal', 'Administración'],
+  '/administracion/especialidades': ['Especialidades', 'Administración'],
+  '/administracion/convenios': ['Convenios', 'Administración'],
+  '/administracion/convenios/cuotas': ['Cuotas de convenios', 'Administración'],
+  '/administracion/convenios/fonasa': ['Pagos Fonasa', 'Administración'],
+  '/administracion/box': ['Gestión de box', 'Administración'],
+  '/administracion/correos': ['Correos automáticos', 'Administración'],
+  '/administracion/inventario': ['Inventario', 'Administración'],
+  '/administracion/laboratorios': ['Laboratorios', 'Administración'],
+  '/administracion/liquidaciones': ['Liquidaciones', 'Administración'],
+  '/administracion/configuracion/pagos-pendientes': ['Pagos pendientes', 'Administración'],
+  '/administracion/configuracion/aranceles': ['Aranceles y precios', 'Configuración'],
+  '/administracion/configuracion/aranceles/plantillas': ['Plantillas de aranceles', 'Configuración'],
+  '/administracion/configuracion/bancos': ['Bancos', 'Configuración'],
+  '/administracion/configuracion/documentos': ['Documentos clínicos', 'Configuración'],
+  '/administracion/configuracion/consentimientos': ['Consentimientos', 'Configuración'],
+}
+
+function ubicacion(pathname: string): { titulo: string; seccion: string; atras: boolean } {
+  const ruta = pathname.replace(/\/+$/, '') || '/'
+  const exacta = NOMBRES_RUTA[ruta]
+  if (exacta) return { titulo: exacta[0], seccion: exacta[1], atras: ruta.split('/').length > 3 || ruta === '/pacientes/nuevo' }
+  if (/^\/pacientes\/[^/]+/.test(ruta)) return { titulo: 'Ficha del paciente', seccion: 'Pacientes', atras: true }
+  // Ruta con detalle (por ejemplo /cajas/123): usa el nombre de la sección padre
+  const partes = ruta.split('/')
+  for (let i = partes.length - 1; i > 1; i--) {
+    const padre = NOMBRES_RUTA[partes.slice(0, i).join('/')]
+    if (padre) return { titulo: 'Detalle', seccion: padre[0], atras: true }
+  }
+  return { titulo: 'AureoDent', seccion: '', atras: false }
+}
+
 function SidebarSubLink({ href, label, onClick, badge = 0 }: { href: string, label: string, onClick: () => void, badge?: number }) {
   const pathname = usePathname();
   const isActive = pathname === href;
@@ -522,7 +608,7 @@ function SidebarSubLink({ href, label, onClick, badge = 0 }: { href: string, lab
       
       {!isActive && <Circle size={4} className="text-white/20 ml-1" />}
       <span className={isActive ? 'font-bold ml-1' : ''}>{label}</span>
-      {badge > 0 && <span className="ml-auto min-w-[18px] rounded-full bg-[#1290A5] px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-white">{badge}</span>}
+      {badge > 0 && <span className="ml-auto min-w-[18px] rounded-full bg-[#1290A5] px-1.5 py-0.5 text-center text-[11px] font-bold leading-none text-white">{badge}</span>}
     </Link>
   )
 }
@@ -530,7 +616,7 @@ function SidebarSubLink({ href, label, onClick, badge = 0 }: { href: string, lab
 function GroupTitle({ title }: { title: string }) {
   return (
     <div className="mt-4 mb-1.5 px-4 flex items-center gap-2">
-      <span className="text-[10px] font-semibold text-white/35 uppercase tracking-wider">{title}</span>
+      <span className="text-[11px] font-semibold text-white/35 uppercase tracking-wider">{title}</span>
       <div className="flex-1 border-t border-white/5"></div>
     </div>
   )

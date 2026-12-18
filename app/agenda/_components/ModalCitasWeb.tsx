@@ -86,7 +86,7 @@ export default function ModalCitasWeb({ abierto, onClose, onCambio, citas, profe
         {citas.length === 0 ? (
           <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-4 opacity-60">
             <CheckCircle2 className="text-emerald-500" size={60} />
-            <p className="text-base md:text-sm font-black uppercase tracking-widest text-slate-600">Al día</p>
+            <p className="text-base md:text-sm font-bold tracking-wide text-slate-600">Al día</p>
             <p className="text-sm md:text-xs mt-1">No hay citas web pendientes de validación.</p>
           </div>
         ) : citas.map(cita => {
@@ -95,26 +95,26 @@ export default function ModalCitasWeb({ abierto, onClose, onCambio, citas, profe
           return (
             <div key={cita.id} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all hover:border-blue-300 hover:shadow-md">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex flex-col items-center justify-center font-black shrink-0 border border-blue-100">
+                <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex flex-col items-center justify-center font-bold shrink-0 border border-blue-100">
                   <span className="text-sm">{horaDeStr(cita.inicio)}</span>
                 </div>
                 <div>
-                  <h4 className="font-black text-sm text-slate-800 uppercase leading-none">{nombrePaciente(cita.pacientes)}</h4>
-                  <div className="flex flex-wrap items-center gap-2 mt-2 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                  <h4 className="font-bold text-sm text-slate-800 uppercase leading-none">{nombrePaciente(cita.pacientes)}</h4>
+                  <div className="flex flex-wrap items-center gap-2 mt-2 text-[10px] font-bold text-slate-500 uppercase tracking-wide">
                     <span className="text-slate-700">{fechaLarga(fechaISODeStr(cita.inicio), { weekday: 'long', day: 'numeric', month: 'short' })}</span>
                     <span>•</span>
                     <span className="flex items-center gap-1"><Phone size={12} /> {cita.pacientes?.telefono || 'Sin teléfono'}</span>
                   </div>
-                  <div className="mt-1.5 text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1">
+                  <div className="mt-1.5 text-[10px] font-bold text-slate-500 tracking-wide flex items-center gap-1">
                     <Stethoscope size={12} /> Dr(a). {doctor?.apellido || 'S/A'}
                   </div>
                 </div>
               </div>
               <div className="flex gap-2 w-full md:w-auto mt-2 md:mt-0">
-                <button onClick={() => rechazar(cita.id)} disabled={!!procesando} className="flex-1 md:flex-none p-3 bg-red-50 text-red-600 hover:bg-red-500 hover:text-white rounded-xl border border-red-100 transition-all font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 disabled:opacity-50">
+                <button onClick={() => rechazar(cita.id)} disabled={!!procesando} className="flex-1 md:flex-none p-3 bg-red-50 text-red-600 hover:bg-red-500 hover:text-white rounded-xl border border-red-100 transition-all font-bold text-[10px] tracking-wide flex items-center justify-center gap-2 disabled:opacity-50">
                   <Ban size={16} /> Rechazar
                 </button>
-                <button onClick={() => validar(cita)} disabled={!!procesando} className="flex-1 md:flex-none p-3 bg-emerald-500 text-white hover:bg-emerald-600 rounded-xl transition-all font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 disabled:opacity-50 shadow-md">
+                <button onClick={() => validar(cita)} disabled={!!procesando} className="flex-1 md:flex-none p-3 bg-emerald-500 text-white hover:bg-emerald-600 rounded-xl transition-all font-bold text-[10px] uppercase tracking-wide flex items-center justify-center gap-2 disabled:opacity-50 shadow-md">
                   {ocupado ? <Loader2 size={16} className="animate-spin" /> : <MessageCircle size={16} />} Validar y Avisar
                 </button>
               </div>

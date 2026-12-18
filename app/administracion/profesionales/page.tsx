@@ -166,10 +166,10 @@ export default function GestionStaffPage() {
               <UserCog size={28} />
             </div>
             <div className="text-left">
-              <h1 className="text-2xl md:text-3xl font-black text-[#142340] uppercase leading-none tracking-tight text-left">
-                EQUIPO CLÍNICO
+              <h1 className="text-2xl md:text-3xl font-bold text-[#142340] leading-none tracking-tight text-left">
+                Equipo clínico
               </h1>
-              <p className="text-slate-400 text-[10px] md:text-xs font-bold uppercase tracking-widest mt-1.5 text-left">
+              <p className="text-slate-400 text-[11px] md:text-xs font-bold tracking-wide mt-1.5 text-left">
                 Seguridad y Personal
               </p>
             </div>
@@ -188,7 +188,7 @@ export default function GestionStaffPage() {
             </div>
             <button 
               onClick={() => { resetForm(); setModalAbierto(true); }} 
-              className="bg-[#142340] text-white px-6 py-3 rounded-full font-bold text-[11px] uppercase tracking-wider hover:bg-[#1F3356] transition-all shadow-md flex items-center gap-2 shrink-0 text-left"
+              className="bg-[#142340] text-white px-6 py-3 rounded-full font-bold text-[11px] tracking-wider hover:bg-[#1F3356] transition-all shadow-md flex items-center gap-2 shrink-0 text-left"
             >
               <Plus size={16} /> Nuevo Staff
             </button>
@@ -214,7 +214,7 @@ export default function GestionStaffPage() {
                       className="bg-white rounded-[1.25rem] shadow-sm hover:shadow-md cursor-pointer group relative overflow-hidden text-left flex flex-col justify-between border border-slate-100 transition-shadow"
                   >
                       {/* BADGE ROL TOP RIGHT */}
-                      <div className={`absolute top-5 right-5 px-3 py-1 text-[9px] font-black uppercase tracking-widest rounded-full text-white shadow-sm ${colors.bg}`}>
+                      <div className={`absolute top-5 right-5 px-3 py-1 text-[11px] font-bold uppercase tracking-wide rounded-full text-white shadow-sm ${colors.bg}`}>
                           {persona.rol}
                       </div>
 
@@ -227,12 +227,12 @@ export default function GestionStaffPage() {
                              <UserCircle size={24}/>}
                         </div>
                         
-                        <h3 className="text-lg font-black text-[#142340] uppercase leading-tight text-left mb-4 pr-16">
+                        <h3 className="text-lg font-bold text-[#142340] uppercase leading-tight text-left mb-4 pr-16">
                           {persona.nombre_completo}
                         </h3>
                         
                         <div className="space-y-2.5 text-left">
-                          <div className={`flex items-center gap-2.5 text-[10px] font-bold uppercase tracking-wider ${colors.text}`}>
+                          <div className={`flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-wider ${colors.text}`}>
                             <Shield size={12} strokeWidth={2.5}/>
                             {roleLabel}
                           </div>
@@ -252,7 +252,7 @@ export default function GestionStaffPage() {
                       {/* BOTTOM BAR ÁREA */}
                       <div className={`p-4 border-t ${colors.border} ${colors.paleBg} flex items-center gap-2`}>
                         <Building2 size={14} className={colors.text} />
-                        <p className={`text-[9px] font-black uppercase tracking-widest ${colors.text}`}>
+                        <p className={`text-[11px] font-bold uppercase tracking-wide ${colors.text}`}>
                             {esAdmin ? 'Área Administrativa / Apoyo' : 'Área Clínica / Asistencial'}
                         </p>
                       </div>
@@ -275,7 +275,7 @@ export default function GestionStaffPage() {
                 className="bg-white w-full max-w-lg mt-24 rounded-3xl shadow-2xl flex flex-col relative z-10 overflow-hidden h-[calc(100vh-140px)] text-left"
               >
                 <div className="p-8 flex justify-between items-center border-b border-slate-100 bg-[#F4F6F9] text-left">
-                  <h2 className="text-xl font-black text-[#142340] uppercase text-left tracking-tight">
+                  <h2 className="text-xl font-bold text-[#142340] uppercase text-left tracking-tight">
                       {editandoUser ? 'Editar Perfil' : 'Nuevo Staff'}
                   </h2>
                   <button onClick={() => setModalAbierto(false)} className="p-3 bg-white shadow-sm border border-slate-200 rounded-full text-slate-400 hover:text-red-500 transition-all text-left">
@@ -285,7 +285,7 @@ export default function GestionStaffPage() {
 
                 <div className="flex-1 p-8 space-y-6 overflow-y-auto text-left custom-scrollbar">
                   <div className="space-y-3 text-left">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center gap-2 text-left">
+                    <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1 flex items-center gap-2 text-left">
                       <ShieldCheck size={12} className="text-[#1290A5]"/> Tipo de Cuenta
                     </label>
                     <select 
@@ -315,7 +315,7 @@ export default function GestionStaffPage() {
 
                   {!editandoUser && (
                     <div className="space-y-4 bg-[#F4F6F9] p-6 rounded-3xl border border-[#1290A5]/20 shadow-sm text-left">
-                      <p className="text-[10px] font-black text-[#0B7181] uppercase tracking-widest flex items-center gap-2 mb-1 text-left"><KeyRound size={12}/> Credenciales de Acceso</p>
+                      <p className="text-[11px] font-bold text-[#0B7181] tracking-wide flex items-center gap-2 mb-1 text-left"><KeyRound size={12}/> Credenciales de Acceso</p>
                       <Input label="Usuario (Para ingresar)" value={form.username} icon={<AtSign size={14}/>} onChange={(v:any) => setForm({...form, username: v.toLowerCase().replace(/\s+/g, '')})} />
                       <Input label="Contraseña" value={form.password} type="password" icon={<Lock size={14}/>} onChange={(v:any) => setForm({...form, password: v})} />
                     </div>
@@ -323,7 +323,7 @@ export default function GestionStaffPage() {
 
                   {form.rol === 'DENTISTA' && (
                     <div className="space-y-3 text-left">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center gap-2 text-left">
+                      <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1 flex items-center gap-2 text-left">
                           <Stethoscope size={12} className="text-[#1290A5]"/> Especialidad Clínica
                       </label>
                       <select 
@@ -339,7 +339,7 @@ export default function GestionStaffPage() {
 
                   {editandoUser && (
                     <div className="pt-6 border-t border-slate-100 text-left">
-                      <button onClick={() => { setModalAbierto(false); toast.promise(eliminarCuentaStaff(editandoUser.id).then((res: any) => { if (res?.error) throw new Error(res.error); return res; }), { loading: 'Eliminando...', success: (res: any) => { fetchData(); return res?.desactivado ? 'Tiene historial: se le quitó el acceso y se desactivó (su historial se conserva)' : 'Staff eliminado'; }, error: (e: any) => `No se pudo eliminar: ${e?.message || 'error'}` }); }} className="w-full p-4 bg-red-50 text-red-500 font-black text-[10px] uppercase tracking-widest hover:bg-red-500 hover:text-white rounded-2xl transition-all flex items-center justify-center gap-2 text-left border border-red-100">
+                      <button onClick={() => { setModalAbierto(false); toast.promise(eliminarCuentaStaff(editandoUser.id).then((res: any) => { if (res?.error) throw new Error(res.error); return res; }), { loading: 'Eliminando...', success: (res: any) => { fetchData(); return res?.desactivado ? 'Tiene historial: se le quitó el acceso y se desactivó (su historial se conserva)' : 'Staff eliminado'; }, error: (e: any) => `No se pudo eliminar: ${e?.message || 'error'}` }); }} className="w-full p-4 bg-red-50 text-red-500 font-bold text-[11px] tracking-wide hover:bg-red-500 hover:text-white rounded-2xl transition-all flex items-center justify-center gap-2 text-left border border-red-100">
                         <Trash2 size={16}/> Eliminar accesos permanentemente
                       </button>
                     </div>
@@ -347,7 +347,7 @@ export default function GestionStaffPage() {
                 </div>
 
                 <div className="p-8 border-t border-slate-100 bg-white text-left shrink-0">
-                  <button onClick={handleGuardar} disabled={guardando} className="w-full bg-[#142340] text-white py-5 rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300 text-left">
+                  <button onClick={handleGuardar} disabled={guardando} className="w-full bg-[#142340] text-white py-5 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300 text-left">
                     {guardando ? <Loader2 className="animate-spin" /> : <Save size={18}/>}
                     {editandoUser ? 'Guardar Cambios' : 'Generar Credenciales'}
                   </button>
@@ -365,7 +365,7 @@ export default function GestionStaffPage() {
 function Input({ label, value, onChange, icon, type = "text", placeholder = "" }: any) {
   return (
     <div className="space-y-2 text-left">
-      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 flex items-center gap-2 text-left">
+      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide ml-1 flex items-center gap-2 text-left">
         <span className="text-[#1290A5]">{icon}</span> {label}
       </label>
       <input 

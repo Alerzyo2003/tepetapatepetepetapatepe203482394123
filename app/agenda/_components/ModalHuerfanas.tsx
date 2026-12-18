@@ -241,16 +241,16 @@ export default function ModalHuerfanas({ abierto, onClose, onCambio, filtroEspec
         {cargando ? (
           <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-4">
             <Loader2 className="animate-spin" size={40} />
-            <p className="text-sm md:text-xs font-black uppercase tracking-widest">Analizando agenda global...</p>
+            <p className="text-sm md:text-xs font-bold tracking-wide">Analizando agenda global...</p>
           </div>
         ) : citas.length === 0 ? (
           <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-4 opacity-60">
             <CheckCircle2 className="text-emerald-500" size={60} />
-            <p className="text-base md:text-sm font-black uppercase tracking-widest text-slate-600">No hay citas huérfanas</p>
+            <p className="text-base md:text-sm font-bold tracking-wide text-slate-600">No hay citas huérfanas</p>
           </div>
         ) : (
           <div className="space-y-4">
-            <p className="text-sm md:text-xs font-bold text-slate-500 mb-6">Se encontraron <span className="font-black text-amber-600">{citas.length} citas</span> que quedaron fuera del horario del doctor, en días bloqueados o sin doctor.</p>
+            <p className="text-sm md:text-xs font-bold text-slate-500 mb-6">Se encontraron <span className="font-bold text-amber-600">{citas.length} citas</span> que quedaron fuera del horario del doctor, en días bloqueados o sin doctor.</p>
             {citas.map(cita => {
               const editando = citaEnEdicion === cita.id;
               const doc = buscarDoctor(profesionales, cita.profesional_id);
@@ -259,21 +259,21 @@ export default function ModalHuerfanas({ abierto, onClose, onCambio, filtroEspec
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-4 md:gap-5 w-full md:w-auto">
                       <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex flex-col items-center justify-center border border-amber-100 shrink-0">
-                        <span className="text-sm md:text-xs font-black">{horaDeStr(cita.inicio)}</span>
+                        <span className="text-sm md:text-xs font-bold">{horaDeStr(cita.inicio)}</span>
                       </div>
                       <div className="flex-1">
-                        <h4 className="font-black text-base md:text-sm text-slate-800 uppercase leading-none">{nombrePaciente(cita.pacientes)}</h4>
+                        <h4 className="font-bold text-base md:text-sm text-slate-800 uppercase leading-none">{nombrePaciente(cita.pacientes)}</h4>
                         <div className="flex flex-wrap items-center gap-2 mt-2">
-                          <span className="text-[10px] md:text-[9px] font-bold text-slate-500 tracking-widest bg-slate-50 border border-slate-200 px-2 py-1 rounded-md capitalize">
+                          <span className="text-[10px] md:text-[9px] font-bold text-slate-500 tracking-wide bg-slate-50 border border-slate-200 px-2 py-1 rounded-md capitalize">
                             <CalendarDays className="inline mr-1" size={12} /> {fechaLarga(fechaISODeStr(cita.inicio), { weekday: 'long', day: 'numeric', month: 'short' })}
                           </span>
                           {doc && (
-                            <span className="text-[10px] md:text-[9px] font-bold text-slate-500 tracking-widest bg-slate-50 border border-slate-200 px-2 py-1 rounded-md uppercase">
+                            <span className="text-[10px] md:text-[9px] font-bold text-slate-500 tracking-wide bg-slate-50 border border-slate-200 px-2 py-1 rounded-md">
                               Dr. {formatNombreDoctor(doc.nombre, doc.apellido)}
                             </span>
                           )}
                           {cita.motivoHuerfana && (
-                            <span className="text-[10px] md:text-[9px] font-black text-amber-700 tracking-wide bg-amber-50 border border-amber-200 px-2 py-1 rounded-md">
+                            <span className="text-[10px] md:text-[9px] font-bold text-amber-700 tracking-wide bg-amber-50 border border-amber-200 px-2 py-1 rounded-md">
                               <AlertTriangle className="inline mr-1" size={11} /> {cita.motivoHuerfana}
                             </span>
                           )}
@@ -288,7 +288,7 @@ export default function ModalHuerfanas({ abierto, onClose, onCambio, filtroEspec
                             <MessageCircle size={18} />
                           </button>
                         )}
-                        <button onClick={() => empezarEdicion(cita)} className="flex-1 md:flex-none justify-center px-4 py-3 md:py-2 bg-amber-50 text-amber-600 text-xs md:text-[10px] font-black uppercase tracking-widest hover:bg-amber-500 hover:text-white rounded-xl transition-all flex items-center gap-2 shadow-sm">
+                        <button onClick={() => empezarEdicion(cita)} className="flex-1 md:flex-none justify-center px-4 py-3 md:py-2 bg-amber-50 text-amber-600 text-xs md:text-[10px] font-bold tracking-wide hover:bg-amber-500 hover:text-white rounded-xl transition-all flex items-center gap-2 shadow-sm">
                           <CalendarClock size={16} /> Reagendar
                         </button>
                         <button onClick={() => anular(cita)} className="p-3 md:p-2 bg-white border border-slate-200 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all shadow-sm" title="Anular cita">
@@ -304,7 +304,7 @@ export default function ModalHuerfanas({ abierto, onClose, onCambio, filtroEspec
                         <div className="mt-5 pt-5 border-t border-slate-100 flex flex-col gap-6">
                           <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
                             <div className="space-y-2 flex-1 w-full">
-                              <label className="text-[11px] md:text-[9px] font-black uppercase ml-2 flex items-center gap-1" style={{ color: GOLD }}><UserCheck size={14} /> Especialista a derivar</label>
+                              <label className="text-[11px] md:text-[9px] font-bold ml-2 flex items-center gap-1" style={{ color: GOLD }}><UserCheck size={14} /> Especialista a derivar</label>
                               <select
                                 className="w-full p-4 bg-white border border-[#1290A5]/40 rounded-xl font-bold text-base md:text-xs outline-none text-slate-700 disabled:cursor-not-allowed disabled:bg-slate-50"
                                 value={nuevoEspecialista}
@@ -315,14 +315,14 @@ export default function ModalHuerfanas({ abierto, onClose, onCambio, filtroEspec
                               </select>
                             </div>
                             <div className="bg-emerald-50 w-full md:w-auto px-4 py-3 rounded-xl border border-emerald-100 shrink-0 text-center">
-                              <span className="text-[11px] md:text-[10px] font-black text-emerald-600 uppercase">Buscando huecos de {duracion} min</span>
+                              <span className="text-[11px] md:text-[10px] font-bold text-emerald-600">Buscando huecos de {duracion} min</span>
                             </div>
                           </div>
 
                           <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col">
                             <div className="flex items-center justify-between mb-4 bg-white p-2 rounded-xl shadow-sm border border-slate-100">
                               <button onClick={() => moverSemana(-7)} className="p-3 md:p-2 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-700 transition-all"><ChevronLeft size={20} /></button>
-                              <span className="text-[11px] md:text-[10px] font-black text-slate-700 uppercase tracking-widest text-center px-2">
+                              <span className="text-[11px] md:text-[10px] font-bold text-slate-700 tracking-wide text-center px-2">
                                 Semana del {semanaInicio.toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })}
                               </span>
                               <button onClick={() => moverSemana(7)} className="p-3 md:p-2 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-slate-700 transition-all"><ChevronRight size={20} /></button>
@@ -336,8 +336,8 @@ export default function ModalHuerfanas({ abierto, onClose, onCambio, filtroEspec
                                 return (
                                   <div key={idx} className={`snap-center min-w-[130px] md:min-w-[110px] flex-1 bg-white border ${esHoy ? 'border-[#1290A5] shadow-md' : 'border-slate-200'} rounded-2xl p-4 md:p-3 flex flex-col items-center`}>
                                     <div className="text-center mb-4 md:mb-3">
-                                      <span className="block text-[11px] md:text-[9px] font-black text-slate-400 uppercase tracking-widest">{dia.dateObj.toLocaleDateString('es-CL', { weekday: 'short' })}</span>
-                                      <span className={`block text-xl md:text-lg font-black ${esHoy ? '' : 'text-slate-800'}`} style={esHoy ? { color: '#8A6D2F' } : undefined}>{dia.dateObj.getDate()}</span>
+                                      <span className="block text-[11px] md:text-[9px] font-bold text-slate-400 uppercase tracking-wide">{dia.dateObj.toLocaleDateString('es-CL', { weekday: 'short' })}</span>
+                                      <span className={`block text-xl md:text-lg font-bold ${esHoy ? '' : 'text-slate-800'}`} style={esHoy ? { color: '#8A6D2F' } : undefined}>{dia.dateObj.getDate()}</span>
                                     </div>
                                     <div className="w-full flex-1 flex flex-col gap-2.5 md:gap-2 overflow-y-auto max-h-56 md:max-h-48 pr-1 custom-scrollbar">
                                       {dia.status === 'bloqueado' && <span className="text-[10px] md:text-[9px] font-bold text-red-400 text-center py-4 italic">Bloqueado</span>}
@@ -353,7 +353,7 @@ export default function ModalHuerfanas({ abierto, onClose, onCambio, filtroEspec
                                               if (s.ocupado && !window.confirm(`⚠️ El horario de las ${s.time} ya está ocupado. ¿Deseas agendar un SOBRECUPO?`)) return;
                                               setNuevaFecha(dia.date); setNuevaHora(s.time);
                                             }}
-                                            className={`w-full py-3 md:py-2 rounded-lg text-xs md:text-[10px] font-black transition-all border ${clase}`}
+                                            className={`w-full py-3 md:py-2 rounded-lg text-xs md:text-[10px] font-bold transition-all border ${clase}`}
                                           >
                                             {s.time}
                                           </button>
@@ -367,12 +367,12 @@ export default function ModalHuerfanas({ abierto, onClose, onCambio, filtroEspec
                           </div>
 
                           <div className="mt-2 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-slate-200 pt-4 text-center md:text-left">
-                            <div className="text-[11px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                            <div className="text-[11px] md:text-[10px] font-bold text-slate-500 tracking-wide">
                               Seleccionado: <span className={nuevaHora ? 'text-emerald-600' : 'text-red-400'}>{nuevaHora ? `${nuevaFecha} a las ${nuevaHora}` : 'Ninguno'}</span>
                             </div>
                             <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-                              <button onClick={() => setCitaEnEdicion(null)} className="w-full sm:w-auto px-6 py-4 md:py-3 text-[11px] md:text-[10px] font-black text-slate-400 uppercase hover:text-slate-700 transition-all border border-slate-200 sm:border-transparent rounded-xl">Cancelar</button>
-                              <button onClick={() => reagendar(cita)} disabled={guardando || !nuevaHora} className={`w-full sm:w-auto px-8 py-4 md:py-3 text-white text-[11px] md:text-[10px] font-black uppercase tracking-widest rounded-xl shadow-md flex items-center justify-center gap-2 transition-all ${nuevaHora ? 'bg-emerald-500 hover:bg-emerald-600 active:scale-95' : 'bg-slate-300 cursor-not-allowed'}`}>
+                              <button onClick={() => setCitaEnEdicion(null)} className="w-full sm:w-auto px-6 py-4 md:py-3 text-[11px] md:text-[10px] font-bold text-slate-400 hover:text-slate-700 transition-all border border-slate-200 sm:border-transparent rounded-xl">Cancelar</button>
+                              <button onClick={() => reagendar(cita)} disabled={guardando || !nuevaHora} className={`w-full sm:w-auto px-8 py-4 md:py-3 text-white text-[11px] md:text-[10px] font-bold uppercase tracking-wide rounded-xl shadow-md flex items-center justify-center gap-2 transition-all ${nuevaHora ? 'bg-emerald-500 hover:bg-emerald-600 active:scale-95' : 'bg-slate-300 cursor-not-allowed'}`}>
                                 {guardando ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />} Confirmar
                               </button>
                             </div>

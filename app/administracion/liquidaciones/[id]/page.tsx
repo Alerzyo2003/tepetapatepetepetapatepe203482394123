@@ -520,7 +520,7 @@ export default function DetalleLiquidacionPage() {
   if (cargando) return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[#F4F6F9] gap-4">
       <Loader2 className="animate-spin text-[#1290A5]" size={40} />
-      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Cargando reporte de liquidación...</p>
+      <p className="text-[11px] font-bold text-slate-400 tracking-wide">Cargando reporte de liquidación...</p>
     </div>
   )
 
@@ -530,26 +530,26 @@ export default function DetalleLiquidacionPage() {
 
       <div className="max-w-7xl mx-auto space-y-8 relative z-10 print:hidden text-left">
 
-        <Link href="/administracion/liquidaciones" className="flex items-center gap-2 text-slate-400 hover:text-[#142340] font-black text-[10px] uppercase tracking-widest transition-all w-fit">
+        <Link href="/administracion/liquidaciones" className="flex items-center gap-2 text-slate-400 hover:text-[#142340] font-bold text-[11px] tracking-wide transition-all w-fit">
           <ChevronLeft size={16} /> Volver a liquidaciones
         </Link>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-white/95 backdrop-blur-sm p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-center">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Total Generado (Mes)</p>
-            <p className="text-3xl font-black text-[#142340]">${Math.round(resumenMes.totalMes).toLocaleString('es-CL')}</p>
+            <p className="text-[11px] font-bold text-slate-400 tracking-wide mb-2">Total Generado (Mes)</p>
+            <p className="text-3xl font-bold text-[#142340]">${Math.round(resumenMes.totalMes).toLocaleString('es-CL')}</p>
           </div>
           <div className="bg-emerald-50/80 backdrop-blur-sm p-8 rounded-3xl border border-emerald-100 flex flex-col justify-center">
-            <p className="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-2">Ya Pagado al Doctor</p>
-            <p className="text-3xl font-black text-emerald-700">${Math.round(resumenMes.totalPagado).toLocaleString('es-CL')}</p>
+            <p className="text-[11px] font-bold text-emerald-600 tracking-wide mb-2">Ya Pagado al Doctor</p>
+            <p className="text-3xl font-bold text-emerald-700">${Math.round(resumenMes.totalPagado).toLocaleString('es-CL')}</p>
           </div>
           <div className="bg-[#142340] p-8 rounded-3xl text-white shadow-xl flex flex-col justify-center relative overflow-hidden">
             <div className="absolute right-[-20px] bottom-[-20px] opacity-10 pointer-events-none">
               <DollarSign size={120} />
             </div>
-            <p className="text-[10px] font-black uppercase text-[#1290A5] tracking-widest relative z-10">Saldo Pendiente a Pagar</p>
-            <p className="text-[9px] text-slate-400 uppercase mt-1 relative z-10">Honorarios listos para pago</p>
-            <p className={`text-4xl font-black mt-3 flex items-center gap-2 relative z-10 ${resumenMes.saldoPendiente > 0 ? "text-white" : "text-slate-500"}`}>
+            <p className="text-[11px] font-bold text-[#1290A5] tracking-wide relative z-10">Saldo Pendiente a Pagar</p>
+            <p className="text-[11px] text-slate-400 mt-1 relative z-10">Honorarios listos para pago</p>
+            <p className={`text-4xl font-bold mt-3 flex items-center gap-2 relative z-10 ${resumenMes.saldoPendiente > 0 ? "text-white" : "text-slate-500"}`}>
               ${Math.round(resumenMes.saldoPendiente).toLocaleString('es-CL')}
             </p>
           </div>
@@ -559,18 +559,18 @@ export default function DetalleLiquidacionPage() {
 
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-slate-100 pb-8 mb-8">
             <div className="text-left">
-              <p className="text-[10px] font-black text-[#1290A5] uppercase tracking-[0.2em] mb-2 text-left">Desglose de Periodo</p>
-              <h1 className="text-3xl font-black text-[#142340] uppercase leading-none text-left tracking-tight">
+              <p className="text-[11px] font-bold text-[#1290A5] tracking-wide mb-2 text-left">Desglose de Periodo</p>
+              <h1 className="text-2xl md:text-3xl font-bold text-[#142340] leading-none text-left tracking-tight">
                 Detalle de Producción
               </h1>
               <div className="flex flex-wrap items-center gap-3 mt-4 text-left">
-                <div className="bg-slate-50 px-4 py-2 rounded-xl text-xs font-black text-slate-700 uppercase border border-slate-200">
+                <div className="bg-slate-50 px-4 py-2 rounded-xl text-xs font-bold text-slate-700 border border-slate-200">
                   Dr. {profesional?.nombre} {profesional?.apellido}
                 </div>
-                <div className="px-4 py-2 border border-[#1290A5]/30 bg-[#1290A5]/10 text-[#0B7181] rounded-xl text-[10px] font-black uppercase tracking-widest">
+                <div className="px-4 py-2 border border-[#1290A5]/30 bg-[#1290A5]/10 text-[#0B7181] rounded-xl text-[11px] font-bold tracking-wide">
                   Contrato Vigente: {profesional?.porcentaje_comision ?? 40}%
                 </div>
-                <div className="px-4 py-2 border border-slate-200 rounded-xl text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                <div className="px-4 py-2 border border-slate-200 rounded-xl text-[11px] font-bold text-slate-400 tracking-wide">
                   Periodo: {mesSeleccionado}
                 </div>
               </div>
@@ -579,13 +579,13 @@ export default function DetalleLiquidacionPage() {
             <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 w-full md:w-auto mt-4 md:mt-0">
               <button
                 onClick={handleExportExcel}
-                className="bg-emerald-600 text-white px-6 py-4 rounded-2xl hover:bg-emerald-700 transition-all shadow-md font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 w-full sm:w-auto"
+                className="bg-emerald-600 text-white px-6 py-4 rounded-2xl hover:bg-emerald-700 transition-all shadow-md font-bold text-xs tracking-wide flex items-center justify-center gap-2 w-full sm:w-auto"
               >
                 <Download size={18} /> Descargar Excel
               </button>
               <button
                 onClick={handlePrint}
-                className="bg-[#142340] text-white px-6 py-4 rounded-2xl hover:bg-[#1F3356] transition-all shadow-md font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 w-full sm:w-auto"
+                className="bg-[#142340] text-white px-6 py-4 rounded-2xl hover:bg-[#1F3356] transition-all shadow-md font-bold text-xs tracking-wide flex items-center justify-center gap-2 w-full sm:w-auto"
               >
                 <Printer size={18} /> Imprimir Reporte
               </button>
@@ -598,16 +598,16 @@ export default function DetalleLiquidacionPage() {
               <div className="flex items-center gap-3 mb-6">
                 <div className="p-3 bg-amber-100 text-amber-600 rounded-xl"><AlertCircle size={22} /></div>
                 <div>
-                  <h2 className="text-xl font-black text-[#142340] uppercase tracking-tight">Estado de Tratamientos y Pagos</h2>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Tratamientos evolucionados pendientes de liquidación y sus deudas</p>
+                  <h2 className="text-xl font-bold text-[#142340] uppercase tracking-tight">Estado de Tratamientos y Pagos</h2>
+                  <p className="text-[11px] font-bold text-slate-400 tracking-wide mt-0.5">Tratamientos evolucionados pendientes de liquidación y sus deudas</p>
                 </div>
               </div>
 
               {itemsPendientes.length === 0 ? (
                 <div className="p-12 border-2 border-dashed border-slate-200 rounded-3xl text-center bg-slate-50/50">
                   <CheckCircle2 size={40} className="mx-auto text-emerald-500 mb-3 opacity-60" />
-                  <p className="text-xs font-black text-slate-700 uppercase tracking-widest">No hay producción pendiente</p>
-                  <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase">Todo está liquidado y al día.</p>
+                  <p className="text-xs font-bold text-slate-700 tracking-wide">No hay producción pendiente</p>
+                  <p className="text-[11px] font-bold text-slate-400 mt-1">Todo está liquidado y al día.</p>
                 </div>
               ) : (
                 <div className="overflow-hidden rounded-3xl border border-amber-200/60 shadow-sm bg-white">
@@ -615,17 +615,17 @@ export default function DetalleLiquidacionPage() {
                     <table className="w-full text-left min-w-[900px]">
                       <thead className="bg-amber-50/60 border-b border-amber-100">
                         <tr>
-                          <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest w-32 text-center">Estado</th>
-                          <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest">Fecha</th>
-                          <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest">Paciente</th>
-                          <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest">Prestación</th>
-                          <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest">Convenio</th>
-                          <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest text-right">% Pagado</th>
-                          <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest text-right">Pago Recibido</th>
-                          <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest text-right">Costo Lab</th>
-                          <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest text-right">Base Imponible</th>
-                          <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest text-right bg-amber-100/50">Honorario</th>
-                          <th className="px-5 py-4 text-[9px] font-black text-amber-800 uppercase tracking-widest w-20 text-center">Detalle</th>
+                          <th className="px-5 py-4 text-[11px] font-bold text-amber-800 tracking-wide w-32 text-center">Estado</th>
+                          <th className="px-5 py-4 text-[11px] font-bold text-amber-800 tracking-wide">Fecha</th>
+                          <th className="px-5 py-4 text-[11px] font-bold text-amber-800 tracking-wide">Paciente</th>
+                          <th className="px-5 py-4 text-[11px] font-bold text-amber-800 tracking-wide">Prestación</th>
+                          <th className="px-5 py-4 text-[11px] font-bold text-amber-800 tracking-wide">Convenio</th>
+                          <th className="px-5 py-4 text-[11px] font-bold text-amber-800 uppercase tracking-wide text-right">% Pagado</th>
+                          <th className="px-5 py-4 text-[11px] font-bold text-amber-800 tracking-wide text-right">Pago Recibido</th>
+                          <th className="px-5 py-4 text-[11px] font-bold text-amber-800 tracking-wide text-right">Costo Lab</th>
+                          <th className="px-5 py-4 text-[11px] font-bold text-amber-800 tracking-wide text-right">Base Imponible</th>
+                          <th className="px-5 py-4 text-[11px] font-bold text-amber-800 tracking-wide text-right bg-amber-100/50">Honorario</th>
+                          <th className="px-5 py-4 text-[11px] font-bold text-amber-800 tracking-wide w-20 text-center">Detalle</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 bg-white">
@@ -639,7 +639,7 @@ export default function DetalleLiquidacionPage() {
                                     item.paymentStatus === 'partially-paid' ? 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]' :
                                     'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]'
                                   }`}></div>
-                                  <span className={`text-[9px] font-black uppercase tracking-widest ${
+                                  <span className={`text-[11px] font-bold uppercase tracking-wide ${
                                     item.paymentStatus === 'paid' ? 'text-emerald-600' :
                                     item.paymentStatus === 'partially-paid' ? 'text-amber-600' :
                                     'text-red-600'
@@ -650,25 +650,25 @@ export default function DetalleLiquidacionPage() {
                               )}
                             </td>
                             <td className="px-5 py-4 text-slate-400">{item.fecha ? new Date(item.fecha.replace(' ', 'T')).toLocaleDateString('es-CL') : 'S/F'}</td>
-                            <td className="px-5 py-4 uppercase font-black">{item.paciente}</td>
+                            <td className="px-5 py-4 uppercase font-bold">{item.paciente}</td>
                             <td className="px-5 py-4 uppercase text-slate-600 max-w-[200px] truncate" title={item.prestacion}>{item.prestacion}</td>
-                            <td className="px-5 py-4 text-[10px] uppercase text-slate-500 max-w-[140px] truncate" title={textoConvenio(item)}>{textoConvenio(item)}</td>
-                            <td className={`px-5 py-4 text-right font-black ${porcentajePagado(item) >= 0.999 ? 'text-emerald-600' : porcentajePagado(item) > 0 ? 'text-amber-600' : 'text-red-500'}`}>{Math.round(porcentajePagado(item) * 100)}%</td>
+                            <td className="px-5 py-4 text-[11px] uppercase text-slate-500 max-w-[140px] truncate" title={textoConvenio(item)}>{textoConvenio(item)}</td>
+                            <td className={`px-5 py-4 text-right font-bold ${porcentajePagado(item) >= 0.999 ? 'text-emerald-600' : porcentajePagado(item) > 0 ? 'text-amber-600' : 'text-red-500'}`}>{Math.round(porcentajePagado(item) * 100)}%</td>
                             <td className="px-5 py-4 text-right text-slate-800">${(item.montoPago || 0).toLocaleString('es-CL')}</td>
                             <td className="px-5 py-4 text-right">
                               {item.descuentoLab > 0 ? (
                                 <div className="flex flex-col items-end">
-                                  <span className={`font-black flex items-center gap-1 ${item.esReembolso ? 'text-amber-600' : 'text-red-500'}`}>
+                                  <span className={`font-bold flex items-center gap-1 ${item.esReembolso ? 'text-amber-600' : 'text-red-500'}`}>
                                     <FlaskConical size={12} /> ${Math.round(item.descuentoLab).toLocaleString('es-CL')}
                                   </span>
-                                  <span className="text-[8px] font-bold uppercase opacity-60">
+                                  <span className="text-[11px] font-bold uppercase opacity-60">
                                     {item.esReembolso ? 'Por Reembolsar' : 'Deducido'}
                                   </span>
                                 </div>
                               ) : <span className="text-slate-300">-</span>}
                             </td>
                             <td className="px-5 py-4 text-right text-slate-600">${Math.round(item.imponible).toLocaleString('es-CL')}</td>
-                            <td className="px-5 py-4 text-right font-black text-amber-700 bg-amber-50/40 text-sm">
+                            <td className="px-5 py-4 text-right font-bold text-amber-700 bg-amber-50/40 text-sm">
                               ${Math.round(item.honorario).toLocaleString('es-CL')}
                             </td>
                             <td className="px-5 py-4 text-center">
@@ -681,8 +681,8 @@ export default function DetalleLiquidacionPage() {
                       </tbody>
                       <tfoot className="bg-amber-50/80 border-t border-amber-200">
                         <tr>
-                          <td colSpan={9} className="px-6 py-5 text-right font-black text-amber-900 uppercase text-xs">Total Honorario a Pagar:</td>
-                          <td className="px-6 py-5 text-right font-black text-amber-700 text-base">
+                          <td colSpan={9} className="px-6 py-5 text-right font-bold text-amber-900 text-xs">Total Honorario a Pagar:</td>
+                          <td className="px-6 py-5 text-right font-bold text-amber-700 text-base">
                             ${Math.round(resumenMes.saldoPendiente).toLocaleString('es-CL')}
                           </td>
                           <td></td>
@@ -699,8 +699,8 @@ export default function DetalleLiquidacionPage() {
                 <div className="flex items-center gap-3 mb-6">
                   <div className="p-3 bg-emerald-100 text-emerald-600 rounded-xl"><History size={22} /></div>
                   <div>
-                    <h2 className="text-xl font-black text-[#142340] uppercase tracking-tight">Historial de Liquidaciones</h2>
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Cierres completados y pagados en este mes</p>
+                    <h2 className="text-xl font-bold text-[#142340] uppercase tracking-tight">Historial de Liquidaciones</h2>
+                    <p className="text-[11px] font-bold text-slate-400 tracking-wide mt-0.5">Cierres completados y pagados en este mes</p>
                   </div>
                 </div>
 
@@ -711,20 +711,20 @@ export default function DetalleLiquidacionPage() {
                         <div className="flex items-center gap-4">
                           <div className="p-3 rounded-2xl bg-emerald-100 text-emerald-600"><CheckCircle2 size={20} /></div>
                           <div>
-                            <h3 className="font-black uppercase tracking-wider text-sm text-emerald-900">{cierre.titulo}</h3>
-                            <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mt-1">Cierre bloqueado e inmodificable</p>
+                            <h3 className="font-bold uppercase tracking-wider text-sm text-emerald-900">{cierre.titulo}</h3>
+                            <p className="text-[11px] font-bold text-emerald-600 tracking-wide mt-1">Cierre bloqueado e inmodificable</p>
                           </div>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-3">
                           <button
                             onClick={() => handleExportCierreExcel(cierre)}
-                            className="bg-emerald-600 text-white px-4 py-2.5 rounded-2xl hover:bg-emerald-700 transition-all shadow-sm font-black text-[10px] uppercase tracking-widest flex items-center gap-2"
+                            className="bg-emerald-600 text-white px-4 py-2.5 rounded-2xl hover:bg-emerald-700 transition-all shadow-sm font-bold text-[11px] tracking-wide flex items-center gap-2"
                             title="Descargar detalle de este cierre"
                           >
                             <Download size={14} /> Descargar Excel
                           </button>
-                          <div className="px-5 py-2.5 rounded-2xl text-xs font-black tracking-widest uppercase flex items-center gap-2 bg-emerald-100 text-emerald-800 shadow-sm">
+                          <div className="px-5 py-2.5 rounded-2xl text-xs font-bold tracking-wide flex items-center gap-2 bg-emerald-100 text-emerald-800 shadow-sm">
                             Pagado: ${(cierre.montoTotal || 0).toLocaleString('es-CL')}
                           </div>
                         </div>
@@ -734,16 +734,16 @@ export default function DetalleLiquidacionPage() {
                         <table className="w-full text-left min-w-[900px]">
                           <thead className="bg-slate-50/50 border-y border-slate-100">
                             <tr>
-                              <th className="px-5 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest w-32 text-center">Estado</th>
-                              <th className="px-5 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest">Fecha</th>
-                              <th className="px-5 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest">Paciente</th>
-                              <th className="px-5 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest">Prestación</th>
-                              <th className="px-5 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest">Convenio</th>
-                              <th className="px-5 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-right">% Pagado</th>
-                              <th className="px-5 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-right">Pago Recibido</th>
-                              <th className="px-5 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-right">Costo Lab</th>
-                              <th className="px-5 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-right">Base Imponible</th>
-                              <th className="px-5 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-right bg-emerald-50/50">Pagado al Dr.</th>
+                              <th className="px-5 py-4 text-[11px] font-bold text-slate-400 tracking-wide w-32 text-center">Estado</th>
+                              <th className="px-5 py-4 text-[11px] font-bold text-slate-400 tracking-wide">Fecha</th>
+                              <th className="px-5 py-4 text-[11px] font-bold text-slate-400 tracking-wide">Paciente</th>
+                              <th className="px-5 py-4 text-[11px] font-bold text-slate-400 tracking-wide">Prestación</th>
+                              <th className="px-5 py-4 text-[11px] font-bold text-slate-400 tracking-wide">Convenio</th>
+                              <th className="px-5 py-4 text-[11px] font-bold text-slate-400 uppercase tracking-wide text-right">% Pagado</th>
+                              <th className="px-5 py-4 text-[11px] font-bold text-slate-400 tracking-wide text-right">Pago Recibido</th>
+                              <th className="px-5 py-4 text-[11px] font-bold text-slate-400 tracking-wide text-right">Costo Lab</th>
+                              <th className="px-5 py-4 text-[11px] font-bold text-slate-400 tracking-wide text-right">Base Imponible</th>
+                              <th className="px-5 py-4 text-[11px] font-bold text-slate-400 tracking-wide text-right bg-emerald-50/50">Pagado al Dr.</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-50">
@@ -757,7 +757,7 @@ export default function DetalleLiquidacionPage() {
                                         item.paymentStatus === 'partially-paid' ? 'bg-amber-500' :
                                         'bg-red-500'
                                       }`}></div>
-                                      <span className={`text-[9px] font-black uppercase tracking-widest ${
+                                      <span className={`text-[11px] font-bold uppercase tracking-wide ${
                                         item.paymentStatus === 'paid' ? 'text-emerald-600' :
                                         item.paymentStatus === 'partially-paid' ? 'text-amber-600' :
                                         'text-red-600'
@@ -768,22 +768,22 @@ export default function DetalleLiquidacionPage() {
                                   )}
                                 </td>
                                 <td className="px-5 py-4">{item.fecha ? new Date(item.fecha.replace(' ', 'T')).toLocaleDateString('es-CL') : 'S/F'}</td>
-                                <td className="px-5 py-4 uppercase font-black">{item.paciente}</td>
+                                <td className="px-5 py-4 uppercase font-bold">{item.paciente}</td>
                                 <td className="px-5 py-4 uppercase max-w-[200px] truncate" title={item.prestacion}>{item.prestacion}</td>
-                                <td className="px-5 py-4 text-[10px] uppercase text-slate-500 max-w-[140px] truncate" title={textoConvenio(item)}>{textoConvenio(item)}</td>
-                                <td className={`px-5 py-4 text-right font-black ${porcentajePagado(item) >= 0.999 ? 'text-emerald-600' : porcentajePagado(item) > 0 ? 'text-amber-600' : 'text-red-500'}`}>{Math.round(porcentajePagado(item) * 100)}%</td>
+                                <td className="px-5 py-4 text-[11px] uppercase text-slate-500 max-w-[140px] truncate" title={textoConvenio(item)}>{textoConvenio(item)}</td>
+                                <td className={`px-5 py-4 text-right font-bold ${porcentajePagado(item) >= 0.999 ? 'text-emerald-600' : porcentajePagado(item) > 0 ? 'text-amber-600' : 'text-red-500'}`}>{Math.round(porcentajePagado(item) * 100)}%</td>
                                 <td className="px-5 py-4 text-right">${(item.montoPago || 0).toLocaleString('es-CL')}</td>
                                 <td className="px-5 py-4 text-right">
                                   {item.descuentoLab > 0 ? (
                                     <div className="flex flex-col items-end">
-                                      <span className="font-black flex items-center gap-1 text-slate-400">
+                                      <span className="font-bold flex items-center gap-1 text-slate-400">
                                         <FlaskConical size={12} /> ${Math.round(item.descuentoLab).toLocaleString('es-CL')}
                                       </span>
                                     </div>
                                   ) : <span className="text-slate-300">-</span>}
                                 </td>
                                 <td className="px-5 py-4 text-right">${Math.round(item.imponible).toLocaleString('es-CL')}</td>
-                                <td className="px-5 py-4 text-right font-black text-emerald-700 bg-emerald-50/50">
+                                <td className="px-5 py-4 text-right font-bold text-emerald-700 bg-emerald-50/50">
                                   ${Math.round(item.honorario).toLocaleString('es-CL')}
                                 </td>
                               </tr>
@@ -839,7 +839,7 @@ export default function DetalleLiquidacionPage() {
                     <td className="py-1 uppercase">{item.paciente}</td>
                     <td className="py-1 uppercase pr-2">
                       {item.prestacion}
-                      <span className="text-[8px] text-gray-500 ml-1">
+                      <span className="text-[11px] text-gray-500 ml-1">
                         ({item.paymentStatus === 'paid' ? 'Pagado' : item.paymentStatus === 'partially-paid' ? 'Parcial' : 'Deuda'})
                       </span>
                     </td>
@@ -856,8 +856,8 @@ export default function DetalleLiquidacionPage() {
             <p className="font-bold underline mb-2">Detalle de Historial (Cierres ya pagados este mes):</p>
             {cierresCompletados.map((cierre) => (
               <div key={cierre.id} className="mb-4">
-                <p className="font-bold italic text-[10px] mb-1">{cierre.titulo} (Total: ${Number(cierre.montoTotal).toLocaleString('es-CL')})</p>
-                <table className="w-full text-left text-[9px] mb-2 text-gray-700">
+                <p className="font-bold italic text-[11px] mb-1">{cierre.titulo} (Total: ${Number(cierre.montoTotal).toLocaleString('es-CL')})</p>
+                <table className="w-full text-left text-[11px] mb-2 text-gray-700">
                   <thead>
                     <tr className="border-b border-gray-300">
                       <th className="py-1 w-20">Fecha</th>
@@ -881,8 +881,8 @@ export default function DetalleLiquidacionPage() {
             ))}
           </div>
         )}
-        <div className="mt-16 text-center border-t border-black pt-4 text-[10px]">
-          <p className="font-bold uppercase">CENTRO MEDICO Y DENTAL DIGNIDAD SPA</p>
+        <div className="mt-16 text-center border-t border-black pt-4 text-[11px]">
+          <p className="font-bold">CENTRO MEDICO Y DENTAL DIGNIDAD SPA</p>
           <p>Venancia Leiva 1871, Región Metropolitana, La Pintana | +56966467641 / +56994464662</p>
         </div>
       </div>
@@ -903,8 +903,8 @@ export default function DetalleLiquidacionPage() {
               >
                 <div className="flex justify-between items-start mb-6 text-left">
                   <div>
-                    <h3 className="text-xl font-black text-[#142340] uppercase tracking-tight">Detalle del Movimiento</h3>
-                    <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mt-1.5">{detalleItem.paciente}</p>
+                    <h3 className="text-xl font-bold text-[#142340] uppercase tracking-tight">Detalle del Movimiento</h3>
+                    <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide mt-1.5">{detalleItem.paciente}</p>
                   </div>
                   <button onClick={() => setDetalleItem(null)} className="p-2 bg-slate-50 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors">
                     <X size={20} />
@@ -912,7 +912,7 @@ export default function DetalleLiquidacionPage() {
                 </div>
 
                 <div className="flex gap-2 mb-6">
-                  <span className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest ${
+                  <span className={`px-4 py-2 rounded-xl text-[11px] font-bold uppercase tracking-wide ${
                     detalleItem.paymentStatus === 'paid' ? 'bg-emerald-100 text-emerald-700 border border-emerald-200 shadow-sm' :
                     detalleItem.paymentStatus === 'partially-paid' ? 'bg-amber-100 text-amber-700 border border-amber-200 shadow-sm' :
                     'bg-red-100 text-red-700 border border-red-200 shadow-sm'
@@ -923,13 +923,13 @@ export default function DetalleLiquidacionPage() {
 
                 <div className="space-y-4 text-left">
                   <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
-                    <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Prestación</p>
+                    <p className="text-[11px] font-bold text-slate-400 tracking-wide mb-1">Prestación</p>
                     <p className="text-[13px] font-bold text-[#142340]">{detalleItem.prestacion}</p>
                   </div>
 
                   {(detalleItem.diente || detalleItem.cara) && (
                     <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Ubicación Clínica</p>
+                      <p className="text-[11px] font-bold text-slate-400 tracking-wide mb-1">Ubicación Clínica</p>
                       <p className="text-[13px] font-bold text-[#142340]">
                         {detalleItem.diente ? `Diente: ${detalleItem.diente} ` : ''}
                         {detalleItem.cara ? `- Cara: ${detalleItem.cara}` : ''}
@@ -939,24 +939,24 @@ export default function DetalleLiquidacionPage() {
 
                   {detalleItem.observacion && (
                     <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Observaciones</p>
+                      <p className="text-[11px] font-bold text-slate-400 tracking-wide mb-1">Observaciones</p>
                       <p className="text-[12px] font-bold text-slate-600 italic">"{detalleItem.observacion}"</p>
                     </div>
                   )}
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Costo</p>
+                      <p className="text-[11px] font-bold text-slate-400 tracking-wide mb-1">Total Costo</p>
                       <p className="text-[13px] font-bold text-[#142340]">${(detalleItem.costoTotalPrestacion || 0).toLocaleString('es-CL')}</p>
                     </div>
                     <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Pagado</p>
+                      <p className="text-[11px] font-bold text-slate-400 tracking-wide mb-1">Total Pagado</p>
                       <p className="text-[13px] font-bold text-[#142340]">${(detalleItem.pagadoTotalPrestacion || 0).toLocaleString('es-CL')}</p>
                     </div>
                   </div>
 
                   <div className={`${detalleItem.paymentStatus === 'paid' ? 'bg-emerald-50 border-emerald-100' : 'bg-red-50 border-red-100'} p-5 rounded-2xl border`}>
-                    <p className={`text-[9px] font-black uppercase tracking-widest mb-1 ${detalleItem.paymentStatus === 'paid' ? 'text-emerald-500' : 'text-red-500'}`}>
+                    <p className={`text-[11px] font-bold tracking-wide mb-1 ${detalleItem.paymentStatus === 'paid' ? 'text-emerald-500' : 'text-red-500'}`}>
                       Saldo por Pagar a la Clínica
                     </p>
                     <p className={`text-[13px] font-bold ${detalleItem.paymentStatus === 'paid' ? 'text-emerald-700' : 'text-red-700'}`}>
@@ -965,7 +965,7 @@ export default function DetalleLiquidacionPage() {
                   </div>
 
                   {detalleItem.presupuesto_id && detalleItem.paciente_id && (
-                    <Link href={`/pacientes/${detalleItem.paciente_id}/tratamientos/${detalleItem.presupuesto_id}`} className="flex w-full justify-center items-center gap-2 bg-[#142340] text-[#1290A5] py-4 rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-lg hover:bg-[#1F3356] transition-all mt-8 active:scale-95">
+                    <Link href={`/pacientes/${detalleItem.paciente_id}/tratamientos/${detalleItem.presupuesto_id}`} className="flex w-full justify-center items-center gap-2 bg-[#142340] text-[#1290A5] py-4 rounded-2xl font-bold text-[11px] tracking-wide shadow-lg hover:bg-[#1F3356] transition-all mt-8 active:scale-95">
                       Ir al Plan de Tratamiento
                     </Link>
                   )}

@@ -405,7 +405,7 @@ export default function AgendaPage() {
 
       {/* CABECERA */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-[#142340]">
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#142340]">
           Agenda <span className="font-semibold" style={{ color: GOLD }}>Clínica</span>
         </h1>
 
@@ -413,7 +413,7 @@ export default function AgendaPage() {
           <button onClick={() => setModal('web')} className={`relative ${botonCabecera} border-blue-200 text-blue-600 hover:bg-blue-50`}>
             <Globe size={14} /> Validar Web
             {citasOnlinePendientes.length > 0 && (
-              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-black animate-pulse shadow-md">{citasOnlinePendientes.length}</span>
+              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-bold animate-pulse shadow-md">{citasOnlinePendientes.length}</span>
             )}
           </button>
           {puedeEnviarRecordatorios && (
@@ -430,7 +430,7 @@ export default function AgendaPage() {
             <button onClick={() => setModal('inasistencias')} className={`relative ${botonCabecera} border-rose-200 text-rose-600 hover:bg-rose-50`} title="Pacientes que no asistieron: quiénes faltan por reagendar y quiénes ya tienen hora">
               <CalendarX size={14} /> No Asistieron
               {inasistenciasPorReagendar > 0 && (
-                <span className="absolute -top-2 -right-2 bg-rose-500 text-white text-[10px] min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full font-black shadow-md">{inasistenciasPorReagendar}</span>
+                <span className="absolute -top-2 -right-2 bg-rose-500 text-white text-[10px] min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full font-bold shadow-md">{inasistenciasPorReagendar}</span>
               )}
             </button>
           )}
@@ -438,7 +438,7 @@ export default function AgendaPage() {
             <button onClick={() => setModal('listaEspera')} className={`relative ${botonCabecera} border-sky-200 text-sky-700 hover:bg-sky-50`} title="Pacientes esperando que se libere una hora: a quién ofrecerle cada hora libre">
               <Hourglass size={14} /> Lista de Espera
               {enListaEspera > 0 && (
-                <span className="absolute -top-2 -right-2 bg-sky-500 text-white text-[10px] min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full font-black shadow-md">{enListaEspera}</span>
+                <span className="absolute -top-2 -right-2 bg-sky-500 text-white text-[10px] min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full font-bold shadow-md">{enListaEspera}</span>
               )}
             </button>
           )}
@@ -446,7 +446,7 @@ export default function AgendaPage() {
             <button onClick={() => setModal('sinHora')} className={`relative ${botonCabecera} border-amber-300 text-amber-700 hover:bg-amber-50`} title="Pacientes con tratamiento pendiente que no tienen otra hora agendada">
               <CalendarPlus size={14} /> Sin Próxima Hora
               {citasSinProximaHora.length > 0 && (
-                <span className="absolute -top-2 -right-2 bg-amber-500 text-white text-[10px] min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full font-black shadow-md">{citasSinProximaHora.length}</span>
+                <span className="absolute -top-2 -right-2 bg-amber-500 text-white text-[10px] min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full font-bold shadow-md">{citasSinProximaHora.length}</span>
               )}
             </button>
           )}
@@ -470,7 +470,7 @@ export default function AgendaPage() {
           <button onClick={() => setModal('huerfanas')} className={`${botonCabecera} border-amber-200 text-slate-600 hover:bg-amber-50`}>
             <AlertTriangle className="text-amber-500" size={14} /> Huérfanas
           </button>
-          <button onClick={() => abrirAgendar()} className="w-full lg:w-auto justify-center px-2 md:px-6 py-2.5 rounded-lg font-bold text-[10px] md:text-[11px] uppercase tracking-wider shadow-md transition-all flex items-center gap-2 text-[#142340] bg-[#1290A5] hover:bg-[#0E7A8C]">
+          <button onClick={() => abrirAgendar()} className="w-full lg:w-auto justify-center px-2 md:px-6 py-2.5 rounded-lg font-bold text-[10px] md:text-[11px] tracking-wider shadow-md transition-all flex items-center gap-2 text-[#142340] bg-[#1290A5] hover:bg-[#0E7A8C]">
             <Plus size={14} strokeWidth={3} /> Agendar
           </button>
         </div>
@@ -505,12 +505,12 @@ export default function AgendaPage() {
             <button onClick={() => moverFecha(1)} className="p-2 text-slate-400 hover:text-[#142340] transition-colors" title={vistaAgenda === 'semana' ? 'Semana siguiente' : 'Día siguiente'}><ChevronRight size={18} /></button>
           </div>
           {!esHoySeleccionado && (
-            <button onClick={() => setSelectedDate(new Date())} className="px-4 py-3 md:py-2.5 rounded-full bg-white border border-[#1290A5]/40 text-[#0B7181] text-[11px] md:text-[10px] font-black uppercase tracking-widest shadow-sm hover:bg-[#1290A5]/10 transition-colors shrink-0">Hoy</button>
+            <button onClick={() => setSelectedDate(new Date())} className="px-4 py-3 md:py-2.5 rounded-full bg-white border border-[#1290A5]/40 text-[#0B7181] text-[11px] md:text-[10px] font-bold tracking-wide shadow-sm hover:bg-[#1290A5]/10 transition-colors shrink-0">Hoy</button>
           )}
         </div>
 
         {vistaAgenda === 'dia' && filtroEspecialista !== 'Todos' && textoBox(boxDelDia, filtroEspecialista) && (
-          <Link prefetch={false} href="/agenda/mapa" className={`px-4 py-3 md:py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest shadow-sm flex items-center justify-center gap-2 shrink-0 ${textoBox(boxDelDia, filtroEspecialista) === 'Sin box' ? 'bg-amber-50 border border-amber-200 text-amber-700' : 'bg-[#142340] text-white'}`} title="Box asignado por el sorteo del día">
+          <Link prefetch={false} href="/agenda/mapa" className={`px-4 py-3 md:py-2.5 rounded-full text-[11px] font-bold uppercase tracking-wide shadow-sm flex items-center justify-center gap-2 shrink-0 ${textoBox(boxDelDia, filtroEspecialista) === 'Sin box' ? 'bg-amber-50 border border-amber-200 text-amber-700' : 'bg-[#142340] text-white'}`} title="Box asignado por el sorteo del día">
             <MapPin size={14} className="text-[#1290A5]" />
             {textoBox(boxDelDia, filtroEspecialista) === 'Sin box'
               ? 'Sin box asignado'
@@ -530,13 +530,13 @@ export default function AgendaPage() {
         </div>
         <div className="bg-white text-slate-700 px-6 py-3.5 md:py-3 rounded-full border border-slate-200 shadow-sm flex items-center justify-center gap-2 shrink-0">
           <CalendarDays className="text-[#1290A5]" size={17} />
-          <span className="font-bold text-sm md:text-xs uppercase tracking-widest">
+          <span className="font-bold text-sm md:text-xs uppercase tracking-wide">
             {citasFiltradas.length} {vistaAgenda === 'dia' ? (esHoySeleccionado ? 'Citas hoy' : 'Citas del día') : 'Citas en la semana'}
           </span>
           {citasAnuladas.length > 0 && (
             <>
               <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-slate-300 mx-1"></span>
-              <button onClick={() => setModal('anuladas')} className="font-bold text-sm md:text-xs uppercase tracking-widest text-red-500 hover:text-red-700 transition-colors">{citasAnuladas.length} Anuladas</button>
+              <button onClick={() => setModal('anuladas')} className="font-bold text-sm md:text-xs uppercase tracking-wide text-red-500 hover:text-red-700 transition-colors">{citasAnuladas.length} Anuladas</button>
             </>
           )}
         </div>
@@ -552,7 +552,7 @@ export default function AgendaPage() {
           {cambiandoFecha ? (
             <div className="flex flex-col items-center justify-center py-24 text-slate-400 gap-3 md:-ml-[140px]">
               <Loader2 className="animate-spin text-[#1290A5]" size={32} />
-              <p className="text-[11px] font-black uppercase tracking-widest">Cargando citas...</p>
+              <p className="text-[11px] font-bold tracking-wide">Cargando citas...</p>
             </div>
           ) : (
             <AnimatePresence mode="wait">
@@ -572,7 +572,7 @@ export default function AgendaPage() {
                 )) : (
                   <div className="flex flex-col items-center justify-center opacity-40 py-24 text-center text-slate-500 rounded-3xl border-2 border-dashed border-slate-200 md:-ml-[140px]">
                     <CalendarIcon size={48} className="mb-3 text-slate-300" />
-                    <h3 className="font-black uppercase text-base tracking-widest text-slate-700">{busquedaAgenda ? 'Sin resultados' : 'Agenda Libre'}</h3>
+                    <h3 className="font-bold uppercase text-base tracking-wide text-slate-700">{busquedaAgenda ? 'Sin resultados' : 'Agenda Libre'}</h3>
                     <p className="mt-1 font-bold text-xs tracking-wide">{busquedaAgenda ? 'Ningún paciente coincide con la búsqueda.' : 'No hay citas programadas para este día.'}</p>
                   </div>
                 )}
@@ -596,8 +596,8 @@ export default function AgendaPage() {
                   title="Ver este día"
                   className={`rounded-xl p-3 md:p-2.5 text-center sticky top-24 md:top-28 z-10 border shadow-sm transition-colors ${esHoyCol ? 'bg-[#1290A5] border-[#0E7A8C]' : 'bg-white border-slate-200 hover:border-[#1290A5]'}`}
                 >
-                  <p className={`text-[10px] md:text-[9px] font-black uppercase ${esHoyCol ? 'text-white/80' : 'text-slate-500'}`}>{dia.toLocaleDateString('es-CL', { weekday: 'long' })}</p>
-                  <p className={`text-lg md:text-base font-black ${esHoyCol ? 'text-white' : 'text-[#142340]'}`}>{dia.getDate()}</p>
+                  <p className={`text-[10px] md:text-[9px] font-bold uppercase ${esHoyCol ? 'text-white/80' : 'text-slate-500'}`}>{dia.toLocaleDateString('es-CL', { weekday: 'long' })}</p>
+                  <p className={`text-lg md:text-base font-bold ${esHoyCol ? 'text-white' : 'text-[#142340]'}`}>{dia.getDate()}</p>
                   <p className={`text-[9px] font-bold ${esHoyCol ? 'text-white/80' : 'text-slate-400'}`}>{citasEsteDia.length} cita{citasEsteDia.length === 1 ? '' : 's'}</p>
                 </button>
                 <div className="flex flex-col gap-3 md:gap-2.5">
@@ -613,7 +613,7 @@ export default function AgendaPage() {
                     />
                   )) : (
                     <div className="h-24 md:h-20 flex items-center justify-center border-2 border-dashed border-slate-200 rounded-xl opacity-40">
-                      <span className="text-[10px] md:text-[9px] font-black text-slate-400 uppercase tracking-widest">Sin citas</span>
+                      <span className="text-[10px] md:text-[9px] font-bold text-slate-400 tracking-wide">Sin citas</span>
                     </div>
                   )}
                 </div>
@@ -677,7 +677,7 @@ function PantallaCarga() {
           <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 3, ease: 'linear' }} className="absolute inset-[-2px] rounded-3xl border border-transparent border-t-[#1290A5] border-b-[#1290A5]/30 opacity-70" />
           <svg width="32" height="36" viewBox="0 0 24 24" fill="none" stroke="#C9A24B" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20.5C12 20.5 15 19 16 16C17.3333 12 18 8 16 5C15 3 13 3 12 5C11 3 9 3 8 5C6 8 6.66667 12 8 16C9 19 12 20.5 12 20.5Z" /></svg>
         </div>
-        <h2 className="text-xl font-black tracking-widest uppercase text-[#142340]">Cargando Agenda</h2>
+        <h2 className="text-xl font-bold tracking-wide uppercase text-[#142340]">Cargando Agenda</h2>
         <p className="text-xs font-bold text-slate-400 mt-2">Sincronizando con la base de datos...</p>
         <div className="w-48 h-1 bg-slate-200 rounded-full mt-6 overflow-hidden">
           <motion.div initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }} className="h-full bg-[#1290A5] rounded-full" />

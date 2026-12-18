@@ -190,15 +190,15 @@ export default function ProyeccionPage() {
 
   return (
     <div className="mx-auto max-w-6xl p-4 md:p-10">
-      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1290A5]">Reportes</p>
+      <p className="text-[11px] font-bold tracking-wide text-[#1290A5]">Reportes</p>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-[#142340]">{vista === 'dia' ? 'Proyección del día' : 'Proyección del mes'}</h1>
+          <h1 className="text-2xl md:text-3xl font-bold text-[#142340]">{vista === 'dia' ? 'Proyección del día' : 'Proyección del mes'}</h1>
           <p className="mt-1 max-w-2xl text-[12px] font-semibold text-slate-500">
             {vista === 'dia' ? `Estimación con las citas agendadas, la asistencia y el ticket promedio de cada doctor en los últimos ${DIAS_HISTORIA} días.` : 'Lo real hasta hoy más lo estimado para los días que faltan del mes.'}
           </p>
         </div>
-        <div className="flex rounded-xl bg-slate-100 p-1 text-[11px] font-black uppercase tracking-widest">
+        <div className="flex rounded-xl bg-slate-100 p-1 text-[11px] font-bold uppercase tracking-wide">
           <button onClick={() => setVista('dia')} className={`rounded-lg px-4 py-2 ${vista === 'dia' ? 'bg-white text-[#142340] shadow-sm' : 'text-slate-400'}`}>Día</button>
           <button onClick={() => setVista('mes')} className={`rounded-lg px-4 py-2 ${vista === 'mes' ? 'bg-white text-[#142340] shadow-sm' : 'text-slate-400'}`}>Mes</button>
         </div>
@@ -209,11 +209,11 @@ export default function ProyeccionPage() {
           <button onClick={() => setFecha(sumarDias(fecha, -1))} className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-500 hover:border-[#1290A5]"><ChevronLeft size={16} /></button>
           <input type="date" value={fecha} onChange={e => e.target.value && setFecha(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] font-bold text-slate-700 outline-none focus:border-[#1290A5]" />
           <button onClick={() => setFecha(sumarDias(fecha, 1))} className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-500 hover:border-[#1290A5]"><ChevronRight size={16} /></button>
-          <button onClick={() => setFecha(hoy)} className={`rounded-xl px-3 py-2.5 text-[11px] font-black uppercase tracking-widest ${fecha === hoy ? 'bg-[#142340] text-white' : 'border border-slate-200 bg-white text-slate-500'}`}>Hoy</button>
-          <button onClick={() => setFecha(sumarDias(hoy, 1))} className={`rounded-xl px-3 py-2.5 text-[11px] font-black uppercase tracking-widest ${fecha === sumarDias(hoy, 1) ? 'bg-[#142340] text-white' : 'border border-slate-200 bg-white text-slate-500'}`}>Mañana</button>
+          <button onClick={() => setFecha(hoy)} className={`rounded-xl px-3 py-2.5 text-[11px] font-bold tracking-wide ${fecha === hoy ? 'bg-[#142340] text-white' : 'border border-slate-200 bg-white text-slate-500'}`}>Hoy</button>
+          <button onClick={() => setFecha(sumarDias(hoy, 1))} className={`rounded-xl px-3 py-2.5 text-[11px] font-bold tracking-wide ${fecha === sumarDias(hoy, 1) ? 'bg-[#142340] text-white' : 'border border-slate-200 bg-white text-slate-500'}`}>Mañana</button>
         </div>
       </div>
-      <p className="mt-3 flex items-center gap-2 text-[13px] font-black capitalize text-[#142340]"><CalendarDays size={15} className="text-[#1290A5]" /> {nombreDia(fecha)}</p>
+      <p className="mt-3 flex items-center gap-2 text-[13px] font-bold capitalize text-[#142340]"><CalendarDays size={15} className="text-[#1290A5]" /> {nombreDia(fecha)}</p>
 
       {error && <p className="mt-4 rounded-xl bg-rose-50 p-3 text-sm font-bold text-rose-600">{error}</p>}
       {cargando ? <p className="mt-8 flex items-center gap-2 text-sm font-semibold text-slate-400"><Loader2 size={16} className="animate-spin" /> Calculando…</p> : (
@@ -229,7 +229,7 @@ export default function ProyeccionPage() {
           {/* Real vs estimado */}
           {real && (
             <div className="mt-4 rounded-2xl border border-slate-100 bg-white p-5">
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{fecha === hoy ? 'Lo real hasta ahora' : 'Lo real del día'}</p>
+              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{fecha === hoy ? 'Lo real hasta ahora' : 'Lo real del día'}</p>
               <div className="mt-3 grid gap-4 md:grid-cols-2">
                 <Barra label="Venta (cobrado en prestaciones)" real={real.venta} meta={totales.venta} />
                 <Barra label="Ingreso a caja" real={real.caja} meta={totales.caja} />
@@ -239,25 +239,25 @@ export default function ProyeccionPage() {
 
           {/* Por doctor */}
           <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-100 bg-white">
-            <p className="px-5 pt-4 text-[10px] font-black uppercase tracking-widest text-slate-400">Por doctor</p>
+            <p className="px-5 pt-4 text-[11px] font-bold tracking-wide text-slate-400">Por doctor</p>
             <table className="mt-2 w-full min-w-[640px] text-left">
-              <thead><tr className="border-b border-slate-100 text-[9px] font-black uppercase tracking-widest text-slate-400">
+              <thead><tr className="border-b border-slate-100 text-[11px] font-bold uppercase tracking-wide text-slate-400">
                 <th className="px-5 py-2">Doctor</th><th className="text-right">Citas</th><th className="text-right">Asistencia</th><th className="text-right">Esperados</th><th className="text-right">Ticket prom.</th><th className="px-5 text-right">Venta estimada</th>
               </tr></thead>
               <tbody>
                 {porDoctor.length === 0 && <tr><td colSpan={6} className="px-5 py-6 text-sm font-semibold text-slate-400">No hay citas agendadas para este día.</td></tr>}
                 {porDoctor.map(d => (
                   <tr key={d.id} className="border-b border-slate-50 text-[12px] font-semibold text-slate-600">
-                    <td className="px-5 py-2.5 font-black uppercase text-[#142340]">{d.nombre}{d.estimadoGeneral && <span className="ml-2 text-[9px] font-bold normal-case text-amber-600" title="Tiene poca historia: se usa el promedio de la clínica">(promedio clínica)</span>}</td>
+                    <td className="px-5 py-2.5 font-bold uppercase text-[#142340]">{d.nombre}{d.estimadoGeneral && <span className="ml-2 text-[11px] font-bold normal-case text-amber-600" title="Tiene poca historia: se usa el promedio de la clínica">(promedio clínica)</span>}</td>
                     <td className="text-right">{d.citas}</td>
                     <td className="text-right">{pct(d.asistencia)}</td>
                     <td className="text-right">{d.esperadas.toFixed(1)}</td>
                     <td className="text-right">{clp(d.ticket)}</td>
-                    <td className="px-5 text-right font-black text-[#142340]">{clp(d.venta)}</td>
+                    <td className="px-5 text-right font-bold text-[#142340]">{clp(d.venta)}</td>
                   </tr>
                 ))}
               </tbody>
-              {porDoctor.length > 0 && <tfoot><tr className="text-[12px] font-black text-[#142340]">
+              {porDoctor.length > 0 && <tfoot><tr className="text-[12px] font-bold text-[#142340]">
                 <td className="px-5 py-3">Total</td><td className="text-right">{totales.citas}</td><td /><td className="text-right">{totales.esperadas.toFixed(1)}</td><td /><td className="px-5 text-right">{clp(totales.venta)}</td>
               </tr></tfoot>}
             </table>
@@ -267,8 +267,8 @@ export default function ProyeccionPage() {
           <div className="mt-6 grid gap-4 lg:grid-cols-2">
             <div className="rounded-2xl border border-slate-100 bg-white p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400"><ClipboardList size={13} /> Tratamientos presupuestados de quienes vienen</p>
-                <div className="flex rounded-lg bg-slate-100 p-0.5 text-[10px] font-black uppercase tracking-wider">
+                <p className="flex items-center gap-2 text-[11px] font-bold tracking-wide text-slate-400"><ClipboardList size={13} /> Tratamientos presupuestados de quienes vienen</p>
+                <div className="flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-bold uppercase tracking-wider">
                   <button onClick={() => setVerOportunidades('pendientes')} className={`rounded-md px-2.5 py-1 ${verOportunidades === 'pendientes' ? 'bg-white text-[#142340] shadow-sm' : 'text-slate-400'}`}>Aprobados ({clp(suma(oportunidades.pendientes))})</button>
                   <button onClick={() => setVerOportunidades('por_aprobar')} className={`rounded-md px-2.5 py-1 ${verOportunidades === 'por_aprobar' ? 'bg-white text-[#142340] shadow-sm' : 'text-slate-400'}`}>Por aprobar ({clp(suma(oportunidades.porAprobar))})</button>
                 </div>
@@ -277,7 +277,7 @@ export default function ProyeccionPage() {
               <ListaPacientes grupos={listaOp} />
             </div>
             <div className="rounded-2xl border border-slate-100 bg-white p-5">
-              <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400"><Wallet size={13} /> Deudas para cobrar en la cita</p>
+              <p className="flex items-center gap-2 text-[11px] font-bold tracking-wide text-slate-400"><Wallet size={13} /> Deudas para cobrar en la cita</p>
               <p className="mt-1 text-[11px] font-semibold text-slate-400">Tratamientos ya iniciados que no están pagados.</p>
               <ListaPacientes grupos={oportunidades.deudas} />
             </div>
@@ -297,9 +297,9 @@ export default function ProyeccionPage() {
 function Kpi({ icon: Icon, label, valor, nota, destacado }: any) {
   return (
     <div className={`rounded-2xl border p-4 ${destacado ? 'border-[#142340] bg-[#142340] text-white' : 'border-slate-100 bg-white'}`}>
-      <p className={`flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest ${destacado ? 'text-[#1290A5]' : 'text-slate-400'}`}><Icon size={12} /> {label}</p>
-      <p className={`mt-1 text-2xl font-black tabular-nums ${destacado ? 'text-white' : 'text-[#142340]'}`}>{valor}</p>
-      <p className={`mt-0.5 text-[10px] font-semibold ${destacado ? 'text-slate-300' : 'text-slate-400'}`}>{nota}</p>
+      <p className={`flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide ${destacado ? 'text-[#1290A5]' : 'text-slate-400'}`}><Icon size={12} /> {label}</p>
+      <p className={`mt-1 text-2xl font-bold tabular-nums ${destacado ? 'text-white' : 'text-[#142340]'}`}>{valor}</p>
+      <p className={`mt-0.5 text-[11px] font-semibold ${destacado ? 'text-slate-300' : 'text-slate-400'}`}>{nota}</p>
     </div>
   )
 }
@@ -326,19 +326,19 @@ function ListaPacientes({ grupos }: { grupos: { paciente: any; items: any[]; tot
       {grupos.map(g => (
         <div key={g.paciente.id} className="rounded-xl border border-slate-100 p-3">
           <div className="flex items-start justify-between gap-2">
-            <Link href={`/pacientes/${g.paciente.id}/tratamientos`} className="text-[12px] font-black uppercase text-[#142340] hover:text-[#1290A5]">
+            <Link href={`/pacientes/${g.paciente.id}/tratamientos`} className="text-[12px] font-bold uppercase text-[#142340] hover:text-[#1290A5]">
               {g.paciente.hora} · {g.paciente.nombre}
             </Link>
-            <span className="shrink-0 text-[13px] font-black tabular-nums text-[#142340]">{clp(g.total)}</span>
+            <span className="shrink-0 text-[13px] font-bold tabular-nums text-[#142340]">{clp(g.total)}</span>
           </div>
-          <p className="text-[10px] font-semibold text-slate-400">{g.paciente.doctor}</p>
+          <p className="text-[11px] font-semibold text-slate-400">{g.paciente.doctor}</p>
           <ul className="mt-1.5 space-y-0.5">
             {g.items.slice(0, 6).map((i: any) => (
               <li key={i.id} className="flex justify-between gap-2 text-[11px] font-semibold text-slate-500">
                 <span className="truncate">{limpio(i.nombre_prestacion)}</span><span className="shrink-0 tabular-nums">{clp(i.saldo)}</span>
               </li>
             ))}
-            {g.items.length > 6 && <li className="text-[10px] font-bold text-slate-400">y {g.items.length - 6} más…</li>}
+            {g.items.length > 6 && <li className="text-[11px] font-bold text-slate-400">y {g.items.length - 6} más…</li>}
           </ul>
         </div>
       ))}

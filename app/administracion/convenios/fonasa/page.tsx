@@ -94,18 +94,18 @@ export default function PagosFonasaPage() {
 
   return (
     <div className="mx-auto max-w-5xl p-6 md:p-10">
-      <Link href="/administracion/convenios" className="mb-4 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-widest text-slate-400 hover:text-[#1290A5]"><ChevronLeft size={14} /> Convenios</Link>
-      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1290A5]">Prestaciones Fonasa</p>
-      <h1 className="text-3xl font-black text-[#142340]">Pagos Fonasa</h1>
+      <Link href="/administracion/convenios" className="mb-4 inline-flex items-center gap-1 text-[11px] font-bold tracking-wide text-slate-400 hover:text-[#1290A5]"><ChevronLeft size={14} /> Convenios</Link>
+      <p className="text-[11px] font-bold tracking-wide text-[#1290A5]">Prestaciones Fonasa</p>
+      <h1 className="text-2xl md:text-3xl font-bold text-[#142340]">Pagos Fonasa</h1>
       <p className="mt-1 max-w-2xl text-[12px] font-semibold text-slate-500">
         Pacientes con deuda de prestaciones Fonasa ya iniciadas (el botón de abajo muestra también los que solo la tienen presupuestada). Cada pago que registres aquí queda como pago del paciente (en tu caja).
         El doctor recibe su honorario en la liquidación solo cuando la prestación está <b>realizada y pagada al 100%</b>, todo en una misma liquidación.
       </p>
 
       <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3">
-        <div className="rounded-2xl border border-slate-100 bg-white p-4"><p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400"><Users size={12} /> Pacientes con deuda</p><p className="mt-1 text-2xl font-black text-[#142340]">{filas.filter(p => p.deuda > 0).length}</p></div>
-        <div className="rounded-2xl border border-slate-100 bg-white p-4"><p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400"><Wallet size={12} /> Deuda Fonasa</p><p className="mt-1 text-2xl font-black text-[#142340]">{clp(totalDeuda)}</p></div>
-        <div className="col-span-2 rounded-2xl border border-slate-100 bg-white p-4 md:col-span-1"><p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{verPresupuestados ? 'Mostrando todos' : 'Mostrando con deuda'}</p><p className="mt-1 text-2xl font-black text-[#142340]">{filas.length} <span className="text-[11px] font-bold text-slate-400">pacientes</span></p></div>
+        <div className="rounded-2xl border border-slate-100 bg-white p-4"><p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-slate-400"><Users size={12} /> Pacientes con deuda</p><p className="mt-1 text-2xl font-bold text-[#142340]">{filas.filter(p => p.deuda > 0).length}</p></div>
+        <div className="rounded-2xl border border-slate-100 bg-white p-4"><p className="flex items-center gap-1.5 text-[11px] font-bold tracking-wide text-slate-400"><Wallet size={12} /> Deuda Fonasa</p><p className="mt-1 text-2xl font-bold text-[#142340]">{clp(totalDeuda)}</p></div>
+        <div className="col-span-2 rounded-2xl border border-slate-100 bg-white p-4 md:col-span-1"><p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{verPresupuestados ? 'Mostrando todos' : 'Mostrando con deuda'}</p><p className="mt-1 text-2xl font-bold text-[#142340]">{filas.length} <span className="text-[11px] font-bold text-slate-400">pacientes</span></p></div>
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -114,7 +114,7 @@ export default function PagosFonasaPage() {
           <input value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Buscar paciente o RUT" className={`${inputCls} pl-9`} />
         </div>
         <button onClick={() => setVerPresupuestados(v => !v)}
-          className={`rounded-xl border px-4 py-2 text-[11px] font-black uppercase tracking-wider transition ${verPresupuestados ? 'border-[#142340] bg-[#142340] text-white' : 'border-slate-200 bg-white text-slate-500 hover:border-[#1290A5]'}`}>
+          className={`rounded-xl border px-4 py-2 text-[11px] font-bold uppercase tracking-wider transition ${verPresupuestados ? 'border-[#142340] bg-[#142340] text-white' : 'border-slate-200 bg-white text-slate-500 hover:border-[#1290A5]'}`}>
           {verPresupuestados ? 'Ver solo con deuda' : 'Ver todos los presupuestados'}
         </button>
       </div>
@@ -126,14 +126,14 @@ export default function PagosFonasaPage() {
           <div key={p.id} className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
             <button onClick={() => setAbierto(abierto === p.id ? null : p.id)} className="flex w-full items-center gap-4 px-5 py-4 text-left">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-black uppercase text-[#142340]">{p.nombre} {p.apellido}</p>
-                <p className="text-[10px] font-semibold text-slate-400">{p.rut || 'Sin RUT'} · {p.items.length} prestación(es) Fonasa</p>
+                <p className="truncate text-[13px] font-bold uppercase text-[#142340]">{p.nombre} {p.apellido}</p>
+                <p className="text-[11px] font-semibold text-slate-400">{p.rut || 'Sin RUT'} · {p.items.length} prestación(es) Fonasa</p>
               </div>
               <div className="text-right">
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Deuda</p>
-                <p className={`text-[15px] font-black ${p.deuda > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>{clp(p.deuda)}</p>
-                <p className="text-[10px] font-semibold text-slate-400">de {clp(p.total)} · pagado {clp(p.abonado)}</p>
-                {p.presupuestado > 0 && <p className="text-[10px] font-semibold text-amber-600">+ {clp(p.presupuestado)} solo presupuestado</p>}
+                <p className="text-[11px] font-bold tracking-wide text-slate-400">Deuda</p>
+                <p className={`text-[15px] font-bold ${p.deuda > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>{clp(p.deuda)}</p>
+                <p className="text-[11px] font-semibold text-slate-400">de {clp(p.total)} · pagado {clp(p.abonado)}</p>
+                {p.presupuestado > 0 && <p className="text-[11px] font-semibold text-amber-600">+ {clp(p.presupuestado)} solo presupuestado</p>}
               </div>
               <ChevronDown size={16} className={`shrink-0 text-slate-300 transition ${abierto === p.id ? 'rotate-180' : ''}`} />
             </button>
@@ -207,25 +207,25 @@ function PagoFonasa({ paciente, doctores, bancos, user, onListo }: any) {
         {paciente.items.map((i: any) => (
           <div key={i.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[12px] font-black uppercase text-[#142340]">{nombreLimpio(i.nombre_prestacion)}{i.diente_id ? ` (${i.diente_id})` : ''}</p>
-              <p className="text-[10px] font-semibold text-slate-400">
+              <p className="truncate text-[12px] font-bold uppercase text-[#142340]">{nombreLimpio(i.nombre_prestacion)}{i.diente_id ? ` (${i.diente_id})` : ''}</p>
+              <p className="text-[11px] font-semibold text-slate-400">
                 {doctores[i.profesional_id] || 'Sin doctor'} · total {clp(i.precio_pactado)} · pagado {clp(i.abonado)}
               </p>
-              <p className={`mt-1 inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest ${i.realizada ? 'text-emerald-600' : 'text-amber-600'}`}>
+              <p className={`mt-1 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide ${i.realizada ? 'text-emerald-600' : 'text-amber-600'}`}>
                 {i.realizada ? <CheckCircle2 size={11} /> : <Clock size={11} />}
                 {i.realizada ? (i.deuda <= 0 ? 'Realizada y pagada: doctor liquidable' : 'Realizada · falta pagar') : (i.deuda <= 0 ? 'Pagada · falta realizar' : 'Por realizar')}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Deuda</p>
-              <p className={`text-[14px] font-black ${i.deuda > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>{clp(i.deuda)}</p>
+              <p className="text-[11px] font-bold tracking-wide text-slate-400">Deuda</p>
+              <p className={`text-[14px] font-bold ${i.deuda > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>{clp(i.deuda)}</p>
             </div>
             {i.deuda > 0 ? (
               <div className="w-44">
                 <input type="number" min={0} value={montos[i.id] || ''} onChange={e => setMontos({ ...montos, [i.id]: e.target.value })} placeholder="Pago $" className={inputCls} />
                 <div className="mt-1 flex gap-1">
-                  <button type="button" onClick={() => setMontos({ ...montos, [i.id]: String(i.deuda) })} className="rounded-md border border-slate-200 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-slate-500 hover:border-[#1290A5]">Saldo completo</button>
-                  {Number(i.abonado) === 0 && <button type="button" onClick={() => setMontos({ ...montos, [i.id]: String(Math.round(Number(i.precio_pactado) * 0.6)) })} className="rounded-md border border-slate-200 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-slate-500 hover:border-[#1290A5]">60%</button>}
+                  <button type="button" onClick={() => setMontos({ ...montos, [i.id]: String(i.deuda) })} className="rounded-md border border-slate-200 px-2 py-0.5 text-[11px] font-bold tracking-wider text-slate-500 hover:border-[#1290A5]">Saldo completo</button>
+                  {Number(i.abonado) === 0 && <button type="button" onClick={() => setMontos({ ...montos, [i.id]: String(Math.round(Number(i.precio_pactado) * 0.6)) })} className="rounded-md border border-slate-200 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 hover:border-[#1290A5]">60%</button>}
                 </div>
               </div>
             ) : <div className="w-44" />}
@@ -244,8 +244,8 @@ function PagoFonasa({ paciente, doctores, bancos, user, onListo }: any) {
             <input value={nota} onChange={e => setNota(e.target.value)} placeholder="Nota (opcional)" className={`${inputCls} md:col-span-2`} />
           </div>
           <div className="mt-3 flex items-center justify-end gap-4">
-            <p className="text-[12px] font-black text-slate-500">Total: <span className="text-[#142340]">{clp(total)}</span></p>
-            <button onClick={registrar} disabled={guardando || total <= 0} className="inline-flex items-center gap-2 rounded-xl bg-[#142340] px-5 py-2.5 text-[11px] font-black uppercase tracking-widest text-white disabled:opacity-40">
+            <p className="text-[12px] font-bold text-slate-500">Total: <span className="text-[#142340]">{clp(total)}</span></p>
+            <button onClick={registrar} disabled={guardando || total <= 0} className="inline-flex items-center gap-2 rounded-xl bg-[#142340] px-5 py-2.5 text-[11px] font-bold uppercase tracking-wide text-white disabled:opacity-40">
               {guardando && <Loader2 size={14} className="animate-spin" />} Registrar pago
             </button>
           </div>

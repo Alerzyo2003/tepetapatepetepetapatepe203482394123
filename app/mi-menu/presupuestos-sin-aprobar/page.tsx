@@ -276,17 +276,17 @@ export default function PresupuestosSinAprobarPage() {
           <div className="flex items-center gap-4 min-w-0">
             <div className="w-12 h-12 rounded-2xl bg-[#142340] flex items-center justify-center shadow-lg shrink-0"><FileText className="text-[#1290A5]" size={24} /></div>
             <div className="min-w-0">
-              <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight">Presupuestos sin aprobar</h1>
+              <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">Presupuestos sin aprobar</h1>
               <p className="text-xs md:text-sm text-slate-500 font-medium">Lo que el paciente no ha aprobado ni abonado, y a quién escribirle primero</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={cargar} disabled={cargando}
-              className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-slate-50 disabled:opacity-50">
+              className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-[11px] font-bold tracking-wide flex items-center gap-2 hover:bg-slate-50 disabled:opacity-50">
               <RefreshCcw size={14} className={cargando ? 'animate-spin' : ''} /> Actualizar
             </button>
             <button type="button" onClick={exportar} disabled={!datos || !filas.length}
-              className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-emerald-700 disabled:opacity-50">
+              className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold tracking-wide flex items-center gap-2 hover:bg-emerald-700 disabled:opacity-50">
               <Download size={14} /> Excel
             </button>
           </div>
@@ -295,10 +295,10 @@ export default function PresupuestosSinAprobarPage() {
         {/* Período y monto */}
         <div className="flex flex-col md:flex-row md:items-center gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mr-1">Presupuestados en</span>
+            <span className="text-[11px] font-bold tracking-wide text-slate-400 mr-1">Presupuestados en</span>
             {PERIODOS.map(p => (
               <button key={p.id} type="button" onClick={() => setPeriodo(p.id)} disabled={cargando}
-                className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest border transition-colors disabled:opacity-60 ${periodo === p.id ? 'bg-[#142340] border-[#142340] text-white' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}`}>
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide border transition-colors disabled:opacity-60 ${periodo === p.id ? 'bg-[#142340] border-[#142340] text-white' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}`}>
                 {p.texto}
               </button>
             ))}
@@ -327,7 +327,7 @@ export default function PresupuestosSinAprobarPage() {
         {!datos ? (
           <div className="py-24 flex flex-col items-center justify-center text-slate-400 gap-3">
             <Loader2 className="animate-spin" size={40} />
-            <p className="text-xs font-black uppercase tracking-widest">Buscando presupuestos sin aprobar…</p>
+            <p className="text-xs font-bold tracking-wide">Buscando presupuestos sin aprobar…</p>
           </div>
         ) : (
           <>
@@ -336,9 +336,9 @@ export default function PresupuestosSinAprobarPage() {
               {kpis.map(k => (
                 <button key={k.titulo} type="button" onClick={() => { setEtapa(k.id); if (k.titulo === 'Ya tienen hora') setOcultarConHora(false) }}
                   className={`text-left bg-white rounded-2xl border shadow-sm p-4 hover:border-[#1290A5]/60 hover:shadow transition-all ${etapa === k.id && k.titulo !== 'Ya tienen hora' ? 'border-[#1290A5] ring-2 ring-[#1290A5]/20' : 'border-slate-200'}`}>
-                  <span className="text-[10px] font-black uppercase tracking-widest leading-tight text-slate-400">{k.titulo}</span>
-                  <p className={`text-2xl font-black mt-2 tabular-nums ${k.color}`}>{k.valor}</p>
-                  <p className="text-[10px] font-semibold text-slate-400 mt-0.5 leading-tight">{k.sub}</p>
+                  <span className="text-[11px] font-bold uppercase tracking-wide leading-tight text-slate-400">{k.titulo}</span>
+                  <p className={`text-2xl font-bold mt-2 tabular-nums ${k.color}`}>{k.valor}</p>
+                  <p className="text-[11px] font-semibold text-slate-400 mt-0.5 leading-tight">{k.sub}</p>
                 </button>
               ))}
             </div>
@@ -352,7 +352,7 @@ export default function PresupuestosSinAprobarPage() {
                   </p>
                   {siguiente && (
                     <button type="button" onClick={() => enviarWhatsApp(siguiente.o)} disabled={!!enCurso}
-                      className="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-500 text-white text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-emerald-600 shadow-sm disabled:opacity-40">
+                      className="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-500 text-white text-[11px] font-bold tracking-wide flex items-center gap-2 hover:bg-emerald-600 shadow-sm disabled:opacity-40">
                       <Send size={14} /> WhatsApp al siguiente
                     </button>
                   )}
@@ -405,7 +405,7 @@ export default function PresupuestosSinAprobarPage() {
               {filas.length === 0 ? (
                 <div className="bg-white rounded-2xl border border-slate-200 py-14 flex flex-col items-center justify-center text-slate-400 gap-2">
                   <CheckCircle2 size={40} className="text-emerald-300" />
-                  <p className="text-sm font-black uppercase tracking-widest text-slate-500">Nada pendiente aquí</p>
+                  <p className="text-sm font-bold tracking-wide text-slate-500">Nada pendiente aquí</p>
                   <p className="text-xs text-center px-6">{busqueda || doctor ? 'Prueba quitando los filtros.' : 'Prueba con otra etapa, un período más largo o un monto menor.'}</p>
                 </div>
               ) : (
@@ -418,7 +418,7 @@ export default function PresupuestosSinAprobarPage() {
                   ))}
                   {filas.length > visibles.length && (
                     <button type="button" onClick={() => setMostrar(m => m + CONFIG.FILAS_POR_PAGINA)}
-                      className="w-full py-3 rounded-2xl border border-dashed border-slate-300 text-xs font-black uppercase tracking-widest text-slate-500 hover:bg-white">
+                      className="w-full py-3 rounded-2xl border border-dashed border-slate-300 text-xs font-bold tracking-wide text-slate-500 hover:bg-white">
                       Ver más ({filas.length - visibles.length} restantes)
                     </button>
                   )}
@@ -432,12 +432,12 @@ export default function PresupuestosSinAprobarPage() {
       {/* Confirmación de WhatsApp */}
       {enCurso && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[70] w-[calc(100%-2rem)] max-w-xl bg-white border-2 border-violet-200 rounded-2xl shadow-2xl p-4">
-          <p className="text-center text-xs font-black uppercase tracking-widest text-violet-800 mb-3 flex items-center justify-center gap-2">
+          <p className="text-center text-xs font-bold tracking-wide text-violet-800 mb-3 flex items-center justify-center gap-2">
             <MessageCircle size={16} /> ¿Se envió el WhatsApp a {nombrePaciente(pacientes[enCurso.pacienteId])}?
           </p>
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => confirmarEnvio(false)} className="py-3 rounded-xl border border-rose-200 text-rose-600 text-[11px] font-black uppercase tracking-widest hover:bg-rose-50 flex items-center justify-center gap-2"><X size={15} /> No se pudo</button>
-            <button type="button" onClick={() => confirmarEnvio(true)} className="py-3 rounded-xl bg-emerald-500 text-white text-[11px] font-black uppercase tracking-widest hover:bg-emerald-600 shadow-md flex items-center justify-center gap-2"><CheckCircle2 size={15} /> Sí, se envió</button>
+            <button type="button" onClick={() => confirmarEnvio(false)} className="py-3 rounded-xl border border-rose-200 text-rose-600 text-[11px] font-bold tracking-wide hover:bg-rose-50 flex items-center justify-center gap-2"><X size={15} /> No se pudo</button>
+            <button type="button" onClick={() => confirmarEnvio(true)} className="py-3 rounded-xl bg-emerald-500 text-white text-[11px] font-bold tracking-wide hover:bg-emerald-600 shadow-md flex items-center justify-center gap-2"><CheckCircle2 size={15} /> Sí, se envió</button>
           </div>
         </div>
       )}

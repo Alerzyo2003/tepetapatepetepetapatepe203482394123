@@ -190,7 +190,7 @@ const PeriodontogramaChart = ({ arcada, dientes, data }: { arcada: string, dient
   return (
     <div className={`w-[${TOTAL_WIDTH}px] min-w-[${TOTAL_WIDTH}px] flex relative bg-white border border-slate-200 rounded-2xl shadow-sm my-6 print-no-break print:shadow-none print:border-slate-300`}>
       <div className={`sticky left-0 z-20 w-[${STICKY_WIDTH}px] min-w-[${STICKY_WIDTH}px] flex justify-center items-center bg-slate-50 border-r border-slate-200 shadow-[4px_0_15px_-3px_rgba(0,0,0,0.08)] print:static print:shadow-none`}>
-        <span className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Tendencia</span>
+        <span className="text-[10px] font-bold text-slate-500 tracking-wide">Tendencia</span>
       </div>
       
       <div className="relative flex-1 bg-slate-50/30">
@@ -366,8 +366,8 @@ const FilaDientesAnatomicos = ({
       
       <div className={`w-full h-[${HEADER_HEIGHT}px] ${estilo.header} rounded-t-2xl relative print:bg-slate-200 print:rounded-none`}>
          <div className={`sticky left-0 z-30 h-full w-[${STICKY_WIDTH}px] flex items-center justify-between px-3 ${estilo.headerText} print:text-black print:static`}>
-            <span className="text-[10px] font-black uppercase tracking-[0.15em]">{estilo.etiqueta}</span>
-            <span className="text-[8px] font-bold uppercase tracking-widest opacity-90">mm</span>
+            <span className="text-[10px] font-bold uppercase tracking-wide">{estilo.etiqueta}</span>
+            <span className="text-[9px] font-bold uppercase tracking-wide opacity-90">mm</span>
          </div>
       </div>
 
@@ -379,7 +379,7 @@ const FilaDientesAnatomicos = ({
               const y = baselineY + dir * mm * MM_TO_PX;
               return (
                 <div key={mm} className="absolute w-full flex justify-end pr-2" style={{ top: y - 6 }}>
-                  <span className="text-[8px] font-bold text-slate-500">{mm}</span>
+                  <span className="text-[9px] font-bold text-slate-500">{mm}</span>
                 </div>
               );
             })}
@@ -555,8 +555,8 @@ const PeriodontogramaTable = ({ arcada, cara, dientes, data, onDataChange }: any
         </colgroup>
         <tbody>
           <tr>
-            <td className={`${stickyTdClasses} p-2.5 font-bold text-slate-500 bg-slate-50 text-left align-bottom uppercase text-[9px] tracking-widest border-y print:bg-slate-100`}>
-              # Pieza <span className="text-[8px] font-normal text-slate-400 lowercase ml-1 block md:inline">({caraLabel})</span>
+            <td className={`${stickyTdClasses} p-2.5 font-bold text-slate-500 bg-slate-50 text-left align-bottom uppercase text-[9px] tracking-wide border-y print:bg-slate-100`}>
+              # Pieza <span className="text-[9px] font-normal text-slate-400 lowercase ml-1 block md:inline">({caraLabel})</span>
             </td>
             {dientes.map((pieza: number, idx: number) => {
               const estado = data[pieza]?.estado || 'presente';
@@ -573,11 +573,11 @@ const PeriodontogramaTable = ({ arcada, cara, dientes, data, onDataChange }: any
                     `}
                   >
                     <div className="flex flex-col items-center py-2">
-                      <span className="text-sm font-black leading-none">
+                      <span className="text-sm font-bold leading-none">
                         {pieza.toString().split('').join('.')}
                       </span>
-                      {estado === 'implante' && <span className="text-[6px] font-black text-blue-500 mt-0.5 tracking-tighter">IMPL</span>}
-                      {estado === 'ausente' && <span className="text-[6px] font-black text-slate-400 mt-0.5 tracking-tighter">AUS</span>}
+                      {estado === 'implante' && <span className="text-[6px] font-bold text-blue-500 mt-0.5 tracking-tight">IMPL</span>}
+                      {estado === 'ausente' && <span className="text-[6px] font-bold text-slate-400 mt-0.5 tracking-tight">AUS</span>}
                     </div>
                   </td>
                   {idx === 7 && <td className="border-none bg-transparent" rowSpan={8}></td>}
@@ -601,7 +601,7 @@ const PeriodontogramaTable = ({ arcada, cara, dientes, data, onDataChange }: any
                           type="text" inputMode="numeric" disabled={ausente}
                           value={val !== null && val !== undefined ? val : ''}
                           onChange={(e) => handleTextChange(pieza, 'profundidad', i, e.target.value)}
-                          className={`${inputClass} ${ausente ? 'cursor-not-allowed opacity-40' : 'cursor-text'} ${isPatologica ? 'text-red-600 font-black' : 'text-blue-600 print:text-black'} focus:bg-blue-100/50 rounded-lg`}
+                          className={`${inputClass} ${ausente ? 'cursor-not-allowed opacity-40' : 'cursor-text'} ${isPatologica ? 'text-red-600 font-bold' : 'text-blue-600 print:text-black'} focus:bg-blue-100/50 rounded-lg`}
                         />
                       </td>
                     )
@@ -646,7 +646,7 @@ const PeriodontogramaTable = ({ arcada, cara, dientes, data, onDataChange }: any
                   if (typeof p === 'number' && typeof m === 'number') nicVal = p - m;
                   const isHigh = typeof nicVal === 'number' && nicVal >= 4;
                   return (
-                    <td key={`n-${pieza}-${i}`} className={`border border-slate-200/80 p-0 text-center align-middle font-bold bg-slate-50/30 print:bg-slate-50 h-8 text-xs ${isHigh ? 'text-red-600 font-black' : 'text-slate-600 print:text-black'}`}>
+                    <td key={`n-${pieza}-${i}`} className={`border border-slate-200/80 p-0 text-center align-middle font-bold bg-slate-50/30 print:bg-slate-50 h-8 text-xs ${isHigh ? 'text-red-600 font-bold' : 'text-slate-600 print:text-black'}`}>
                       {nicVal}
                     </td>
                   )
@@ -667,7 +667,7 @@ const PeriodontogramaTable = ({ arcada, cara, dientes, data, onDataChange }: any
                     type="text" inputMode="numeric" disabled={ausente}
                     value={val !== null && val !== undefined ? val : ''}
                     onChange={e => handleAnchuraChange(pieza, e.target.value)}
-                    className={`${inputClass} ${ausente ? 'cursor-not-allowed opacity-40' : 'cursor-text'} ${isAbnormal ? 'text-red-600 font-black' : 'text-teal-700 print:text-black'} focus:bg-teal-100/50 rounded-lg`}
+                    className={`${inputClass} ${ausente ? 'cursor-not-allowed opacity-40' : 'cursor-text'} ${isAbnormal ? 'text-red-600 font-bold' : 'text-teal-700 print:text-black'} focus:bg-teal-100/50 rounded-lg`}
                   />
                 </td>
               )
@@ -695,7 +695,7 @@ const PeriodontogramaTable = ({ arcada, cara, dientes, data, onDataChange }: any
           <tr>
             <td className={`${stickyTdClasses} p-2.5 font-bold text-slate-600 border-y text-left bg-white print:text-black`}>
               Sangrado / Sup.
-              <div className="text-[7px] font-normal text-slate-400 normal-case mt-0.5 print:hidden">click p/ cambiar</div>
+              <div className="text-[9px] font-normal text-slate-400 normal-case mt-0.5 print:hidden">click p/ cambiar</div>
             </td>
             {dientes.map((pieza: number) => {
               const ausente = data[pieza]?.estado === 'ausente';
@@ -955,7 +955,7 @@ export default function PeriodontogramaPage() {
   if (cargando) return (
     <div className="h-[500px] flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-blue-600" size={45} />
-      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Cargando Periodontograma...</p>
+      <p className="text-[10px] font-bold text-slate-400 tracking-wide">Cargando Periodontograma...</p>
     </div>
   )
 
@@ -1031,21 +1031,21 @@ export default function PeriodontogramaPage() {
         <div className="hidden print:block print:mb-6 print:border-b print:border-slate-300 print:pb-4 text-black">
           <div className="flex justify-between items-end mb-4">
             <div>
-              <h1 className="text-2xl font-black uppercase tracking-tighter text-slate-800">Periodontograma Clínico</h1>
-              <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Documento Clínico Oficial</p>
+              <h1 className="text-2xl font-bold uppercase tracking-tight text-slate-800">Periodontograma Clínico</h1>
+              <p className="text-[10px] text-slate-500 tracking-wide font-bold">Documento Clínico Oficial</p>
             </div>
             <div className="text-right">
-              <p className="text-sm font-bold uppercase text-slate-600">Fecha de Impresión: {new Date().toLocaleDateString('es-CL')}</p>
+              <p className="text-sm font-bold text-slate-600">Fecha de Impresión: {new Date().toLocaleDateString('es-CL')}</p>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4 text-sm mt-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
             <div>
-              <p className="text-[9px] text-slate-500 uppercase font-bold tracking-widest mb-1">Datos del Paciente</p>
+              <p className="text-[9px] text-slate-500 font-bold tracking-wide mb-1">Datos del Paciente</p>
               <p className="font-bold text-base">{paciente?.nombre} {paciente?.apellido}</p>
               {paciente?.rut && <p className="text-xs text-slate-600 mt-1">RUT: {paciente.rut}</p>}
             </div>
             <div className="text-right">
-              <p className="text-[9px] text-slate-500 uppercase font-bold tracking-widest mb-1">Profesional Tratante</p>
+              <p className="text-[9px] text-slate-500 font-bold tracking-wide mb-1">Profesional Tratante</p>
               <p className="font-bold text-base">{profesional?.nombre} {profesional?.apellido}</p>
             </div>
           </div>
@@ -1058,18 +1058,18 @@ export default function PeriodontogramaPage() {
               <Spline size={24} strokeWidth={2.5} />
             </div>
             <div>
-              <h2 className="text-xl md:text-2xl font-black uppercase tracking-tighter text-slate-800 leading-none">Periodontograma</h2>
-              <p className="text-slate-400 text-[9px] md:text-[10px] font-bold uppercase tracking-widest mt-1">Historial Clínico del Paciente</p>
+              <h2 className="text-xl md:text-2xl font-bold uppercase tracking-tight text-slate-800 leading-none">Periodontograma</h2>
+              <p className="text-slate-400 text-[9px] md:text-[10px] font-bold tracking-wide mt-1">Historial Clínico del Paciente</p>
             </div>
           </div>
           <div className="flex w-full md:w-auto items-center gap-2 md:gap-3">
-            <button onClick={handleImprimir} className="flex-1 md:flex-none justify-center bg-white/90 backdrop-blur-xl text-slate-600 border border-slate-200/80 px-4 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-sm hover:bg-slate-50 transition-all flex items-center gap-2">
+            <button onClick={handleImprimir} className="flex-1 md:flex-none justify-center bg-white/90 backdrop-blur-xl text-slate-600 border border-slate-200/80 px-4 py-3.5 rounded-2xl font-bold text-[10px] uppercase shadow-sm hover:bg-slate-50 transition-all flex items-center gap-2">
               <Printer size={16} strokeWidth={2.5} /> <span className="hidden md:inline">Imprimir</span>
             </button>
-            <button onClick={handleGuardar} disabled={guardando} className="flex-1 md:flex-none justify-center bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 transition-all flex items-center gap-2 disabled:opacity-50 border border-blue-500">
+            <button onClick={handleGuardar} disabled={guardando} className="flex-1 md:flex-none justify-center bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3.5 rounded-2xl font-bold text-[10px] uppercase shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 transition-all flex items-center gap-2 disabled:opacity-50 border border-blue-500">
               {guardando ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} strokeWidth={2.5} />} Guardar
             </button>
-            <button onClick={handleEliminar} disabled={!selectedId || selectedId === 'nuevo-examen'} className="flex-none bg-white/90 backdrop-blur-xl text-red-500 border border-white/80 px-4 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg hover:bg-red-50 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+            <button onClick={handleEliminar} disabled={!selectedId || selectedId === 'nuevo-examen'} className="flex-none bg-white/90 backdrop-blur-xl text-red-500 border border-white/80 px-4 py-3.5 rounded-2xl font-bold text-[10px] uppercase shadow-lg hover:bg-red-50 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
               <Trash2 size={16} />
             </button>
           </div>
@@ -1081,7 +1081,7 @@ export default function PeriodontogramaPage() {
             <select 
               value={selectedId || ''}
               onChange={handleSelectChange}
-              className="w-full appearance-none bg-slate-50/80 hover:bg-white focus:bg-white border border-slate-200/60 rounded-2xl px-6 py-4 font-black text-xs uppercase text-slate-700 outline-none focus:border-blue-500 transition-all cursor-pointer pr-12 shadow-sm"
+              className="w-full appearance-none bg-slate-50/80 hover:bg-white focus:bg-white border border-slate-200/60 rounded-2xl px-6 py-4 font-bold text-xs uppercase text-slate-700 outline-none focus:border-blue-500 transition-all cursor-pointer pr-12 shadow-sm"
             >
               {historial.map(h => (
                 <option key={h.id} value={h.id}>
@@ -1093,18 +1093,18 @@ export default function PeriodontogramaPage() {
           </div>
 
           <div className="flex gap-3">
-            <button onClick={handleNuevoExamen} className="flex-1 bg-slate-50/80 hover:bg-white text-slate-600 border border-slate-200/60 px-4 md:px-6 py-4 rounded-2xl font-black text-[10px] uppercase shadow-sm hover:border-blue-500 transition-all flex items-center justify-center gap-2">
+            <button onClick={handleNuevoExamen} className="flex-1 bg-slate-50/80 hover:bg-white text-slate-600 border border-slate-200/60 px-4 md:px-6 py-4 rounded-2xl font-bold text-[10px] shadow-sm hover:border-blue-500 transition-all flex items-center justify-center gap-2">
               <Plus size={16} strokeWidth={2.5} /> Nuevo
             </button>
 
-            <button onClick={() => setMostrarGrafico(!mostrarGrafico)} className={`flex-1 border px-4 md:px-6 py-4 rounded-2xl font-black text-[10px] uppercase shadow-sm transition-all flex items-center justify-center gap-2 ${mostrarGrafico ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50/80 hover:bg-white text-slate-600 border-slate-200/60'}`}>
+            <button onClick={() => setMostrarGrafico(!mostrarGrafico)} className={`flex-1 border px-4 md:px-6 py-4 rounded-2xl font-bold text-[10px] uppercase shadow-sm transition-all flex items-center justify-center gap-2 ${mostrarGrafico ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50/80 hover:bg-white text-slate-600 border-slate-200/60'}`}>
               <LineChart size={16} strokeWidth={2.5} /> {mostrarGrafico ? 'Ocultar' : 'Tendencia'}
             </button>
           </div>
         </div>
 
         {/* LEYENDA */}
-        <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 md:gap-4 bg-white px-4 md:px-6 py-4 rounded-2xl text-[8px] md:text-[9px] font-bold uppercase text-slate-600 shadow-sm border border-slate-200/80 print:border-slate-300 print:shadow-none print:bg-white print:text-black print:mb-6">
+        <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 md:gap-4 bg-white px-4 md:px-6 py-4 rounded-2xl text-[9px] md:text-[9px] font-bold uppercase text-slate-600 shadow-sm border border-slate-200/80 print:border-slate-300 print:shadow-none print:bg-white print:text-black print:mb-6">
           <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-green-500 inline-block shadow-sm print:shadow-none print:border print:border-green-600" style={{WebkitPrintColorAdjust: 'exact', colorAdjust: 'exact'}}></span> Bolsa ≤3mm</span>
           <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-yellow-500 inline-block shadow-sm print:shadow-none print:border print:border-yellow-600" style={{WebkitPrintColorAdjust: 'exact', colorAdjust: 'exact'}}></span> Bolsa 4-5mm</span>
           <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-red-600 inline-block shadow-sm print:shadow-none print:border print:border-red-700" style={{WebkitPrintColorAdjust: 'exact', colorAdjust: 'exact'}}></span> Bolsa ≥6mm</span>
@@ -1116,7 +1116,7 @@ export default function PeriodontogramaPage() {
         </div>
 
         {/* MENSAJE EXCLUSIVO PARA TELÉFONO (Oculto en print) */}
-        <div className="md:hidden flex items-center justify-center gap-3 mb-2 bg-blue-50/90 border border-blue-100 text-blue-600 py-3 px-4 rounded-xl text-[9px] font-black uppercase tracking-widest shadow-sm print:hidden">
+        <div className="md:hidden flex items-center justify-center gap-3 mb-2 bg-blue-50/90 border border-blue-100 text-blue-600 py-3 px-4 rounded-xl text-[9px] font-bold uppercase tracking-wide shadow-sm print:hidden">
           <span className="text-sm animate-pulse"><ArrowRightLeft size={16} /></span>
           <span className="text-center">Desliza el gráfico horizontalmente</span>
           <span className="text-sm animate-pulse"><ArrowRightLeft size={16} /></span>
@@ -1127,7 +1127,7 @@ export default function PeriodontogramaPage() {
           
           {/* Maxilar Superior */}
           <div className="bg-white pt-6 pb-2 px-0 md:px-8 rounded-[1.25rem] md:rounded-3xl shadow-sm border border-slate-200/80 print:shadow-none print:border-none print:p-0 print:bg-transparent">
-            <h3 className="text-base md:text-lg font-black text-slate-800 uppercase mb-4 md:mb-6 px-4 md:px-0 print:text-black">Maxilar Superior</h3>
+            <h3 className="text-base md:text-lg font-bold text-slate-800 uppercase mb-4 md:mb-6 px-4 md:px-0 print:text-black">Maxilar Superior</h3>
             
             <div className="w-full overflow-x-auto custom-scrollbar print:overflow-visible print:w-auto">
                <div className="flex flex-col gap-2 min-w-max px-4 md:px-0 pb-4 print:min-w-fit print-w-auto">
@@ -1141,7 +1141,7 @@ export default function PeriodontogramaPage() {
 
           {/* Maxilar Inferior */}
           <div className="bg-white pt-6 pb-2 px-0 md:px-8 rounded-[1.25rem] md:rounded-3xl shadow-sm border border-slate-200/80 print-page-break print:shadow-none print:border-none print:p-0 print:bg-transparent">
-            <h3 className="text-base md:text-lg font-black text-slate-800 uppercase mb-4 md:mb-6 px-4 md:px-0 print:text-black">Maxilar Inferior</h3>
+            <h3 className="text-base md:text-lg font-bold text-slate-800 uppercase mb-4 md:mb-6 px-4 md:px-0 print:text-black">Maxilar Inferior</h3>
             
             <div className="w-full overflow-x-auto custom-scrollbar print:overflow-visible print:w-auto">
                <div className="flex flex-col gap-2 min-w-max px-4 md:px-0 pb-4 print:min-w-fit print-w-auto">

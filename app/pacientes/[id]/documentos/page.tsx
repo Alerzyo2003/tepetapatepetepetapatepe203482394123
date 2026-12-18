@@ -525,53 +525,53 @@ export default function DocumentosClinicosPage() {
             <FileText size={24} strokeWidth={2.5} />
           </div>
           <div>
-            <h3 className="text-2xl font-black uppercase leading-none text-slate-800">Documentos Clínicos</h3>
-            <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-1">Certificados y Registros Médicos</p>
+            <h3 className="text-2xl font-bold uppercase leading-none text-slate-800">Documentos Clínicos</h3>
+            <p className="text-slate-400 text-[11px] font-bold tracking-wide mt-1">Certificados y Registros Médicos</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {docSeleccionado && (
             <>
-              <button onClick={() => handlePrint('imprimir')} disabled={generandoPdf} className="px-5 py-3 bg-white border border-slate-200 text-slate-700 rounded-2xl font-black text-[10px] uppercase shadow-sm hover:bg-slate-50 flex items-center gap-2 transition-all">
+              <button onClick={() => handlePrint('imprimir')} disabled={generandoPdf} className="px-5 py-3 bg-white border border-slate-200 text-slate-700 rounded-2xl font-bold text-[11px] uppercase shadow-sm hover:bg-slate-50 flex items-center gap-2 transition-all">
                 {generandoPdf ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />} 
                 {generandoPdf ? 'Preparando...' : 'Imprimir'}
               </button>
-              <button onClick={() => handlePrint('descargar')} disabled={generandoPdf} className="px-5 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 flex items-center gap-2 transition-all border border-blue-500">
+              <button onClick={() => handlePrint('descargar')} disabled={generandoPdf} className="px-5 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl font-bold text-[11px] uppercase shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 flex items-center gap-2 transition-all border border-blue-500">
                 {generandoPdf ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} 
                 {generandoPdf ? 'Generando...' : 'Descargar PDF'}
               </button>
               
               {/* Estado del guardado automático */}
               {enEdicion && estadoGuardado && (
-                <span className={`px-4 py-3 rounded-2xl font-black text-[10px] uppercase flex items-center gap-2 border ${estadoGuardado === 'error' ? 'bg-red-50 text-red-600 border-red-200' : estadoGuardado === 'guardado' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-500 border-slate-200'}`}>
+                <span className={`px-4 py-3 rounded-2xl font-bold text-[11px] uppercase flex items-center gap-2 border ${estadoGuardado === 'error' ? 'bg-red-50 text-red-600 border-red-200' : estadoGuardado === 'guardado' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-500 border-slate-200'}`}>
                   {estadoGuardado === 'guardado' && <><CheckCircle2 size={14} /> Guardado</>}
                   {(estadoGuardado === 'pendiente' || estadoGuardado === 'guardando') && <><Loader2 size={14} className="animate-spin" /> Guardando...</>}
                   {estadoGuardado === 'error' && <><AlertTriangle size={14} /> No se pudo guardar</>}
                 </span>
               )}
               {enEdicion && estadoGuardado === 'error' && docSeleccionado !== 'NUEVO' && (
-                <button onClick={guardarCambios} className="px-5 py-3 bg-emerald-500 text-white rounded-2xl font-black text-[10px] uppercase shadow-lg hover:bg-emerald-600 flex items-center gap-2 transition-all">
+                <button onClick={guardarCambios} className="px-5 py-3 bg-emerald-500 text-white rounded-2xl font-bold text-[11px] shadow-lg hover:bg-emerald-600 flex items-center gap-2 transition-all">
                   <Save size={14} /> Reintentar
                 </button>
               )}
 
               {/* Botón de Guardar: solo si el guardado automático falló al crear */}
               {docSeleccionado === 'NUEVO' && estadoGuardado !== 'guardando' && (
-                <button onClick={guardarDocumentoFinal} disabled={guardando} className="px-5 py-3 bg-emerald-500 text-white rounded-2xl font-black text-[10px] uppercase shadow-lg hover:bg-emerald-600 flex items-center gap-2 transition-all">
+                <button onClick={guardarDocumentoFinal} disabled={guardando} className="px-5 py-3 bg-emerald-500 text-white rounded-2xl font-bold text-[11px] uppercase shadow-lg hover:bg-emerald-600 flex items-center gap-2 transition-all">
                   {guardando ? <Loader2 size={14} className="animate-spin"/> : <Save size={14} />} Guardar
                 </button>
               )}
 
               {/* Botón de Actualizar Encargado */}
               {docSeleccionado !== 'NUEVO' && !enEdicion && docSeleccionado?.especialista_id !== especialistaSeleccionadoId && (
-                <button onClick={guardarDocumentoFinal} disabled={guardando} className="px-5 py-3 bg-amber-500 text-white rounded-2xl font-black text-[10px] uppercase shadow-lg hover:bg-amber-600 flex items-center gap-2 transition-all">
+                <button onClick={guardarDocumentoFinal} disabled={guardando} className="px-5 py-3 bg-amber-500 text-white rounded-2xl font-bold text-[11px] uppercase shadow-lg hover:bg-amber-600 flex items-center gap-2 transition-all">
                   {guardando ? <Loader2 size={14} className="animate-spin"/> : <Save size={14} />} Actualizar Encargado
                 </button>
               )}
 
               {/* Botón de Eliminar */}
               {docSeleccionado !== 'NUEVO' && (
-                <button onClick={eliminarDocumento} className="px-5 py-3 bg-red-50 text-red-600 border border-red-200 rounded-2xl font-black text-[10px] uppercase shadow-sm hover:bg-red-100 flex items-center gap-2 transition-all">
+                <button onClick={eliminarDocumento} className="px-5 py-3 bg-red-50 text-red-600 border border-red-200 rounded-2xl font-bold text-[11px] shadow-sm hover:bg-red-100 flex items-center gap-2 transition-all">
                   <Trash2 size={14} /> Eliminar
                 </button>
               )}
@@ -579,12 +579,12 @@ export default function DocumentosClinicosPage() {
           )}
 
           {(mostrandoCategorias || docSeleccionado) && (
-            <button onClick={async () => { await cerrarEdicion(); setMostrandoCategorias(false); setDocSeleccionado(null); setIsOpenLista(false);}} className="bg-slate-100 text-slate-600 px-5 py-3 rounded-2xl font-black text-[10px] uppercase hover:bg-slate-200 transition-all">
+            <button onClick={async () => { await cerrarEdicion(); setMostrandoCategorias(false); setDocSeleccionado(null); setIsOpenLista(false);}} className="bg-slate-100 text-slate-600 px-5 py-3 rounded-2xl font-bold text-[11px] hover:bg-slate-200 transition-all">
               Volver
             </button>
           )}
           {!docSeleccionado && !mostrandoCategorias && (
-            <button onClick={handleNuevoDocumento} className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3 rounded-2xl font-black text-[10px] uppercase flex items-center gap-2 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 active:scale-95 transition-all border border-blue-500">
+            <button onClick={handleNuevoDocumento} className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3 rounded-2xl font-bold text-[11px] flex items-center gap-2 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 active:scale-95 transition-all border border-blue-500">
               <Plus size={14} strokeWidth={3}/> Nuevo Documento
             </button>
           )}
@@ -600,8 +600,8 @@ export default function DocumentosClinicosPage() {
               <motion.div initial={{opacity:0, scale:0.95}} animate={{opacity:1, scale:1}} exit={{opacity:0, scale:0.95}} className="bg-white/95 backdrop-blur-2xl w-full max-w-sm rounded-3xl shadow-2xl relative z-[510] flex flex-col overflow-visible text-slate-900 border border-white/80 p-6">
                   <div className="flex justify-between items-center mb-6">
                       <div>
-                        <h2 className="text-sm font-black uppercase text-slate-800">Especialista Responsable</h2>
-                        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Asignar profesional a cargo</p>
+                        <h2 className="text-sm font-bold text-slate-800">Especialista Responsable</h2>
+                        <p className="text-[11px] font-bold text-slate-400 tracking-wide mt-0.5">Asignar profesional a cargo</p>
                       </div>
                       <button onClick={() => {setShowModalEspecialista(false); setIsOpenLista(false);}} className="p-2.5 bg-slate-100 hover:bg-red-50 hover:text-red-500 rounded-xl transition-all text-slate-400"><X size={16}/></button>
                   </div>
@@ -610,17 +610,17 @@ export default function DocumentosClinicosPage() {
                           <button onClick={() => setIsOpenLista(!isOpenLista)} className={`w-full p-4 rounded-2xl border transition-all text-left flex items-center justify-between z-10 relative ${isOpenLista ? 'border-blue-500 bg-white shadow-lg' : 'border-slate-200/60 bg-slate-50/80'}`}>
                               <div className="flex items-center gap-3">
                                   <div className={`p-2 rounded-xl ${especialistaSeleccionadoId ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-500'}`}><UserCheck size={18}/></div>
-                                  <p className="font-black uppercase text-[10px] leading-none text-slate-700">{especialistaSeleccionadoId ? profesionalesFull.find(p => p.user_id === especialistaSeleccionadoId)?.nombre_completo : 'Seleccionar...'}</p>
+                                  <p className="font-bold uppercase text-[11px] leading-none text-slate-700">{especialistaSeleccionadoId ? profesionalesFull.find(p => p.user_id === especialistaSeleccionadoId)?.nombre_completo : 'Seleccionar...'}</p>
                               </div>
                               <ChevronDown size={16} className={`text-slate-400 transition-transform duration-300 ${isOpenLista ? 'rotate-180' : ''}`} />
                           </button>
                           <AnimatePresence>
                               {isOpenLista && (
                                   <motion.div initial={{opacity:0, y: 0}} animate={{opacity:1, y: 8}} exit={{opacity:0, y: 0}} className="absolute top-full left-0 right-0 bg-white border border-slate-200 rounded-2xl shadow-2xl z-[600] overflow-hidden">
-                                      <div className="p-2 bg-slate-50 border-b border-slate-100"><div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={12}/><input type="text" placeholder="BUSCAR..." className="w-full bg-white border border-slate-200 rounded-xl py-2 pl-8 pr-3 text-[9px] font-black uppercase outline-none focus:border-blue-500" value={busquedaEspecialista} onChange={(e)=>setBusquedaEspecialista(e.target.value)} onClick={(e) => e.stopPropagation()}/></div></div>
+                                      <div className="p-2 bg-slate-50 border-b border-slate-100"><div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={12}/><input type="text" placeholder="BUSCAR..." className="w-full bg-white border border-slate-200 rounded-xl py-2 pl-8 pr-3 text-[11px] font-bold uppercase outline-none focus:border-blue-500" value={busquedaEspecialista} onChange={(e)=>setBusquedaEspecialista(e.target.value)} onClick={(e) => e.stopPropagation()}/></div></div>
                                       <div className="max-h-[180px] overflow-y-auto p-1.5">
                                           {profesionalesFull.filter(p => p.nombre_completo.toLowerCase().includes(busquedaEspecialista.toLowerCase())).map(p => (
-                                              <button key={p.user_id} onClick={() => { setEspecialistaSeleccionadoId(p.user_id); setIsOpenLista(false); }} className={`w-full p-3 rounded-xl text-left flex items-center gap-3 transition-all mb-1 ${especialistaSeleccionadoId === p.user_id ? 'bg-blue-600 text-white shadow-md' : 'hover:bg-blue-50 text-slate-700'}`}><div className={`w-7 h-7 rounded-full flex items-center justify-center text-[9px] font-black shrink-0 ${especialistaSeleccionadoId === p.user_id ? 'bg-white/20 text-white' : 'bg-slate-900 text-white'}`}>{p.iniciales}</div><span className="font-black uppercase text-[10px] truncate">{p.nombre_completo}</span></button>
+                                              <button key={p.user_id} onClick={() => { setEspecialistaSeleccionadoId(p.user_id); setIsOpenLista(false); }} className={`w-full p-3 rounded-xl text-left flex items-center gap-3 transition-all mb-1 ${especialistaSeleccionadoId === p.user_id ? 'bg-blue-600 text-white shadow-md' : 'hover:bg-blue-50 text-slate-700'}`}><div className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${especialistaSeleccionadoId === p.user_id ? 'bg-white/20 text-white' : 'bg-slate-900 text-white'}`}>{p.iniciales}</div><span className="font-bold uppercase text-[11px] truncate">{p.nombre_completo}</span></button>
                                           ))}
                                       </div>
                                   </motion.div>
@@ -635,7 +635,7 @@ export default function DocumentosClinicosPage() {
                             setMostrandoCategorias(true); 
                           }
                         }} 
-                        className={`w-full py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest shadow-xl transition-all ${especialistaSeleccionadoId && !isOpenLista ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:shadow-lg active:scale-95' : 'bg-slate-100 text-slate-300 cursor-not-allowed opacity-50'}`}
+                        className={`w-full py-4 rounded-2xl font-bold text-[11px] tracking-wide shadow-xl transition-all ${especialistaSeleccionadoId && !isOpenLista ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:shadow-lg active:scale-95' : 'bg-slate-100 text-slate-300 cursor-not-allowed opacity-50'}`}
                       >
                         Continuar
                       </button>
@@ -652,17 +652,17 @@ export default function DocumentosClinicosPage() {
         
         {/* HISTORIAL LATERAL */}
         <aside className="lg:col-span-1 space-y-4">
-          <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">Historial de Ficha</h4>
+          <h4 className="text-[11px] font-bold text-slate-400 tracking-wide ml-4">Historial de Ficha</h4>
           <div className="space-y-3">
             {documentos.map(doc => (
               <button key={doc.id} onClick={() => seleccionarDocumentoGuardado(doc)} className={`w-full text-left p-4 rounded-2xl border transition-all shadow-sm ${docSeleccionado?.id === doc.id ? 'bg-blue-600 border-blue-600 text-white shadow-sm shadow-blue-500/20' : 'bg-white border-slate-200/80 text-slate-800 hover:border-blue-200'}`}>
-                <p className="text-[10px] font-black uppercase leading-tight">{doc.titulo_documento}</p>
-                <p className="text-[8px] font-bold opacity-60 mt-1">{new Date(doc.fecha_creacion).toLocaleDateString()}</p>
+                <p className="text-[11px] font-bold uppercase leading-tight">{doc.titulo_documento}</p>
+                <p className="text-[11px] font-bold opacity-60 mt-1">{new Date(doc.fecha_creacion).toLocaleDateString()}</p>
               </button>
             ))}
             {documentos.length === 0 && (
               <div className="p-6 bg-white/50 backdrop-blur-md rounded-2xl text-center border border-white/40">
-                <p className="text-[9px] font-black uppercase text-slate-400">Sin documentos previos</p>
+                <p className="text-[11px] font-bold text-slate-400">Sin documentos previos</p>
               </div>
             )}
           </div>
@@ -675,13 +675,13 @@ export default function DocumentosClinicosPage() {
               <motion.div initial={{opacity:0, y:20}} animate={{opacity:1, y:0}} className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
                 <button onClick={() => seleccionarPlantilla({nombre: 'CERTIFICADO LIBRE', contenido: []})} className="bg-slate-900 text-white p-8 rounded-[1.25rem] text-left group hover:bg-black transition-all border-4 border-transparent shadow-xl flex justify-between items-start">
                   <div>
-                    <span className="text-lg font-black uppercase block mb-1">En Blanco</span>
-                    <span className="text-[9px] text-blue-400 font-bold uppercase tracking-widest">Crear estructura libre</span>
+                    <span className="text-lg font-bold uppercase block mb-1">En Blanco</span>
+                    <span className="text-[11px] text-blue-400 font-bold tracking-wide">Crear estructura libre</span>
                   </div>
                   <PenTool className="text-blue-500" size={24} />
                 </button>
                 {categorias.map(cat => (
-                  <button key={cat.id} onClick={() => seleccionarPlantilla(cat)} className="bg-white p-8 rounded-[1.25rem] shadow-sm border border-slate-200/80 hover:border-blue-500 transition-all font-black uppercase text-[11px] flex justify-between items-center group text-left text-slate-800">
+                  <button key={cat.id} onClick={() => seleccionarPlantilla(cat)} className="bg-white p-8 rounded-[1.25rem] shadow-sm border border-slate-200/80 hover:border-blue-500 transition-all font-bold uppercase text-[11px] flex justify-between items-center group text-left text-slate-800">
                     {cat.nombre_display} 
                     <ChevronRight className="text-blue-600 group-hover:translate-x-2 transition-all" size={18} />
                   </button>
@@ -702,10 +702,10 @@ export default function DocumentosClinicosPage() {
                   {/* BARRA RESPONSABLE */}
                   <div className="bg-white p-5 rounded-2xl flex items-center justify-between shadow-sm border border-slate-200/80">
                       <div className="flex items-center gap-3 text-left">
-                          <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center font-black text-[10px] text-white shadow-sm">{profesionalesFull.find(p => p.user_id === especialistaSeleccionadoId)?.iniciales}</div>
+                          <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center font-bold text-[11px] text-white shadow-sm">{profesionalesFull.find(p => p.user_id === especialistaSeleccionadoId)?.iniciales}</div>
                           <div>
-                            <p className="text-[8px] font-black uppercase tracking-widest text-blue-600 leading-none mb-1 text-left">Responsable</p>
-                            <p className="text-[10px] font-black uppercase text-slate-800 text-left">{profesionalesFull.find(p => p.user_id === especialistaSeleccionadoId)?.nombre_completo}</p>
+                            <p className="text-[11px] font-bold tracking-wide text-blue-600 leading-none mb-1 text-left">Responsable</p>
+                            <p className="text-[11px] font-bold uppercase text-slate-800 text-left">{profesionalesFull.find(p => p.user_id === especialistaSeleccionadoId)?.nombre_completo}</p>
                           </div>
                       </div>
                       <button onClick={() => setShowModalEspecialista(true)} className="p-2.5 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all text-slate-600"><Users size={14} /></button>
@@ -717,12 +717,12 @@ export default function DocumentosClinicosPage() {
                         <header className="flex justify-between items-start border-b border-slate-900 pb-6 mb-8">
                             <img src="/logo.png" className="w-16 h-16 rounded-full" />
                             <div className="text-right">
-                                <h2 className="text-[11px] font-black uppercase leading-tight">Clínica Dignidad</h2>
-                                <p className="text-[9px] text-slate-400 mt-1 uppercase">Certificado Clínico Digital</p>
+                                <h2 className="text-[11px] font-bold leading-tight">Clínica Dignidad</h2>
+                                <p className="text-[11px] text-slate-400 mt-1">Certificado Clínico Digital</p>
                             </div>
                         </header>
 
-                        <input className="text-2xl font-black uppercase w-full border-none mb-8 focus:ring-0 placeholder:text-slate-200 text-left text-slate-900 bg-transparent" placeholder="TÍTULO..." value={tituloEdicion} onChange={(e) => setTituloEdicion(e.target.value.toUpperCase())} readOnly={!enEdicion} />
+                        <input className="text-2xl font-bold uppercase w-full border-none mb-8 focus:ring-0 placeholder:text-slate-200 text-left text-slate-900 bg-transparent" placeholder="TÍTULO..." value={tituloEdicion} onChange={(e) => setTituloEdicion(e.target.value.toUpperCase())} readOnly={!enEdicion} />
                         
                         <div className="flex-1 space-y-6">
                             {bloquesEdicion.map((bloque, idx) => (
@@ -737,7 +737,7 @@ export default function DocumentosClinicosPage() {
                             <div className="flex-1">
                                 <div className="h-16"></div>
                                 <div className="border-t-2 border-slate-900 pt-3 text-center">
-                                    <p className="text-[10px] font-black uppercase">Firma Paciente</p>
+                                    <p className="text-[11px] font-bold">Firma Paciente</p>
                                 </div>
                             </div>
                             <div className="flex-1">
@@ -747,13 +747,13 @@ export default function DocumentosClinicosPage() {
                                     )}
                                 </div>
                                 <div className="border-t-2 border-slate-900 pt-3 text-center">
-                                    <p className="text-[10px] font-black uppercase leading-tight">
+                                    <p className="text-[11px] font-bold uppercase leading-tight">
                                         {profesionalesFull.find(p => p.user_id === especialistaSeleccionadoId)?.nombre_completo}
                                     </p>
-                                    <p className="text-[8px] font-black uppercase opacity-70">
+                                    <p className="text-[11px] font-bold uppercase opacity-70">
                                         {profesionalesFull.find(p => p.user_id === especialistaSeleccionadoId)?.especialidad}
                                     </p>
-                                    <p className="text-[8px] font-black uppercase opacity-70">
+                                    <p className="text-[11px] font-bold opacity-70">
                                         RUT: {profesionalesFull.find(p => p.user_id === especialistaSeleccionadoId)?.rut}
                                     </p>
                                 </div>
@@ -767,7 +767,7 @@ export default function DocumentosClinicosPage() {
             ) : (
               <motion.div initial={{opacity:0}} animate={{opacity:1}} className="h-[500px] flex flex-col items-center justify-center bg-white/60 backdrop-blur-md rounded-3xl border-2 border-dashed border-slate-200 shadow-sm">
                 <FileText size={48} className="text-slate-300 mb-4" />
-                <p className="text-slate-400 font-black uppercase text-xs tracking-widest">Seleccione o cree un documento clínico</p>
+                <p className="text-slate-400 font-bold text-xs tracking-wide">Seleccione o cree un documento clínico</p>
               </motion.div>
             )}
           </AnimatePresence>
@@ -778,16 +778,16 @@ export default function DocumentosClinicosPage() {
 }
 
 function RenderDinamico({ bloque, isReadOnly, onUpdate }: any) {
-  const inputStyle = "w-full p-4 bg-slate-50/80 rounded-2xl text-[11px] font-black border border-slate-200/60 outline-none focus:border-blue-500 focus:bg-white transition-all text-left text-slate-900 shadow-sm";
+  const inputStyle = "w-full p-4 bg-slate-50/80 rounded-2xl text-[11px] font-bold border border-slate-200/60 outline-none focus:border-blue-500 focus:bg-white transition-all text-left text-slate-900 shadow-sm";
   switch (bloque.tipo) {
-    case 'titulo': return <input className="text-lg font-black uppercase w-full bg-transparent border-none focus:ring-0 text-left text-slate-800" placeholder="SUBTÍTULO..." value={bloque.contenido} onChange={(e) => onUpdate('contenido', e.target.value.toUpperCase())} readOnly={isReadOnly}/>
+    case 'titulo': return <input className="text-lg font-bold uppercase w-full bg-transparent border-none focus:ring-0 text-left text-slate-800" placeholder="SUBTÍTULO..." value={bloque.contenido} onChange={(e) => onUpdate('contenido', e.target.value.toUpperCase())} readOnly={isReadOnly}/>
     case 'texto': return isReadOnly ? <div className="text-[11px] text-slate-700 w-full min-h-[100px] leading-relaxed text-left" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(bloque.contenido) }} /> : <textarea className="text-[11px] text-slate-700 w-full bg-slate-50/80 p-4 rounded-2xl border border-slate-200/60 focus:border-blue-500 focus:bg-white focus:ring-0 min-h-[100px] resize-none leading-relaxed text-left outline-none shadow-sm" placeholder="CONTENIDO..." value={bloque.contenido} onChange={(e) => onUpdate('contenido', e.target.value)} readOnly={isReadOnly} />
     case 'separador': return <hr className="border-slate-300 border-t my-4" />
-    case 'input': return (<div className="space-y-1.5 text-left"><input className="text-[9px] font-black text-blue-600 uppercase bg-transparent border-none p-0 focus:ring-0 text-left" value={bloque.label} onChange={(e) => onUpdate('label', e.target.value.toUpperCase())} readOnly={isReadOnly} /><input className={inputStyle} value={bloque.valor_llenado} onChange={(e) => onUpdate('valor_llenado', e.target.value)} disabled={isReadOnly} /></div>)
+    case 'input': return (<div className="space-y-1.5 text-left"><input className="text-[11px] font-bold text-blue-600 uppercase bg-transparent border-none p-0 focus:ring-0 text-left" value={bloque.label} onChange={(e) => onUpdate('label', e.target.value.toUpperCase())} readOnly={isReadOnly} /><input className={inputStyle} value={bloque.valor_llenado} onChange={(e) => onUpdate('valor_llenado', e.target.value)} disabled={isReadOnly} /></div>)
     default: return null;
   }
 }
 
 function ToolBtn({ icon, label, onClick }: any) {
-  return (<button onClick={onClick} className="flex flex-col items-center justify-center p-3 bg-white/90 backdrop-blur-xl border border-white/80 rounded-2xl hover:bg-blue-600 hover:text-white transition-all w-16 h-20 shadow-lg active:scale-95 group shrink-0 text-slate-700"><div className="mb-1">{icon}</div><span className="text-[7px] font-black uppercase tracking-widest">{label}</span></button>)
+  return (<button onClick={onClick} className="flex flex-col items-center justify-center p-3 bg-white/90 backdrop-blur-xl border border-white/80 rounded-2xl hover:bg-blue-600 hover:text-white transition-all w-16 h-20 shadow-lg active:scale-95 group shrink-0 text-slate-700"><div className="mb-1">{icon}</div><span className="text-[11px] font-bold uppercase tracking-wide">{label}</span></button>)
 }

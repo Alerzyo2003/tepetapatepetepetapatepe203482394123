@@ -54,7 +54,7 @@ export default function ArancelesPage() {
     return (
       <div className="h-[calc(100vh-100px)] flex flex-col items-center justify-center bg-[#F4F6F9]">
         <Loader2 className="animate-spin text-[#1290A5] mb-4" size={40} />
-        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Cargando aranceles...</p>
+        <p className="text-xs font-bold text-slate-400 tracking-wide">Cargando aranceles...</p>
       </div>
     )
   }
@@ -64,17 +64,17 @@ export default function ArancelesPage() {
       {/* HEADER */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-[#142340]">
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#142340]">
             Aranceles <span className="font-semibold" style={{ color: GOLD }}>Clínica</span>
           </h1>
-          <p className="text-sm font-bold text-slate-500 mt-2 uppercase tracking-widest">
+          <p className="text-sm font-bold text-slate-500 mt-2 tracking-wide">
             Consulta rápida de Precios
           </p>
         </div>
         
         <div className="bg-white text-slate-700 px-6 py-3.5 rounded-full border border-slate-200 shadow-sm flex items-center gap-2">
           <BadgeDollarSign className="text-[#1290A5]" size={18} />
-          <span className="font-black text-sm uppercase tracking-widest">
+          <span className="font-bold text-sm uppercase tracking-wide">
             {busqueda.trim() ? `${prestaciones.length} Coincidencias` : 'Top 20 Frecuentes'}
           </span>
         </div>
@@ -100,10 +100,10 @@ export default function ArancelesPage() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 border-b border-slate-200">
-                <th className="p-5 text-xs font-black uppercase tracking-widest text-slate-400 whitespace-nowrap">Código</th>
-                <th className="p-5 text-xs font-black uppercase tracking-widest text-slate-400">Prestación</th>
-                <th className="p-5 text-xs font-black uppercase tracking-widest text-slate-400 whitespace-nowrap">Categoría</th>
-                <th className="p-5 text-xs font-black uppercase tracking-widest text-slate-400 text-right whitespace-nowrap">Valor Clínica</th>
+                <th className="p-5 text-xs font-bold tracking-wide text-slate-400 whitespace-nowrap">Código</th>
+                <th className="p-5 text-xs font-bold tracking-wide text-slate-400">Prestación</th>
+                <th className="p-5 text-xs font-bold tracking-wide text-slate-400 whitespace-nowrap">Categoría</th>
+                <th className="p-5 text-xs font-bold tracking-wide text-slate-400 text-right whitespace-nowrap">Valor Clínica</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -111,7 +111,7 @@ export default function ArancelesPage() {
                 <tr>
                   <td colSpan={4} className="p-12 text-center text-slate-400">
                     <FileText className="mx-auto mb-3 opacity-30" size={48} />
-                    <p className="text-sm font-bold uppercase tracking-widest">No se encontraron prestaciones</p>
+                    <p className="text-sm font-bold tracking-wide">No se encontraron prestaciones</p>
                   </td>
                 </tr>
               ) : (
@@ -120,15 +120,15 @@ export default function ArancelesPage() {
                     <td className="p-5 text-sm font-bold text-slate-500">
                       {p['Codigo Accion'] || '-'}
                     </td>
-                    <td className="p-5 text-sm font-black text-slate-800">
+                    <td className="p-5 text-sm font-bold text-slate-800">
                       {p['Nombre Accion'] || p['Nombre'] || 'Sin nombre'}
                     </td>
-                    <td className="p-5 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    <td className="p-5 text-[11px] font-bold text-slate-500 uppercase tracking-wide">
                       <span className="bg-slate-100 px-2 py-1 rounded-md border border-slate-200">
                         {p['Nombre Categoria'] || 'General'}
                       </span>
                     </td>
-                    <td className="p-5 text-lg font-black text-emerald-600 text-right whitespace-nowrap">
+                    <td className="p-5 text-lg font-bold text-emerald-600 text-right whitespace-nowrap">
                       ${Number(p.Precio || 0).toLocaleString('es-CL')}
                     </td>
                   </tr>

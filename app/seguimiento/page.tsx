@@ -285,23 +285,23 @@ export default function SeguimientoPage() {
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-[#142340] flex items-center justify-center shadow-lg shrink-0"><Target className="text-[#1290A5]" size={24} /></div>
             <div>
-              <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight">Seguimiento de pacientes</h1>
+              <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">Seguimiento de pacientes</h1>
               <p className="text-xs md:text-sm text-slate-500 font-medium">A quién contactar hoy para llenar la agenda y aumentar los ingresos</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {contactos !== null && (
-              <span className="px-3 py-2 rounded-xl bg-violet-50 border border-violet-100 text-violet-700 text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5"
+              <span className="px-3 py-2 rounded-xl bg-violet-50 border border-violet-100 text-violet-700 text-[11px] font-bold tracking-wide flex items-center gap-1.5"
                 title="Contactos anotados hoy por todo el equipo">
                 <CheckCircle2 size={14} /> Hoy: {contactosHoy.length} contacto{contactosHoy.length === 1 ? '' : 's'} · {agendaronHoy} agend{agendaronHoy === 1 ? 'ó' : 'aron'}
               </span>
             )}
             <button type="button" onClick={() => cargar(true)} disabled={cargando} title={base ? `Datos de hace ${minutosDatos} min` : undefined}
-              className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-slate-50 disabled:opacity-50">
+              className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-[11px] font-bold tracking-wide flex items-center gap-2 hover:bg-slate-50 disabled:opacity-50">
               <RefreshCcw size={14} className={cargando ? 'animate-spin' : ''} /> Actualizar
             </button>
             <button type="button" onClick={exportar} disabled={!listas || exportando}
-              className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-emerald-700 disabled:opacity-50">
+              className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-[11px] font-bold uppercase tracking-wide flex items-center gap-2 hover:bg-emerald-700 disabled:opacity-50">
               {exportando ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} Excel
             </button>
           </div>
@@ -344,7 +344,7 @@ export default function SeguimientoPage() {
         {!listas ? (
           <div className="py-24 flex flex-col items-center justify-center text-slate-400 gap-3">
             <Loader2 className="animate-spin" size={40} />
-            <p className="text-xs font-black uppercase tracking-widest">Revisando planes, prestaciones y citas…</p>
+            <p className="text-xs font-bold tracking-wide">Revisando planes, prestaciones y citas…</p>
             <p className="text-[11px] text-slate-400">La primera vez tarda unos segundos; después queda guardado {CONFIG.MINUTOS_CACHE} minutos.</p>
           </div>
         ) : (
@@ -356,10 +356,10 @@ export default function SeguimientoPage() {
                   className="text-left bg-white rounded-2xl border border-slate-200 shadow-sm p-4 hover:border-[#1290A5]/60 hover:shadow transition-all">
                   <div className="flex items-center gap-2 text-slate-400">
                     <k.icon size={15} />
-                    <span className="text-[10px] font-black uppercase tracking-widest leading-tight">{k.titulo}</span>
+                    <span className="text-[11px] font-bold uppercase tracking-wide leading-tight">{k.titulo}</span>
                   </div>
-                  <p className={`text-2xl font-black mt-2 tabular-nums ${k.color}`}>{k.valor}</p>
-                  <p className="text-[10px] font-semibold text-slate-400 mt-0.5 leading-tight">{k.sub}</p>
+                  <p className={`text-2xl font-bold mt-2 tabular-nums ${k.color}`}>{k.valor}</p>
+                  <p className="text-[11px] font-semibold text-slate-400 mt-0.5 leading-tight">{k.sub}</p>
                 </button>
               ))}
             </div>
@@ -372,7 +372,7 @@ export default function SeguimientoPage() {
                 <div className="flex lg:flex-col gap-2 overflow-x-auto pb-2 lg:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0">
                   {GRUPOS.map(g => (
                     <div key={g} className="contents lg:block lg:space-y-1 lg:mb-3">
-                      <p className="hidden lg:block text-[10px] font-black uppercase tracking-widest text-slate-400 px-2 mb-1">{g}</p>
+                      <p className="hidden lg:block text-[11px] font-bold uppercase tracking-wide text-slate-400 px-2 mb-1">{g}</p>
                       {LISTAS.filter(l => l.grupo === g).map(l => {
                         const Icono = ICONOS[l.id]
                         const activa = l.id === listaActiva
@@ -383,10 +383,10 @@ export default function SeguimientoPage() {
                             <Icono size={16} className={activa ? 'text-[#1290A5] shrink-0' : 'text-slate-400 shrink-0'} />
                             <span className="flex-1 min-w-0">
                               <span className="block text-xs font-bold truncate">{l.titulo}</span>
-                              {suma(l.id) > 0 && <span className={`block text-[10px] font-bold ${activa ? 'text-[#8ED8E3]' : 'text-[#0B7181]'}`}>{moneyCorto(suma(l.id))}</span>}
+                              {suma(l.id) > 0 && <span className={`block text-[11px] font-bold ${activa ? 'text-[#8ED8E3]' : 'text-[#0B7181]'}`}>{moneyCorto(suma(l.id))}</span>}
                             </span>
                             {rojos > 0 && <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" title={`${rojos} urgentes`} />}
-                            <span className={`text-[10px] font-black px-2 py-0.5 rounded-full shrink-0 tabular-nums ${activa ? 'bg-white/15 text-white' : n(l.id) ? 'bg-slate-100 text-slate-700' : 'bg-slate-50 text-slate-300'}`}>{n(l.id)}</span>
+                            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 tabular-nums ${activa ? 'bg-white/15 text-white' : n(l.id) ? 'bg-slate-100 text-slate-700' : 'bg-slate-50 text-slate-300'}`}>{n(l.id)}</span>
                           </button>
                         )
                       })}
@@ -402,14 +402,14 @@ export default function SeguimientoPage() {
                     <div className="flex items-start gap-3 min-w-0">
                       <div className="w-10 h-10 rounded-xl bg-[#1290A5]/15 text-[#0B7181] flex items-center justify-center shrink-0"><IconoLista size={20} /></div>
                       <div className="min-w-0">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{def.grupo}</p>
-                        <h2 className="text-lg font-black text-slate-900 leading-tight">{def.titulo} <span className="text-slate-400 font-bold">· {filas.length}</span></h2>
+                        <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{def.grupo}</p>
+                        <h2 className="text-lg font-bold text-slate-900 leading-tight">{def.titulo} <span className="text-slate-400 font-bold">· {filas.length}</span></h2>
                         <p className="text-xs text-slate-500 mt-1">{def.descripcion}</p>
                       </div>
                     </div>
                     {siguiente && (
                       <button type="button" onClick={() => enviarWhatsApp(siguiente)} disabled={!!enCurso}
-                        className="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-500 text-white text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-emerald-600 shadow-sm disabled:opacity-40">
+                        className="shrink-0 px-4 py-2.5 rounded-xl bg-emerald-500 text-white text-[11px] font-bold tracking-wide flex items-center gap-2 hover:bg-emerald-600 shadow-sm disabled:opacity-40">
                         <Send size={14} /> WhatsApp al siguiente
                       </button>
                     )}
@@ -470,7 +470,7 @@ export default function SeguimientoPage() {
                 {filas.length === 0 ? (
                   <div className="bg-white rounded-2xl border border-slate-200 py-14 flex flex-col items-center justify-center text-slate-400 gap-2">
                     <CheckCircle2 size={40} className="text-emerald-300" />
-                    <p className="text-sm font-black uppercase tracking-widest text-slate-500">Nada pendiente aquí</p>
+                    <p className="text-sm font-bold tracking-wide text-slate-500">Nada pendiente aquí</p>
                     <p className="text-xs">{busqueda || doctor ? 'Prueba quitando los filtros.' : 'No hay pacientes para contactar en esta lista.'}</p>
                   </div>
                 ) : (
@@ -483,7 +483,7 @@ export default function SeguimientoPage() {
                     ))}
                     {filas.length > visibles.length && (
                       <button type="button" onClick={() => setMostrar(m => m + CONFIG.FILAS_POR_PAGINA)}
-                        className="w-full py-3 rounded-2xl border border-dashed border-slate-300 text-xs font-black uppercase tracking-widest text-slate-500 hover:bg-white">
+                        className="w-full py-3 rounded-2xl border border-dashed border-slate-300 text-xs font-bold tracking-wide text-slate-500 hover:bg-white">
                         Ver más ({filas.length - visibles.length} restantes)
                       </button>
                     )}
@@ -495,7 +495,7 @@ export default function SeguimientoPage() {
             {/* Cómo usar el panel */}
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm">
               <button type="button" onClick={() => setVerRutina(v => !v)} className="w-full flex items-center justify-between gap-3 p-5 text-left">
-                <span className="flex items-center gap-2 text-sm font-black text-slate-800"><Lightbulb size={18} className="text-[#1290A5]" /> Rutina sugerida para recepción</span>
+                <span className="flex items-center gap-2 text-sm font-bold text-slate-800"><Lightbulb size={18} className="text-[#1290A5]" /> Rutina sugerida para recepción</span>
                 <ChevronDown size={18} className={`text-slate-400 transition-transform ${verRutina ? 'rotate-180' : ''}`} />
               </button>
               {verRutina && (
@@ -509,7 +509,7 @@ export default function SeguimientoPage() {
                     ['Siempre', 'Anota el resultado de cada contacto. Así nadie recibe dos mensajes y se puede medir cuántos agendan.'],
                   ].map(([t, d]) => (
                     <div key={t} className="rounded-xl bg-slate-50 border border-slate-100 p-3">
-                      <p className="font-black text-slate-800 mb-0.5">{t}</p>
+                      <p className="font-bold text-slate-800 mb-0.5">{t}</p>
                       <p>{d}</p>
                     </div>
                   ))}
@@ -523,12 +523,12 @@ export default function SeguimientoPage() {
       {/* Confirmación de WhatsApp */}
       {enCurso && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[70] w-[calc(100%-2rem)] max-w-xl bg-white border-2 border-violet-200 rounded-2xl shadow-2xl p-4">
-          <p className="text-center text-xs font-black uppercase tracking-widest text-violet-800 mb-3 flex items-center justify-center gap-2">
+          <p className="text-center text-xs font-bold tracking-wide text-violet-800 mb-3 flex items-center justify-center gap-2">
             <MessageCircle size={16} /> ¿Se envió el WhatsApp a {nombrePaciente(pacientes[enCurso.pacienteId])}?
           </p>
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => confirmarEnvio(false)} className="py-3 rounded-xl border border-rose-200 text-rose-600 text-[11px] font-black uppercase tracking-widest hover:bg-rose-50 flex items-center justify-center gap-2"><X size={15} /> No se pudo</button>
-            <button type="button" onClick={() => confirmarEnvio(true)} className="py-3 rounded-xl bg-emerald-500 text-white text-[11px] font-black uppercase tracking-widest hover:bg-emerald-600 shadow-md flex items-center justify-center gap-2"><CheckCircle2 size={15} /> Sí, se envió</button>
+            <button type="button" onClick={() => confirmarEnvio(false)} className="py-3 rounded-xl border border-rose-200 text-rose-600 text-[11px] font-bold tracking-wide hover:bg-rose-50 flex items-center justify-center gap-2"><X size={15} /> No se pudo</button>
+            <button type="button" onClick={() => confirmarEnvio(true)} className="py-3 rounded-xl bg-emerald-500 text-white text-[11px] font-bold tracking-wide hover:bg-emerald-600 shadow-md flex items-center justify-center gap-2"><CheckCircle2 size={15} /> Sí, se envió</button>
           </div>
         </div>
       )}

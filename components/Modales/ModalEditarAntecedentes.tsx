@@ -39,7 +39,7 @@ export default function ModalEditarAntecedentes({ isOpen, categoria, antecedente
     <div className="fixed inset-0 z-[100000] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
       <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-white w-full max-w-sm rounded-3xl overflow-hidden flex flex-col">
         <div className={`p-5 flex justify-between items-center text-white ${colorBg}`}>
-          <h3 className="font-black text-sm uppercase">Editar {categoria}s</h3>
+          <h3 className="font-bold text-sm">Editar {categoria}s</h3>
           <button onClick={onClose} className="hover:bg-white/20 p-2 rounded-xl"><X size={18}/></button>
         </div>
         <div className="p-5 flex-1 max-h-[300px] overflow-y-auto bg-slate-50 space-y-2">

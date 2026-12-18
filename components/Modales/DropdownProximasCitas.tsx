@@ -50,7 +50,7 @@ export default function ModalProximasCitas({ isOpen, onClose, citas, onUpdateMot
               <div className="p-2 bg-blue-100 rounded-xl text-blue-600">
                 <CalendarClock size={20} />
               </div>
-              <h2 className="text-lg font-black text-slate-800 uppercase tracking-tight">Próximas Citas</h2>
+              <h2 className="text-lg font-bold text-slate-800 uppercase tracking-tight">Próximas Citas</h2>
             </div>
             <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors">
               <X size={20} strokeWidth={2.5} />
@@ -67,9 +67,9 @@ export default function ModalProximasCitas({ isOpen, onClose, citas, onUpdateMot
                     <div className="flex justify-between items-start mb-3">
                       <div className="flex items-center gap-2 text-slate-700">
                         <CalendarDays size={14} className="text-slate-400" />
-                        <span className="text-[11px] font-black uppercase tracking-wide capitalize">{formatearFecha(cita.inicio)}</span>
+                        <span className="text-[11px] font-bold uppercase tracking-wide capitalize">{formatearFecha(cita.inicio)}</span>
                       </div>
-                      <span className="flex items-center gap-1 text-[9px] font-black uppercase bg-blue-50 text-blue-600 px-2 py-1 rounded-md tracking-wider">{cita.estado}</span>
+                      <span className="flex items-center gap-1 text-[11px] font-bold uppercase bg-blue-50 text-blue-600 px-2 py-1 rounded-md tracking-wider">{cita.estado}</span>
                     </div>
 
                     <div className="space-y-1.5 pl-5 border-l-2 border-slate-100 ml-1.5">

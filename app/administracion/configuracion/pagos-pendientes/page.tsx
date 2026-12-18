@@ -63,7 +63,7 @@ export default function PagosPendientesPage() {
   if (cargando) return (
     <div className="h-screen flex flex-col items-center justify-center bg-[#F4F6F9]">
       <Loader2 className="animate-spin text-[#1290A5] mb-4" size={40} />
-      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Cargando base de datos...</p>
+      <p className="text-[11px] font-bold text-slate-400 tracking-wide">Cargando base de datos...</p>
     </div>
   )
 
@@ -80,18 +80,18 @@ export default function PagosPendientesPage() {
               <Wallet size={28} />
             </div>
             <div className="text-left">
-              <h1 className="text-2xl md:text-3xl font-black text-[#142340] uppercase leading-none tracking-tight text-left">
-                CUENTAS POR COBRAR
+              <h1 className="text-2xl md:text-3xl font-bold text-[#142340] leading-none tracking-tight text-left">
+                Cuentas por cobrar
               </h1>
-              <p className="text-slate-400 text-[10px] md:text-xs font-bold uppercase tracking-widest mt-1.5 text-left">
+              <p className="text-slate-400 text-[11px] md:text-xs font-bold tracking-wide mt-1.5 text-left">
                 Sincronizado con el Directorio Clínico
               </p>
             </div>
           </div>
           
           <div className="bg-[#142340] px-8 py-4 rounded-3xl text-right shadow-md min-w-[240px] text-left">
-            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1 text-left">Deuda Total Cartera</p>
-            <p className="text-2xl font-black text-[#1290A5] italic tracking-tight text-left">
+            <p className="text-[11px] font-bold text-slate-400 tracking-wide mb-1 text-left">Deuda Total Cartera</p>
+            <p className="text-2xl font-bold text-[#1290A5] italic tracking-tight text-left">
               {formatearMoneda(filtrados.reduce((acc, curr) => acc + Number(curr.saldo_pendiente), 0))}
             </p>
           </div>
@@ -127,18 +127,18 @@ export default function PagosPendientesPage() {
                       <User size={22} />
                     </div>
                     <div className="overflow-hidden text-left flex-1">
-                      <p className="text-sm font-black text-[#142340] uppercase truncate leading-tight">
+                      <p className="text-sm font-bold text-[#142340] uppercase truncate leading-tight">
                         {p.nombre} {p.apellido}
                       </p>
-                      <p className="text-[10px] font-bold text-slate-400 uppercase mt-1 flex items-center gap-1.5">
+                      <p className="text-[11px] font-bold text-slate-400 uppercase mt-1 flex items-center gap-1.5">
                         <Hash size={12} className="text-[#1290A5]" /> {p.rut}
                       </p>
                     </div>
                   </div>
 
                   <div className="bg-red-50/50 p-5 rounded-2xl border border-red-100/60 mb-6 text-left shadow-inner">
-                    <p className="text-[9px] font-black text-red-400 uppercase tracking-widest mb-1">Monto Pendiente:</p>
-                    <p className="text-2xl font-black text-red-600 italic tracking-tight">
+                    <p className="text-[11px] font-bold text-red-400 tracking-wide mb-1">Monto Pendiente:</p>
+                    <p className="text-2xl font-bold text-red-600 italic tracking-tight">
                       {formatearMoneda(p.saldo_pendiente)}
                     </p>
                   </div>
@@ -146,7 +146,7 @@ export default function PagosPendientesPage() {
 
                 <Link 
                   href={`/pacientes/${p.id}/pagos`}
-                  className="flex items-center justify-center gap-2 w-full py-4 bg-[#142340] text-white rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-[#1F3356] transition-all active:scale-95 shadow-md"
+                  className="flex items-center justify-center gap-2 w-full py-4 bg-[#142340] text-white rounded-2xl font-bold text-[11px] tracking-wide hover:bg-[#1F3356] transition-all active:scale-95 shadow-md"
                 >
                   Gestionar Cobro <ArrowRight size={14}/>
                 </Link>
@@ -158,7 +158,7 @@ export default function PagosPendientesPage() {
         {filtrados.length === 0 && !cargando && (
           <div className="py-24 text-center flex flex-col items-center gap-4 bg-white/95 backdrop-blur-sm rounded-3xl border border-slate-100 shadow-sm">
             <CheckCircle2 size={48} className="text-emerald-500 opacity-80" />
-            <p className="text-slate-700 font-black text-xs uppercase tracking-widest">No hay saldos pendientes en el sistema</p>
+            <p className="text-slate-700 font-bold text-xs tracking-wide">No hay saldos pendientes en el sistema</p>
           </div>
         )}
       </div>

@@ -129,7 +129,7 @@ export default function GestionCajasPage() {
   if (cargando) return (
     <div className="h-screen flex flex-col items-center justify-center gap-4 bg-white">
       <Loader2 className="animate-spin text-[#0B7181]" size={40} />
-      <p className="font-bold text-xs uppercase tracking-widest text-slate-400">Verificando Finanzas...</p>
+      <p className="font-bold text-xs tracking-wide text-slate-400">Verificando Finanzas...</p>
     </div>
   )
 
@@ -146,11 +146,10 @@ export default function GestionCajasPage() {
 
         <header className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div className="space-y-1">
-            <h1 className="text-4xl md:text-5xl font-black uppercase tracking-tight text-[#142340] leading-[1.1]">
-              CONTROL <br />
-              <span className="text-[#0B7181]">DE CAJA</span>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#142340] leading-[1.1]">
+              Control de <span className="text-[#0B7181]">caja</span>
             </h1>
-            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-[0.2em] mt-3">Terminal de Arqueo y Recaudación</p>
+            <p className="text-[11px] font-bold text-slate-500 tracking-wide mt-3">Terminal de Arqueo y Recaudación</p>
             <div className="w-12 h-[3px] bg-[#0B7181] mt-2 rounded-full"></div>
           </div>
 
@@ -191,7 +190,7 @@ export default function GestionCajasPage() {
           <TarjetaCaja caja={miCaja} propia onVer={() => router.push(`/cajas/${miCaja.id}`)} onCerrar={() => handleCerrarCaja(miCaja)} cerrando={cerrandoId === miCaja.id} />
         ) : (
           <div className="bg-white p-10 rounded-3xl border border-dashed border-slate-200 text-center">
-            <p className="text-slate-500 font-bold uppercase text-sm tracking-widest">No tienes una caja abierta</p>
+            <p className="text-slate-500 font-bold text-sm tracking-wide">No tienes una caja abierta</p>
             <p className="text-xs text-slate-400 mt-2">Se abrirá automáticamente con tu primer pago del turno.</p>
           </div>
         )}
@@ -200,11 +199,11 @@ export default function GestionCajasPage() {
         {otrasCajas.length > 0 && (
           <section className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-black uppercase text-[#142340] tracking-wide flex items-center gap-3">
+              <h2 className="text-sm font-bold uppercase text-[#142340] tracking-wide flex items-center gap-3">
                 <div className="p-2 bg-[#F4F6F9] text-[#0B7181] rounded-lg"><Unlock size={18} /></div>
                 Otras cajas abiertas ({otrasCajas.length})
               </h2>
-              <p className="text-xs font-bold text-slate-500">Recaudado en todas las cajas abiertas: <span className="text-[#0B7181] font-black">{money(totalAbiertas)}</span></p>
+              <p className="text-xs font-bold text-slate-500">Recaudado en todas las cajas abiertas: <span className="text-[#0B7181] font-bold">{money(totalAbiertas)}</span></p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {otrasCajas.map(c => (
@@ -218,7 +217,7 @@ export default function GestionCajasPage() {
         {/* HISTORIAL */}
         <section className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-sm border border-slate-100 overflow-hidden mt-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between p-6 md:p-8 border-b border-slate-100 gap-4">
-            <h2 className="text-sm font-black uppercase text-[#142340] tracking-wide flex items-center gap-3">
+            <h2 className="text-sm font-bold uppercase text-[#142340] tracking-wide flex items-center gap-3">
               <div className="p-2 bg-[#F4F6F9] text-[#0B7181] rounded-lg"><History size={18} /></div>
               Registro Histórico
             </h2>
@@ -226,7 +225,7 @@ export default function GestionCajasPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-transparent text-[10px] text-[#0B7181] uppercase tracking-[0.15em] font-black border-b border-slate-100">
+                <tr className="bg-transparent text-[11px] text-[#0B7181] uppercase tracking-wide font-bold border-b border-slate-100">
                   <th className="px-8 py-5">N°</th>
                   <th className="px-8 py-5">Fecha</th>
                   <th className="px-8 py-5">Usuario</th>
@@ -241,14 +240,14 @@ export default function GestionCajasPage() {
               <tbody className="divide-y divide-slate-50 text-sm">
                 {cajasCerradas.map((caja) => (
                   <tr key={caja.id} className="hover:bg-slate-50/50 transition-colors group">
-                    <td className="px-8 py-6 font-black text-[#0B7181]">{caja.numero_caja ? `#${caja.numero_caja}` : '-'}</td>
+                    <td className="px-8 py-6 font-bold text-[#0B7181]">{caja.numero_caja ? `#${caja.numero_caja}` : '-'}</td>
                     <td className="px-8 py-6 font-bold text-[#142340]">{fecha(caja.fecha_apertura)}</td>
                     <td className="px-8 py-6 font-bold text-[#142340]">{caja.nombre_responsable}</td>
                     <td className="px-8 py-6 text-slate-500 font-medium">{hora(caja.fecha_apertura)}</td>
-                    <td className="px-8 py-6 text-slate-500 font-medium">{caja.fecha_cierre ? hora(caja.fecha_cierre) : '—'}{caja.cerrada_automaticamente && <span className="ml-2 rounded-md bg-amber-50 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-600" title="Se cerró sola al final del día porque quedó abierta">Automático</span>}</td>
+                    <td className="px-8 py-6 text-slate-500 font-medium">{caja.fecha_cierre ? hora(caja.fecha_cierre) : '—'}{caja.cerrada_automaticamente && <span className="ml-2 rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-bold tracking-wider text-amber-600" title="Se cerró sola al final del día porque quedó abierta">Automático</span>}</td>
                     <td className="px-8 py-6 text-[#142340] font-bold">{money(caja.monto_apertura)}</td>
                     <td className="px-8 py-6 text-[#142340] font-bold">{money(caja.resumen.total)}</td>
-                    <td className="px-8 py-6 text-emerald-600 font-black">{money(caja.monto_cierre)}</td>
+                    <td className="px-8 py-6 text-emerald-600 font-bold">{money(caja.monto_cierre)}</td>
                     <td className="px-8 py-6 text-center">
                       <button onClick={() => router.push(`/cajas/${caja.id}`)} className="p-2.5 bg-[#F4F6F9] text-[#0B7181] rounded-xl hover:bg-[#0B7181] hover:text-white transition-all inline-flex" title="Ver Detalles">
                         <Eye size={18} />
@@ -274,17 +273,17 @@ export default function GestionCajasPage() {
                 <div className="p-8 text-center space-y-6">
                   <div className="bg-[#F4F6F9] w-20 h-20 rounded-2xl flex items-center justify-center text-[#0B7181] mx-auto"><Unlock size={36} /></div>
                   <div>
-                    <h3 className="text-2xl font-black uppercase tracking-tight text-[#142340]">Apertura de mi caja</h3>
-                    <p className="text-xs font-bold text-[#0B7181] uppercase tracking-wider mt-2">Configuración inicial del turno</p>
+                    <h3 className="text-2xl font-bold uppercase tracking-tight text-[#142340]">Apertura de mi caja</h3>
+                    <p className="text-xs font-bold text-[#0B7181] tracking-wider mt-2">Configuración inicial del turno</p>
                   </div>
                   <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center justify-between mt-4">
-                    <span className="text-xs font-bold uppercase text-slate-500 tracking-wider">Cajero:</span>
+                    <span className="text-xs font-bold text-slate-500 tracking-wider">Cajero:</span>
                     <span className="font-bold text-slate-800">{responsable}</span>
                   </div>
                   <div className="space-y-3 pt-2">
-                    <label className="text-xs font-bold uppercase text-slate-500 tracking-wider block text-left">Monto en caja (Sencillo)</label>
+                    <label className="text-xs font-bold text-slate-500 tracking-wider block text-left">Monto en caja (Sencillo)</label>
                     <div className="relative group">
-                      <span className="absolute left-6 top-1/2 -translate-y-1/2 text-xl font-black text-[#0B7181]">$</span>
+                      <span className="absolute left-6 top-1/2 -translate-y-1/2 text-xl font-bold text-[#0B7181]">$</span>
                       <input type="number" autoFocus value={montoInicial} onChange={(e) => setMontoInicial(e.target.value)}
                         className="w-full bg-white border-2 border-slate-200 focus:border-[#0B7181] rounded-2xl py-4 pl-12 pr-6 text-2xl font-bold outline-none transition-all text-[#142340]" />
                     </div>
@@ -294,7 +293,7 @@ export default function GestionCajasPage() {
                       className="w-full bg-[#142340] text-white py-4 rounded-2xl font-bold text-sm uppercase tracking-wide hover:bg-[#142340]/90 transition-all flex items-center justify-center gap-2 disabled:bg-slate-300">
                       {abriendoCaja ? <Loader2 className="animate-spin" /> : 'Confirmar Apertura'}
                     </button>
-                    <button onClick={() => setModalApertura(false)} className="py-3 text-xs font-bold uppercase text-slate-400 hover:text-red-500 transition-colors tracking-wider">Cancelar</button>
+                    <button onClick={() => setModalApertura(false)} className="py-3 text-xs font-bold text-slate-400 hover:text-red-500 transition-colors tracking-wider">Cancelar</button>
                   </div>
                 </div>
               </motion.div>
@@ -314,10 +313,10 @@ function TarjetaCaja({ caja, onVer, onCerrar, cerrando }: { caja: any; propia?: 
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 relative">
       <div className="lg:col-span-2 bg-[#142340] rounded-3xl p-8 relative flex flex-col justify-between shadow-xl min-h-[300px]">
         <div className="relative z-10">
-          <span className="bg-[#0B7181] text-white text-[10px] font-bold uppercase tracking-widest px-5 py-2 rounded-full inline-block mb-6 shadow-sm">
+          <span className="bg-[#0B7181] text-white text-[11px] font-bold tracking-wide px-5 py-2 rounded-full inline-block mb-6 shadow-sm">
             Mi caja {caja.numero_caja ? `#${caja.numero_caja}` : ''}
           </span>
-          <h3 className="text-3xl md:text-4xl font-black text-white uppercase tracking-tight">{caja.nombre_responsable}</h3>
+          <h3 className="text-3xl md:text-4xl font-bold text-white uppercase tracking-tight">{caja.nombre_responsable}</h3>
           <div className="flex items-center gap-6 text-slate-300 text-xs font-medium mt-3">
             <span className="flex items-center gap-2"><Calendar size={16} /> {fecha(caja.fecha_apertura)}</span>
             <span className="flex items-center gap-2"><Clock4 size={16} /> {hora(caja.fecha_apertura)}</span>
@@ -327,19 +326,19 @@ function TarjetaCaja({ caja, onVer, onCerrar, cerrando }: { caja: any; propia?: 
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between relative z-10 gap-6 md:gap-0">
           <div className="flex gap-12 md:gap-20">
             <div>
-              <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-2">Base Inicial</p>
+              <p className="text-[11px] font-bold text-slate-300 tracking-wide mb-2">Base Inicial</p>
               <p className="text-3xl font-bold text-white">{money(caja.monto_apertura)}</p>
             </div>
             <div>
-              <p className="text-[10px] font-bold text-[#0B7181] uppercase tracking-widest mb-2">Total Acumulado</p>
-              <p className="text-4xl md:text-5xl font-black text-[#0B7181]">{money(caja.acumulado)}</p>
+              <p className="text-[11px] font-bold text-[#0B7181] tracking-wide mb-2">Total Acumulado</p>
+              <p className="text-4xl md:text-5xl font-bold text-[#0B7181]">{money(caja.acumulado)}</p>
             </div>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto mt-6 md:mt-0">
-            <button onClick={onVer} className="bg-white/10 text-white px-8 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2.5 hover:bg-white/20 transition-all border border-white/20 w-full sm:w-auto">
+            <button onClick={onVer} className="bg-white/10 text-white px-8 py-4 rounded-2xl font-bold text-xs tracking-wide flex items-center justify-center gap-2.5 hover:bg-white/20 transition-all border border-white/20 w-full sm:w-auto">
               <Eye size={18} /> Ver Info
             </button>
-            <button onClick={onCerrar} disabled={cerrando} className="bg-[#0B7181] text-white px-8 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2.5 hover:bg-[#0B7181] transition-all shadow-lg shadow-[#0B7181]/20 w-full sm:w-auto disabled:opacity-60">
+            <button onClick={onCerrar} disabled={cerrando} className="bg-[#0B7181] text-white px-8 py-4 rounded-2xl font-bold text-xs uppercase tracking-wide flex items-center justify-center gap-2.5 hover:bg-[#0B7181] transition-all shadow-lg shadow-[#0B7181]/20 w-full sm:w-auto disabled:opacity-60">
               {cerrando ? <Loader2 size={18} className="animate-spin" /> : <Lock size={18} />} Cerrar Turno
             </button>
           </div>
@@ -347,7 +346,7 @@ function TarjetaCaja({ caja, onVer, onCerrar, cerrando }: { caja: any; propia?: 
       </div>
 
       <div className="bg-white/95 backdrop-blur-sm rounded-3xl p-8 shadow-sm border border-slate-100">
-        <div className="flex items-center gap-3 text-[#142340] font-black text-sm uppercase tracking-wide mb-6">
+        <div className="flex items-center gap-3 text-[#142340] font-bold text-sm uppercase tracking-wide mb-6">
           <div className="p-2.5 bg-[#F4F6F9] text-[#0B7181] rounded-xl"><TrendingUp size={20} /></div>
           Resumen de mi turno
         </div>
@@ -371,7 +370,7 @@ function Fila({ icon: Icon, label, valor, destacado }: { icon: any; label: strin
         <div className="p-2 bg-[#F4F6F9] rounded-lg text-[#0B7181]"><Icon size={14} /></div>
         {label}
       </div>
-      <div className={`font-black text-lg ${destacado ? 'text-[#0B7181]' : 'text-[#142340]'}`}>{valor}</div>
+      <div className={`font-bold text-lg ${destacado ? 'text-[#0B7181]' : 'text-[#142340]'}`}>{valor}</div>
     </div>
   )
 }
@@ -382,22 +381,22 @@ function TarjetaCajaCompacta({ caja, puedeCerrar, onVer, onCerrar, cerrando }: {
     <div className="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 flex flex-col gap-4">
       <div className="flex items-start justify-between">
         <div>
-          <span className="text-[10px] font-black text-[#0B7181] uppercase tracking-widest">Caja #{caja.numero_caja}</span>
-          <p className="font-black text-[#142340] uppercase leading-tight mt-1">{caja.nombre_responsable}</p>
+          <span className="text-[11px] font-bold text-[#0B7181] tracking-wide">Caja #{caja.numero_caja}</span>
+          <p className="font-bold text-[#142340] uppercase leading-tight mt-1">{caja.nombre_responsable}</p>
           <p className="text-[11px] text-slate-400 font-medium flex items-center gap-1 mt-1"><Clock4 size={12} /> Desde {hora(caja.fecha_apertura)} · {fecha(caja.fecha_apertura)}</p>
         </div>
         <div className="text-right">
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Recaudado</p>
-          <p className="text-xl font-black text-[#0B7181]">{money(caja.resumen.total)}</p>
-          <p className="text-[10px] text-slate-400">{caja.resumen.cantidad} pagos</p>
+          <p className="text-[11px] font-bold text-slate-400 tracking-wide">Recaudado</p>
+          <p className="text-xl font-bold text-[#0B7181]">{money(caja.resumen.total)}</p>
+          <p className="text-[11px] text-slate-400">{caja.resumen.cantidad} pagos</p>
         </div>
       </div>
       <div className="flex gap-2">
-        <button onClick={onVer} className="flex-1 py-2.5 rounded-xl bg-[#F4F6F9] text-[#0B7181] font-bold text-[11px] uppercase tracking-widest hover:bg-[#0B7181] hover:text-white transition-all flex items-center justify-center gap-2">
+        <button onClick={onVer} className="flex-1 py-2.5 rounded-xl bg-[#F4F6F9] text-[#0B7181] font-bold text-[11px] tracking-wide hover:bg-[#0B7181] hover:text-white transition-all flex items-center justify-center gap-2">
           <Eye size={14} /> Ver
         </button>
         {puedeCerrar && (
-          <button onClick={onCerrar} disabled={cerrando} className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-[11px] uppercase tracking-widest hover:border-red-200 hover:text-red-600 transition-all flex items-center justify-center gap-2 disabled:opacity-60">
+          <button onClick={onCerrar} disabled={cerrando} className="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-[11px] uppercase tracking-wide hover:border-red-200 hover:text-red-600 transition-all flex items-center justify-center gap-2 disabled:opacity-60">
             {cerrando ? <Loader2 size={14} className="animate-spin" /> : <Lock size={14} />} Cerrar
           </button>
         )}

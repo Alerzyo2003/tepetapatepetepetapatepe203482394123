@@ -428,7 +428,7 @@ function FormularioAgendar({
 
         {/* 1. PACIENTE */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 className="text-sm font-black uppercase text-slate-800 mb-4 flex items-center gap-2"><User size={16} className="text-[#1290A5]" /> 1. Datos del Paciente</h3>
+          <h3 className="text-sm font-bold uppercase text-slate-800 mb-4 flex items-center gap-2"><User size={16} className="text-[#1290A5]" /> 1. Datos del Paciente</h3>
 
           {!modoNuevoPaciente ? (
             <div className="space-y-4">
@@ -443,7 +443,7 @@ function FormularioAgendar({
                 <div className="bg-white border border-slate-200 rounded-xl shadow-lg max-h-56 overflow-y-auto mt-2">
                   {pacientesEncontrados.map(p => (
                     <button key={p.id} onClick={() => seleccionarPacienteExistente(p)} className={`w-full text-left px-5 py-3 border-b border-slate-100 hover:bg-slate-50 transition-colors ${p.activo === false ? 'opacity-50' : ''}`}>
-                      <p className="font-black text-slate-800">{p.nombre} {p.apellido} {p.activo === false && <span className="ml-2 text-[9px] font-black text-red-500 uppercase">Inhabilitado</span>}</p>
+                      <p className="font-bold text-slate-800">{p.nombre} {p.apellido} {p.activo === false && <span className="ml-2 text-[9px] font-bold text-red-500">Inhabilitado</span>}</p>
                       <p className="text-xs font-semibold text-slate-500 mt-1">RUT: {p.rut}{p.telefono ? ` · ${p.telefono}` : ''}</p>
                     </button>
                   ))}
@@ -451,15 +451,15 @@ function FormularioAgendar({
               )}
 
               {!citaEnReprogramacion && !pacienteSeleccionado && (
-                <button onClick={() => setModoNuevoPaciente(true)} className="text-xs font-black text-blue-600 hover:text-blue-800 flex items-center gap-1 uppercase tracking-widest mt-2"><Plus size={14} /> Registrar paciente nuevo</button>
+                <button onClick={() => setModoNuevoPaciente(true)} className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1 tracking-wide mt-2"><Plus size={14} /> Registrar paciente nuevo</button>
               )}
 
               {pacienteSeleccionado && (
                 <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center gap-4 mt-2">
-                  <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-black">{getInitials(pacienteSeleccionado.nombre, pacienteSeleccionado.apellido)}</div>
+                  <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">{getInitials(pacienteSeleccionado.nombre, pacienteSeleccionado.apellido)}</div>
                   <div>
-                    <p className="font-black text-emerald-900 text-sm uppercase">{pacienteSeleccionado.nombre} {pacienteSeleccionado.apellido}</p>
-                    <p className="text-xs font-bold text-emerald-600 uppercase tracking-widest mt-0.5">RUT: {pacienteSeleccionado.rut}{!pacienteSeleccionado.telefono && <span className="ml-2 text-amber-600">· Sin teléfono</span>}</p>
+                    <p className="font-bold text-emerald-900 text-sm uppercase">{pacienteSeleccionado.nombre} {pacienteSeleccionado.apellido}</p>
+                    <p className="text-xs font-bold text-emerald-600 tracking-wide mt-0.5">RUT: {pacienteSeleccionado.rut}{!pacienteSeleccionado.telefono && <span className="ml-2 text-amber-600">· Sin teléfono</span>}</p>
                   </div>
                   {!citaEnReprogramacion && (
                     <button onClick={quitarPaciente} className="ml-auto p-2 hover:bg-emerald-200 rounded-lg text-emerald-700 transition-colors"><X size={16} /></button>
@@ -471,7 +471,7 @@ function FormularioAgendar({
                 <div className={`p-3 rounded-xl border flex items-start gap-3 ${inasistenciasPaciente >= 3 ? 'bg-red-50 border-red-200 text-red-800' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
                   <Ban size={18} className="shrink-0 mt-0.5" />
                   <div className="text-xs font-bold leading-relaxed">
-                    <span className="font-black uppercase tracking-wide">{inasistenciasPaciente} inasistencia{inasistenciasPaciente === 1 ? '' : 's'}</span> en los últimos {MESES_INASISTENCIAS} meses.
+                    <span className="font-bold uppercase tracking-wide">{inasistenciasPaciente} inasistencia{inasistenciasPaciente === 1 ? '' : 's'}</span> en los últimos {MESES_INASISTENCIAS} meses.
                     {inasistenciasPaciente >= 3
                       ? ' Se recomienda pedir confirmación obligatoria (o abono) antes de reservar la hora.'
                       : ' Considera recordarle la cita con anticipación.'}
@@ -488,24 +488,24 @@ function FormularioAgendar({
                 <input type="tel" placeholder="Teléfono (9 dígitos)" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#1290A5]" value={nuevoPaciente.telefono} onChange={e => setNuevoPaciente({ ...nuevoPaciente, telefono: e.target.value })} />
                 <input type="email" placeholder="Email (opcional)" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#1290A5]" value={nuevoPaciente.email} onChange={e => setNuevoPaciente({ ...nuevoPaciente, email: e.target.value })} />
                 <div>
-                  <label className="ml-1 text-[9px] font-black uppercase tracking-widest text-slate-400">Fecha de nacimiento (opcional)</label>
+                  <label className="ml-1 text-[9px] font-bold tracking-wide text-slate-400">Fecha de nacimiento (opcional)</label>
                   <input type="date" className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#1290A5]" value={nuevoPaciente.fecha_nacimiento} onChange={e => setNuevoPaciente({ ...nuevoPaciente, fecha_nacimiento: e.target.value })} />
                 </div>
                 <SelectorConvenio value={nuevoPaciente.prevision} onChange={v => setNuevoPaciente({ ...nuevoPaciente, prevision: v })}
                   className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#1290A5]" />
               </div>
               <AvisoRutRepetido rut={nuevoPaciente.rut} esOtroDocumento={esOtroDocumento} onUsarPaciente={usarPacienteDelRut} />
-              <label className="flex items-center gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-widest cursor-pointer w-fit">
+              <label className="flex items-center gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-wide cursor-pointer w-fit">
                 <input type="checkbox" checked={esOtroDocumento} onChange={e => setEsOtroDocumento(e.target.checked)} className="accent-[#1290A5] w-4 h-4" /> Extranjero / otro documento
               </label>
-              <button onClick={() => setModoNuevoPaciente(false)} className="text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-700 mt-2 flex items-center gap-1"><ChevronLeft size={14} /> Volver a buscar</button>
+              <button onClick={() => setModoNuevoPaciente(false)} className="text-xs font-bold tracking-wide text-slate-500 hover:text-slate-700 mt-2 flex items-center gap-1"><ChevronLeft size={14} /> Volver a buscar</button>
             </div>
           )}
         </div>
 
         {/* 2. MOTIVO */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 className="text-sm font-black uppercase text-slate-800 mb-4 flex items-center gap-2"><ClipboardList size={16} className="text-[#1290A5]" /> 2. Motivo o Tratamiento</h3>
+          <h3 className="text-sm font-bold uppercase text-slate-800 mb-4 flex items-center gap-2"><ClipboardList size={16} className="text-[#1290A5]" /> 2. Motivo o Tratamiento</h3>
           <div className="space-y-3">
             {tratamientosPaciente.length > 0 && (
               <select className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:border-[#1290A5]" value={tratamientoSeleccionadoId || 'MANUAL'} onChange={e => {
@@ -525,7 +525,7 @@ function FormularioAgendar({
         {/* 3. FECHA Y HORA */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-4">
-            <h3 className="text-sm font-black uppercase text-slate-800 flex items-center gap-2"><Clock size={16} className="text-[#1290A5]" /> 3. Fecha y Hora</h3>
+            <h3 className="text-sm font-bold uppercase text-slate-800 flex items-center gap-2"><Clock size={16} className="text-[#1290A5]" /> 3. Fecha y Hora</h3>
             <div className="flex items-center gap-2 w-full md:w-auto">
               <select
                 className="w-full md:w-auto p-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg outline-none disabled:cursor-not-allowed disabled:bg-slate-100"
@@ -544,11 +544,11 @@ function FormularioAgendar({
 
           <div className="mb-4 flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-100">
             <button onClick={() => navegarSemana(-7)} className="p-2 hover:bg-slate-200 rounded-lg text-slate-500 transition-colors"><ChevronLeft size={18} /></button>
-            <span className="text-xs font-black uppercase tracking-widest text-slate-700">Semana del {getDiasLunesSabado(semanaInicio)[0].toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })}</span>
+            <span className="text-xs font-bold tracking-wide text-slate-700">Semana del {getDiasLunesSabado(semanaInicio)[0].toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })}</span>
             <button onClick={() => navegarSemana(7)} className="p-2 hover:bg-slate-200 rounded-lg text-slate-500 transition-colors"><ChevronRight size={18} /></button>
           </div>
 
-          <div className="flex items-center gap-4 mb-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+          <div className="flex items-center gap-4 mb-3 text-[10px] font-bold uppercase tracking-wide text-slate-400">
             <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-white border border-slate-300"></span> Libre</span>
             <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-red-50 border border-red-200"></span> Ocupado / Bloqueado</span>
             <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-emerald-500"></span> Seleccionado</span>
@@ -567,9 +567,9 @@ function FormularioAgendar({
                   return (
                     <div key={dIdx} className={`text-center rounded-xl ${esPasado ? 'opacity-40' : ''} ${sugerido ? 'bg-emerald-50 ring-2 ring-emerald-300 p-1' : ''}`}>
                       <div className="mb-3">
-                        {sugerido && <p className="text-[8px] font-black text-emerald-600 uppercase tracking-widest">Sugerido</p>}
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{dia.toLocaleDateString('es-CL', { weekday: 'short' })}</p>
-                        <p className={`text-base font-black ${diaStr === hoyISO ? 'text-[#1290A5]' : 'text-slate-800'}`}>{dia.getDate()}</p>
+                        {sugerido && <p className="text-[9px] font-bold text-emerald-600 tracking-wide">Sugerido</p>}
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">{dia.toLocaleDateString('es-CL', { weekday: 'short' })}</p>
+                        <p className={`text-base font-bold ${diaStr === hoyISO ? 'text-[#1290A5]' : 'text-slate-800'}`}>{dia.getDate()}</p>
                       </div>
                       <div className="flex flex-col gap-1.5 max-h-56 overflow-y-auto custom-scrollbar pr-1">
                         {slotsDia.length === 0 && <span className="text-[10px] font-bold text-slate-300 italic py-4">Sin horario</span>}
@@ -583,7 +583,7 @@ function FormularioAgendar({
                               ? 'bg-red-50 text-red-500 border-red-200 opacity-60'
                               : 'bg-white text-slate-600 border-slate-200 hover:border-[#1290A5] hover:text-[#1290A5] shadow-sm';
                           return (
-                            <button key={hora} onClick={() => handleSlotClick(diaStr, hora)} className={`py-2 text-[11px] font-black rounded-lg border transition-all ${clase}`} title={bloqueado ? 'Bloqueado' : ocupado ? 'Ocupado (sobrecupo)' : 'Disponible'}>
+                            <button key={hora} onClick={() => handleSlotClick(diaStr, hora)} className={`py-2 text-[11px] font-bold rounded-lg border transition-all ${clase}`} title={bloqueado ? 'Bloqueado' : ocupado ? 'Ocupado (sobrecupo)' : 'Disponible'}>
                               {hora}
                             </button>
                           );
@@ -600,7 +600,7 @@ function FormularioAgendar({
 
       {/* PIE */}
       <div className="p-6 md:p-8 border-t border-slate-100 bg-white shrink-0 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="text-xs font-black text-slate-500 uppercase tracking-widest w-full md:w-auto">
+        <div className="text-xs font-bold text-slate-500 uppercase tracking-wide w-full md:w-auto">
           {horasSeleccionadas.length > 0 ? (
             <div className="flex flex-col gap-2">
               <span className="text-emerald-600 flex items-center gap-1"><CheckCircle2 size={16} /> {horasSeleccionadas.length} bloque(s) seleccionado(s)</span>
@@ -618,7 +618,7 @@ function FormularioAgendar({
         <button
           onClick={handleGuardar}
           disabled={cargandoAccion || horasSeleccionadas.length === 0 || (!pacienteSeleccionado && !modoNuevoPaciente)}
-          className="w-full md:w-auto px-8 py-4 bg-emerald-500 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all shadow-lg shrink-0"
+          className="w-full md:w-auto px-8 py-4 bg-emerald-500 text-white rounded-xl font-bold text-xs uppercase tracking-wide hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all shadow-lg shrink-0"
         >
           {cargandoAccion ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
           {citaEnReprogramacion ? 'Confirmar Reprogramación' : 'Confirmar y Agendar'}
@@ -674,26 +674,26 @@ function TicketCitaLista({ ticket, profesionales, onFinalizar }: { ticket: Ticke
     <ModalShell abierto={!!ticket} onClose={onFinalizar} sinEncabezado cerrarConEscape={false} ancho="max-w-sm" zIndex={1000000}>
       <div className="bg-white rounded-3xl shadow-2xl p-8 md:p-10 text-center space-y-8">
         <CheckCircle2 className="mx-auto text-emerald-500 md:w-[64px] md:h-[64px]" size={80} />
-        <h2 className="text-3xl font-black uppercase tracking-tighter text-slate-800">¡Cita Lista!</h2>
+        <h2 className="text-3xl font-bold uppercase tracking-tight text-slate-800">¡Cita Lista!</h2>
         <div className="text-left bg-slate-50 p-6 rounded-3xl border border-slate-100 space-y-4">
           <div>
-            <p className="text-[11px] md:text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Paciente</p>
-            <p className="font-black text-lg md:text-base text-slate-800 uppercase mt-1 leading-tight md:leading-none">{t?.paciente}</p>
+            <p className="text-[11px] md:text-[10px] font-bold text-slate-400 tracking-wide">Paciente</p>
+            <p className="font-bold text-lg md:text-base text-slate-800 uppercase mt-1 leading-tight md:leading-none">{t?.paciente}</p>
           </div>
           <div>
-            <p className="text-[11px] md:text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Fecha y Hora</p>
+            <p className="text-[11px] md:text-[10px] font-bold text-slate-400 tracking-wide">Fecha y Hora</p>
             {(t?.citas || []).map(s => (
-              <p key={`${s.fecha}-${s.hora}`} className="font-black text-lg md:text-base text-slate-800 uppercase mt-1 leading-tight">
+              <p key={`${s.fecha}-${s.hora}`} className="font-bold text-lg md:text-base text-slate-800 uppercase mt-1 leading-tight">
                 {fechaLarga(s.fecha, { weekday: 'short', day: 'numeric', month: 'short' })} • {s.hora} hrs
               </p>
             ))}
           </div>
         </div>
         <div className="flex flex-col gap-3 md:gap-2">
-          <button onClick={enviarYFinalizar} className="w-full py-4 bg-emerald-500 rounded-2xl font-black text-xs md:text-[10px] uppercase tracking-widest text-white shadow-md hover:bg-emerald-600 transition-all flex items-center justify-center gap-2">
+          <button onClick={enviarYFinalizar} className="w-full py-4 bg-emerald-500 rounded-2xl font-bold text-xs md:text-[10px] tracking-wide text-white shadow-md hover:bg-emerald-600 transition-all flex items-center justify-center gap-2">
             <MessageCircle size={16} /> Confirmar y Enviar
           </button>
-          <button onClick={onFinalizar} className="w-full py-4 md:py-3 bg-slate-100 text-slate-600 rounded-2xl font-black text-xs md:text-[10px] uppercase tracking-widest hover:bg-slate-200 transition-all">
+          <button onClick={onFinalizar} className="w-full py-4 md:py-3 bg-slate-100 text-slate-600 rounded-2xl font-bold text-xs md:text-[10px] tracking-wide hover:bg-slate-200 transition-all">
             Finalizar sin enviar
           </button>
         </div>

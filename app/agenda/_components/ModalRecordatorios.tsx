@@ -196,7 +196,7 @@ export default function ModalRecordatorios({ abierto, onClose, profesionales, us
       ? ` · Dr. ${buscarDoctor(profesionales, filtroEspecialista)?.apellido || ''}`
       : ' · Todos los especialistas';
 
-  const chipDia = (activo: boolean) => `px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest border transition-colors ${activo ? 'bg-[#142340] text-white border-[#142340]' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100'}`;
+  const chipDia = (activo: boolean) => `px-3 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wide border transition-colors ${activo ? 'bg-[#142340] text-white border-[#142340]' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100'}`;
 
   return (
     <ModalShell
@@ -223,7 +223,7 @@ export default function ModalRecordatorios({ abierto, onClose, profesionales, us
             <button type="button" onClick={() => fecha && reiniciar(sumarDiasISO(fecha, 1))} className="p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100" title="Día siguiente"><ChevronRight size={16} /></button>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2 text-[10px] font-black uppercase tracking-widest">
+        <div className="flex flex-wrap gap-2 text-[10px] font-bold uppercase tracking-wide">
           <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-100">{pendientes.length} por enviar</span>
           <span className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100">{enviados.length} enviados{esHoy ? ' hoy' : ''}</span>
           <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">{confirmadosTotal} confirmados</span>
@@ -238,12 +238,12 @@ export default function ModalRecordatorios({ abierto, onClose, profesionales, us
         {cargando ? (
           <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-3">
             <Loader2 className="animate-spin" size={36} />
-            <p className="text-xs font-black uppercase tracking-widest">Buscando citas...</p>
+            <p className="text-xs font-bold tracking-wide">Buscando citas...</p>
           </div>
         ) : grupos.length === 0 ? (
           <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-3 opacity-70">
             <CalendarIcon size={48} className="text-slate-300" />
-            <p className="text-sm font-black uppercase tracking-widest text-slate-600">{esHoy && yaLlegaron > 0 ? 'Todos los pacientes de hoy ya llegaron' : 'Sin citas ese día'}</p>
+            <p className="text-sm font-bold uppercase tracking-wide text-slate-600">{esHoy && yaLlegaron > 0 ? 'Todos los pacientes de hoy ya llegaron' : 'Sin citas ese día'}</p>
           </div>
         ) : [...pendientes, ...fallidos, ...sinTelefono, ...enviados, ...confirmados, ...pasados].map(g => {
           const esEnCurso = enCurso === g.key;
@@ -262,19 +262,19 @@ export default function ModalRecordatorios({ abierto, onClose, profesionales, us
             <div key={g.key} className={`bg-white p-4 rounded-2xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all ${esEnCurso ? 'border-violet-400 ring-2 ring-violet-100' : esSiguiente ? 'border-emerald-400 ring-2 ring-emerald-100' : g.estado === 'fallido' ? 'border-rose-200' : 'border-slate-200'} ${g.estado === 'confirmado' || g.yaPaso ? 'opacity-60' : ''}`}>
               <div className="flex items-center gap-4 min-w-0">
                 <div className="flex flex-col gap-1 shrink-0">
-                  {g.citas.map(c => <span key={c.id} className="text-[11px] font-black text-[#0B7181] bg-[#1290A5]/10 px-2 py-1 rounded-md text-center">{horaDeStr(c.inicio)}</span>)}
+                  {g.citas.map(c => <span key={c.id} className="text-[11px] font-bold text-[#0B7181] bg-[#1290A5]/10 px-2 py-1 rounded-md text-center">{horaDeStr(c.inicio)}</span>)}
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="font-black text-sm text-slate-800 uppercase leading-tight truncate">{nombrePaciente(g.paciente) || 'S/N'}</h4>
-                    <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded ${badge.cls}`}>{badge.txt}</span>
+                    <h4 className="font-bold text-sm text-slate-800 uppercase leading-tight truncate">{nombrePaciente(g.paciente) || 'S/N'}</h4>
+                    <span className={`text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded ${badge.cls}`}>{badge.txt}</span>
                     {esHoy && (
-                      <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded border ${g.confirmado ? 'border-emerald-200 text-emerald-700' : 'border-amber-200 text-amber-700'}`}>
+                      <span className={`text-[9px] font-bold uppercase tracking-wide px-2 py-0.5 rounded border ${g.confirmado ? 'border-emerald-200 text-emerald-700' : 'border-amber-200 text-amber-700'}`}>
                         {g.confirmado ? 'Confirmó' : 'Sin confirmar'}
                       </span>
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                  <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[10px] font-bold text-slate-500 uppercase tracking-wide">
                     <span className="flex items-center gap-1"><Phone size={11} /> {g.telefono || 'Sin teléfono'}</span>
                     <span>•</span>
                     <span>{doctores}</span>
@@ -285,26 +285,26 @@ export default function ModalRecordatorios({ abierto, onClose, profesionales, us
               <div className="flex flex-wrap gap-2 shrink-0">
                 {esEnCurso ? (
                   <>
-                    <button onClick={() => marcarFallido(g)} className="px-3 py-2 text-[10px] font-black uppercase tracking-widest rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 flex items-center gap-1.5"><X size={14} /> No se pudo</button>
-                    <button onClick={() => confirmarEnviado(g)} className="px-3 py-2 text-[10px] font-black uppercase tracking-widest rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 shadow-sm flex items-center gap-1.5"><CheckCircle2 size={14} /> Sí, se envió</button>
+                    <button onClick={() => marcarFallido(g)} className="px-3 py-2 text-[10px] font-bold tracking-wide rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 flex items-center gap-1.5"><X size={14} /> No se pudo</button>
+                    <button onClick={() => confirmarEnviado(g)} className="px-3 py-2 text-[10px] font-bold tracking-wide rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 shadow-sm flex items-center gap-1.5"><CheckCircle2 size={14} /> Sí, se envió</button>
                   </>
                 ) : g.estado === 'fallido' ? (
                   <>
-                    <Link prefetch={false} href={`/pacientes/${g.key}`} onClick={onClose} className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 border border-slate-200 rounded-xl hover:bg-slate-50 flex items-center gap-1.5"><User size={14} /> Corregir teléfono</Link>
-                    <button onClick={() => enviar(g)} disabled={!!enCurso} className="px-3 py-2 text-[10px] font-black uppercase tracking-widest rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center gap-1.5 disabled:opacity-40"><RefreshCcw size={14} /> Reintentar</button>
+                    <Link prefetch={false} href={`/pacientes/${g.key}`} onClick={onClose} className="px-3 py-2 text-[10px] font-bold tracking-wide text-slate-500 border border-slate-200 rounded-xl hover:bg-slate-50 flex items-center gap-1.5"><User size={14} /> Corregir teléfono</Link>
+                    <button onClick={() => enviar(g)} disabled={!!enCurso} className="px-3 py-2 text-[10px] font-bold tracking-wide rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center gap-1.5 disabled:opacity-40"><RefreshCcw size={14} /> Reintentar</button>
                   </>
                 ) : !g.tieneTelefono ? (
-                  <Link prefetch={false} href={`/pacientes/${g.key}`} onClick={onClose} className="px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 border border-slate-200 rounded-xl hover:bg-slate-50 flex items-center gap-1.5"><User size={14} /> Agregar teléfono</Link>
+                  <Link prefetch={false} href={`/pacientes/${g.key}`} onClick={onClose} className="px-3 py-2 text-[10px] font-bold tracking-wide text-slate-500 border border-slate-200 rounded-xl hover:bg-slate-50 flex items-center gap-1.5"><User size={14} /> Agregar teléfono</Link>
                 ) : g.estado === 'confirmado' ? (
                   <CheckCircle2 className="text-emerald-500" size={22} />
                 ) : g.yaPaso ? (
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1.5"><Clock size={14} /> Llamar si no llega</span>
+                  <span className="text-[10px] font-bold tracking-wide text-slate-400 flex items-center gap-1.5"><Clock size={14} /> Llamar si no llega</span>
                 ) : (
                   <button
                     onClick={() => enviar(g)}
                     disabled={!!enCurso}
                     title={enCurso ? 'Primero confirma si se envió el mensaje abierto' : undefined}
-                    className={`px-4 py-2 text-[10px] font-black uppercase tracking-widest rounded-xl flex items-center gap-1.5 transition-all disabled:opacity-40 disabled:cursor-not-allowed ${g.estado === 'enviado' ? 'text-slate-500 border border-slate-200 hover:bg-slate-50' : 'bg-emerald-500 text-white hover:bg-emerald-600 shadow-sm'}`}
+                    className={`px-4 py-2 text-[10px] font-bold uppercase tracking-wide rounded-xl flex items-center gap-1.5 transition-all disabled:opacity-40 disabled:cursor-not-allowed ${g.estado === 'enviado' ? 'text-slate-500 border border-slate-200 hover:bg-slate-50' : 'bg-emerald-500 text-white hover:bg-emerald-600 shadow-sm'}`}
                   >
                     <MessageCircle size={14} /> {g.estado === 'enviado' ? 'Reenviar' : 'Enviar'}
                   </button>
@@ -318,19 +318,19 @@ export default function ModalRecordatorios({ abierto, onClose, profesionales, us
       <div className="p-6 md:p-8 border-t border-slate-100 bg-white shrink-0">
         {grupoEnCurso ? (
           <div className="rounded-2xl border-2 border-violet-200 bg-violet-50 p-4">
-            <p className="text-center text-xs font-black uppercase tracking-widest text-violet-800 mb-3">¿Se envió el mensaje a {nombrePaciente(grupoEnCurso.paciente)}?</p>
+            <p className="text-center text-xs font-bold tracking-wide text-violet-800 mb-3">¿Se envió el mensaje a {nombrePaciente(grupoEnCurso.paciente)}?</p>
             <div className="grid grid-cols-2 gap-3">
-              <button onClick={() => marcarFallido(grupoEnCurso)} className="py-3.5 rounded-xl border border-rose-200 bg-white text-rose-600 font-black text-[11px] uppercase tracking-widest hover:bg-rose-50 flex items-center justify-center gap-2"><X size={16} /> No se pudo enviar</button>
-              <button onClick={() => confirmarEnviado(grupoEnCurso)} className="py-3.5 rounded-xl bg-emerald-500 text-white font-black text-[11px] uppercase tracking-widest hover:bg-emerald-600 shadow-md flex items-center justify-center gap-2"><CheckCircle2 size={16} /> Sí, se envió</button>
+              <button onClick={() => marcarFallido(grupoEnCurso)} className="py-3.5 rounded-xl border border-rose-200 bg-white text-rose-600 font-bold text-[11px] tracking-wide hover:bg-rose-50 flex items-center justify-center gap-2"><X size={16} /> No se pudo enviar</button>
+              <button onClick={() => confirmarEnviado(grupoEnCurso)} className="py-3.5 rounded-xl bg-emerald-500 text-white font-bold text-[11px] tracking-wide hover:bg-emerald-600 shadow-md flex items-center justify-center gap-2"><CheckCircle2 size={16} /> Sí, se envió</button>
             </div>
           </div>
         ) : pendientes.length > 0 ? (
-          <button onClick={() => enviar(pendientes[0])} className="w-full py-4 bg-emerald-500 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-md hover:bg-emerald-600 transition-all flex items-center justify-center gap-2">
+          <button onClick={() => enviar(pendientes[0])} className="w-full py-4 bg-emerald-500 text-white rounded-2xl font-bold text-xs tracking-wide shadow-md hover:bg-emerald-600 transition-all flex items-center justify-center gap-2">
             <Send size={16} /> Enviar siguiente: {nombrePaciente(pendientes[0].paciente)}
             <span className="ml-1 px-2 py-0.5 rounded-full bg-white/20 text-[10px]">{pendientes.length} restantes</span>
           </button>
         ) : (
-          <div className="w-full py-4 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-700 font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 text-center px-3">
+          <div className="w-full py-4 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-700 font-bold text-xs uppercase tracking-wide flex items-center justify-center gap-2 text-center px-3">
             <CheckCircle2 size={16} className="shrink-0" />
             {grupos.length === 0 ? 'Nada por enviar' : fallidos.length > 0 ? `Listo · ${fallidos.length} no se pudieron enviar (revisa su teléfono o llámalos)` : 'Todos los recordatorios están enviados'}
           </div>

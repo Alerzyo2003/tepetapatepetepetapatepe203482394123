@@ -67,8 +67,8 @@ export default function ModalAbonoTratamientos({ abierto, tratamientos, saldoAFa
           <div className="flex items-center gap-3">
             <div className="p-3 bg-blue-600 text-white rounded-2xl shadow-sm"><ClipboardList size={22} /></div>
             <div>
-              <h2 className="font-black text-lg uppercase tracking-tighter text-blue-950 leading-none">Abono a tratamiento/s</h2>
-              <p className="text-[10px] text-blue-800/60 font-bold uppercase tracking-widest mt-1">Elige tratamientos y prestaciones</p>
+              <h2 className="font-bold text-lg uppercase tracking-tight text-blue-950 leading-none">Abono a tratamiento/s</h2>
+              <p className="text-[11px] text-blue-800/60 font-bold tracking-wide mt-1">Elige tratamientos y prestaciones</p>
             </div>
           </div>
           <button onClick={onClose} className="p-2.5 text-blue-500 hover:bg-blue-100 rounded-2xl"><X size={20} /></button>
@@ -79,7 +79,7 @@ export default function ModalAbonoTratamientos({ abierto, tratamientos, saldoAFa
             <p className="text-center text-sm text-slate-400 py-10">El paciente no tiene tratamientos con prestaciones por pagar.</p>
           ) : (
             <div className="space-y-3">
-              <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest pl-1">1. Tratamientos</p>
+              <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide pl-1">1. Tratamientos</p>
               {tratamientos.map(t => {
                 const abierto = elegidos.includes(t.id)
                 const deudaT = t.prestaciones.reduce((a, p) => a + p.deuda, 0)
@@ -89,9 +89,9 @@ export default function ModalAbonoTratamientos({ abierto, tratamientos, saldoAFa
                     <button type="button" onClick={() => alternarTratamiento(t)} className="w-full flex items-center gap-3 p-4 text-left">
                       <input type="checkbox" readOnly checked={abierto} className="w-5 h-5 accent-blue-600 shrink-0 pointer-events-none" />
                       <div className="flex-1 min-w-0">
-                        <p className="font-black text-[13px] text-slate-800 uppercase leading-tight [overflow-wrap:anywhere]">{t.nombre}</p>
-                        {t.detalle && <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest mt-0.5">{t.detalle}</p>}
-                        <p className="text-[10px] text-slate-400 font-bold mt-0.5">{t.prestaciones.length} prestación(es) · Falta {pesos(deudaT)}{abonoT > 0 && <span className="text-blue-600"> · Abonar {pesos(abonoT)}</span>}</p>
+                        <p className="font-bold text-[13px] text-slate-800 uppercase leading-tight [overflow-wrap:anywhere]">{t.nombre}</p>
+                        {t.detalle && <p className="text-[11px] text-slate-400 font-bold uppercase tracking-wide mt-0.5">{t.detalle}</p>}
+                        <p className="text-[11px] text-slate-400 font-bold mt-0.5">{t.prestaciones.length} prestación(es) · Falta {pesos(deudaT)}{abonoT > 0 && <span className="text-blue-600"> · Abonar {pesos(abonoT)}</span>}</p>
                       </div>
                       <ChevronDown size={18} className={`text-slate-400 transition-transform ${abierto ? 'rotate-180' : ''}`} />
                     </button>
@@ -106,7 +106,7 @@ export default function ModalAbonoTratamientos({ abierto, tratamientos, saldoAFa
                                 <p className="text-[11px] font-bold text-slate-700 leading-tight [overflow-wrap:anywhere]">
                                   {p.nombreDisplay}{p.diente_id ? <span className="text-slate-400 font-semibold"> · Pza {p.diente_id}</span> : null}
                                 </p>
-                                <p className="text-[9px] text-slate-400 mt-0.5">{iniciada(p) ? <span className="text-emerald-600 font-bold">Iniciada</span> : 'Por realizar'} · {p.doctor} · Falta {pesos(p.deuda)}</p>
+                                <p className="text-[11px] text-slate-400 mt-0.5">{iniciada(p) ? <span className="text-emerald-600 font-bold">Iniciada</span> : 'Por realizar'} · {p.doctor} · Falta {pesos(p.deuda)}</p>
                               </div>
                               <div className="flex items-center gap-1 shrink-0">
                                 <span className="text-slate-400 text-xs font-bold">$</span>
@@ -127,7 +127,7 @@ export default function ModalAbonoTratamientos({ abierto, tratamientos, saldoAFa
 
           {total > 0 && (
             <div className="space-y-3">
-              <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest pl-1">2. Pago</p>
+              <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide pl-1">2. Pago</p>
               <select className={input + ' uppercase'} value={medio.metodo} onChange={e => setMedio({ ...medio, metodo: e.target.value })}>
                 <option value="Transferencia">Transferencia</option>
                 <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
@@ -155,12 +155,12 @@ export default function ModalAbonoTratamientos({ abierto, tratamientos, saldoAFa
 
         <div className="p-4 pr-24 sm:p-7 border-t border-slate-100 shrink-0 flex items-center gap-3">
           <div className="flex-1">
-            <p className="text-[9px] font-black uppercase text-slate-400">Total a abonar</p>
-            <p className="font-black text-xl text-blue-700">{pesos(total)}</p>
+            <p className="text-[11px] font-bold text-slate-400">Total a abonar</p>
+            <p className="font-bold text-xl text-blue-700">{pesos(total)}</p>
           </div>
           <button disabled={cargando || total <= 0 || faltaDato}
             onClick={() => onConfirmar(todas.filter(p => (montos[p.id] || 0) > 0).map(p => ({ prestacion: p, monto: montos[p.id] })), medio)}
-            className="px-6 py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl disabled:opacity-40 flex items-center gap-2">
+            className="px-6 py-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl font-bold text-xs uppercase tracking-wide shadow-xl disabled:opacity-40 flex items-center gap-2">
             {cargando ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />} Abonar
           </button>
         </div>

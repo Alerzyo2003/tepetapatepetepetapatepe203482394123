@@ -268,7 +268,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
   if (!mounted || cargando || !datosListos) return (
     <div className="h-screen w-full flex flex-col items-center justify-center gap-4 bg-[#F4F6F9]">
       <Loader2 className="animate-spin" style={{ color: GOLD }} size={44} />
-      <p className="font-semibold text-xs uppercase tracking-widest text-slate-400">Preparando entorno…</p>
+      <p className="font-semibold text-xs tracking-wide text-slate-400">Preparando entorno…</p>
     </div>
   )
 
@@ -343,7 +343,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                 <h3 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
                   <CalendarDays size={18} style={{ color: GOLD }} /> Agenda del día
                 </h3>
-                <Link href="/semana" className="text-[11px] font-bold uppercase tracking-widest flex items-center gap-1" style={{ color: GOLD }}>
+                <Link href="/semana" className="text-[11px] font-bold tracking-wide flex items-center gap-1" style={{ color: GOLD }}>
                   Ver calendario <ChevronRight size={14} />
                 </Link>
               </div>
@@ -366,7 +366,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                           </p>
                           <p className="text-xs text-slate-400 truncate">{c.motivo || 'Consulta general'}</p>
                         </div>
-                        <span className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border shrink-0 ${badge.className}`}>
+                        <span className={`text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border shrink-0 ${badge.className}`}>
                           {badge.label}
                         </span>
                       </div>
@@ -387,7 +387,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                       </div>
                       <div className="mt-4">
                         <h4 className="text-sm font-bold text-slate-800 leading-tight">{item.titulo}</h4>
-                        <p className="text-[10px] text-slate-400 uppercase tracking-wide mt-1">{item.desc}</p>
+                        <p className="text-[11px] text-slate-400 uppercase tracking-wide mt-1">{item.desc}</p>
                       </div>
                     </div>
                   </Link>
@@ -402,7 +402,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                         <History size={20} />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Acceso reciente</p>
+                        <p className="text-[11px] font-bold text-slate-400 tracking-wide">Acceso reciente</p>
                         <p className="text-sm font-bold text-slate-800 truncate">{pacienteReciente.nombre} {pacienteReciente.apellido}</p>
                       </div>
                       <ArrowUpRight size={18} className="text-slate-300 group-hover:text-slate-500 transition-colors shrink-0" />
@@ -423,7 +423,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
               <Clock size={18} />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 truncate">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400 truncate">
                 {fechaHora.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })}
               </p>
               <p className="text-lg font-semibold text-slate-800">
@@ -457,7 +457,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                 ))}
               </div>
             )}
-            <Link href="/semana" className="mt-5 block text-center text-[11px] font-bold uppercase tracking-widest py-2.5 rounded-2xl border transition-colors" style={{ color: GOLD, borderColor: '#E3E8EF' }}>
+            <Link href="/semana" className="mt-5 block text-center text-[11px] font-bold tracking-wide py-2.5 rounded-2xl border transition-colors" style={{ color: GOLD, borderColor: '#E3E8EF' }}>
               Ver agenda completa
             </Link>
           </motion.div>
@@ -479,7 +479,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
               <div className="flex items-center justify-between mb-4">
                 <h4 className="text-sm font-semibold text-slate-800">Notificaciones</h4>
                 {notificaciones.length > 0 && (
-                  <span className="text-[10px] font-bold text-white rounded-full w-5 h-5 flex items-center justify-center" style={{ backgroundColor: GOLD }}>
+                  <span className="text-[11px] font-bold text-white rounded-full w-5 h-5 flex items-center justify-center" style={{ backgroundColor: GOLD }}>
                     {notificaciones.length}
                   </span>
                 )}

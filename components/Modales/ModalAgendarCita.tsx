@@ -196,7 +196,7 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
                <div className="p-3 rounded-xl shadow-sm bg-white/10 border border-white/20"><CalendarIcon size={24} className="text-[#1290A5]"/></div>
                <div>
                  <h2 className="font-display text-xl tracking-tight text-white leading-none">Agendar a {paciente?.nombre}</h2>
-                 <p className="text-[10px] md:text-[9px] font-bold uppercase tracking-widest mt-1 text-[#1290A5]">Selecciona el horario disponible</p>
+                 <p className="text-[11px] md:text-[11px] font-bold tracking-wide mt-1 text-[#1290A5]">Selecciona el horario disponible</p>
                </div>
             </div>
             <button onClick={onClose} className="p-2 text-white/60 hover:bg-white/10 rounded-full transition-colors"><X size={24} /></button>
@@ -206,7 +206,7 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
          <div className="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar bg-slate-50 flex flex-col gap-6">
 
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-               <h3 className="text-sm font-black uppercase text-slate-800 mb-4 flex items-center gap-2"><ClipboardList size={16} className="text-[#1290A5]"/> 1. Motivo o Tratamiento</h3>
+               <h3 className="text-sm font-bold uppercase text-slate-800 mb-4 flex items-center gap-2"><ClipboardList size={16} className="text-[#1290A5]"/> 1. Motivo o Tratamiento</h3>
                <div className="space-y-3">
                   {tratamientosPaciente.length > 0 && (
                      <select className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:border-[#1290A5]" value={tratamientoSeleccionadoId || 'MANUAL'} onChange={e => setTratamientoSeleccionadoId(e.target.value)}>
@@ -220,7 +220,7 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
 
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-4">
-                   <h3 className="text-sm font-black uppercase text-slate-800 flex items-center gap-2"><Clock size={16} className="text-[#1290A5]"/> 2. Fecha y Hora</h3>
+                   <h3 className="text-sm font-bold uppercase text-slate-800 flex items-center gap-2"><Clock size={16} className="text-[#1290A5]"/> 2. Fecha y Hora</h3>
                    <div className="flex items-center gap-2 w-full md:w-auto">
                       <select className="w-full md:w-auto p-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg outline-none" value={filtroAgenda.profesional_id} onChange={e => setFiltroAgenda({...filtroAgenda, profesional_id: e.target.value})}>
                          {profesionales.map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
@@ -233,7 +233,7 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
                
                <div className="mb-4 flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-100">
                   <button onClick={() => { const n = new Date(semanaInicio); n.setDate(n.getDate()-7); setSemanaInicio(n); }} className="p-2 hover:bg-slate-200 rounded-lg text-slate-500 transition-colors"><ChevronLeft size={18}/></button>
-                  <span className="text-xs font-black uppercase tracking-widest text-slate-700">Semana del {semanaInicio.toLocaleDateString('es-CL', {day: 'numeric', month:'short'})}</span>
+                  <span className="text-xs font-bold tracking-wide text-slate-700">Semana del {semanaInicio.toLocaleDateString('es-CL', {day: 'numeric', month:'short'})}</span>
                   <button onClick={() => { const n = new Date(semanaInicio); n.setDate(n.getDate()+7); setSemanaInicio(n); }} className="p-2 hover:bg-slate-200 rounded-lg text-slate-500 transition-colors"><ChevronRight size={18}/></button>
                </div>
 
@@ -243,8 +243,8 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
                      return (
                         <div key={dIdx} className="text-center">
                            <div className="mb-3">
-                              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{dia.toLocaleDateString('es-CL', {weekday: 'short'})}</p>
-                              <p className="text-base font-black text-slate-800">{dia.getDate()}</p>
+                              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">{dia.toLocaleDateString('es-CL', {weekday: 'short'})}</p>
+                              <p className="text-base font-bold text-slate-800">{dia.getDate()}</p>
                            </div>
                            <div className="flex flex-col gap-1.5 max-h-56 overflow-y-auto custom-scrollbar pr-1">
                               {slotsHorarios.map(hora => {
@@ -253,7 +253,7 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
                                  const bloqueado = esHorarioBloqueado(diaStr, hora, filtroAgenda.duracionDefault); 
                                  const seleccionado = horasSeleccionadas.some(s => s.fecha === diaStr && s.hora === hora);
 
-                                 let btnClass = "py-2 text-[11px] font-black rounded-lg border transition-all ";
+                                 let btnClass = "py-2 text-[11px] font-bold rounded-lg border transition-all ";
                                  if(seleccionado) btnClass += "bg-emerald-500 text-white border-emerald-600 shadow-md";
                                  else if(ocupado || bloqueado) btnClass += "bg-red-50 text-red-500 border-red-200 opacity-60"; 
                                  else btnClass += "bg-white text-slate-600 border-slate-200 hover:border-[#1290A5] hover:text-[#1290A5] shadow-sm";
@@ -274,7 +274,7 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
 
          {/* FOOTER */}
          <div className="p-6 md:p-8 border-t border-slate-100 bg-white shrink-0 flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-xs font-black text-slate-500 uppercase tracking-widest">
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">
                {horasSeleccionadas.length > 0 ? (
                   <span className="text-emerald-600 flex items-center gap-1"><CheckCircle2 size={16}/> {horasSeleccionadas.length} bloque(s) seleccionado(s)</span>
                ) : "Selecciona un horario en el calendario"}
@@ -282,7 +282,7 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
             <button 
                onClick={handleGuardarCita} 
                disabled={guardandoCita || horasSeleccionadas.length === 0} 
-               className="w-full md:w-auto px-8 py-4 bg-emerald-500 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all shadow-lg"
+               className="w-full md:w-auto px-8 py-4 bg-emerald-500 text-white rounded-xl font-bold text-xs uppercase tracking-wide hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all shadow-lg"
             >
                {guardandoCita ? <Loader2 className="animate-spin" size={18}/> : <Save size={18} />} 
                Confirmar y Agendar

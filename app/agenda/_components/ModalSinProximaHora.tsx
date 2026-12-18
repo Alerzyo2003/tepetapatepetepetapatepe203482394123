@@ -26,24 +26,24 @@ export default function ModalSinProximaHora({ abierto, onClose, citas, profesion
     return (
       <div key={c.id} className="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
-          <div className="w-14 h-12 rounded-xl bg-amber-50 text-amber-700 flex flex-col items-center justify-center font-black shrink-0 border border-amber-200 text-sm leading-tight">
+          <div className="w-14 h-12 rounded-xl bg-amber-50 text-amber-700 flex flex-col items-center justify-center font-bold shrink-0 border border-amber-200 text-sm leading-tight">
             {mostrarFecha && <span className="text-[9px] uppercase">{fechaLarga(fechaISODeStr(c.inicio), { weekday: 'short', day: 'numeric' })}</span>}
             {horaDeStr(c.inicio)}
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h4 className="font-black text-sm text-slate-800 uppercase leading-none">{nombrePaciente(c.pacientes)}</h4>
-              <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full border ${estado.bg} ${estado.border} ${estado.text}`}>{estado.label}</span>
+              <h4 className="font-bold text-sm text-slate-800 uppercase leading-none">{nombrePaciente(c.pacientes)}</h4>
+              <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full border ${estado.bg} ${estado.border} ${estado.text}`}>{estado.label}</span>
             </div>
             <p className="text-[11px] font-bold text-amber-700 mt-1.5">{c.sinProximaHora?.texto}</p>
-            <div className="flex flex-wrap items-center gap-2 mt-1 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+            <div className="flex flex-wrap items-center gap-2 mt-1 text-[10px] font-bold text-slate-500 uppercase tracking-wide">
               <span>Dr(a). {formatNombreDoctor(doctor?.nombre, doctor?.apellido)}</span>
               {c.pacientes?.telefono && (<><span>•</span><span>Tel: {c.pacientes.telefono}</span></>)}
             </div>
           </div>
         </div>
         <div className="flex gap-2 w-full sm:w-auto shrink-0">
-          <button onClick={() => onAgendar(c)} className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#1290A5] text-[#142340] hover:bg-[#0E7A8C] text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 shadow-sm">
+          <button onClick={() => onAgendar(c)} className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#1290A5] text-[#142340] hover:bg-[#0E7A8C] text-[10px] font-bold tracking-wide flex items-center justify-center gap-1.5 shadow-sm">
             <CalendarPlus size={15} /> Agendar
           </button>
           {c.pacientes?.telefono && (
@@ -76,13 +76,13 @@ export default function ModalSinProximaHora({ abierto, onClose, citas, profesion
         )}
         {enClinica.length > 0 && (
           <section className="space-y-3">
-            <h3 className="text-[11px] font-black uppercase tracking-widest text-slate-500">En la clínica o ya atendidos ({enClinica.length})</h3>
+            <h3 className="text-[11px] font-bold tracking-wide text-slate-500">En la clínica o ya atendidos ({enClinica.length})</h3>
             {enClinica.map(fila)}
           </section>
         )}
         {otras.length > 0 && (
           <section className="space-y-3">
-            <h3 className="text-[11px] font-black uppercase tracking-widest text-slate-500">Aún no llegan o sin marcar ({otras.length}) · agéndales cuando vengan</h3>
+            <h3 className="text-[11px] font-bold tracking-wide text-slate-500">Aún no llegan o sin marcar ({otras.length}) · agéndales cuando vengan</h3>
             {otras.map(fila)}
           </section>
         )}

@@ -268,12 +268,12 @@ export default function ChatGlobal({ session }: { session: any }) {
                 <div className="flex flex-col">
                   {view === 'lista' ? (
                      <>
-                        <span className="text-[9px] uppercase tracking-widest text-[#0B7181] font-bold mb-0.5">Mensajería</span>
+                        <span className="text-[11px] tracking-wide text-[#0B7181] font-bold mb-0.5">Mensajería</span>
                         <h3 className="text-[18px] leading-tight font-bold text-[#1F3356]">Clínica Dignidad</h3>
                      </>
                   ) : view === 'contactos' ? (
                      <>
-                        <span className="text-[9px] uppercase tracking-widest text-[#0B7181] font-bold mb-0.5">Directorio</span>
+                        <span className="text-[11px] tracking-wide text-[#0B7181] font-bold mb-0.5">Directorio</span>
                         <h3 className="text-[18px] leading-tight font-bold text-[#1F3356]">Personal</h3>
                      </>
                   ) : (
@@ -283,7 +283,7 @@ export default function ChatGlobal({ session }: { session: any }) {
                         </h3>
                         <div className="flex items-center gap-1.5 mt-0.5">
                            <div className={`w-1.5 h-1.5 rounded-full transition-colors duration-500 ${isChatActivoOnline ? 'bg-[#0B7181]' : 'bg-slate-300'}`}></div>
-                           <span className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold transition-colors duration-500">
+                           <span className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold transition-colors duration-500">
                               {isChatActivoOnline ? 'En línea' : 'Desconectado'}
                            </span>
                         </div>
@@ -315,7 +315,7 @@ export default function ChatGlobal({ session }: { session: any }) {
                          <Landmark size={28} className="text-[#0B7181]" strokeWidth={1.5} />
                       </div>
                       <p className="text-[16px] text-[#1F3356]">Sin mensajes recientes</p>
-                      <button onClick={() => { setView('contactos'); fetchContactos(); }} className="mt-2 bg-white border border-[#E3E8EF] text-[#1F3356] px-6 py-2.5 rounded-full text-[11px] uppercase tracking-widest font-bold shadow-sm hover:border-[#0B7181] transition-all duration-300">
+                      <button onClick={() => { setView('contactos'); fetchContactos(); }} className="mt-2 bg-white border border-[#E3E8EF] text-[#1F3356] px-6 py-2.5 rounded-full text-[11px] tracking-wide font-bold shadow-sm hover:border-[#0B7181] transition-all duration-300">
                         Iniciar Conversación
                       </button>
                     </div>
@@ -345,7 +345,7 @@ export default function ChatGlobal({ session }: { session: any }) {
 
               {view === 'contactos' && (
                 <div className="space-y-3">
-                  <p className="text-[9px] uppercase tracking-widest text-[#0B7181] font-bold mb-4 ml-1">Personal Clínico</p>
+                  <p className="text-[11px] tracking-wide text-[#0B7181] font-bold mb-4 ml-1">Personal Clínico</p>
                   {loading ? <Loader2 className="animate-spin mx-auto text-[#0B7181] mt-10" /> : (
                     contactos.map(c => {
                       const isOnline = usuariosConectados.includes(c.id);
@@ -357,7 +357,7 @@ export default function ChatGlobal({ session }: { session: any }) {
                           </div>
                           <div className="flex-1">
                             <p className="text-[15px] text-[#1F3356]">{c.nombre_completo}</p>
-                            <p className="text-[10px] uppercase tracking-wider text-slate-400 mt-1">{c.rol}</p>
+                            <p className="text-[11px] uppercase tracking-wider text-slate-400 mt-1">{c.rol}</p>
                           </div>
                         </button>
                       )
@@ -394,7 +394,7 @@ export default function ChatGlobal({ session }: { session: any }) {
                               <span className="leading-relaxed whitespace-pre-wrap">{m.contenido}</span>
                           )}
 
-                          <span className={`text-[9px] self-end mt-1.5 font-semibold tracking-wider ${isMe ? 'text-[#0B7181]' : 'text-slate-400'}`}>
+                          <span className={`text-[11px] self-end mt-1.5 font-semibold tracking-wider ${isMe ? 'text-[#0B7181]' : 'text-slate-400'}`}>
                             {formatFechaAmigable(m.created_at)}
                           </span>
                         </div>
@@ -406,7 +406,7 @@ export default function ChatGlobal({ session }: { session: any }) {
                       <div className="flex w-full justify-end">
                          <div className="px-4 py-3 rounded-xl bg-white border border-[#E3E8EF] rounded-br-sm flex items-center gap-2 shadow-sm">
                              <Loader2 size={14} className="animate-spin text-[#0B7181]" />
-                             <span className="text-[11px] uppercase tracking-widest text-[#1F3356] font-bold">Enviando...</span>
+                             <span className="text-[11px] tracking-wide text-[#1F3356] font-bold">Enviando...</span>
                          </div>
                       </div>
                   )}
@@ -451,7 +451,7 @@ export default function ChatGlobal({ session }: { session: any }) {
                   </button>
                 </form>
 
-                <div className="flex items-center justify-center gap-2 text-[9px] uppercase tracking-widest text-[#0B7181] font-bold">
+                <div className="flex items-center justify-center gap-2 text-[11px] uppercase tracking-wide text-[#0B7181] font-bold">
                   <ShieldCheck size={12} className="text-[#0B7181]" />
                   <span>Comunicación Interna Segura</span>
                 </div>

@@ -110,12 +110,12 @@ export default function DetalleConsentimientoPage() {
         <div className="max-w-5xl mx-auto mb-8 flex flex-col md:flex-row justify-between items-center gap-4 bg-white p-6 rounded-3xl shadow-sm border border-slate-100 sticky top-4 z-[100] print:hidden">
           <div className="flex items-center gap-4">
             <button onClick={() => router.back()} className="p-4 bg-slate-50 text-slate-400 rounded-2xl hover:bg-red-50 hover:text-red-500 transition-all"><ArrowLeft size={20}/></button>
-            <h1 className="text-xl font-black text-slate-800 uppercase leading-none">{nombre}</h1>
+            <h1 className="text-xl font-bold text-slate-800 uppercase leading-none">{nombre}</h1>
           </div>
           <div className="flex gap-2">
-            <button onClick={() => setModoVistaPrevia(true)} className="flex items-center gap-2 px-5 py-3.5 bg-slate-100 text-slate-600 rounded-2xl font-black text-[10px] uppercase hover:bg-blue-600 hover:text-white transition-all"><Eye size={16}/> Vista Previa</button>
-            <button onClick={handleDuplicar} className="flex items-center gap-2 px-5 py-3.5 bg-slate-800 text-white rounded-2xl font-black text-[10px] uppercase hover:bg-blue-600 transition-all"><Copy size={16}/> Duplicar</button>
-            <button onClick={handleGuardar} disabled={guardando} className="flex items-center gap-2 px-6 py-3.5 bg-blue-600 text-white rounded-2xl font-black text-[10px] uppercase shadow-lg active:scale-95 transition-all">
+            <button onClick={() => setModoVistaPrevia(true)} className="flex items-center gap-2 px-5 py-3.5 bg-slate-100 text-slate-600 rounded-2xl font-bold text-[11px] hover:bg-blue-600 hover:text-white transition-all"><Eye size={16}/> Vista Previa</button>
+            <button onClick={handleDuplicar} className="flex items-center gap-2 px-5 py-3.5 bg-slate-800 text-white rounded-2xl font-bold text-[11px] hover:bg-blue-600 transition-all"><Copy size={16}/> Duplicar</button>
+            <button onClick={handleGuardar} disabled={guardando} className="flex items-center gap-2 px-6 py-3.5 bg-blue-600 text-white rounded-2xl font-bold text-[11px] uppercase shadow-lg active:scale-95 transition-all">
                {guardando ? <Loader2 className="animate-spin" size={16}/> : <Save size={16}/>} Guardar
             </button>
           </div>
@@ -127,8 +127,8 @@ export default function DetalleConsentimientoPage() {
         
         {modoVistaPrevia && (
           <div className="print:hidden">
-             <button onClick={() => setModoVistaPrevia(false)} className="fixed bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-2 px-8 py-4 bg-slate-900 text-white rounded-full font-black text-[10px] uppercase shadow-2xl z-[1000] border-2 border-white/10 hover:scale-105 transition-all"><EyeOff size={16}/> Salir</button>
-             <button onClick={() => window.print()} className="fixed bottom-8 right-8 flex items-center gap-2 px-8 py-4 bg-emerald-500 text-white rounded-full font-black text-[10px] uppercase shadow-2xl z-[1000] hover:bg-emerald-600 transition-all"><Printer size={18}/> Imprimir</button>
+             <button onClick={() => setModoVistaPrevia(false)} className="fixed bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-2 px-8 py-4 bg-slate-900 text-white rounded-full font-bold text-[11px] shadow-2xl z-[1000] border-2 border-white/10 hover:scale-105 transition-all"><EyeOff size={16}/> Salir</button>
+             <button onClick={() => window.print()} className="fixed bottom-8 right-8 flex items-center gap-2 px-8 py-4 bg-emerald-500 text-white rounded-full font-bold text-[11px] shadow-2xl z-[1000] hover:bg-emerald-600 transition-all"><Printer size={18}/> Imprimir</button>
           </div>
         )}
 
@@ -137,15 +137,15 @@ export default function DetalleConsentimientoPage() {
           <div className="flex justify-between items-start mb-10 border-b-2 border-slate-900 pb-6">
             <img src="/logo.png" className="h-20 w-auto" alt="Logo" />
             <div className="text-right">
-              <h2 className="text-lg font-black uppercase text-slate-900 leading-tight">Centro Médico y Dental Dignidad SpA</h2>
-              <p className="text-[11px] font-bold text-slate-500 uppercase mt-1">Fecha: {new Date().toLocaleDateString('es-CL')}</p>
+              <h2 className="text-lg font-bold uppercase text-slate-900 leading-tight">Centro Médico y Dental Dignidad SpA</h2>
+              <p className="text-[11px] font-bold text-slate-500 mt-1">Fecha: {new Date().toLocaleDateString('es-CL')}</p>
             </div>
           </div>
         )}
 
         {/* CUERPO TEXTO */}
         <div className={modoVistaPrevia ? 'mt-6' : 'bg-white rounded-3xl p-10 border border-slate-100 shadow-sm'}>
-          {!modoVistaPrevia && <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6 ml-4 flex items-center gap-2 print:hidden"><FileText size={14}/> Cuerpo del Consentimiento</p>}
+          {!modoVistaPrevia && <p className="text-[11px] font-bold text-slate-400 tracking-wide mb-6 ml-4 flex items-center gap-2 print:hidden"><FileText size={14}/> Cuerpo del Consentimiento</p>}
           
           {modoVistaPrevia ? (
             <div className="space-y-6">
@@ -153,7 +153,7 @@ export default function DetalleConsentimientoPage() {
               
               <div className="pt-4 border-t border-slate-100 flex items-center gap-2 text-slate-400 italic">
                 <Clock size={12} />
-                <span className="text-[10px] font-medium uppercase tracking-tighter">
+                <span className="text-[11px] font-medium tracking-tight">
                   Consentimiento generado el: {obtenerFechaHoraActual()}
                 </span>
               </div>
@@ -171,15 +171,15 @@ export default function DetalleConsentimientoPage() {
             {mostrarFirmaPaciente && (
               <div className="flex flex-col items-center">
                 <div className="w-full border-t border-slate-900 mb-2" />
-                <span className="text-[11px] font-black uppercase text-slate-900">Firma Paciente</span>
-                <span className="text-[9px] text-slate-500 uppercase mt-1">R.U.T: ___________________</span>
+                <span className="text-[11px] font-bold text-slate-900">Firma Paciente</span>
+                <span className="text-[11px] text-slate-500 mt-1">R.U.T: ___________________</span>
               </div>
             )}
             {mostrarFirmaProfesional && (
               <div className="flex flex-col items-center">
                 <div className="w-full border-t border-slate-900 mb-2" />
-                <span className="text-[11px] font-black uppercase text-slate-900">Firma Profesional</span>
-                <span className="text-[9px] text-slate-500 uppercase mt-1">C.I / Registro SIS</span>
+                <span className="text-[11px] font-bold text-slate-900">Firma Profesional</span>
+                <span className="text-[11px] text-slate-500 mt-1">C.I / Registro SIS</span>
               </div>
             )}
           </div>
@@ -188,10 +188,10 @@ export default function DetalleConsentimientoPage() {
         {!modoVistaPrevia && (
           <div className="grid grid-cols-2 gap-4">
             <button onClick={() => setMostrarFirmaPaciente(!mostrarFirmaPaciente)} className={`flex items-center justify-between p-6 rounded-[1.25rem] border-2 transition-all ${mostrarFirmaPaciente ? 'bg-blue-50 border-blue-500 text-blue-700' : 'bg-white border-slate-100 text-slate-400'}`}>
-              <div className="flex items-center gap-3">{mostrarFirmaPaciente ? <CheckSquare size={20}/> : <Square size={20}/>}<span className="text-[11px] font-black uppercase">Firma Paciente</span></div>
+              <div className="flex items-center gap-3">{mostrarFirmaPaciente ? <CheckSquare size={20}/> : <Square size={20}/>}<span className="text-[11px] font-bold">Firma Paciente</span></div>
             </button>
             <button onClick={() => setMostrarFirmaProfesional(!mostrarFirmaProfesional)} className={`flex items-center justify-between p-6 rounded-[1.25rem] border-2 transition-all ${mostrarFirmaProfesional ? 'bg-blue-50 border-blue-500 text-blue-700' : 'bg-white border-slate-100 text-slate-400'}`}>
-              <div className="flex items-center gap-3">{mostrarFirmaProfesional ? <CheckSquare size={20}/> : <Square size={20}/>}<span className="text-[11px] font-black uppercase">Firma Profesional</span></div>
+              <div className="flex items-center gap-3">{mostrarFirmaProfesional ? <CheckSquare size={20}/> : <Square size={20}/>}<span className="text-[11px] font-bold">Firma Profesional</span></div>
             </button>
           </div>
         )}

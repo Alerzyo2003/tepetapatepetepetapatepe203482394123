@@ -25,7 +25,7 @@ export default function SelectorConvenio({ value, onChange, className, labelClas
 
   return (
     <div className="space-y-1">
-      <label className={labelClassName || 'ml-1 text-[9px] font-black uppercase tracking-widest text-slate-400'}>¿Viene de algún convenio? (opcional)</label>
+      <label className={labelClassName || 'ml-1 text-[11px] font-bold uppercase tracking-wide text-slate-400'}>¿Viene de algún convenio? (opcional)</label>
       <select className={className} value={value} onChange={e => onChange(e.target.value)}>
         <option value="">Sin convenio</option>
         {convenios.map(c => <option key={c} value={c}>{c}</option>)}

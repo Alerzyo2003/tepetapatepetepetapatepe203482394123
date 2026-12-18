@@ -173,8 +173,8 @@ export default function NuevoPaciente() {
         <div className="w-24 h-24 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
           <CheckCircle2 className="text-emerald-500" size={50} strokeWidth={2.5} />
         </div>
-        <h2 className="text-3xl font-black text-slate-800 uppercase tracking-tight">¡Registrado!</h2>
-        <p className="text-slate-400 font-bold mt-2 text-[11px] uppercase tracking-widest text-center">Ficha creada con éxito</p>
+        <h2 className="text-3xl font-bold text-slate-800 uppercase tracking-tight">¡Registrado!</h2>
+        <p className="text-slate-400 font-bold mt-2 text-[11px] tracking-wide text-center">Ficha creada con éxito</p>
       </motion.div>
     </div>
   )
@@ -184,7 +184,7 @@ export default function NuevoPaciente() {
     <div className="min-h-screen p-6 md:p-10 bg-slate-50">
       <main className="max-w-5xl mx-auto text-left">
         
-        <Link href="/pacientes" className="inline-flex items-center gap-2 text-slate-500 font-black text-[10px] uppercase tracking-widest hover:text-blue-600 transition-all bg-white/80 backdrop-blur-md px-5 py-2.5 rounded-2xl shadow-sm border border-white mb-8 group">
+        <Link href="/pacientes" className="inline-flex items-center gap-2 text-slate-500 font-bold text-[11px] tracking-wide hover:text-blue-600 transition-all bg-white/80 backdrop-blur-md px-5 py-2.5 rounded-2xl shadow-sm border border-white mb-8 group">
           <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" /> Volver al Directorio
         </Link>
 
@@ -198,8 +198,8 @@ export default function NuevoPaciente() {
                   <UserPlus size={32} strokeWidth={2.5} />
                 </div>
                 <div>
-                  <h1 className="text-4xl font-black text-slate-800 uppercase tracking-tight drop-shadow-sm">Nueva Ficha</h1>
-                  <p className="text-slate-500 text-[11px] font-bold uppercase tracking-[0.2em] mt-1">Registro Integral de Paciente</p>
+                  <h1 className="text-2xl md:text-3xl font-bold text-slate-800 tracking-tight">Nueva Ficha</h1>
+                  <p className="text-slate-500 text-[11px] font-bold tracking-wide mt-1">Registro Integral de Paciente</p>
                 </div>
               </div>
             </motion.div>
@@ -213,14 +213,14 @@ export default function NuevoPaciente() {
                   <User size={24} strokeWidth={2.5} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase">Datos Personales</h2>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Información Obligatoria</p>
+                  <h2 className="text-lg font-bold text-slate-800 tracking-tight uppercase">Datos Personales</h2>
+                  <p className="text-[11px] text-slate-400 font-bold tracking-wide">Información Obligatoria</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div className="md:col-span-2 lg:col-span-4 text-left group">
-                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 block mb-1.5 group-focus-within:text-blue-600 transition-colors">Tipo de Paciente *</label>
+                  <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1 block mb-1.5 group-focus-within:text-blue-600 transition-colors">Tipo de Paciente *</label>
                   <div className="relative">
                     <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none group-focus-within:text-blue-600 transition-colors">
                       <Users size={18} strokeWidth={2.5} />
@@ -245,11 +245,11 @@ export default function NuevoPaciente() {
                 
                 <div className="space-y-1.5 group">
                   <div className="flex items-center justify-between ml-1 mb-1.5">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest group-focus-within:text-blue-600 transition-colors">
+                    <label className="text-[11px] font-bold text-slate-500 tracking-wide group-focus-within:text-blue-600 transition-colors">
                       Documento / RUT *
                     </label>
                     <div className="flex items-center gap-2">
-                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">Otro Doc.</span>
+                      <span className="text-[11px] font-bold text-slate-400 tracking-wider">Otro Doc.</span>
                       <label className="relative inline-flex items-center cursor-pointer">
                         <input type="checkbox" className="sr-only peer" checked={esOtroDocumento} onChange={(e) => {
                           setEsOtroDocumento(e.target.checked);
@@ -287,8 +287,8 @@ export default function NuevoPaciente() {
                   <MapPin size={24} strokeWidth={2.5} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase">Contacto y Ubicación</h2>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Medios de comunicación</p>
+                  <h2 className="text-lg font-bold text-slate-800 tracking-tight uppercase">Contacto y Ubicación</h2>
+                  <p className="text-[11px] text-slate-400 font-bold tracking-wide">Medios de comunicación</p>
                 </div>
               </div>
 
@@ -311,8 +311,8 @@ export default function NuevoPaciente() {
                   <Users size={24} strokeWidth={2.5} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-black text-slate-800 tracking-tight uppercase">Datos Complementarios</h2>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Apoderado, Previsión y Sociales</p>
+                  <h2 className="text-lg font-bold text-slate-800 tracking-tight uppercase">Datos Complementarios</h2>
+                  <p className="text-[11px] text-slate-400 font-bold tracking-wide">Apoderado, Previsión y Sociales</p>
                 </div>
               </div>
 
@@ -322,7 +322,7 @@ export default function NuevoPaciente() {
                 <InputWithIcon icon={UserPlus} label="Referencia" value={form.referencia} onChange={(v:any) => setForm({...form, referencia: v})} placeholder="¿Cómo nos conoció?" />
                 
                 <div className="space-y-1.5 text-left group">
-                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 block group-focus-within:text-amber-500 transition-colors">Convenio</label>
+                  <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1 block group-focus-within:text-amber-500 transition-colors">Convenio</label>
                   <div className="relative">
                     <select className="w-full pl-4 pr-10 py-4 bg-white/50 hover:bg-white focus:bg-white rounded-2xl font-bold text-slate-700 outline-none focus:ring-4 focus:ring-amber-500/10 border border-slate-200/60 focus:border-amber-500/50 transition-all shadow-sm cursor-pointer appearance-none"
                       value={form.prevision} onChange={(e) => setForm({...form, prevision: e.target.value})}>
@@ -339,7 +339,7 @@ export default function NuevoPaciente() {
               </div>
               
               <div className="mt-8 space-y-1.5 group">
-                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 block group-focus-within:text-amber-500 transition-colors">Observaciones Internas</label>
+                <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1 block group-focus-within:text-amber-500 transition-colors">Observaciones Internas</label>
                 <textarea className="w-full p-5 bg-white/50 hover:bg-white focus:bg-white rounded-[1.25rem] font-medium text-slate-700 outline-none focus:ring-4 focus:ring-amber-500/10 border border-slate-200/60 focus:border-amber-500/50 transition-all shadow-sm placeholder:text-slate-300 resize-none" rows={3} placeholder="Anotaciones médicas, alertas, etc."
                   value={form.observaciones_personales || ''} onChange={(e) => setForm({...form, observaciones_personales: e.target.value})} />
               </div>
@@ -350,7 +350,7 @@ export default function NuevoPaciente() {
               <button 
                 type="submit" 
                 disabled={cargando} 
-                className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-6 rounded-[1.25rem] font-black text-lg shadow-xl shadow-blue-500/30 hover:shadow-blue-500/50 transition-all active:scale-[0.98] flex justify-center items-center gap-3 disabled:opacity-50 border border-blue-500"
+                className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-6 rounded-[1.25rem] font-bold text-lg shadow-xl shadow-blue-500/30 hover:shadow-blue-500/50 transition-all active:scale-[0.98] flex justify-center items-center gap-3 disabled:opacity-50 border border-blue-500"
               >
                 {cargando ? <Loader2 className="animate-spin" size={28} /> : <Save size={28} />}
                 {cargando ? 'Registrando Paciente...' : 'Finalizar y Crear Ficha Clínica'}
@@ -367,7 +367,7 @@ export default function NuevoPaciente() {
 function InputWithIcon({ label, value, onChange, type = "text", required = false, placeholder = "", icon: Icon }: any) {
   return (
     <div className="space-y-1.5 text-left group">
-      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 block group-focus-within:text-blue-600 transition-colors">
+      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide ml-1 block group-focus-within:text-blue-600 transition-colors">
         {label}
       </label>
       <div className="relative">

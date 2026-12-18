@@ -103,8 +103,8 @@ export default function PanelSolicitudes({ modo }: { modo: 'agenda' | 'general' 
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
       <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#1290A5]">Centro Odontológico Dignidad</p>
-          <h1 className="text-2xl md:text-3xl font-black text-[#142340] tracking-tight">
+          <p className="text-[11px] font-bold tracking-wide text-[#1290A5]">Centro Odontológico Dignidad</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-[#142340] tracking-tight">
             {modo === 'agenda' ? 'Solicitudes de agenda' : modo === 'recepcion' ? 'Solicitudes a recepción' : 'Solicitudes a administración'}
           </h1>
           <p className="text-xs font-semibold text-slate-500 mt-1">
@@ -116,10 +116,10 @@ export default function PanelSolicitudes({ modo }: { modo: 'agenda' | 'general' 
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-black text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">{pendientes} por resolver</span>
+          <span className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">{pendientes} por resolver</span>
           <div className="flex p-1 bg-white rounded-xl border border-slate-200">
-            <button onClick={() => setVerTodas(false)} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase ${!verTodas ? 'bg-[#142340] text-white' : 'text-slate-500'}`}>Por resolver</button>
-            <button onClick={() => setVerTodas(true)} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase ${verTodas ? 'bg-[#142340] text-white' : 'text-slate-500'}`}>Todas</button>
+            <button onClick={() => setVerTodas(false)} className={`px-3 py-1.5 rounded-lg text-[11px] font-bold ${!verTodas ? 'bg-[#142340] text-white' : 'text-slate-500'}`}>Por resolver</button>
+            <button onClick={() => setVerTodas(true)} className={`px-3 py-1.5 rounded-lg text-[11px] font-bold ${verTodas ? 'bg-[#142340] text-white' : 'text-slate-500'}`}>Todas</button>
           </div>
         </div>
       </header>
@@ -149,10 +149,10 @@ export default function PanelSolicitudes({ modo }: { modo: 'agenda' | 'general' 
 
 function SelectorEstado({ f, esAdmin, cambiarEstado }: any) {
   const e = estadoDe(f.estado)
-  if (!esAdmin) return <span className={`inline-block rounded-lg border px-2.5 py-1 text-[10px] font-black uppercase ${e.clase}`}>{e.label}</span>
+  if (!esAdmin) return <span className={`inline-block rounded-lg border px-2.5 py-1 text-[11px] font-bold uppercase ${e.clase}`}>{e.label}</span>
   return (
     <select value={f.estado} onChange={ev => cambiarEstado(f, ev.target.value as Estado)}
-      className={`rounded-lg border px-2 py-1 text-[10px] font-black uppercase outline-none cursor-pointer ${e.clase}`}>
+      className={`rounded-lg border px-2 py-1 text-[11px] font-bold uppercase outline-none cursor-pointer ${e.clase}`}>
       {ESTADOS.map(x => <option key={x.id} value={x.id}>{x.label}</option>)}
     </select>
   )
@@ -160,7 +160,7 @@ function SelectorEstado({ f, esAdmin, cambiarEstado }: any) {
 
 function Autoria({ f, nombres }: any) {
   return (
-    <div className="text-[9px] font-semibold text-slate-400 leading-snug">
+    <div className="text-[11px] font-semibold text-slate-400 leading-snug">
       <span>Pidió: <b className="text-slate-500">{corto(nombres[f.creado_por]) || '—'}</b> · {fechaCorta(f.created_at)}</span>
       {f.resuelto_por && <span className="block">{f.estado === 'rechazado' ? 'Rechazó' : 'Realizó'}: <b className="text-slate-500">{corto(nombres[f.resuelto_por])}</b> · {fechaCorta(f.resuelto_en)}</span>}
     </div>
@@ -170,9 +170,9 @@ function Autoria({ f, nombres }: any) {
 function NotaAdmin({ f, esAdmin, guardarRespuesta }: any) {
   const [editando, setEditando] = useState(false)
   const [texto, setTexto] = useState(f.respuesta || '')
-  if (!esAdmin) return f.respuesta ? <p className="text-[10px] font-semibold text-slate-600 bg-slate-50 rounded-lg px-2 py-1 mt-1"><MessageSquare size={10} className="inline mr-1" />{f.respuesta}</p> : null
+  if (!esAdmin) return f.respuesta ? <p className="text-[11px] font-semibold text-slate-600 bg-slate-50 rounded-lg px-2 py-1 mt-1"><MessageSquare size={10} className="inline mr-1" />{f.respuesta}</p> : null
   if (!editando) return (
-    <button type="button" onClick={() => setEditando(true)} className="text-[10px] font-semibold text-slate-500 hover:text-[#142340] mt-1 text-left">
+    <button type="button" onClick={() => setEditando(true)} className="text-[11px] font-semibold text-slate-500 hover:text-[#142340] mt-1 text-left">
       <MessageSquare size={10} className="inline mr-1" />{f.respuesta || 'Agregar nota'}
     </button>
   )
@@ -224,13 +224,13 @@ function SeccionAgenda({ sec, filas, profesionales, nombres, esAdmin, miId, onCa
     <section className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
       <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-2">
         <Icono size={16} className="text-[#1290A5]" />
-        <h2 className="text-[12px] font-black uppercase tracking-widest text-[#142340]">{sec.titulo}</h2>
-        <span className="ml-auto text-[10px] font-bold text-slate-400">{filas.length}</span>
+        <h2 className="text-[12px] font-bold uppercase tracking-wide text-[#142340]">{sec.titulo}</h2>
+        <span className="ml-auto text-[11px] font-bold text-slate-400">{filas.length}</span>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
-            <tr className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400 bg-slate-50/60">
+            <tr className="text-left text-[11px] font-bold uppercase tracking-wide text-slate-400 bg-slate-50/60">
               <th className="px-4 py-2 w-[22%]">Profesional</th>
               <th className="px-4 py-2 w-[20%]">{sec.colFecha}</th>
               <th className="px-4 py-2 w-[20%]">{sec.colHorario}</th>
@@ -244,8 +244,8 @@ function SeccionAgenda({ sec, filas, profesionales, nombres, esAdmin, miId, onCa
               <tr key={f.id} className="border-t border-slate-100 align-top">
                 <td className="px-4 py-3 font-bold text-slate-800">
                   {nombreProf(f) || f.profesional_texto}
-                  {nombreProf(f) && f.profesional_texto && <span className="block text-[10px] font-semibold text-slate-500">{f.profesional_texto}</span>}
-                  {f.detalle && <span className="block text-[10px] font-semibold text-slate-500 mt-0.5">{f.detalle}</span>}
+                  {nombreProf(f) && f.profesional_texto && <span className="block text-[11px] font-semibold text-slate-500">{f.profesional_texto}</span>}
+                  {f.detalle && <span className="block text-[11px] font-semibold text-slate-500 mt-0.5">{f.detalle}</span>}
                 </td>
                 <td className="px-4 py-3 font-semibold text-slate-700">{f.fecha_texto}</td>
                 <td className="px-4 py-3 font-semibold text-slate-700">{f.horario_texto || '—'}</td>
@@ -342,7 +342,7 @@ function SeccionGeneral({ filas, nombres, esAdmin, miId, onCambio, cambiarEstado
   return (
     <>
       <section className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 space-y-3">
-        <h2 className="text-[12px] font-black uppercase tracking-widest text-[#142340] flex items-center gap-2"><Plus size={14} className="text-[#1290A5]" /> Nueva solicitud</h2>
+        <h2 className="text-[12px] font-bold tracking-wide text-[#142340] flex items-center gap-2"><Plus size={14} className="text-[#1290A5]" /> Nueva solicitud</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <select value={tipo} onChange={e => setTipo(e.target.value)} className={inputCls}>
             {TIPOS_GENERAL.map(t => <option key={t}>{t}</option>)}
@@ -352,7 +352,7 @@ function SeccionGeneral({ filas, nombres, esAdmin, miId, onCambio, cambiarEstado
         <textarea value={detalle} onChange={e => setDetalle(e.target.value)} rows={3} className={inputCls}
           placeholder="Ej: El pago del 23-11 de $3.500 era $3.000 con transferencia, voucher 20733" />
         <div className="flex justify-end">
-          <button onClick={agregar} disabled={guardando} className="px-5 py-2.5 rounded-xl bg-[#142340] text-white text-[11px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-[#104a5a] disabled:opacity-50">
+          <button onClick={agregar} disabled={guardando} className="px-5 py-2.5 rounded-xl bg-[#142340] text-white text-[11px] font-bold uppercase tracking-wide flex items-center gap-2 hover:bg-[#104a5a] disabled:opacity-50">
             {guardando ? <Loader2 size={14} className="animate-spin" /> : <ClipboardList size={14} />} Enviar a administración
           </button>
         </div>
@@ -362,7 +362,7 @@ function SeccionGeneral({ filas, nombres, esAdmin, miId, onCambio, cambiarEstado
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400 bg-slate-50/60">
+              <tr className="text-left text-[11px] font-bold uppercase tracking-wide text-slate-400 bg-slate-50/60">
                 <th className="px-4 py-2 w-[16%]">Tipo</th>
                 <th className="px-4 py-2 w-[18%]">Paciente</th>
                 <th className="px-4 py-2">Qué hay que hacer</th>
@@ -423,7 +423,7 @@ function SeccionRecepcion({ filas, profesionales, nombres, esAdmin, miId, onCamb
   return (
     <>
       <section className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 space-y-3">
-        <h2 className="text-[12px] font-black uppercase tracking-widest text-[#142340] flex items-center gap-2"><Plus size={14} className="text-[#1290A5]" /> Nueva solicitud a recepción</h2>
+        <h2 className="text-[12px] font-bold tracking-wide text-[#142340] flex items-center gap-2"><Plus size={14} className="text-[#1290A5]" /> Nueva solicitud a recepción</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <select value={tipo} onChange={e => setTipo(e.target.value)} className={inputCls}>
             {TIPOS_RECEPCION.map(t => <option key={t}>{t}</option>)}
@@ -441,7 +441,7 @@ function SeccionRecepcion({ filas, profesionales, nombres, esAdmin, miId, onCamb
         <textarea value={detalle} onChange={e => setDetalle(e.target.value)} rows={2} className={inputCls}
           placeholder="Detalle (opcional). Ej: el paciente de las 12:00 puede venir antes, tengo el box libre" />
         <div className="flex justify-end">
-          <button onClick={agregar} disabled={guardando} className="px-5 py-2.5 rounded-xl bg-[#142340] text-white text-[11px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-[#104a5a] disabled:opacity-50">
+          <button onClick={agregar} disabled={guardando} className="px-5 py-2.5 rounded-xl bg-[#142340] text-white text-[11px] font-bold uppercase tracking-wide flex items-center gap-2 hover:bg-[#104a5a] disabled:opacity-50">
             {guardando ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Enviar a recepción
           </button>
         </div>
@@ -451,7 +451,7 @@ function SeccionRecepcion({ filas, profesionales, nombres, esAdmin, miId, onCamb
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400 bg-slate-50/60">
+              <tr className="text-left text-[11px] font-bold uppercase tracking-wide text-slate-400 bg-slate-50/60">
                 <th className="px-4 py-2 w-[15%]">Qué pide</th>
                 <th className="px-4 py-2 w-[18%]">Paciente</th>
                 <th className="px-4 py-2 w-[14%]">Doctor</th>
@@ -469,7 +469,7 @@ function SeccionRecepcion({ filas, profesionales, nombres, esAdmin, miId, onCamb
                     {f.pacientes ? (
                       <Link href={`/pacientes/${f.pacientes.id}`} className="text-[#142340] hover:text-[#1290A5] hover:underline">
                         {f.pacientes.nombre} {f.pacientes.apellido}
-                        {f.pacientes.rut && <span className="block text-[10px] font-semibold text-slate-400">{f.pacientes.rut}</span>}
+                        {f.pacientes.rut && <span className="block text-[11px] font-semibold text-slate-400">{f.pacientes.rut}</span>}
                       </Link>
                     ) : <span className="text-slate-400">—</span>}
                   </td>

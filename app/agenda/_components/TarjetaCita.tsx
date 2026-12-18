@@ -69,7 +69,7 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
       className="relative mb-6 z-10 flex md:block flex-col gap-2 group scroll-mt-28"
     >
       <div className="md:absolute md:-left-[140px] md:top-4 md:w-[80px] text-left md:text-right flex md:block items-center justify-between md:justify-start gap-2 mb-2 md:mb-0 px-2 md:px-0">
-        <p className="text-xl font-black text-[#142340] leading-none tracking-tight group-hover:text-[#1290A5] transition-colors">{horaDeStr(c.inicio)}</p>
+        <p className="text-xl font-bold text-[#142340] leading-none tracking-tight group-hover:text-[#1290A5] transition-colors">{horaDeStr(c.inicio)}</p>
         <p className="text-xs font-semibold text-slate-400 mt-1">{horaDeStr(c.fin)}</p>
       </div>
 
@@ -87,38 +87,38 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
             <div className="relative flex-1">
               <div className="flex flex-wrap gap-2 mb-1.5 items-center">
                 {minEspera !== null && (
-                  <span className={`text-[10px] md:text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-widest flex items-center gap-1 w-max shadow-sm ${claseBadgeSemaforo(nivel)}`} title={`Llegó a las ${horaDeStr(c.hora_llegada)}`}>
+                  <span className={`text-[10px] md:text-[9px] font-bold px-2 py-0.5 rounded tracking-wide flex items-center gap-1 w-max shadow-sm ${claseBadgeSemaforo(nivel)}`} title={`Llegó a las ${horaDeStr(c.hora_llegada)}`}>
                     <Timer size={12} /> Esperando {minEspera} min
                   </span>
                 )}
                 {c.inasistencias > 0 && (
-                  <span className={`text-[10px] md:text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-widest flex items-center gap-1 w-max border ${estiloInasistencias(c.inasistencias)}`} title={`Citas marcadas "No asistió" en los últimos ${MESES_INASISTENCIAS} meses`}>
+                  <span className={`text-[10px] md:text-[9px] font-bold px-2 py-0.5 rounded uppercase tracking-wide flex items-center gap-1 w-max border ${estiloInasistencias(c.inasistencias)}`} title={`Citas marcadas "No asistió" en los últimos ${MESES_INASISTENCIAS} meses`}>
                     <Ban size={12} /> {c.inasistencias} inasistencia{c.inasistencias === 1 ? '' : 's'}
                   </span>
                 )}
                 {esSobrecupo && (
-                  <span className="bg-red-500 text-white text-[10px] md:text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-widest flex items-center gap-1 w-max animate-pulse shadow-sm">
+                  <span className="bg-red-500 text-white text-[10px] md:text-[9px] font-bold px-2 py-0.5 rounded tracking-wide flex items-center gap-1 w-max animate-pulse shadow-sm">
                     <AlertTriangle size={12} /> Cita de Sobrecupo
                   </span>
                 )}
                 {c.sinProximaHora && (
                   <button type="button" onClick={() => acciones.onProximaHora?.(c)} title={`${c.sinProximaHora.texto}. Agéndale su próxima hora antes de que se vaya.`}
-                    className={`text-[10px] md:text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-widest flex items-center gap-1 w-max border shadow-sm bg-amber-50 text-amber-700 border-amber-300 hover:bg-amber-100 ${enClinica ? 'ring-2 ring-amber-200' : ''}`}>
+                    className={`text-[10px] md:text-[9px] font-bold px-2 py-0.5 rounded tracking-wide flex items-center gap-1 w-max border shadow-sm bg-amber-50 text-amber-700 border-amber-300 hover:bg-amber-100 ${enClinica ? 'ring-2 ring-amber-200' : ''}`}>
                     <CalendarPlus size={12} /> Sin próxima hora
                   </button>
                 )}
                 {c.motivo?.includes('Online') && (
-                  <span className="bg-blue-50 text-blue-600 border border-blue-100 text-[10px] md:text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-widest flex items-center gap-1 w-max shadow-sm">
+                  <span className="bg-blue-50 text-blue-600 border border-blue-100 text-[10px] md:text-[9px] font-bold px-2 py-0.5 rounded tracking-wide flex items-center gap-1 w-max shadow-sm">
                     <Globe size={12} /> Agendamiento Web
                   </span>
                 )}
                 {c.estado_confirmacion === 'confirmado' && (
-                  <span className="bg-emerald-50 text-emerald-600 border border-emerald-100 text-[10px] md:text-[9px] font-black px-2 py-0.5 rounded uppercase tracking-widest flex items-center gap-1 w-max shadow-sm">
+                  <span className="bg-emerald-50 text-emerald-600 border border-emerald-100 text-[10px] md:text-[9px] font-bold px-2 py-0.5 rounded tracking-wide flex items-center gap-1 w-max shadow-sm">
                     <CheckCircle2 size={12} /> Confirmó por link
                   </span>
                 )}
               </div>
-              <h3 className="text-base font-black text-[#142340] uppercase tracking-wide leading-tight">{pNombre} {pApellido}</h3>
+              <h3 className="text-base font-bold text-[#142340] uppercase tracking-wide leading-tight">{pNombre} {pApellido}</h3>
               <div className="flex flex-col gap-1 mt-1.5">
                 <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-400 uppercase">
                   <span>RUT: {c.pacientes?.rut || 'S/N'}</span>
@@ -127,7 +127,7 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
                   {c.pacientes?.prevision && !/^\s*(sin convenio|particular|ninguno|-)?\s*$/i.test(String(c.pacientes.prevision)) && (
                     <>
                       <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-slate-300"></span>
-                      <span className="flex items-center gap-1 normal-case px-1.5 py-0.5 rounded-md bg-violet-50 text-violet-700 border border-violet-200 font-black text-[11px]" title="Convenio del paciente">
+                      <span className="flex items-center gap-1 normal-case px-1.5 py-0.5 rounded-md bg-violet-50 text-violet-700 border border-violet-200 font-bold text-[11px]" title="Convenio del paciente">
                         <BadgePercent size={13} /> {String(c.pacientes.prevision).trim()}
                       </span>
                     </>
@@ -139,7 +139,7 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
                   AGENDA: {c.creado_por && usuariosMap[c.creado_por] ? usuariosMap[c.creado_por].split(' ')[0] : 'WEB'}
                 </span>
                 {c.motivo && !c.motivo.includes('Online') && (
-                  <div className="flex items-center gap-1.5 text-[11px] md:text-[10px] font-black uppercase tracking-widest mt-1 w-fit px-2 py-1 rounded-md bg-slate-50 text-slate-500 border border-slate-200">
+                  <div className="flex items-center gap-1.5 text-[11px] md:text-[10px] font-bold uppercase tracking-wide mt-1 w-fit px-2 py-1 rounded-md bg-slate-50 text-slate-500 border border-slate-200">
                     <MessageSquareText size={12} /> <span>{c.motivo}</span>
                   </div>
                 )}
@@ -151,9 +151,9 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
           </div>
 
           {/* Estado */}
-          <div className={`relative ${estado.bg} border ${estado.border} shadow-sm px-3 py-2 md:py-1.5 rounded-full flex items-center gap-2 text-xs md:text-[10px] font-black uppercase ${estado.text} transition-colors shrink-0 sm:ml-2 mt-2 sm:mt-0 self-start`}>
+          <div className={`relative ${estado.bg} border ${estado.border} shadow-sm px-3 py-2 md:py-1.5 rounded-full flex items-center gap-2 text-xs md:text-[10px] font-bold uppercase ${estado.text} transition-colors shrink-0 sm:ml-2 mt-2 sm:mt-0 self-start`}>
             <div className={`w-2 h-2 rounded-full ${estado.dot}`}></div>
-            <select value={c.estado || 'programada'} onChange={(e) => acciones.onCambiarEstado(c, e.target.value)} className={`appearance-none bg-transparent outline-none cursor-pointer pr-5 font-black ${estado.text} text-base md:text-[10px]`}>
+            <select value={c.estado || 'programada'} onChange={(e) => acciones.onCambiarEstado(c, e.target.value)} className={`appearance-none bg-transparent outline-none cursor-pointer pr-5 font-bold ${estado.text} text-base md:text-[10px]`}>
               {Object.entries(ESTADOS_CITA).map(([key, val]) => (
                 <option key={key} value={key} className="text-slate-800 bg-white">
                   {key === 'en_espera' && c.hora_llegada && c.estado === 'en_espera' ? `ESPERA DESDE LAS ${horaDeStr(c.hora_llegada)}` : val.label.toUpperCase()}
@@ -168,15 +168,15 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
           {/* Finanzas */}
           <div>
             {puedeVerFinanzas && c.requiereCobroInmediato ? (
-              <span onClick={() => acciones.onCaja(c)} className="bg-red-500 text-white px-3 py-1.5 rounded-lg text-[11px] md:text-[10px] font-black uppercase tracking-wider animate-pulse cursor-pointer inline-block">
+              <span onClick={() => acciones.onCaja(c)} className="bg-red-500 text-white px-3 py-1.5 rounded-lg text-[11px] md:text-[10px] font-bold uppercase tracking-wider animate-pulse cursor-pointer inline-block">
                 🔔 POR COBRAR: ${c.finanzas?.deuda_realizada.toLocaleString('es-CL')}
               </span>
             ) : puedeVerFinanzas && c.estadoFinanciero === 'deuda' ? (
-              <span className="bg-red-100 text-red-700 px-3 py-1.5 rounded-lg text-[11px] md:text-[10px] font-black uppercase tracking-wider inline-block">DEUDA: ${c.finanzas?.deuda.toLocaleString('es-CL')}</span>
+              <span className="bg-red-100 text-red-700 px-3 py-1.5 rounded-lg text-[11px] md:text-[10px] font-bold tracking-wider inline-block">DEUDA: ${c.finanzas?.deuda.toLocaleString('es-CL')}</span>
             ) : puedeVerFinanzas && c.estadoFinanciero === 'saldado' ? (
-              <span className="bg-green-100 text-green-700 px-3 py-1.5 rounded-lg text-[11px] md:text-[10px] font-black uppercase tracking-wider inline-block">SALDADO</span>
+              <span className="bg-green-100 text-green-700 px-3 py-1.5 rounded-lg text-[11px] md:text-[10px] font-bold tracking-wider inline-block">SALDADO</span>
             ) : (
-              <span className="bg-blue-100 text-blue-700 px-3 py-1.5 rounded-lg text-[11px] md:text-[10px] font-black uppercase tracking-wider inline-block">SIN SALDO</span>
+              <span className="bg-blue-100 text-blue-700 px-3 py-1.5 rounded-lg text-[11px] md:text-[10px] font-bold tracking-wider inline-block">SIN SALDO</span>
             )}
           </div>
 
@@ -191,26 +191,26 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
             <button onClick={() => acciones.onEliminar(c)} className={`${btn} hover:text-red-500 hover:bg-red-50`} title="Eliminar"><Trash2 size={16} /></button>
 
             {c.estado === 'no_asiste' && (
-              <button onClick={() => acciones.onInasistencia(c)} className="px-3 py-2 border border-rose-200 bg-rose-50 rounded-lg text-rose-600 hover:bg-rose-100 transition-colors text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5" title="Enviar WhatsApp para reagendar">
+              <button onClick={() => acciones.onInasistencia(c)} className="px-3 py-2 border border-rose-200 bg-rose-50 rounded-lg text-rose-600 hover:bg-rose-100 transition-colors text-[10px] font-bold tracking-wide flex items-center gap-1.5" title="Enviar WhatsApp para reagendar">
                 <MessageCircle size={14} /> Reagendar por WhatsApp
               </button>
             )}
             {c.sinProximaHora && acciones.onProximaHora && (
-              <button onClick={() => acciones.onProximaHora?.(c)} className="px-3 py-2 border border-amber-300 bg-amber-50 rounded-lg text-amber-700 hover:bg-amber-100 transition-colors text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5" title={c.sinProximaHora.texto}>
+              <button onClick={() => acciones.onProximaHora?.(c)} className="px-3 py-2 border border-amber-300 bg-amber-50 rounded-lg text-amber-700 hover:bg-amber-100 transition-colors text-[10px] font-bold tracking-wide flex items-center gap-1.5" title={c.sinProximaHora.texto}>
                 <CalendarPlus size={14} /> Agendar próxima hora
               </button>
             )}
             {c.estado === 'atendido' && requiereControl(c.motivo) && (
-              <button onClick={() => acciones.onControl(c)} className="px-3 py-2 border border-emerald-200 bg-emerald-50 rounded-lg text-emerald-700 hover:bg-emerald-100 transition-colors text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5" title={`Agendar control en ${DIAS_HASTA_CONTROL} días`}>
+              <button onClick={() => acciones.onControl(c)} className="px-3 py-2 border border-emerald-200 bg-emerald-50 rounded-lg text-emerald-700 hover:bg-emerald-100 transition-colors text-[10px] font-bold tracking-wide flex items-center gap-1.5" title={`Agendar control en ${DIAS_HASTA_CONTROL} días`}>
                 <CalendarPlus size={14} /> Agendar control
               </button>
             )}
 
             <div className="ml-auto sm:ml-2 flex items-center gap-2">
-              <Link prefetch={false} href={`/pacientes/${c.paciente_id}`} className="text-xs md:text-[10px] font-black text-blue-600 px-3 py-2 uppercase tracking-widest hover:bg-blue-50 border border-blue-100 bg-white rounded-lg transition-colors flex items-center gap-1.5 shadow-sm">
+              <Link prefetch={false} href={`/pacientes/${c.paciente_id}`} className="text-xs md:text-[10px] font-bold text-blue-600 px-3 py-2 tracking-wide hover:bg-blue-50 border border-blue-100 bg-white rounded-lg transition-colors flex items-center gap-1.5 shadow-sm">
                 <ClipboardList size={14} /> Ficha
               </Link>
-              <Link prefetch={false} href={`/pacientes/${c.paciente_id}/tratamientos`} className="text-xs md:text-[10px] font-black text-[#1290A5] px-3 py-2 uppercase tracking-widest hover:bg-[#1290A5]/10 border border-[#1290A5]/30 bg-white rounded-lg transition-colors flex items-center gap-1.5 shadow-sm">
+              <Link prefetch={false} href={`/pacientes/${c.paciente_id}/tratamientos`} className="text-xs md:text-[10px] font-bold text-[#1290A5] px-3 py-2 tracking-wide hover:bg-[#1290A5]/10 border border-[#1290A5]/30 bg-white rounded-lg transition-colors flex items-center gap-1.5 shadow-sm">
                 <Activity size={14} /> Tratamientos
               </Link>
             </div>
@@ -240,23 +240,23 @@ export function TarjetaCitaSemana({ cita: c, delay, esSobrecupo, ahoraMs, puedeV
       <div className="pl-1">
         <div className="flex flex-wrap gap-1 mb-1.5">
           {minEspera !== null && (
-            <span className={`text-[8px] font-black px-1.5 py-0.5 rounded uppercase tracking-widest inline-flex items-center gap-1 ${claseBadgeSemaforo(nivel)}`}><Timer size={8} /> {minEspera} min</span>
+            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide inline-flex items-center gap-1 ${claseBadgeSemaforo(nivel)}`}><Timer size={8} /> {minEspera} min</span>
           )}
           {c.inasistencias > 0 && (
-            <span className={`text-[8px] font-black px-1.5 py-0.5 rounded uppercase tracking-widest inline-flex items-center gap-1 border ${estiloInasistencias(c.inasistencias)}`} title={`${c.inasistencias} inasistencias en ${MESES_INASISTENCIAS} meses`}><Ban size={8} /> {c.inasistencias}</span>
+            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide inline-flex items-center gap-1 border ${estiloInasistencias(c.inasistencias)}`} title={`${c.inasistencias} inasistencias en ${MESES_INASISTENCIAS} meses`}><Ban size={8} /> {c.inasistencias}</span>
           )}
-          {esSobrecupo && <span className="text-[8px] font-black bg-red-500 text-white px-1.5 py-0.5 rounded uppercase tracking-widest animate-pulse inline-flex items-center">Sobrecupo</span>}
+          {esSobrecupo && <span className="text-[9px] font-bold bg-red-500 text-white px-1.5 py-0.5 rounded tracking-wide animate-pulse inline-flex items-center">Sobrecupo</span>}
           {c.sinProximaHora && (
-            <span className="text-[8px] font-black bg-amber-50 text-amber-700 border border-amber-300 px-1.5 py-0.5 rounded uppercase tracking-widest inline-flex items-center gap-1" title={c.sinProximaHora.texto}><CalendarPlus size={8} /> Sin próx. hora</span>
+            <span className="text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-300 px-1.5 py-0.5 rounded tracking-wide inline-flex items-center gap-1" title={c.sinProximaHora.texto}><CalendarPlus size={8} /> Sin próx. hora</span>
           )}
           {c.motivo?.includes('Online') && (
-            <span className="text-[8px] font-black bg-blue-50 text-blue-600 border border-blue-100 px-1.5 py-0.5 rounded uppercase tracking-widest inline-flex items-center gap-1"><Globe size={8} /> Web</span>
+            <span className="text-[9px] font-bold bg-blue-50 text-blue-600 border border-blue-100 px-1.5 py-0.5 rounded tracking-wide inline-flex items-center gap-1"><Globe size={8} /> Web</span>
           )}
         </div>
-        <p className="text-sm md:text-xs font-black text-slate-900 leading-tight mb-1 truncate">{pNombre} {pApellido}</p>
+        <p className="text-sm md:text-xs font-bold text-slate-900 leading-tight mb-1 truncate">{pNombre} {pApellido}</p>
         <div className="flex items-center justify-between w-full mt-2">
-          <span className="text-[11px] md:text-[10px] font-black text-[#0B7181] bg-[#1290A5]/10 px-1.5 py-0.5 rounded-md">{horaDeStr(c.inicio)}</span>
-          <span className={`text-[9px] md:text-[8px] font-black uppercase ${estado.circleText}`}>
+          <span className="text-[11px] md:text-[10px] font-bold text-[#0B7181] bg-[#1290A5]/10 px-1.5 py-0.5 rounded-md">{horaDeStr(c.inicio)}</span>
+          <span className={`text-[9px] md:text-[9px] font-bold uppercase ${estado.circleText}`}>
             {c.estado === 'en_espera' && c.hora_llegada ? `ESPERA DESDE LAS ${horaDeStr(c.hora_llegada)}` : estado.label}
           </span>
         </div>

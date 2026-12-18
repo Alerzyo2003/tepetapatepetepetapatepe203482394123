@@ -67,7 +67,7 @@ export default function ModalShell({
                   )}
                   <div className="min-w-0">
                     <h2 className="font-display text-lg md:text-xl tracking-tight text-white leading-none">{titulo}</h2>
-                    {subtitulo && <p className="text-[11px] md:text-[10px] font-bold uppercase tracking-widest mt-1" style={{ color: colorSubtitulo }}>{subtitulo}</p>}
+                    {subtitulo && <p className="text-[11px] md:text-[10px] font-bold uppercase tracking-wide mt-1" style={{ color: colorSubtitulo }}>{subtitulo}</p>}
                   </div>
                 </div>
                 <button onClick={onClose} className="p-2 text-white/60 hover:bg-white/10 rounded-full transition-colors shrink-0" aria-label="Cerrar"><X size={24} /></button>

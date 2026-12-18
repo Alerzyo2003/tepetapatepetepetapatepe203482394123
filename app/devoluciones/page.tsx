@@ -92,26 +92,26 @@ function Devoluciones() {
     <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-[#142340] tracking-tight flex items-center gap-2"><Undo2 size={24} className="text-[#1290A5]" /> Devoluciones a pacientes</h1>
+          <h1 className="text-2xl font-bold text-[#142340] tracking-tight flex items-center gap-2"><Undo2 size={24} className="text-[#1290A5]" /> Devoluciones a pacientes</h1>
           <p className="text-[13px] text-slate-500 font-semibold mt-1">
             La devolución sale del <b>saldo a favor</b> del paciente. Recepción la solicita y administración la marca como pagada.
           </p>
         </div>
         <div className="flex gap-2">
-          <button onClick={cargar} className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-black uppercase flex items-center gap-2"><RefreshCcw size={14} /> Actualizar</button>
-          <button onClick={() => setModalNueva(true)} className="px-5 py-2.5 rounded-xl bg-[#142340] text-white text-xs font-black uppercase flex items-center gap-2"><Plus size={14} /> Nueva devolución</button>
+          <button onClick={cargar} className="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 text-xs font-bold flex items-center gap-2"><RefreshCcw size={14} /> Actualizar</button>
+          <button onClick={() => setModalNueva(true)} className="px-5 py-2.5 rounded-xl bg-[#142340] text-white text-xs font-bold flex items-center gap-2"><Plus size={14} /> Nueva devolución</button>
         </div>
       </div>
 
       <div className="flex flex-wrap gap-2">
         {(['pendiente', 'pagada', 'rechazada', 'todas'] as const).map(f => (
           <button key={f} onClick={() => setFiltro(f)}
-            className={`px-4 py-2 rounded-xl text-[11px] font-black uppercase border ${filtro === f ? 'bg-[#142340] text-white border-[#142340]' : 'bg-white text-slate-500 border-slate-200'}`}>
+            className={`px-4 py-2 rounded-xl text-[11px] font-bold uppercase border ${filtro === f ? 'bg-[#142340] text-white border-[#142340]' : 'bg-white text-slate-500 border-slate-200'}`}>
             {f === 'todas' ? 'Todas' : ESTADOS[f].label + (f === 'pendiente' ? 's' : 's')}
           </button>
         ))}
         {filtro === 'pendiente' && totales.pendiente > 0 && (
-          <span className="ml-auto self-center text-[12px] font-black text-amber-700">Por devolver: {money(totales.pendiente)}</span>
+          <span className="ml-auto self-center text-[12px] font-bold text-amber-700">Por devolver: {money(totales.pendiente)}</span>
         )}
       </div>
 
@@ -123,7 +123,7 @@ function Devoluciones() {
         ) : (
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="text-left text-[10px] uppercase tracking-widest text-slate-400 border-b border-slate-100">
+              <tr className="text-left text-[11px] uppercase tracking-wide text-slate-400 border-b border-slate-100">
                 <th className="p-3">Solicitada</th><th className="p-3">Paciente</th><th className="p-3 text-right">Monto</th>
                 <th className="p-3">Motivo / datos</th><th className="p-3">Estado</th><th className="p-3"></th>
               </tr>
@@ -136,28 +136,28 @@ function Devoluciones() {
                   <tr key={d.id} className="border-b border-slate-50 align-top">
                     <td className="p-3 whitespace-nowrap text-slate-500 font-semibold">{fecha(d.solicitado_en)}<div className="text-[11px]">{d.solicitado_por_nombre || ''}</div></td>
                     <td className="p-3">
-                      <Link href={`/pacientes/${p.id}/pagos`} className="font-black text-[#142340] hover:underline">{p.nombre} {p.apellido}</Link>
+                      <Link href={`/pacientes/${p.id}/pagos`} className="font-bold text-[#142340] hover:underline">{p.nombre} {p.apellido}</Link>
                       <div className="text-[11px] text-slate-400 font-semibold">{p.rut}{p.telefono ? ` · ${p.telefono}` : ''}</div>
                       {d.estado === 'pendiente' && (
-                        <div className={`text-[11px] font-black mt-1 ${saldo >= Number(d.monto) ? 'text-emerald-600' : 'text-red-500'}`}>Saldo a favor hoy: {money(saldo)}</div>
+                        <div className={`text-[11px] font-bold mt-1 ${saldo >= Number(d.monto) ? 'text-emerald-600' : 'text-red-500'}`}>Saldo a favor hoy: {money(saldo)}</div>
                       )}
                     </td>
-                    <td className="p-3 text-right font-black text-[15px] text-[#142340] whitespace-nowrap">{money(d.monto)}<div className="text-[11px] font-semibold text-slate-400">{d.metodo}</div></td>
+                    <td className="p-3 text-right font-bold text-[15px] text-[#142340] whitespace-nowrap">{money(d.monto)}<div className="text-[11px] font-semibold text-slate-400">{d.metodo}</div></td>
                     <td className="p-3 max-w-xs">
                       <p className="font-semibold text-slate-700">{d.motivo}</p>
                       {d.datos_bancarios && <p className="text-[11px] text-slate-500 mt-1 whitespace-pre-line">{d.datos_bancarios}</p>}
                       {d.respuesta && <p className="text-[11px] text-slate-500 mt-1 italic">Nota: {d.respuesta}</p>}
                     </td>
                     <td className="p-3 whitespace-nowrap">
-                      <span className={`px-2.5 py-1 rounded-lg border text-[10px] font-black uppercase ${ESTADOS[d.estado]?.cls || ''}`}>{ESTADOS[d.estado]?.label || d.estado}</span>
+                      <span className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold uppercase ${ESTADOS[d.estado]?.cls || ''}`}>{ESTADOS[d.estado]?.label || d.estado}</span>
                       {d.resuelto_en && <div className="text-[11px] text-slate-400 font-semibold mt-1">{fecha(d.resuelto_en)}<br />{d.resuelto_por_nombre}</div>}
                       {d.numero_operacion && <div className="text-[11px] text-slate-400 font-semibold">N° op: {d.numero_operacion}</div>}
                     </td>
                     <td className="p-3 whitespace-nowrap text-right">
                       {d.estado === 'pendiente' && esAdmin && (
                         <div className="flex flex-col gap-1.5 items-end">
-                          <button onClick={() => setPagando(d)} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black uppercase flex items-center gap-1"><CheckCircle2 size={12} /> Marcar pagada</button>
-                          <button onClick={() => rechazar(d)} className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-500 text-[10px] font-black uppercase flex items-center gap-1"><XCircle size={12} /> Rechazar</button>
+                          <button onClick={() => setPagando(d)} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold flex items-center gap-1"><CheckCircle2 size={12} /> Marcar pagada</button>
+                          <button onClick={() => rechazar(d)} className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-500 text-[11px] font-bold flex items-center gap-1"><XCircle size={12} /> Rechazar</button>
                         </div>
                       )}
                       {d.estado === 'pendiente' && !esAdmin && <span className="text-[11px] text-slate-400 font-semibold">Esperando a administración</span>}
@@ -233,13 +233,13 @@ function ModalNueva({ pacienteInicial, nombreUsuario, onClose, onCreada }: { pac
     <div className="fixed inset-0 z-[9999] bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
       <div className="bg-white rounded-3xl w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="flex justify-between items-center">
-          <h2 className="text-lg font-black text-[#142340]">Nueva devolución</h2>
+          <h2 className="text-lg font-bold text-[#142340]">Nueva devolución</h2>
           <button onClick={onClose} className="text-slate-400"><X size={20} /></button>
         </div>
 
         {!paciente ? (
           <div className="space-y-2">
-            <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Paciente</label>
+            <label className="text-[11px] font-bold text-slate-500 tracking-wide">Paciente</label>
             <div className="relative">
               <Search size={14} className="absolute left-3 top-3.5 text-slate-400" />
               <input autoFocus className={`${inputCls} pl-9`} placeholder="Nombre, apellido o RUT" value={busqueda} onChange={e => setBusqueda(e.target.value)} />
@@ -248,20 +248,20 @@ function ModalNueva({ pacienteInicial, nombreUsuario, onClose, onCreada }: { pac
               <button key={p.id} onClick={() => { setPaciente(p); setMonto(String(Math.max(0, Number(p.saldo_a_favor || 0)))) }}
                 className="w-full text-left px-3 py-2 rounded-xl border border-slate-100 hover:bg-slate-50 flex justify-between">
                 <span className="font-bold text-[13px]">{p.nombre} {p.apellido} <span className="text-slate-400 font-semibold text-[11px]">{p.rut}</span></span>
-                <span className="text-[12px] font-black text-emerald-600">{money(p.saldo_a_favor)}</span>
+                <span className="text-[12px] font-bold text-emerald-600">{money(p.saldo_a_favor)}</span>
               </button>
             ))}
           </div>
         ) : (
           <div className="rounded-2xl bg-slate-50 p-4 flex justify-between items-center">
             <div>
-              <p className="font-black text-[#142340]">{paciente.nombre} {paciente.apellido}</p>
+              <p className="font-bold text-[#142340]">{paciente.nombre} {paciente.apellido}</p>
               <p className="text-[11px] text-slate-400 font-semibold">{paciente.rut}</p>
             </div>
             <div className="text-right">
-              <p className="text-[10px] font-black uppercase text-slate-400">Saldo a favor</p>
-              <p className="font-black text-emerald-600">{money(saldo)}</p>
-              {!pacienteInicial && <button onClick={() => setPaciente(null)} className="text-[10px] font-black uppercase text-slate-400 underline">Cambiar</button>}
+              <p className="text-[11px] font-bold text-slate-400">Saldo a favor</p>
+              <p className="font-bold text-emerald-600">{money(saldo)}</p>
+              {!pacienteInicial && <button onClick={() => setPaciente(null)} className="text-[11px] font-bold text-slate-400 underline">Cambiar</button>}
             </div>
           </div>
         )}
@@ -276,29 +276,29 @@ function ModalNueva({ pacienteInicial, nombreUsuario, onClose, onCreada }: { pac
             )}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Monto a devolver</label>
+                <label className="text-[11px] font-bold text-slate-500 tracking-wide">Monto a devolver</label>
                 <input className={inputCls} inputMode="numeric" value={monto} onChange={e => setMonto(e.target.value.replace(/\D/g, ''))} />
                 {montoNum > saldo && <p className="text-[11px] text-red-500 font-bold mt-1">Es mayor que el saldo a favor ({money(saldo)})</p>}
               </div>
               <div>
-                <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Forma de devolución</label>
+                <label className="text-[11px] font-bold text-slate-500 tracking-wide">Forma de devolución</label>
                 <select className={inputCls} value={metodo} onChange={e => setMetodo(e.target.value)}>
                   {METODOS.map(m => <option key={m}>{m}</option>)}
                 </select>
               </div>
             </div>
             <div>
-              <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Motivo</label>
+              <label className="text-[11px] font-bold text-slate-500 tracking-wide">Motivo</label>
               <textarea className={inputCls} rows={2} value={motivo} onChange={e => setMotivo(e.target.value)} placeholder="Ej: no se realizará la cirugía, pagó de más, etc." />
             </div>
             {metodo === 'Transferencia' && (
               <div>
-                <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Datos para la transferencia</label>
+                <label className="text-[11px] font-bold text-slate-500 tracking-wide">Datos para la transferencia</label>
                 <textarea className={inputCls} rows={3} value={datos} onChange={e => setDatos(e.target.value)} placeholder="Nombre, RUT, banco, tipo y número de cuenta, correo" />
               </div>
             )}
             <button onClick={guardar} disabled={guardando || montoNum <= 0 || montoNum > saldo}
-              className="w-full py-3 rounded-xl bg-[#142340] text-white text-xs font-black uppercase disabled:opacity-40 flex items-center justify-center gap-2">
+              className="w-full py-3 rounded-xl bg-[#142340] text-white text-xs font-bold uppercase disabled:opacity-40 flex items-center justify-center gap-2">
               {guardando && <Loader2 size={14} className="animate-spin" />} Registrar devolución
             </button>
           </>
@@ -330,14 +330,14 @@ function ModalPagar({ devolucion, onClose, onPagada }: { devolucion: any; onClos
     <div className="fixed inset-0 z-[9999] bg-black/50 flex items-center justify-center p-4" onClick={onClose}>
       <div className="bg-white rounded-3xl w-full max-w-md p-6 space-y-4" onClick={e => e.stopPropagation()}>
         <div className="flex justify-between items-center">
-          <h2 className="text-lg font-black text-[#142340]">Marcar devolución como pagada</h2>
+          <h2 className="text-lg font-bold text-[#142340]">Marcar devolución como pagada</h2>
           <button onClick={onClose} className="text-slate-400"><X size={20} /></button>
         </div>
         <p className="text-[13px] font-semibold text-slate-600">
           {p.nombre} {p.apellido}: <b>{money(devolucion.monto)}</b>. Se descontará de su saldo a favor ({money(p.saldo_a_favor)}).
         </p>
         <div>
-          <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Forma de devolución</label>
+          <label className="text-[11px] font-bold text-slate-500 tracking-wide">Forma de devolución</label>
           <select className={inputCls} value={metodo} onChange={e => setMetodo(e.target.value)}>
             {METODOS.map(m => <option key={m}>{m}</option>)}
           </select>
@@ -345,15 +345,15 @@ function ModalPagar({ devolucion, onClose, onPagada }: { devolucion: any; onClos
         </div>
         {metodo !== 'Efectivo' && (
           <div>
-            <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">N° de operación / comprobante</label>
+            <label className="text-[11px] font-bold text-slate-500 tracking-wide">N° de operación / comprobante</label>
             <input className={inputCls} value={operacion} onChange={e => setOperacion(e.target.value)} />
           </div>
         )}
         <div>
-          <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest">Nota (opcional)</label>
+          <label className="text-[11px] font-bold text-slate-500 tracking-wide">Nota (opcional)</label>
           <input className={inputCls} value={nota} onChange={e => setNota(e.target.value)} />
         </div>
-        <button onClick={confirmar} disabled={guardando} className="w-full py-3 rounded-xl bg-emerald-600 text-white text-xs font-black uppercase disabled:opacity-40 flex items-center justify-center gap-2">
+        <button onClick={confirmar} disabled={guardando} className="w-full py-3 rounded-xl bg-emerald-600 text-white text-xs font-bold uppercase disabled:opacity-40 flex items-center justify-center gap-2">
           {guardando && <Loader2 size={14} className="animate-spin" />} Confirmar devolución pagada
         </button>
       </div>
