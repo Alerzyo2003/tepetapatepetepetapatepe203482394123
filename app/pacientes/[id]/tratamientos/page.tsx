@@ -500,7 +500,7 @@ export default function ListaTratamientosPage() {
   if (cargando) return (
     <div className="h-[70vh] flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-blue-600" size={45} />
-      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest italic">Cargando historial clínico...</p>
+      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Cargando historial clínico...</p>
     </div>
   )
 
@@ -508,19 +508,18 @@ export default function ListaTratamientosPage() {
     // El layout no le pone padding a Tratamientos (maneja su propio fondo), así que aquí no se usan márgenes negativos:
     // con -m-5 el contenido quedaba cortado por los lados en el celular
     <div 
-      className="p-4 md:p-10 min-h-[calc(100vh-200px)] font-sans text-left pb-24 bg-cover bg-center bg-no-repeat" 
-      style={{ backgroundImage: "url('/fondo-pacientes.png')" }}
+      className="p-4 md:p-10 min-h-[calc(100vh-200px)] font-sans text-left pb-24 bg-cover bg-center bg-no-repeat"
     >
     <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
         
         {/* HEADER PRINCIPAL */}
-        <div className="bg-white/90 backdrop-blur-xl p-5 md:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-xl border border-white/60 flex flex-col sm:flex-row gap-4 justify-between sm:items-center">
+        <div className="bg-white p-5 md:p-8 rounded-[1.25rem] sm:rounded-3xl shadow-sm border border-slate-200/80 flex flex-col sm:flex-row gap-4 justify-between sm:items-center">
           <div className="flex items-center gap-4">
-            <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-4 rounded-[1.5rem] text-white shadow-xl shadow-blue-600/20">
+            <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-4 rounded-2xl text-white shadow-xl shadow-blue-600/20">
               {puedeVerFinanzas ? <Wallet size={24} strokeWidth={2.5} /> : <StethoscopeIcon size={24} strokeWidth={2.5} />}
             </div>
             <div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase italic tracking-tighter text-slate-800 leading-none">Tratamientos y Evoluciones</h2>
+              <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tighter text-slate-800 leading-none">Tratamientos y Evoluciones</h2>
               <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-1">Historial Clínico del Paciente</p>
             </div>
           </div>
@@ -546,9 +545,9 @@ export default function ListaTratamientosPage() {
         {/* GRID DE PLANES */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {planesFiltrados.length === 0 ? (
-            <div className="lg:col-span-2 bg-white/90 backdrop-blur-xl p-20 rounded-[3rem] text-center border border-white/60 shadow-xl">
+            <div className="lg:col-span-2 bg-white p-20 rounded-3xl text-center border border-slate-200/80 shadow-sm">
               <FileText size={48} className="mx-auto text-slate-300 mb-4" />
-              <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest italic">Sin registros de tratamientos</p>
+              <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Sin registros de tratamientos</p>
             </div>
           ) : (
             planesFiltrados.map((plan) => {
@@ -557,7 +556,7 @@ export default function ListaTratamientosPage() {
               <motion.div layout key={plan.id} onClick={() => {
                   const idReal = plan.id.startsWith('temp-') ? plan.id_dentalink : plan.id;
                   router.push(`/pacientes/${paciente_id}/tratamientos/${idReal}`);
-                }} className={`group bg-white/90 backdrop-blur-xl p-5 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] border ${configEstado.borderColor} transition-all cursor-pointer shadow-xl relative flex flex-col justify-between h-full`}>
+                }} className={`group bg-white/90 backdrop-blur-xl p-5 sm:p-8 rounded-[1.25rem] sm:rounded-3xl border ${configEstado.borderColor} transition-all cursor-pointer shadow-xl relative flex flex-col justify-between h-full`}>
                 
                 {puedeVerFinanzas && (
                   <div className="flex mb-3 sm:mb-0 sm:absolute sm:top-6 sm:right-6">
@@ -670,9 +669,9 @@ export default function ListaTratamientosPage() {
           <AnimatePresence>
             {modalNuevoPlan && (
               <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-md z-[9999] flex items-center justify-center p-4">
-                <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left border border-white/80">
+                <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left border border-white/80">
                   <div className="bg-slate-900 p-8 text-white flex justify-between items-center">
-                    <h2 className="text-xl font-black uppercase italic tracking-tighter">Nuevo Tratamiento</h2>
+                    <h2 className="text-xl font-black uppercase tracking-tighter">Nuevo Tratamiento</h2>
                     <button onClick={() => setModalNuevoPlan(false)} className="p-2 text-slate-400 hover:text-white transition-colors"><X size={20}/></button>
                   </div>
                   <div className="p-8 space-y-6">
@@ -704,9 +703,9 @@ export default function ListaTratamientosPage() {
           <AnimatePresence>
             {modalEditarPlan && (
               <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-md z-[9999] flex items-center justify-center p-4">
-                <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left border border-white/80">
+                <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left border border-white/80">
                   <div className="bg-amber-500 p-8 text-white flex justify-between items-center">
-                    <h2 className="text-xl font-black uppercase italic tracking-tighter">Editar Tratamiento</h2>
+                    <h2 className="text-xl font-black uppercase tracking-tighter">Editar Tratamiento</h2>
                     <button onClick={() => setModalEditarPlan(false)} className="p-2 text-white/60 hover:text-white transition-colors"><X size={20}/></button>
                   </div>
                   <div className="p-8 space-y-6">

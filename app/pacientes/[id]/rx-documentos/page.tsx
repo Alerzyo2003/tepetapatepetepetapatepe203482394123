@@ -351,7 +351,7 @@ export default function DocumentosPage() {
   if (cargando) return (
     <div className="flex flex-col items-center justify-center p-40 gap-4">
       <Loader2 className="animate-spin text-blue-600" size={40} />
-      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest italic">Accediendo al archivo...</p>
+      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Accediendo al archivo...</p>
     </div>
   )
 
@@ -360,13 +360,13 @@ export default function DocumentosPage() {
       <div className="max-w-7xl mx-auto space-y-6 md:space-y-8">
         
         {/* HEADER PRINCIPAL */}
-        <div className="bg-white/90 backdrop-blur-xl p-5 md:p-6 lg:p-8 rounded-[2rem] lg:rounded-[2.5rem] shadow-xl border border-white/60 flex flex-col md:flex-row justify-between items-start md:items-center gap-5 md:gap-6">
+        <div className="bg-white p-5 md:p-6 lg:p-8 rounded-[1.25rem] lg:rounded-3xl shadow-sm border border-slate-200/80 flex flex-col md:flex-row justify-between items-start md:items-center gap-5 md:gap-6">
           <div className="flex items-center gap-4">
-            <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-3 md:p-4 rounded-xl md:rounded-[1.5rem] text-white shadow-xl shadow-blue-600/20">
+            <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-3 md:p-4 rounded-xl md:rounded-2xl text-white shadow-xl shadow-blue-600/20">
               <FileText size={24} strokeWidth={2.5} />
             </div>
             <div>
-              <h3 className="text-xl md:text-2xl font-black uppercase italic tracking-tighter text-slate-800 leading-none">RX y Documentos</h3>
+              <h3 className="text-xl md:text-2xl font-black uppercase tracking-tighter text-slate-800 leading-none">RX y Documentos</h3>
               <p className="text-slate-400 text-[9px] md:text-[10px] font-bold uppercase tracking-widest mt-1">Expediente digital del paciente</p>
             </div>
           </div>
@@ -404,9 +404,9 @@ export default function DocumentosPage() {
         {/* GRILLA DE DOCUMENTOS */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
           {documentos.length === 0 ? (
-            <div className="col-span-full py-16 md:py-24 text-center bg-white/50 backdrop-blur-md rounded-[2rem] md:rounded-[3rem] border-2 border-dashed border-slate-200 shadow-sm">
+            <div className="col-span-full py-16 md:py-24 text-center bg-white/50 backdrop-blur-md rounded-[1.25rem] md:rounded-3xl border-2 border-dashed border-slate-200 shadow-sm">
                <FileText size={48} className="text-slate-300 mx-auto mb-4" />
-               <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest italic text-center">Sin registros digitalizados</p>
+               <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest text-center">Sin registros digitalizados</p>
             </div>
           ) : (
             documentos.map((doc) => (
@@ -420,7 +420,7 @@ export default function DocumentosPage() {
                     abrirVisor(doc);
                   }
                 }} 
-                className={`group cursor-pointer bg-white/90 backdrop-blur-xl p-3 md:p-5 rounded-2xl md:rounded-[2.5rem] border shadow-xl transition-all text-left relative ${modoSeleccion && seleccionMultiples.includes(doc.id) ? 'border-blue-500 ring-4 ring-blue-50' : 'border-white/80 hover:border-blue-300'}`}
+                className={`group cursor-pointer bg-white/90 backdrop-blur-xl p-3 md:p-5 rounded-2xl md:rounded-3xl border shadow-xl transition-all text-left relative ${modoSeleccion && seleccionMultiples.includes(doc.id) ? 'border-blue-500 ring-4 ring-blue-50' : 'border-white/80 hover:border-blue-300'}`}
               >
                 
                 {/* CHECKBOX SELECCIÓN */}
@@ -434,7 +434,7 @@ export default function DocumentosPage() {
                   )}
                 </AnimatePresence>
 
-                <div className={`aspect-square bg-slate-100/80 rounded-xl md:rounded-[2rem] mb-3 md:mb-4 overflow-hidden flex items-center justify-center relative transition-opacity ${modoSeleccion && seleccionMultiples.includes(doc.id) ? 'opacity-70' : ''}`}>
+                <div className={`aspect-square bg-slate-100/80 rounded-xl md:rounded-[1.25rem] mb-3 md:mb-4 overflow-hidden flex items-center justify-center relative transition-opacity ${modoSeleccion && seleccionMultiples.includes(doc.id) ? 'opacity-70' : ''}`}>
                   {(doc.tipo_archivo || '').includes('image') ? (
                     <img src={doc.miniUrl || doc.signedUrl} loading="lazy" decoding="async" referrerPolicy="no-referrer" className="w-full h-full object-cover transition-transform group-hover:scale-110" />
                   ) : (
@@ -471,7 +471,7 @@ export default function DocumentosPage() {
         {/* BARRA FLOTANTE DE ACCIONES MÚLTIPLES */}
         <AnimatePresence>
           {modoSeleccion && seleccionMultiples.length > 0 && (
-              <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 50, opacity: 0 }} className="fixed bottom-4 md:bottom-10 w-[95%] md:w-auto left-1/2 -translate-x-1/2 bg-slate-900/95 backdrop-blur-2xl p-3 md:p-4 rounded-[1.5rem] md:rounded-[2rem] shadow-2xl z-[99999] flex flex-col md:flex-row items-center gap-3 md:gap-4 border border-white/10 overflow-x-auto custom-scrollbar">
+              <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 50, opacity: 0 }} className="fixed bottom-4 md:bottom-10 w-[95%] md:w-auto left-1/2 -translate-x-1/2 bg-slate-900/95 backdrop-blur-2xl p-3 md:p-4 rounded-2xl md:rounded-[1.25rem] shadow-2xl z-[99999] flex flex-col md:flex-row items-center gap-3 md:gap-4 border border-white/10 overflow-x-auto custom-scrollbar">
                   <div className="w-full md:w-auto px-2 md:px-5 text-white md:border-r border-white/10 md:pr-6 text-center md:text-left flex md:block justify-between items-center">
                     <p className="text-[9px] font-black uppercase tracking-widest text-blue-400">Seleccionados</p>
                     <p className="font-bold text-xs">{seleccionMultiples.length} archivos</p>
@@ -504,7 +504,7 @@ export default function DocumentosPage() {
         <AnimatePresence>
           {modalRenombrarAbierto && (
             <div className="fixed inset-0 z-[100000] flex items-center justify-center bg-slate-950/50 backdrop-blur-md p-4 text-left">
-              <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-2xl rounded-3xl md:rounded-[3rem] shadow-2xl flex flex-col overflow-hidden max-h-[90vh] md:max-h-[85vh] border border-white/80">
+              <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-2xl rounded-3xl md:rounded-3xl shadow-2xl flex flex-col overflow-hidden max-h-[90vh] md:max-h-[85vh] border border-white/80">
                 <div className="p-5 md:p-8 border-b border-slate-100 bg-blue-50/80 flex justify-between items-center shrink-0">
                    <div className="flex items-center gap-3 md:gap-4">
                       <div className="p-2.5 md:p-3.5 bg-blue-600 text-white rounded-[1rem] md:rounded-2xl shadow-sm"><Edit3 size={18} className="md:w-[20px] md:h-[20px]" strokeWidth={2.5}/></div>
@@ -613,18 +613,18 @@ export default function DocumentosPage() {
                   <div className="flex-1 space-y-6 lg:space-y-8 overflow-y-auto pr-2 text-left custom-scrollbar">
                     <div className="space-y-2 text-left">
                       <p className="text-[9px] lg:text-[10px] font-black text-blue-600 uppercase tracking-widest flex items-center gap-2 text-left"><FileType size={12}/> {seleccionado.tipo_archivo?.split('/')[1] || 'FILE'}</p>
-                      <h4 className="text-lg lg:text-xl font-black text-slate-800 leading-tight uppercase italic break-words text-left">{seleccionado.nombre_archivo}</h4>
+                      <h4 className="text-lg lg:text-xl font-black text-slate-800 leading-tight uppercase break-words text-left">{seleccionado.nombre_archivo}</h4>
                     </div>
                     <div className="pt-4 lg:pt-6 border-t border-slate-100 text-left">
                        <p className="text-[9px] lg:text-[10px] font-bold text-slate-400 uppercase flex items-center gap-2 text-left"><Calendar size={14} /> {seleccionado.fecha_subida ? new Date(seleccionado.fecha_subida).toLocaleDateString() : 'S/F'}</p>
                     </div>
                     <div className="space-y-5 lg:space-y-6 pt-6 lg:pt-10 text-left pb-4">
                       <div className="space-y-2 text-left">
-                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1 italic text-left">Título Visual</label>
+                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1 text-left">Título Visual</label>
                         <input type="text" className="w-full bg-slate-50 border border-slate-200/80 p-3 lg:p-4 rounded-xl lg:rounded-2xl text-xs font-bold outline-none text-slate-900 focus:ring-4 ring-blue-500/10" value={editando.titulo} onChange={(e) => setEditando({...editando, titulo: e.target.value})} />
                       </div>
                       <div className="space-y-2 text-left">
-                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1 italic text-left">Descripción / Hallazgos</label>
+                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1 text-left">Descripción / Hallazgos</label>
                         <textarea className="w-full bg-slate-50 border border-slate-200/80 p-3 lg:p-4 rounded-xl lg:rounded-2xl text-xs font-bold outline-none text-slate-900 focus:ring-4 ring-blue-500/10 min-h-[100px] lg:min-h-[160px] resize-none" value={editando.descripcion} onChange={(e) => setEditando({...editando, descripcion: e.target.value})}></textarea>
                       </div>
                     </div>

@@ -43,7 +43,7 @@ export default function ModalSinProximaHora({ abierto, onClose, citas, profesion
           </div>
         </div>
         <div className="flex gap-2 w-full sm:w-auto shrink-0">
-          <button onClick={() => onAgendar(c)} className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#C9A24B] text-[#0A111F] hover:bg-[#B38D3A] text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 shadow-sm">
+          <button onClick={() => onAgendar(c)} className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#1290A5] text-[#142340] hover:bg-[#0E7A8C] text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 shadow-sm">
             <CalendarPlus size={15} /> Agendar
           </button>
           {c.pacientes?.telefono && (

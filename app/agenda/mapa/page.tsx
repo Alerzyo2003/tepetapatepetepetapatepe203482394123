@@ -169,7 +169,7 @@ export default function MapaBoxPage() {
     finally { setOcupado(false); }
   }
 
-  if (!listo) return <div className="min-h-full flex items-center justify-center py-40"><Loader2 className="animate-spin text-[#C9A24B]" size={40} /></div>;
+  if (!listo) return <div className="min-h-full flex items-center justify-center py-40"><Loader2 className="animate-spin text-[#1290A5]" size={40} /></div>;
 
   // ── Tarjeta de un box en el plano ──
   const TarjetaBox = (numero: number, alto = 'min-h-[150px]') => {
@@ -178,10 +178,10 @@ export default function MapaBoxPage() {
     const st = ESTILO[estado];
     const asigs = (dia?.asignaciones || []).filter(a => a.box === numero);
     return (
-      <button onClick={() => setBoxAbierto(numero)} className={`w-full ${alto} text-left rounded-2xl border-2 p-3 md:p-4 transition-all hover:shadow-md hover:-translate-y-0.5 flex flex-col ${st.caja} ${asigs.some(a => a.profesional_id === usuario) ? 'ring-2 ring-[#C9A24B] ring-offset-2' : ''}`}>
+      <button onClick={() => setBoxAbierto(numero)} className={`w-full ${alto} text-left rounded-2xl border-2 p-3 md:p-4 transition-all hover:shadow-md hover:-translate-y-0.5 flex flex-col ${st.caja} ${asigs.some(a => a.profesional_id === usuario) ? 'ring-2 ring-[#1290A5] ring-offset-2' : ''}`}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-black text-[#0A111F] text-base md:text-lg leading-none">{b.nombre}</span>
+            <span className="font-black text-[#142340] text-base md:text-lg leading-none">{b.nombre}</span>
             <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">{b.tipo === 'medico' ? 'Médico' : 'Dental'}</span>
           </div>
           {(esHoy || estado === 'sin_uso') && <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-1 rounded-full ${st.pill}`}>{st.label}</span>}
@@ -233,23 +233,23 @@ export default function MapaBoxPage() {
   const boxDetalle = boxAbierto ? BOXES.find(b => b.numero === boxAbierto)! : null;
 
   return (
-    <div className="min-h-full bg-[#FBF8F2] font-sans text-slate-800 pb-24 p-4 sm:p-6 md:p-10">
+    <div className="min-h-full bg-[#F4F6F9] font-sans text-slate-800 pb-24 p-4 sm:p-6 md:p-10">
       {/* Cabecera */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-[#0A111F]">Mapa de <span className="italic font-serif text-[#C9A24B]">Box</span></h1>
+          <h1 className="text-3xl font-bold tracking-tight text-[#142340]">Mapa de <span className="font-semibold text-[#1290A5]">Box</span></h1>
           <p className="text-[11px] font-bold text-slate-500 mt-1">Box 1 médico · Box 2 a 5 dentales · se sortean cada día entre quienes tienen citas, por el rato de sus citas.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {miBox.length > 0 && (
-            <span className="px-4 py-2.5 rounded-full bg-[#0A111F] text-white text-[11px] font-black uppercase tracking-widest flex items-center gap-2"><MapPin size={14} className="text-[#C9A24B]" /> {esHoy ? 'Hoy estás en el' : 'Ese día estás en el'} Box {[...new Set(miBox.map(a => a.box))].join(' / ')}</span>
+            <span className="px-4 py-2.5 rounded-full bg-[#142340] text-white text-[11px] font-black uppercase tracking-widest flex items-center gap-2"><MapPin size={14} className="text-[#1290A5]" /> {esHoy ? 'Hoy estás en el' : 'Ese día estás en el'} Box {[...new Set(miBox.map(a => a.box))].join(' / ')}</span>
           )}
           <div className="flex items-center bg-white rounded-full px-2 py-1.5 border border-slate-200 shadow-sm">
-            <button onClick={() => mover(-1)} className="p-2 text-slate-400 hover:text-[#0A111F]" aria-label="Día anterior"><ChevronLeft size={18} /></button>
+            <button onClick={() => mover(-1)} className="p-2 text-slate-400 hover:text-[#142340]" aria-label="Día anterior"><ChevronLeft size={18} /></button>
             <span className="text-[12px] font-bold text-slate-700 min-w-[150px] text-center">{capitalizar(fechaLarga(fechaISO, { weekday: 'long', day: 'numeric', month: 'short' }))}</span>
-            <button onClick={() => mover(1)} className="p-2 text-slate-400 hover:text-[#0A111F]" aria-label="Día siguiente"><ChevronRight size={18} /></button>
+            <button onClick={() => mover(1)} className="p-2 text-slate-400 hover:text-[#142340]" aria-label="Día siguiente"><ChevronRight size={18} /></button>
           </div>
-          {!esHoy && <button onClick={() => setFecha(new Date())} className="px-4 py-2.5 rounded-full bg-white border border-[#C9A24B]/40 text-[#8A6D2F] text-[10px] font-black uppercase tracking-widest">Hoy</button>}
+          {!esHoy && <button onClick={() => setFecha(new Date())} className="px-4 py-2.5 rounded-full bg-white border border-[#1290A5]/40 text-[#0B7181] text-[10px] font-black uppercase tracking-widest">Hoy</button>}
           <button onClick={() => setTick(x => x + 1)} className="pl-3 pr-4 py-2.5 rounded-full bg-white border border-slate-200 text-slate-500 hover:bg-slate-50 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest" title="Se actualiza solo cada 30 segundos. Toca para actualizar ahora.">
             {sinConexion ? <WifiOff size={15} className="text-red-500" /> : <RefreshCw size={15} className={cargando ? 'animate-spin' : ''} />}
             <span className={sinConexion ? 'text-red-500' : ''}>{sinConexion ? 'Sin conexión, reintentando' : actualizado ? `Actualizado ${actualizado.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}` : 'Cargando'}</span>
@@ -257,7 +257,7 @@ export default function MapaBoxPage() {
           {puedeGestionar && !esPasado && (dia?.asignaciones.length || 0) > 0 && (
             <button disabled={ocupado} onClick={() => sortear(true)} className="px-4 py-2.5 rounded-full bg-white border border-slate-200 text-slate-600 text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-slate-50"><Shuffle size={14} /> Volver a sortear</button>
           )}
-          <Link prefetch={false} href="/agenda" className="px-4 py-2.5 rounded-full bg-[#0A111F] text-white text-[10px] font-black uppercase tracking-widest flex items-center gap-2"><CalendarDays size={14} /> Agenda</Link>
+          <Link prefetch={false} href="/agenda" className="px-4 py-2.5 rounded-full bg-[#142340] text-white text-[10px] font-black uppercase tracking-widest flex items-center gap-2"><CalendarDays size={14} /> Agenda</Link>
         </div>
       </div>
 
@@ -272,7 +272,7 @@ export default function MapaBoxPage() {
         <div className="mb-4 bg-white border border-slate-200 rounded-2xl px-4 py-3 text-[12px] font-bold text-slate-500 flex flex-wrap items-center justify-between gap-3">
           <span>{esPasado ? 'Ese día no quedó registro de box.' : seSorteaAutomatico(fechaISO) ? 'No hay citas con profesionales este día.' : 'Los box se sortean solos el día anterior. Si quieres verlos antes, puedes sortearlos ahora (pueden cambiar si se agendan más citas).'}</span>
           {puedeGestionar && !esPasado && !seSorteaAutomatico(fechaISO) && (
-            <button disabled={ocupado} onClick={() => sortear(false)} className="px-4 py-2 rounded-full bg-[#C9A24B] text-[#0A111F] text-[10px] font-black uppercase tracking-widest flex items-center gap-2"><Shuffle size={14} /> Sortear este día</button>
+            <button disabled={ocupado} onClick={() => sortear(false)} className="px-4 py-2 rounded-full bg-[#1290A5] text-[#142340] text-[10px] font-black uppercase tracking-widest flex items-center gap-2"><Shuffle size={14} /> Sortear este día</button>
           )}
         </div>
       )}
@@ -285,9 +285,9 @@ export default function MapaBoxPage() {
         const proximos = misCitas.filter(c => !['en_espera', 'atendiendose', 'atendido'].includes(c.estado) && local(c.fin) > ahora);
         const nombre = (c: any) => `${c.pacientes?.nombre || ''} ${c.pacientes?.apellido || ''}`.trim() || 'Paciente';
         return (
-          <div className="max-w-5xl mx-auto mb-5 bg-white rounded-3xl border-2 border-[#C9A24B]/50 p-4 md:p-5 shadow-sm">
+          <div className="max-w-5xl mx-auto mb-5 bg-white rounded-3xl border-2 border-[#1290A5]/50 p-4 md:p-5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h2 className="text-sm font-black uppercase tracking-widest text-[#0A111F] flex items-center gap-2"><User size={16} className="text-[#C9A24B]" /> Tus pacientes de hoy{boxDeDoc(usuario!).length ? ` · Box ${[...new Set(boxDeDoc(usuario!))].join(' / ')}` : ''}</h2>
+              <h2 className="text-sm font-black uppercase tracking-widest text-[#142340] flex items-center gap-2"><User size={16} className="text-[#1290A5]" /> Tus pacientes de hoy{boxDeDoc(usuario!).length ? ` · Box ${[...new Set(boxDeDoc(usuario!))].join(' / ')}` : ''}</h2>
               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{atendidos.length} atendido{atendidos.length === 1 ? '' : 's'} · {proximos.length} por atender</span>
             </div>
             <div className="grid md:grid-cols-3 gap-3">
@@ -313,7 +313,7 @@ export default function MapaBoxPage() {
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-600 mb-2 flex items-center gap-1.5"><Clock size={12} /> Próximos ({proximos.length})</p>
                 {proximos.length === 0 ? <p className="text-[11px] font-bold text-slate-400 flex items-center gap-1.5"><CheckCircle2 size={12} className="text-emerald-500" /> Sin más pacientes hoy</p> : proximos.slice(0, 6).map(c => (
                   <div key={c.id} className="flex items-baseline gap-2 py-0.5">
-                    <span className="text-[11px] font-black text-[#8A6D2F] w-11 shrink-0">{hhmm(c.inicio)}</span>
+                    <span className="text-[11px] font-black text-[#0B7181] w-11 shrink-0">{hhmm(c.inicio)}</span>
                     <span className="text-[12px] font-bold text-slate-700 truncate">{nombre(c)}{c.motivo ? <span className="text-slate-400 font-bold"> · {String(c.motivo).toLowerCase()}</span> : null}</span>
                   </div>
                 ))}
@@ -325,7 +325,7 @@ export default function MapaBoxPage() {
       })()}
 
       {/* Plano */}
-      <div className="bg-white rounded-[2rem] border-4 border-[#0A111F] p-3 md:p-5 shadow-sm max-w-5xl mx-auto">
+      <div className="bg-white rounded-[1.25rem] border-4 border-[#142340] p-3 md:p-5 shadow-sm max-w-5xl mx-auto">
         {/* Celular: lista */}
         <div className="md:hidden space-y-3">
           {[1, 2, 3, 4, 5].map(n => <div key={n}>{TarjetaBox(n, 'min-h-[120px]')}</div>)}
@@ -351,9 +351,9 @@ export default function MapaBoxPage() {
           </div>
         </div>
         {/* Recepción */}
-        <div className="mt-3 rounded-2xl bg-[#0A111F] text-white p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-3 rounded-2xl bg-[#142340] text-white p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center"><Users size={18} className="text-[#C9A24B]" /></div>
+            <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center"><Users size={18} className="text-[#1290A5]" /></div>
             <div>
               <p className="font-black uppercase tracking-widest text-sm">Recepción</p>
               <p className="text-[11px] font-bold text-white/60">{esHoy ? (enEspera.length ? `Sala de espera: ${enEspera.length} paciente${enEspera.length === 1 ? '' : 's'}` : 'Sala de espera vacía (según lo marcado en la agenda)') : `${citas.length} citas este día`}</p>
@@ -409,11 +409,11 @@ export default function MapaBoxPage() {
 
       {/* Detalle del box */}
       {boxDetalle && (
-        <div className="fixed inset-0 z-[100] bg-[#0A111F]/60 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-6" onClick={() => setBoxAbierto(null)}>
+        <div className="fixed inset-0 z-[100] bg-[#142340]/60 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-6" onClick={() => setBoxAbierto(null)}>
           <div className="bg-white w-full md:max-w-xl rounded-t-3xl md:rounded-3xl shadow-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <div className="bg-[#0A111F] text-white px-6 py-5 flex items-center justify-between rounded-t-3xl">
+            <div className="bg-[#142340] text-white px-6 py-5 flex items-center justify-between rounded-t-3xl">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">{boxDetalle.tipo === 'medico' ? <Stethoscope size={18} className="text-[#C9A24B]" /> : <MapPin size={18} className="text-[#C9A24B]" />}</div>
+                <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">{boxDetalle.tipo === 'medico' ? <Stethoscope size={18} className="text-[#1290A5]" /> : <MapPin size={18} className="text-[#1290A5]" />}</div>
                 <div>
                   <p className="font-black text-lg leading-none">{boxDetalle.nombre}</p>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-white/50 mt-1">{boxDetalle.tipo === 'medico' ? 'Box médico' : 'Box dental'} · {capitalizar(fechaLarga(fechaISO, { weekday: 'long', day: 'numeric', month: 'short' }))}</p>
@@ -441,7 +441,7 @@ export default function MapaBoxPage() {
                     <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
                       <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1"><ArrowLeftRight size={12} /> Mover a</span>
                       {BOXES.filter(b => b.numero !== boxDetalle.numero).map(b => (
-                        <button key={b.numero} disabled={ocupado} onClick={() => cambiar(a.profesional_id, b.numero)} className="px-3 py-1.5 rounded-lg border border-slate-200 text-[11px] font-black text-slate-600 hover:border-[#C9A24B] hover:bg-[#C9A24B]/10 disabled:opacity-50">Box {b.numero}</button>
+                        <button key={b.numero} disabled={ocupado} onClick={() => cambiar(a.profesional_id, b.numero)} className="px-3 py-1.5 rounded-lg border border-slate-200 text-[11px] font-black text-slate-600 hover:border-[#1290A5] hover:bg-[#1290A5]/10 disabled:opacity-50">Box {b.numero}</button>
                       ))}
                       <span className="text-[10px] font-bold text-slate-400 w-full">Si el box está ocupado a esa hora, se intercambian.</span>
                     </div>
@@ -454,7 +454,7 @@ export default function MapaBoxPage() {
                   {sinBoxHoy.map(s => (
                     <div key={s.profesional_id} className="flex items-center justify-between gap-2">
                       <span className="text-[12px] font-bold text-slate-700">Dr(a). {nombreDoc(s.profesional_id)} · {hhmm(s.desde)}–{hhmm(s.hasta)}</span>
-                      <button disabled={ocupado} onClick={() => cambiar(s.profesional_id, boxDetalle.numero)} className="px-3 py-1.5 rounded-lg bg-[#C9A24B] text-[#0A111F] text-[10px] font-black uppercase">Poner en {boxDetalle.nombre}</button>
+                      <button disabled={ocupado} onClick={() => cambiar(s.profesional_id, boxDetalle.numero)} className="px-3 py-1.5 rounded-lg bg-[#1290A5] text-[#142340] text-[10px] font-black uppercase">Poner en {boxDetalle.nombre}</button>
                     </div>
                   ))}
                 </div>

@@ -5,86 +5,12 @@ import { supabase } from '@/lib/supabase' // Asegúrate de que esta ruta sea cor
 import {
   Loader2, Users, Wallet, Stethoscope, BarChart3, ArrowUpRight,
   Clock, CalendarDays, LayoutGrid, CheckCircle2, TrendingUp, TrendingDown,
-  BellRing, ChevronRight, Award, Search, History
+  BellRing, ChevronRight, Search, History
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 
-// ---------------------------------------------------------------------------
-// Emblema: corona de laurel + diente + destellos (como en la referencia)
-// ---------------------------------------------------------------------------
-function LaurelWreath({ cx = 100, cy = 100, r = 62 }: { cx?: number; cy?: number; r?: number }) {
-  // Cobertura de 40° a 320° (deja un hueco arriba, donde van los destellos)
-  const count = 16
-  const startDeg = 42
-  const endDeg = 318
-  const leaves = Array.from({ length: count })
-
-  return (
-    <g>
-      {leaves.map((_, i) => {
-        const deg = startDeg + (i / (count - 1)) * (endDeg - startDeg)
-        const rad = (deg * Math.PI) / 180
-        const x = cx + r * Math.sin(rad)
-        const y = cy - r * Math.cos(rad)
-        return (
-          <ellipse
-            key={i}
-            cx={x}
-            cy={y}
-            rx="9.5"
-            ry="4"
-            fill="none"
-            stroke={GOLD}
-            strokeWidth="1.3"
-            transform={`rotate(${deg} ${x} ${y})`}
-          />
-        )
-      })}
-    </g>
-  )
-}
-
-function Sparkle({ x, y, s = 6 }: { x: number; y: number; s?: number }) {
-  return (
-    <path
-      d={`M${x} ${y - s} L${x + s * 0.3} ${y - s * 0.3} L${x + s} ${y} L${x + s * 0.3} ${y + s * 0.3} L${x} ${y + s} L${x - s * 0.3} ${y + s * 0.3} L${x - s} ${y} L${x - s * 0.3} ${y - s * 0.3} Z`}
-      fill={GOLD}
-    />
-  )
-}
-
-function LaurelEmblem({ size = 190 }: { size?: number }) {
-  const cx = 100, cy = 100, r = 62
-  const toothScale = 2.3
-  const toothOffset = 100 - 12 * toothScale
-  return (
-    <svg width={size} height={size} viewBox="0 0 200 200" fill="none">
-      <circle cx={cx} cy={cy} r={88} stroke={GOLD} strokeOpacity="0.25" strokeDasharray="2 6" />
-      <LaurelWreath cx={cx} cy={cy} r={r} />
-      <g transform={`translate(${toothOffset} ${toothOffset}) scale(${toothScale})`} style={{ color: GOLD }}>
-        <ToothIconPath />
-      </g>
-      <Sparkle x={142} y={40} s={7} />
-      <Sparkle x={162} y={58} s={4} />
-      <Sparkle x={120} y={24} s={4} />
-    </svg>
-  )
-}
-
-function ToothIconPath() {
-  return (
-    <path
-      d="M12 3c-1.7 0-2.6.9-3.8.9C6.6 3.9 5 3 3.9 4.4 2.7 6 3 8.4 3.4 10.4c.4 2 1 4.6 2.1 6.6.7 1.3 1.6 2.6 2.7 2.6.9 0 1-1.4 1.2-2.6.2-1.2.4-2.6 1.4-2.6.9 0 1.1 1.4 1.3 2.6.2 1.2.4 2.6 1.3 2.6 1.1 0 2-1.3 2.7-2.6 1.1-2 1.7-4.6 2.1-6.6.4-2 .7-4.4-.5-6-1.1-1.4-2.7-.5-4.3-.5C14.6 3.9 13.7 3 12 3Z"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinejoin="round"
-      fill="none"
-    />
-  )
-}
-
-const GOLD = '#B8935A'
+const GOLD = '#1290A5'
 
 type CitaHoy = {
   id: string
@@ -114,7 +40,6 @@ export default function WelcomeDashboard() {
   const [mounted, setMounted] = useState(false)
   const [fechaHora, setFechaHora] = useState(new Date())
   const [datosListos, setDatosListos] = useState(false)
-  const [imgCargada, setImgCargada] = useState(false)
   const ESTADOS_CONFIRMADOS = ['confirmado_tel', 'en_espera', 'atendiendose', 'atendido']
   const [nombreUsuario, setNombreUsuario] = useState<string>('')
   const [pacienteReciente, setPacienteReciente] = useState<any>(null)
@@ -133,12 +58,6 @@ export default function WelcomeDashboard() {
     setMounted(true)
     const timer = setInterval(() => setFechaHora(new Date()), 60000)
     if (!cargando) fetchWidgetData()
-
-    // Precarga la imagen de fondo para evitar el "pop-in" tardío
-    const img = new window.Image()
-    img.src = '/fondo-main.png'
-    if (img.complete) setImgCargada(true)
-    else img.onload = () => setImgCargada(true)
 
     return () => clearInterval(timer)
   }, [cargando])
@@ -347,7 +266,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
   }
 
   if (!mounted || cargando || !datosListos) return (
-    <div className="h-screen w-full flex flex-col items-center justify-center gap-4 bg-[#FDFBF7]">
+    <div className="h-screen w-full flex flex-col items-center justify-center gap-4 bg-[#F4F6F9]">
       <Loader2 className="animate-spin" style={{ color: GOLD }} size={44} />
       <p className="font-semibold text-xs uppercase tracking-widest text-slate-400">Preparando entorno…</p>
     </div>
@@ -360,7 +279,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
   const itemVariants = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 110 } } }
 
   return (
-    <main className="min-h-screen bg-[#FDFBF7] p-4 md:p-8 pb-24">
+    <main className="min-h-screen bg-[#F4F6F9] p-4 md:p-8 pb-24">
       <div className="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-6 items-start">
 
         {/* ================= COLUMNA PRINCIPAL ================= */}
@@ -369,49 +288,30 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
           {/* HERO */}
           <motion.div
             initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-[2.5rem] bg-white border border-[#EDE3D3] shadow-[0_2px_30px_rgba(184,147,90,0.08)] p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8"
+            className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#142340] via-[#17345A] to-[#0E6E80] text-white shadow-lg shadow-[#142340]/10 p-7 md:p-10 flex flex-col md:flex-row md:items-end justify-between gap-8"
           >
-            {/* Imagen de fondo (columnas) — fade suave al cargar, sin "pop-in" */}
-            <div
-              className="absolute inset-0 z-0 transition-opacity duration-700 ease-out"
-              style={{
-                backgroundImage: "url('/fondo-main.png')",
-                backgroundSize: 'cover',
-                backgroundPosition: 'right center',
-                backgroundRepeat: 'no-repeat',
-                opacity: imgCargada ? 1 : 0,
-              }}
-            />
-            {/* Degradado para asegurar legibilidad del texto sobre la imagen */}
-            <div
-              className="absolute inset-0 z-0"
-              style={{
-                background: 'linear-gradient(90deg, #FFFFFF 15%, rgba(255,255,255,0.75) 45%, rgba(255,255,255,0.15) 75%, rgba(255,255,255,0) 100%)',
-              }}
-            />
+            {/* Formas suaves de color, sin imágenes */}
+            <div className="pointer-events-none absolute -top-24 -right-16 w-80 h-80 rounded-full bg-[#1290A5]/30 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-32 right-1/3 w-72 h-72 rounded-full bg-[#3FB7C9]/15 blur-3xl" />
 
-            {/* Emblema laurel + diente (superpuesto sobre la imagen) */}
-            <div className="absolute right-10 top-1/2 -translate-y-1/2 z-[1] hidden lg:block pointer-events-none">
-              <LaurelEmblem />
+            <div className="relative z-10">
+              <p className="inline-flex items-center gap-2 rounded-full bg-white/10 ring-1 ring-white/15 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#BFEAF1] mb-5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> {getRolTitle()}
+              </p>
+              <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-tight">
+                {getSaludo()}, <span className="text-[#8ED8E3]">{nombreUsuario ? capitalizar(nombreUsuario.split(' ')[0]) : getRolTitle()}</span>
+              </h1>
+              <p className="mt-3 text-sm md:text-base text-white/70 max-w-md leading-relaxed">
+                Todo está listo para comenzar la jornada.
+              </p>
             </div>
 
-            <div className="relative z-10 text-center md:text-left">
-              <p className="text-[11px] font-bold uppercase tracking-[0.25em] mb-3" style={{ color: GOLD }}>
-                Bienvenido nuevamente
+            <div className="relative z-10 shrink-0 rounded-2xl bg-white/10 ring-1 ring-white/15 backdrop-blur-sm px-5 py-4 text-left md:text-right">
+              <p className="text-3xl md:text-4xl font-bold tabular-nums tracking-tight">
+                {fechaHora.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}
               </p>
-              <h1 className="text-4xl md:text-6xl font-serif tracking-tight leading-none text-slate-900 mb-1">
-                {getSaludo()},
-              </h1>
-              <h1 className="text-4xl md:text-6xl font-serif tracking-tight leading-none italic mb-4" style={{ color: GOLD }}>
-                {nombreUsuario ? capitalizar(nombreUsuario.split(' ')[0]) : getRolTitle()}
-              </h1>
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">{getRolTitle()}</p>
-              <div className="w-16 h-[2px] mx-auto md:mx-0 mb-4" style={{ backgroundColor: GOLD }} />
-              <p className="text-slate-500 text-sm max-w-md leading-relaxed">
-                Todo el sistema está preparado para comenzar la jornada.
-              </p>
-              <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.2em] flex items-center justify-center md:justify-start gap-2" style={{ color: GOLD }}>
-                <Award size={14} /> El estándar dorado en gestión clínica
+              <p className="mt-1 text-xs font-medium text-white/70 capitalize">
+                {fechaHora.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })}
               </p>
             </div>
           </motion.div>
@@ -438,9 +338,9 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
 
             {/* Agenda del día */}
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="lg:col-span-3 bg-white rounded-[2.5rem] border border-[#EDE3D3] shadow-sm p-7 md:p-8">
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="lg:col-span-3 bg-white rounded-3xl border border-[#E3E8EF] shadow-sm p-7 md:p-8">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-serif font-semibold text-slate-800 flex items-center gap-2">
+                <h3 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
                   <CalendarDays size={18} style={{ color: GOLD }} /> Agenda del día
                 </h3>
                 <Link href="/semana" className="text-[11px] font-bold uppercase tracking-widest flex items-center gap-1" style={{ color: GOLD }}>
@@ -481,8 +381,8 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
               {accesos.map((item, i) => (
                 <motion.div key={i} variants={itemVariants}>
                   <Link href={item.href} className="group block h-full">
-                    <div className="h-full bg-white rounded-[2rem] border border-[#EDE3D3] shadow-sm p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-lg hover:border-transparent" style={{}}>
-                      <div className="w-11 h-11 rounded-2xl flex items-center justify-center border transition-colors" style={{ borderColor: '#EADFC7', color: GOLD, backgroundColor: '#FBF7EF' }}>
+                    <div className="h-full bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-lg hover:border-transparent" style={{}}>
+                      <div className="w-11 h-11 rounded-2xl flex items-center justify-center border transition-colors" style={{ borderColor: '#E3E8EF', color: GOLD, backgroundColor: '#E7F5F7' }}>
                         {item.icono}
                       </div>
                       <div className="mt-4">
@@ -497,8 +397,8 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
               {pacienteReciente && (
                 <motion.div variants={itemVariants} className="col-span-2">
                   <Link href={`/pacientes/${pacienteReciente.id}`} className="group block">
-                    <div className="bg-white rounded-[2rem] border border-[#EDE3D3] shadow-sm p-5 flex items-center gap-4 transition-all hover:shadow-lg">
-                      <div className="w-11 h-11 rounded-2xl flex items-center justify-center border shrink-0" style={{ borderColor: '#EADFC7', color: GOLD, backgroundColor: '#FBF7EF' }}>
+                    <div className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-5 flex items-center gap-4 transition-all hover:shadow-lg">
+                      <div className="w-11 h-11 rounded-2xl flex items-center justify-center border shrink-0" style={{ borderColor: '#E3E8EF', color: GOLD, backgroundColor: '#E7F5F7' }}>
                         <History size={20} />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -518,30 +418,30 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
         <aside className="space-y-6">
 
           {/* Reloj */}
-          <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} className="bg-white rounded-[2rem] border border-[#EDE3D3] shadow-sm p-5 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: '#FBF7EF', color: GOLD }}>
+          <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-5 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: '#E7F5F7', color: GOLD }}>
               <Clock size={18} />
             </div>
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 truncate">
                 {fechaHora.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })}
               </p>
-              <p className="text-lg font-serif font-semibold text-slate-800">
+              <p className="text-lg font-semibold text-slate-800">
                 {fechaHora.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>
           </motion.div>
 
           {/* Hoy */}
-          <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 }} className="bg-white rounded-[2rem] border border-[#EDE3D3] shadow-sm p-6">
-            <h4 className="text-sm font-serif font-semibold text-slate-800 mb-4">Hoy</h4>
+          <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 }} className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-6">
+            <h4 className="text-sm font-semibold text-slate-800 mb-4">Hoy</h4>
             {proximas.length === 0 ? (
               <p className="text-xs text-slate-400">No quedan citas por venir.</p>
             ) : (
               <div className="space-y-4">
                 {proximas.map((c) => (
                   <div key={c.id} className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border" style={{ borderColor: '#EADFC7', color: GOLD, backgroundColor: '#FBF7EF' }}>
+                    <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border" style={{ borderColor: '#E3E8EF', color: GOLD, backgroundColor: '#E7F5F7' }}>
                       <Users size={15} />
                     </div>
                     <div className="min-w-0">
@@ -557,16 +457,16 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                 ))}
               </div>
             )}
-            <Link href="/semana" className="mt-5 block text-center text-[11px] font-bold uppercase tracking-widest py-2.5 rounded-2xl border transition-colors" style={{ color: GOLD, borderColor: '#EADFC7' }}>
+            <Link href="/semana" className="mt-5 block text-center text-[11px] font-bold uppercase tracking-widest py-2.5 rounded-2xl border transition-colors" style={{ color: GOLD, borderColor: '#E3E8EF' }}>
               Ver agenda completa
             </Link>
           </motion.div>
 
           {/* Pendientes */}
           {(isAdmin || isRecepcionista) && (
-            <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="bg-white rounded-[2rem] border border-[#EDE3D3] shadow-sm p-6 flex items-center justify-between">
+            <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-6 flex items-center justify-between">
               <div>
-                <h4 className="text-sm font-serif font-semibold text-slate-800">Pendientes</h4>
+                <h4 className="text-sm font-semibold text-slate-800">Pendientes</h4>
                 <p className="text-xs text-slate-400 mt-1">{pendientes} cita{pendientes !== 1 ? 's' : ''} por confirmar</p>
               </div>
               <ChevronRight size={18} className="text-slate-300" />
@@ -575,9 +475,9 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
 
           {/* Notificaciones */}
           {(isAdmin || isRecepcionista) && (
-            <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 }} className="bg-white rounded-[2rem] border border-[#EDE3D3] shadow-sm p-6">
+            <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 }} className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-6">
               <div className="flex items-center justify-between mb-4">
-                <h4 className="text-sm font-serif font-semibold text-slate-800">Notificaciones</h4>
+                <h4 className="text-sm font-semibold text-slate-800">Notificaciones</h4>
                 {notificaciones.length > 0 && (
                   <span className="text-[10px] font-bold text-white rounded-full w-5 h-5 flex items-center justify-center" style={{ backgroundColor: GOLD }}>
                     {notificaciones.length}
@@ -590,7 +490,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                 <div className="space-y-4">
                   {notificaciones.map((n) => (
                     <div key={n.id} className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: '#FBF7EF', color: GOLD }}>
+                      <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: '#E7F5F7', color: GOLD }}>
                         <BellRing size={14} />
                       </div>
                       <div className="min-w-0">
@@ -613,12 +513,14 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
 function StatCard({ icon, label, value, delta, variants }: { icon: ReactNode; label: string; value: string; delta?: number; variants?: any }) {
   const up = (delta ?? 0) >= 0
   return (
-    <motion.div variants={variants} className="bg-white rounded-[2rem] border border-[#EDE3D3] shadow-sm p-6">
-      <div className="w-11 h-11 rounded-2xl flex items-center justify-center border mb-5" style={{ borderColor: '#EADFC7', color: GOLD, backgroundColor: '#FBF7EF' }}>
-        {icon}
+    <motion.div variants={variants} className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-5 md:p-6 transition-shadow hover:shadow-md">
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-sm font-medium text-slate-500">{label}</p>
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ color: GOLD, backgroundColor: '#E7F5F7' }}>
+          {icon}
+        </div>
       </div>
-      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{label}</p>
-      <p className="text-2xl md:text-3xl font-serif font-semibold text-slate-800 mt-1">{value}</p>
+      <p className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900">{value}</p>
       {delta !== undefined && (
         <p className={`text-[11px] font-bold mt-2 flex items-center gap-1 ${up ? 'text-emerald-600' : 'text-red-500'}`}>
           {up ? <TrendingUp size={13} /> : <TrendingDown size={13} />} {Math.abs(delta)}%

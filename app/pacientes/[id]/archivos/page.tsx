@@ -283,7 +283,7 @@ export default function PacienteArchivosPage() {
       {/* HEADER DE SECCIÓN */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-left">
         <div className="text-left">
-          <h2 className="text-2xl font-black text-slate-800 uppercase italic tracking-tighter text-left">Galería Multimedia</h2>
+          <h2 className="text-2xl font-black text-slate-800 uppercase tracking-tighter text-left">Galería Multimedia</h2>
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1 text-left">Gestión de Radiografías y Documentos</p>
         </div>
 
@@ -318,7 +318,7 @@ export default function PacienteArchivosPage() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
                 key={arc.id}
-                className="group bg-white rounded-[2rem] border border-slate-100 overflow-hidden shadow-sm hover:shadow-xl hover:border-blue-200 transition-all text-left flex flex-col"
+                className="group bg-white rounded-[1.25rem] border border-slate-100 overflow-hidden shadow-sm hover:shadow-xl hover:border-blue-200 transition-all text-left flex flex-col"
               >
                 {/* PREVIEW */}
                 <div className="aspect-video bg-slate-50 relative overflow-hidden flex items-center justify-center shrink-0">
@@ -385,7 +385,7 @@ export default function PacienteArchivosPage() {
           </AnimatePresence>
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center py-20 bg-slate-50/50 rounded-[3rem] border-2 border-dashed border-slate-100">
+        <div className="flex flex-col items-center justify-center py-20 bg-slate-50/50 rounded-3xl border-2 border-dashed border-slate-100">
           <div className="bg-white p-6 rounded-full shadow-sm mb-4 text-slate-200">
             <ImageIcon size={40} />
           </div>
@@ -463,12 +463,12 @@ export default function PacienteArchivosPage() {
                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-md overflow-hidden text-slate-900"
+                className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden text-slate-900"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                   <div>
-                    <h3 className="font-black uppercase italic text-sm text-slate-800">Editar Archivo</h3>
+                    <h3 className="font-black uppercase text-sm text-slate-800">Editar Archivo</h3>
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Actualiza los detalles</p>
                   </div>
                   <button 

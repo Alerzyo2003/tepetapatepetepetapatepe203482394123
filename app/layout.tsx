@@ -27,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const [perfil, setPerfil] = useState<any>(null)
   const [solPend, setSolPend] = useState({ total: 0, general: 0, recepcion: 0 })
   const [mounted, setMounted] = useState(false)
+  const [menuPerfil, setMenuPerfil] = useState(false)
   const [busqueda, setBusqueda] = useState('')
   const [resultados, setResultados] = useState<any[]>([])
   const [buscando, setBuscando] = useState(false)
@@ -61,7 +62,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         toast.info("¡PACIENTE EN ESPERA!", {
           description: `El paciente ${payload.payload.nombre} acaba de llegar.`,
           duration: 10000,
-          icon: <UserCheck className="text-[#C9A24B]" />,
+          icon: <UserCheck className="text-[#1290A5]" />,
         });
         new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3').play().catch(() => {});
       })
@@ -188,23 +189,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <title>AureoDent</title>
       </head>
-      <body className="bg-[#FBF8F2] h-screen w-screen font-sans antialiased text-slate-800 overflow-hidden flex">
+      <body className="bg-[#F4F6F9] h-screen w-screen font-sans antialiased text-slate-800 overflow-hidden flex">
         <Toaster richColors position="top-right" />
         
         {!isAuthPage && session && (
           <>
             {/* --- SIDEBAR OSCURO --- */}
             <aside 
-              className={`fixed md:relative inset-y-0 left-0 z-50 md:z-0 w-[280px] min-w-[280px] bg-[#0A111F] flex flex-col justify-between shrink-0 h-full transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none border-r border-white/5 ${
+              className={`fixed md:relative inset-y-0 left-0 z-50 md:z-0 w-[268px] min-w-[268px] bg-[#142340] flex flex-col justify-between shrink-0 h-full transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none border-r border-white/5 ${
                 mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
               }`}
             >
               <div className="flex flex-col h-full overflow-y-auto custom-scrollbar">
                 
                 {/* Logo Area */}
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }} className="px-6 py-8 flex items-center justify-between md:justify-start gap-4 text-white shrink-0">
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }} className="px-5 py-6 flex items-center justify-between md:justify-start gap-3 text-white shrink-0">
                   <Link href="/" className="flex items-center gap-4 group transition-all" onClick={() => setMobileMenuOpen(false)}>
-                    <div className="relative shrink-0 w-11 h-11 rounded-2xl overflow-hidden border border-white/10 shadow-lg group-hover:scale-105 transition-transform duration-300">
+                    <div className="relative shrink-0 w-11 h-11 rounded-xl overflow-hidden bg-white ring-1 ring-white/10 shadow-lg group-hover:scale-105 transition-transform duration-300">
                       <img 
                         src="/logo.png" 
                         alt="Logo" 
@@ -213,15 +214,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                       />
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[10px] font-bold text-[#8A96A8] uppercase tracking-[0.2em] leading-none mb-1">Centro Médico</span>
-                      <span className="text-2xl font-black tracking-tight uppercase leading-none text-white group-hover:text-[#C9A24B] transition-colors">Dignidad</span>
+                      <span className="text-lg font-bold tracking-tight leading-none text-white">Dignidad</span>
+                      <span className="text-[11px] font-medium text-[#8A96A8] leading-none mt-1">Centro médico y dental</span>
                     </div>
                   </Link>
                   <button className="md:hidden text-white/60 hover:text-white transition-colors p-1" onClick={() => setMobileMenuOpen(false)}><X size={24}/></button>
                 </motion.div>
 
                 {/* Enlaces y Acordeones */}
-                <nav className="flex-1 px-4 space-y-1.5 pb-10">
+                <nav className="flex-1 px-3 space-y-1 pb-8">
                   
                   {/* Enlaces Principales */}
                   <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
@@ -234,16 +235,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                             onClick={() => setMobileMenuOpen(false)}
                             className={`flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all relative group ${
                               isActive 
-                                ? 'bg-white/10 text-white shadow-inner' 
-                                : 'text-[#8A96A8] hover:text-white hover:bg-white/5'
+                                ? 'bg-[#1290A5] text-white shadow-md shadow-black/20' 
+                                : 'text-[#A3AEBF] hover:text-white hover:bg-white/[0.06]'
                             }`}
                         >
-                          <div className={`transition-transform duration-300 ${isActive ? 'text-[#C9A24B]' : 'group-hover:text-[#C9A24B] group-hover:scale-110'}`}>
+                          <div className={`transition-transform duration-300 ${isActive ? 'text-white' : 'group-hover:text-[#5CC6D6]'}`}>
                               {m.icon}
                           </div>
-                          <span className={`text-[14px] tracking-wide ${isActive ? 'font-bold' : 'font-semibold'}`}>{m.label}</span>
+                          <span className={`text-[14px] ${isActive ? 'font-semibold' : 'font-medium'}`}>{m.label}</span>
                           
-                          {isActive && <div className="absolute right-3 w-1.5 h-1.5 rounded-full bg-[#C9A24B] shadow-[0_0_8px_#C9A24B]" />}
                         </Link>
                       )
                     })}
@@ -254,13 +254,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                  {/* Acordeón: Mi Menú (Dentistas, Recepcionistas, Asistentes y Admin) */}
                   {['DENTISTA', 'RECEPCIONISTA', 'ASISTENTE', 'ADMIN'].includes(perfil?.rol) && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="flex flex-col">
-                      <button onClick={() => setShowMiMenu(!showMiMenu)} className={`flex items-center justify-between px-4 py-3 rounded-xl transition-all group ${showMiMenu ? 'text-white bg-white/5' : 'text-[#8A96A8] hover:text-white hover:bg-white/5'}`}>
+                      <button onClick={() => setShowMiMenu(!showMiMenu)} className={`flex items-center justify-between px-4 py-3 rounded-xl transition-all group ${showMiMenu ? 'text-white bg-white/[0.06]' : 'text-[#A3AEBF] hover:text-white hover:bg-white/[0.06]'}`}>
                         <div className="flex items-center gap-3.5">
-                          <span className={`transition-transform duration-300 ${showMiMenu ? 'text-[#C9A24B]' : 'group-hover:text-[#C9A24B] group-hover:scale-110'}`}><Stethoscope size={20}/></span>
-                          <span className={`text-[14px] tracking-wide ${showMiMenu ? 'font-bold' : 'font-semibold'}`}>Mi menú</span>
-                          {solPend.total > 0 && <span className="rounded-full bg-[#C9A24B] px-1.5 py-0.5 text-center text-[10px] font-black leading-none text-[#0A111F]">{solPend.total}</span>}
+                          <span className={`transition-transform duration-300 ${showMiMenu ? 'text-[#5CC6D6]' : 'group-hover:text-[#5CC6D6]'}`}><Stethoscope size={20}/></span>
+                          <span className={`text-[14px] ${showMiMenu ? 'font-semibold' : 'font-medium'}`}>Mi menú</span>
+                          {solPend.total > 0 && <span className="rounded-full bg-[#1290A5] px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-white">{solPend.total}</span>}
                         </div>
-                        <ChevronDown size={16} className={`transition-transform duration-300 ${showMiMenu ? 'rotate-180 text-[#C9A24B]' : ''}`} />
+                        <ChevronDown size={16} className={`transition-transform duration-300 ${showMiMenu ? 'rotate-180 text-[#1290A5]' : ''}`} />
                       </button>
                       <AnimatePresence>
                         {showMiMenu && (
@@ -308,12 +308,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   {/* Acordeón: Reportes */}
                   {perfil?.rol === 'ADMIN' && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="flex flex-col">
-                      <button onClick={() => setShowReportMenu(!showReportMenu)} className={`flex items-center justify-between px-4 py-3 rounded-xl transition-all group ${showReportMenu ? 'text-white bg-white/5' : 'text-[#8A96A8] hover:text-white hover:bg-white/5'}`}>
+                      <button onClick={() => setShowReportMenu(!showReportMenu)} className={`flex items-center justify-between px-4 py-3 rounded-xl transition-all group ${showReportMenu ? 'text-white bg-white/[0.06]' : 'text-[#A3AEBF] hover:text-white hover:bg-white/[0.06]'}`}>
                         <div className="flex items-center gap-3.5">
-                          <span className={`transition-transform duration-300 ${showReportMenu ? 'text-[#C9A24B]' : 'group-hover:text-[#C9A24B] group-hover:scale-110'}`}><BarChart3 size={20}/></span>
+                          <span className={`transition-transform duration-300 ${showReportMenu ? 'text-[#5CC6D6]' : 'group-hover:text-[#5CC6D6]'}`}><BarChart3 size={20}/></span>
                           <span className={`text-[14px] tracking-wide ${showReportMenu ? 'font-bold' : 'font-semibold'}`}>Reportes</span>
                         </div>
-                        <ChevronDown size={16} className={`transition-transform duration-300 ${showReportMenu ? 'rotate-180 text-[#C9A24B]' : ''}`} />
+                        <ChevronDown size={16} className={`transition-transform duration-300 ${showReportMenu ? 'rotate-180 text-[#1290A5]' : ''}`} />
                       </button>
                       <AnimatePresence>
                         {showReportMenu && (
@@ -332,12 +332,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   {/* Acordeón: Administración */}
                   {perfil?.rol === 'ADMIN' && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="flex flex-col">
-                      <button onClick={() => setShowAdminMenu(!showAdminMenu)} className={`flex items-center justify-between px-4 py-3 rounded-xl transition-all group ${showAdminMenu ? 'text-white bg-white/5' : 'text-[#8A96A8] hover:text-white hover:bg-white/5'}`}>
+                      <button onClick={() => setShowAdminMenu(!showAdminMenu)} className={`flex items-center justify-between px-4 py-3 rounded-xl transition-all group ${showAdminMenu ? 'text-white bg-white/[0.06]' : 'text-[#A3AEBF] hover:text-white hover:bg-white/[0.06]'}`}>
                         <div className="flex items-center gap-3.5">
-                          <span className={`transition-transform duration-300 ${showAdminMenu ? 'text-[#C9A24B]' : 'group-hover:text-[#C9A24B] group-hover:scale-110'}`}><LayoutGrid size={20}/></span>
+                          <span className={`transition-transform duration-300 ${showAdminMenu ? 'text-[#5CC6D6]' : 'group-hover:text-[#5CC6D6]'}`}><LayoutGrid size={20}/></span>
                           <span className={`text-[14px] tracking-wide ${showAdminMenu ? 'font-bold' : 'font-semibold'}`}>Administración</span>
                         </div>
-                        <ChevronDown size={16} className={`transition-transform duration-300 ${showAdminMenu ? 'rotate-180 text-[#C9A24B]' : ''}`} />
+                        <ChevronDown size={16} className={`transition-transform duration-300 ${showAdminMenu ? 'rotate-180 text-[#1290A5]' : ''}`} />
                       </button>
                       <AnimatePresence>
                         {showAdminMenu && (
@@ -374,14 +374,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </nav>
 
                 {/* Footer Sidebar */}
-                <div className="p-8 shrink-0 relative overflow-hidden mt-auto">
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#101A2C] to-transparent pointer-events-none rounded-t-[3rem]"></div>
-                  <div className="relative z-10 flex flex-col items-center text-center opacity-80">
-                     <div className="text-[#C9A24B] mb-4">
-                        <svg width="24" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M12 20.5C12 20.5 15 19 16 16C17.3333 12 18 8 16 5C15 3 13 3 12 5C11 3 9 3 8 5C6 8 6.66667 12 8 16C9 19 12 20.5 12 20.5Z"/></svg>
-                     </div>
-                     <p className="text-[10px] font-bold text-slate-300 uppercase tracking-[0.15em] leading-relaxed max-w-[160px]">Cuidamos tu salud, cuidamos tu sonrisa.</p>
-                  </div>
+                <div className="px-6 py-6 shrink-0 mt-auto">
+                  <p className="text-[11px] font-medium text-white/35 leading-relaxed">Que sonreír sea costumbre.</p>
                 </div>
               </div>
             </aside>
@@ -389,15 +383,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {/* Backdrop Móvil */}
             <AnimatePresence>
               {mobileMenuOpen && (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-[#0A111F]/80 backdrop-blur-sm z-40 md:hidden" onClick={() => setMobileMenuOpen(false)} />
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-[#142340]/80 backdrop-blur-sm z-40 md:hidden" onClick={() => setMobileMenuOpen(false)} />
               )}
             </AnimatePresence>
             
             {/* --- CONTENEDOR PRINCIPAL --- */}
-            <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#FBF8F2] relative z-10">
+            <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-[#F4F6F9] relative z-10">
               
               {/* TOPBAR CON Z-INDEX ELEVADO PARA EL BUSCADOR */}
-              <motion.header initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5 }} className="h-[72px] min-h-[72px] md:h-[88px] md:min-h-[88px] bg-white flex items-center justify-between gap-3 px-4 md:px-10 shrink-0 border-b border-slate-200 relative z-50 shadow-sm">
+              <motion.header initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.5 }} className="h-16 min-h-16 md:h-[72px] md:min-h-[72px] bg-white/95 backdrop-blur flex items-center justify-between gap-3 px-4 md:px-8 shrink-0 border-b border-[#E3E8EF] relative z-50">
                 <div className="flex items-center gap-3 md:gap-4 w-full min-w-0">
                   <button className="md:hidden shrink-0 text-slate-500 hover:text-slate-900 transition-colors bg-slate-100 p-2 rounded-xl" onClick={() => setMobileMenuOpen(true)}>
                     <Menu size={20}/>
@@ -406,7 +400,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   {/* Buscador Superior (también en celular) */}
                   <div ref={searchRef} className="relative flex-1 min-w-0 md:flex-none md:w-full max-w-[450px] z-50">
                     <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
-                        {buscando ? <Loader2 size={16} className="animate-spin text-[#C9A24B]" /> : <Search size={16} className="transition-colors group-focus-within:text-[#C9A24B]" />}
+                        {buscando ? <Loader2 size={16} className="animate-spin text-[#1290A5]" /> : <Search size={16} className="transition-colors group-focus-within:text-[#1290A5]" />}
                     </div>
                     <input
                         ref={inputBusquedaRef}
@@ -415,7 +409,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         autoComplete="off"
                         placeholder="Buscar paciente (nombre o RUT)"
                         onKeyDown={(e) => { if (e.key === 'Enter' && resultados[0]) { router.push(`/pacientes/${resultados[0].id}`); setBusqueda(''); setMostrarResultados(false); (e.target as HTMLInputElement).blur(); } }}
-                        className="w-full bg-slate-50 border border-slate-200 h-[44px] pl-11 pr-4 md:pr-16 rounded-full text-sm text-slate-800 outline-none focus:border-[#C9A24B]/50 focus:bg-white placeholder:text-slate-400 transition-all shadow-inner group"
+                        className="w-full bg-slate-50 border border-slate-200 h-[42px] pl-11 pr-4 md:pr-16 rounded-xl text-sm text-slate-800 outline-none focus:border-[#1290A5] focus:ring-4 focus:ring-[#1290A5]/10 focus:bg-white placeholder:text-slate-400 transition-all group"
                         value={busqueda}
                         onChange={(e) => setBusqueda(e.target.value)}
                         onFocus={() => busqueda.length > 2 && setMostrarResultados(true)}
@@ -423,16 +417,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <kbd className="hidden md:block absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400 border border-slate-200 rounded-md px-1.5 py-0.5 pointer-events-none">Ctrl K</kbd>
                     <AnimatePresence>
                         {mostrarResultados && (
-                            <motion.div initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.2 }} className="fixed left-3 right-3 top-[76px] md:absolute md:left-auto md:right-auto md:top-full md:mt-3 md:w-full bg-white rounded-3xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.25)] border border-slate-100 overflow-hidden text-slate-900 z-[9999]">
+                            <motion.div initial={{ opacity: 0, y: -10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.2 }} className="fixed left-3 right-3 top-[68px] md:absolute md:left-auto md:right-auto md:top-full md:mt-2 md:w-full bg-white rounded-2xl shadow-[0_20px_50px_-12px_rgba(15,23,42,0.25)] border border-slate-100 overflow-hidden text-slate-900 z-[9999]">
                                 {resultados.length > 0 ? (
                                     resultados.map(p => (
-                                        <Link key={p.id} href={`/pacientes/${p.id}`} onClick={() => { setBusqueda(''); setMostrarResultados(false); }} className="flex items-center gap-4 p-4 hover:bg-[#FBF8F2] transition-colors border-b border-slate-50 last:border-b-0 group">
-                                            <div className="w-10 h-10 shrink-0 bg-[#C9A24B]/10 text-[#C9A24B] group-hover:bg-[#C9A24B] group-hover:text-white transition-colors rounded-full flex items-center justify-center font-black text-sm">{p.nombre?.[0]}{p.apellido?.[0]}</div>
+                                        <Link key={p.id} href={`/pacientes/${p.id}`} onClick={() => { setBusqueda(''); setMostrarResultados(false); }} className="flex items-center gap-4 p-4 hover:bg-[#F4F6F9] transition-colors border-b border-slate-50 last:border-b-0 group">
+                                            <div className="w-10 h-10 shrink-0 bg-[#1290A5]/10 text-[#1290A5] group-hover:bg-[#1290A5] group-hover:text-white transition-colors rounded-full flex items-center justify-center font-black text-sm">{p.nombre?.[0]}{p.apellido?.[0]}</div>
                                             <div className="min-w-0">
-                                                <p className="font-bold text-[15px] text-slate-800 leading-tight group-hover:text-[#8A6D2F] transition-colors truncate">{p.nombre} {p.apellido}</p>
+                                                <p className="font-bold text-[15px] text-slate-800 leading-tight group-hover:text-[#0B7181] transition-colors truncate">{p.nombre} {p.apellido}</p>
                                                 <p className="text-[11px] font-semibold text-slate-500 mt-0.5">{p.rut}</p>
                                             </div>
-                                            <ChevronRight className="ml-auto text-slate-300 group-hover:text-[#C9A24B] transition-colors group-hover:translate-x-1" size={16} />
+                                            <ChevronRight className="ml-auto text-slate-300 group-hover:text-[#1290A5] transition-colors group-hover:translate-x-1" size={16} />
                                         </Link>
                                     ))
                                 ) : (
@@ -444,21 +438,56 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   </div>
                 </div>
 
-                {/* Perfil (Fondo Claro) */}
-                <div className="flex items-center gap-4 cursor-pointer group shrink-0" onClick={handleSignOut} title="Cerrar Sesión">
-                  <div className="flex flex-col items-end text-right hidden sm:flex">
-                    <span className="text-[13px] font-bold text-slate-800 tracking-wide group-hover:text-[#C9A24B] transition-colors">{perfil?.nombre_completo || 'Usuario'}</span>
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">{perfil?.rol || ''}</span>
-                  </div>
-                  <div className="w-11 h-11 rounded-full bg-[#C9A24B] flex items-center justify-center font-black text-[#0A111F] shadow-md group-hover:scale-105 transition-transform text-lg border-[3px] border-white relative">
-                    {perfil?.nombre_completo?.[0] || 'U'}
-                    <div className="absolute -bottom-1 -right-1 bg-emerald-500 w-3.5 h-3.5 rounded-full border-2 border-white" />
-                  </div>
+                {/* Perfil con menú */}
+                <div className="relative shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setMenuPerfil(v => !v)}
+                    className="flex items-center gap-3 rounded-xl pl-2 pr-2 sm:pr-3 py-1.5 hover:bg-slate-50 transition-colors"
+                    aria-haspopup="menu"
+                    aria-expanded={menuPerfil}
+                  >
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#1290A5] to-[#0B7181] flex items-center justify-center font-bold text-white text-base relative shadow-sm">
+                      {perfil?.nombre_completo?.[0] || 'U'}
+                      <span className="absolute -bottom-0.5 -right-0.5 bg-emerald-500 w-3 h-3 rounded-full border-2 border-white" />
+                    </div>
+                    <div className="hidden sm:flex flex-col items-start text-left">
+                      <span className="text-[13px] font-semibold text-slate-800 leading-tight max-w-[180px] truncate">{perfil?.nombre_completo || 'Usuario'}</span>
+                      <span className="text-[11px] font-medium text-slate-400 capitalize leading-tight mt-0.5">{(perfil?.rol || '').toLowerCase()}</span>
+                    </div>
+                    <ChevronDown size={16} className={`hidden sm:block text-slate-400 transition-transform ${menuPerfil ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  <AnimatePresence>
+                    {menuPerfil && (
+                      <>
+                        <div className="fixed inset-0 z-40" onClick={() => setMenuPerfil(false)} />
+                        <motion.div
+                          initial={{ opacity: 0, y: -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: 0.98 }} transition={{ duration: 0.15 }}
+                          role="menu"
+                          className="absolute right-0 top-full mt-2 w-60 bg-white rounded-2xl border border-[#E3E8EF] shadow-[0_20px_50px_-12px_rgba(15,23,42,0.25)] overflow-hidden z-50"
+                        >
+                          <div className="px-4 py-3 border-b border-slate-100">
+                            <p className="text-sm font-semibold text-slate-800 truncate">{perfil?.nombre_completo || 'Usuario'}</p>
+                            <p className="text-xs text-slate-400 capitalize">{(perfil?.rol || '').toLowerCase()}</p>
+                          </div>
+                          <div className="p-1.5">
+                            <Link href="/perfil" role="menuitem" onClick={() => setMenuPerfil(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+                              <User size={16} className="text-slate-400" /> Mi perfil
+                            </Link>
+                            <button type="button" role="menuitem" onClick={() => { setMenuPerfil(false); handleSignOut() }} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-colors">
+                              <LogOut size={16} /> Cerrar sesión
+                            </button>
+                          </div>
+                        </motion.div>
+                      </>
+                    )}
+                  </AnimatePresence>
                 </div>
               </motion.header>
 
               {/* CONTENIDO PRINCIPAL DE LAS PÁGINAS */}
-              <motion.main initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }} className="flex-1 w-full h-full overflow-y-auto overflow-x-hidden relative bg-[#FBF8F2] custom-scrollbar block">
+              <motion.main initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }} className="flex-1 w-full h-full overflow-y-auto overflow-x-hidden relative bg-[#F4F6F9] custom-scrollbar block">
                 {children}
               </motion.main>
 
@@ -466,7 +495,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </>
         )}
 
-        {isAuthPage && <main className="flex-1 w-full bg-[#FBF8F2]">{children}</main>}
+        {isAuthPage && <main className="flex-1 w-full bg-[#F4F6F9]">{children}</main>}
         
         {!isAuthPage && session && <ChatGlobal session={session} />}
         {!isAuthPage && session && perfil && <AvisoSolicitudes userId={session.user.id} rol={perfil.rol} onPendientes={(total, general, recepcion) => setSolPend({ total, general, recepcion })} />}
@@ -485,15 +514,15 @@ function SidebarSubLink({ href, label, onClick, badge = 0 }: { href: string, lab
       onClick={onClick}
       className={`relative flex items-center gap-3 px-4 py-2 text-[13px] font-medium transition-all rounded-r-xl ${
         isActive 
-          ? 'text-[#C9A24B] bg-gradient-to-r from-white/5 to-transparent' 
-          : 'text-[#8A96A8] hover:text-white hover:bg-white/5'
+          ? 'text-white bg-white/[0.08]' 
+          : 'text-[#A3AEBF] hover:text-white hover:bg-white/[0.05]'
       }`}
     >
-      <div className={`absolute -left-[5px] w-2 h-2 rounded-full border-2 border-[#0A111F] transition-colors ${isActive ? 'bg-[#C9A24B]' : 'bg-transparent border-transparent'}`} />
+      <div className={`absolute -left-[5px] w-2 h-2 rounded-full border-2 border-[#142340] transition-colors ${isActive ? 'bg-[#1290A5]' : 'bg-transparent border-transparent'}`} />
       
       {!isActive && <Circle size={4} className="text-white/20 ml-1" />}
       <span className={isActive ? 'font-bold ml-1' : ''}>{label}</span>
-      {badge > 0 && <span className="ml-auto min-w-[18px] rounded-full bg-[#C9A24B] px-1.5 py-0.5 text-center text-[10px] font-black leading-none text-[#0A111F]">{badge}</span>}
+      {badge > 0 && <span className="ml-auto min-w-[18px] rounded-full bg-[#1290A5] px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-white">{badge}</span>}
     </Link>
   )
 }
@@ -501,7 +530,7 @@ function SidebarSubLink({ href, label, onClick, badge = 0 }: { href: string, lab
 function GroupTitle({ title }: { title: string }) {
   return (
     <div className="mt-4 mb-1.5 px-4 flex items-center gap-2">
-      <span className="text-[9px] font-black text-white/30 uppercase tracking-[0.15em]">{title}</span>
+      <span className="text-[10px] font-semibold text-white/35 uppercase tracking-wider">{title}</span>
       <div className="flex-1 border-t border-white/5"></div>
     </div>
   )

@@ -85,9 +85,9 @@ export default function ModalEnvioPresupuesto({ cita, onClose }: Props) {
         <div className="p-6 md:p-8 space-y-3 max-h-[60vh] overflow-y-auto custom-scrollbar">
           <p className="text-sm md:text-xs font-bold text-slate-500 leading-relaxed">El paciente tiene varios planes de tratamiento. Selecciona cuál deseas enviar por WhatsApp.</p>
           {planes.map(p => (
-            <button key={p.id} onClick={() => generarResumen(p.id)} className="w-full p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#C9A24B] hover:bg-[#C9A24B]/5 transition-all flex items-center justify-between group text-left">
-              <span className="font-black text-sm uppercase text-slate-800 group-hover:text-[#8A6D2F]">{p.nombre_tratamiento || 'Tratamiento sin nombre'}</span>
-              <ChevronRight className="text-slate-300 group-hover:text-[#C9A24B] group-hover:translate-x-1 transition-transform" size={20} />
+            <button key={p.id} onClick={() => generarResumen(p.id)} className="w-full p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#1290A5] hover:bg-[#1290A5]/5 transition-all flex items-center justify-between group text-left">
+              <span className="font-black text-sm uppercase text-slate-800 group-hover:text-[#0B7181]">{p.nombre_tratamiento || 'Tratamiento sin nombre'}</span>
+              <ChevronRight className="text-slate-300 group-hover:text-[#1290A5] group-hover:translate-x-1 transition-transform" size={20} />
             </button>
           ))}
         </div>
@@ -98,7 +98,7 @@ export default function ModalEnvioPresupuesto({ cita, onClose }: Props) {
               Puedes editar el texto antes de enviarlo. Se abrirá WhatsApp con este mensaje listo para <span className="font-black text-slate-800">{nombrePaciente(cita?.pacientes)}</span>.
             </p>
             <textarea
-              className="w-full h-64 p-4 bg-slate-50 border border-slate-200 rounded-xl font-medium text-base md:text-sm outline-none focus:border-[#C9A24B] transition-all shadow-inner resize-none custom-scrollbar"
+              className="w-full h-64 p-4 bg-slate-50 border border-slate-200 rounded-xl font-medium text-base md:text-sm outline-none focus:border-[#1290A5] transition-all shadow-inner resize-none custom-scrollbar"
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
             />

@@ -168,12 +168,12 @@ export default function NuevoPaciente() {
 
   // ── PANTALLA DE ÉXITO ──
   if (exito) return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center bg-slate-50" style={{ backgroundImage: "url('/fondo-pacientes.png')", backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed' }}>
-      <motion.div initial={{ opacity: 0, scale: 0.9, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} className="bg-white/90 backdrop-blur-xl p-12 rounded-[2.5rem] shadow-2xl border border-white/60 text-center max-w-sm w-full">
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center bg-slate-50">
+      <motion.div initial={{ opacity: 0, scale: 0.9, y: 20 }} animate={{ opacity: 1, scale: 1, y: 0 }} className="bg-white p-12 rounded-3xl shadow-sm border border-slate-200/80 text-center max-w-sm w-full">
         <div className="w-24 h-24 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
           <CheckCircle2 className="text-emerald-500" size={50} strokeWidth={2.5} />
         </div>
-        <h2 className="text-3xl font-black text-slate-800 uppercase italic tracking-tight">¡Registrado!</h2>
+        <h2 className="text-3xl font-black text-slate-800 uppercase tracking-tight">¡Registrado!</h2>
         <p className="text-slate-400 font-bold mt-2 text-[11px] uppercase tracking-widest text-center">Ficha creada con éxito</p>
       </motion.div>
     </div>
@@ -181,7 +181,7 @@ export default function NuevoPaciente() {
 
   // ── PANTALLA PRINCIPAL ──
   return (
-    <div className="min-h-screen p-6 md:p-10 bg-slate-50" style={{ backgroundImage: "url('/fondo-pacientes.png')", backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed' }}>
+    <div className="min-h-screen p-6 md:p-10 bg-slate-50">
       <main className="max-w-5xl mx-auto text-left">
         
         <Link href="/pacientes" className="inline-flex items-center gap-2 text-slate-500 font-black text-[10px] uppercase tracking-widest hover:text-blue-600 transition-all bg-white/80 backdrop-blur-md px-5 py-2.5 rounded-2xl shadow-sm border border-white mb-8 group">
@@ -194,18 +194,18 @@ export default function NuevoPaciente() {
             {/* HEADER PRINCIPAL */}
             <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-end justify-between gap-6 px-4">
               <div className="flex items-center gap-5">
-                <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-5 rounded-[1.5rem] text-white shadow-xl shadow-blue-600/20 border border-blue-500/50">
+                <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-5 rounded-2xl text-white shadow-xl shadow-blue-600/20 border border-blue-500/50">
                   <UserPlus size={32} strokeWidth={2.5} />
                 </div>
                 <div>
-                  <h1 className="text-4xl font-black text-slate-800 uppercase italic tracking-tight drop-shadow-sm">Nueva Ficha</h1>
+                  <h1 className="text-4xl font-black text-slate-800 uppercase tracking-tight drop-shadow-sm">Nueva Ficha</h1>
                   <p className="text-slate-500 text-[11px] font-bold uppercase tracking-[0.2em] mt-1">Registro Integral de Paciente</p>
                 </div>
               </div>
             </motion.div>
 
             {/* SECCIÓN 1: DATOS OBLIGATORIOS */}
-            <motion.div variants={itemVariants} className="bg-white/85 backdrop-blur-xl p-8 md:p-10 rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/60 relative overflow-hidden">
+            <motion.div variants={itemVariants} className="bg-white/85 backdrop-blur-xl p-8 md:p-10 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 relative overflow-hidden">
               <div className="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-blue-400 to-blue-600"></div>
               
               <div className="flex items-center gap-4 mb-8">
@@ -279,7 +279,7 @@ export default function NuevoPaciente() {
             </motion.div>
 
             {/* SECCIÓN 2: CONTACTO */}
-            <motion.div variants={itemVariants} className="bg-white/85 backdrop-blur-xl p-8 md:p-10 rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/60 relative overflow-hidden">
+            <motion.div variants={itemVariants} className="bg-white/85 backdrop-blur-xl p-8 md:p-10 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 relative overflow-hidden">
               <div className="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-emerald-400 to-emerald-600"></div>
               
               <div className="flex items-center gap-4 mb-8">
@@ -303,7 +303,7 @@ export default function NuevoPaciente() {
             </motion.div>
 
             {/* SECCIÓN 3: OTROS Y APODERADO */}
-            <motion.div variants={itemVariants} className="bg-white/85 backdrop-blur-xl p-8 md:p-10 rounded-[2.5rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-white/60 relative overflow-hidden">
+            <motion.div variants={itemVariants} className="bg-white/85 backdrop-blur-xl p-8 md:p-10 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-200/80 relative overflow-hidden">
               <div className="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-amber-400 to-amber-600"></div>
               
               <div className="flex items-center gap-4 mb-8">
@@ -340,7 +340,7 @@ export default function NuevoPaciente() {
               
               <div className="mt-8 space-y-1.5 group">
                 <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 block group-focus-within:text-amber-500 transition-colors">Observaciones Internas</label>
-                <textarea className="w-full p-5 bg-white/50 hover:bg-white focus:bg-white rounded-[2rem] font-medium text-slate-700 outline-none focus:ring-4 focus:ring-amber-500/10 border border-slate-200/60 focus:border-amber-500/50 transition-all shadow-sm placeholder:text-slate-300 resize-none" rows={3} placeholder="Anotaciones médicas, alertas, etc."
+                <textarea className="w-full p-5 bg-white/50 hover:bg-white focus:bg-white rounded-[1.25rem] font-medium text-slate-700 outline-none focus:ring-4 focus:ring-amber-500/10 border border-slate-200/60 focus:border-amber-500/50 transition-all shadow-sm placeholder:text-slate-300 resize-none" rows={3} placeholder="Anotaciones médicas, alertas, etc."
                   value={form.observaciones_personales || ''} onChange={(e) => setForm({...form, observaciones_personales: e.target.value})} />
               </div>
             </motion.div>
@@ -350,7 +350,7 @@ export default function NuevoPaciente() {
               <button 
                 type="submit" 
                 disabled={cargando} 
-                className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-6 rounded-[2rem] font-black text-lg shadow-xl shadow-blue-500/30 hover:shadow-blue-500/50 transition-all active:scale-[0.98] flex justify-center items-center gap-3 disabled:opacity-50 border border-blue-500"
+                className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-6 rounded-[1.25rem] font-black text-lg shadow-xl shadow-blue-500/30 hover:shadow-blue-500/50 transition-all active:scale-[0.98] flex justify-center items-center gap-3 disabled:opacity-50 border border-blue-500"
               >
                 {cargando ? <Loader2 className="animate-spin" size={28} /> : <Save size={28} />}
                 {cargando ? 'Registrando Paciente...' : 'Finalizar y Crear Ficha Clínica'}

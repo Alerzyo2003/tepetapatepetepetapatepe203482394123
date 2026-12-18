@@ -671,32 +671,24 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
   };
 
   return (
-    <main 
-      className="min-h-screen font-sans p-2 md:p-4 pb-24 text-left"
-      style={{
-        backgroundImage: "url('/fondo-agenda.png')",
-        backgroundSize: 'cover',
-        backgroundPosition: 'center top',
-        backgroundAttachment: 'fixed'
-      }}
-    >
+    <main className="min-h-screen font-sans p-2 md:p-4 pb-24 text-left">
       <div className="max-w-[1600px] mx-auto space-y-4">
 
         {/* HEADER MODERNO */}
-        <header className="bg-white/90 backdrop-blur-xl p-8 md:p-10 rounded-[3rem] shadow-sm border border-white/60 flex flex-col xl:flex-row justify-between items-center gap-6 text-left">
+        <header className="bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col xl:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-6 text-left w-full xl:w-auto">
-            <div className="p-5 bg-blue-600 rounded-[2rem] text-white shadow-xl shadow-blue-200/50 shrink-0">
+            <div className="p-5 bg-blue-600 rounded-[1.25rem] text-white shadow-xl shadow-blue-200/50 shrink-0">
               <LayoutGrid size={32} />
             </div>
             <div>
-              <h1 className="text-3xl font-black text-slate-800 uppercase italic leading-none text-left">Diario Global</h1>
+              <h1 className="text-3xl font-black text-slate-800 uppercase leading-none text-left">Diario Global</h1>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.3em] mt-2 text-left">Disponibilidad de Especialistas</p>
             </div>
           </div>
 
           <div className="flex flex-col md:flex-row items-center gap-4 w-full xl:w-auto">
             {/* Control de Fechas */}
-            <div className="bg-slate-50/80 border border-slate-200/60 rounded-[2rem] p-2 flex items-center gap-4 shadow-inner">
+            <div className="bg-slate-50/80 border border-slate-200/60 rounded-[1.25rem] p-2 flex items-center gap-4 shadow-inner">
               <button onClick={() => navegarSemana('atras')} className="p-3 hover:bg-white hover:shadow-sm rounded-2xl transition-all text-slate-500">
                 <ChevronLeft size={20} />
               </button>
@@ -711,7 +703,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
             <div className="relative w-full md:w-72 group">
               <User className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors" size={16} />
               <select
-                className="w-full pl-12 pr-10 py-4 bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-[2rem] text-xs font-bold uppercase outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 shadow-sm transition-all appearance-none cursor-pointer"
+                className="w-full pl-12 pr-10 py-4 bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-[1.25rem] text-xs font-bold uppercase outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 shadow-sm transition-all appearance-none cursor-pointer"
                 value={filtroDoctor}
                 onChange={(e) => setFiltroDoctor(e.target.value)}
               >
@@ -723,7 +715,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
               <ChevronDown className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" size={16} />
             </div>
 
-            <Link href="/agenda" className="bg-slate-900 text-white px-8 py-4 rounded-[2rem] text-xs font-black uppercase tracking-widest shadow-xl hover:bg-slate-800 transition-all flex items-center gap-2 shrink-0">
+            <Link href="/agenda" className="bg-slate-900 text-white px-8 py-4 rounded-[1.25rem] text-xs font-black uppercase tracking-widest shadow-xl hover:bg-slate-800 transition-all flex items-center gap-2 shrink-0">
               <CalendarDays size={18} /> Volver a Agenda
             </Link>
           </div>
@@ -738,7 +730,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
         ) : (
           <div className="space-y-12">
             {profesionalesFiltrados.length === 0 ? (
-              <div className="p-10 font-bold text-slate-400 text-center w-full bg-white/90 backdrop-blur-xl rounded-[3rem] shadow-sm border border-white/60">Ningún especialista programado para esta semana.</div>
+              <div className="p-10 font-bold text-slate-400 text-center w-full bg-white rounded-3xl shadow-sm border border-slate-200/80">Ningún especialista programado para esta semana.</div>
             ) : profesionalesFiltrados.map(p => {
                 const citasDelProfesional = citas.filter(c => c.profesional_id === p.user_id);
                 const disponibilidadesDelProfesional = disponibilidades.filter(d => d.profesional_id === p.user_id);
@@ -747,7 +739,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                 const getHoraLimpias = (fechaString: string) => fechaString.includes('T') ? fechaString.split('T')[1].substring(0, 5) : fechaString.split(' ')[1].substring(0, 5);
 
                 return (
-                  <div key={p.user_id} className="bg-white/90 backdrop-blur-xl rounded-[3rem] shadow-sm border border-white/60 overflow-hidden">
+                  <div key={p.user_id} className="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
                     <div className="p-6 text-sm font-black text-slate-700 uppercase border-b border-slate-100 sticky top-0 bg-white/90 backdrop-blur-md z-20 h-[90px] flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-2xl bg-blue-50 flex items-center justify-center shadow-sm">
@@ -912,13 +904,13 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="bg-[#FDFDFD] w-full max-w-5xl max-h-[90vh] flex flex-col rounded-[3rem] shadow-2xl overflow-hidden border border-slate-100"
+              className="bg-[#F4F6F9] w-full max-w-5xl max-h-[90vh] flex flex-col rounded-3xl shadow-2xl overflow-hidden border border-slate-100"
             >
               <div className={`bg-blue-500 p-8 flex items-center justify-between shrink-0 shadow-sm relative z-10 transition-colors`}>
                 <div className="flex items-center gap-4 text-white">
                   <Users size={36} />
                   <div>
-                    <h2 className="text-2xl font-black uppercase italic leading-none tracking-tighter">Pacientes Pendientes</h2>
+                    <h2 className="text-2xl font-black uppercase leading-none tracking-tighter">Pacientes Pendientes</h2>
                     <p className={`text-blue-200 text-[10px] font-black uppercase tracking-[0.3em] mt-1.5`}>
                       {citasConflictivas.length} citas detectadas el {reagendaProps.fecha}
                     </p>
@@ -946,7 +938,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                       try { const dMins = Math.round((new Date(cita.fin).getTime() - new Date(cita.inicio).getTime()) / 60000); if (dMins > 0) durationStr = `${dMins} min`; } catch (e) {}
 
                       return (
-                        <div key={cita.id} className="bg-white p-5 rounded-[2rem] border border-slate-200 shadow-sm flex flex-col group transition-all">
+                        <div key={cita.id} className="bg-white p-5 rounded-[1.25rem] border border-slate-200 shadow-sm flex flex-col group transition-all">
                           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div className="flex items-center gap-5">
                               <div className="w-14 h-14 rounded-2xl bg-slate-50 text-slate-600 flex flex-col items-center justify-center border border-slate-100 shrink-0">
@@ -1060,7 +1052,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
               </div>
 
               <div className="p-6 bg-white border-t border-slate-100 shrink-0">
-                <button onClick={() => setMostrarModalConflictos(false)} className="w-full py-5 bg-blue-600 text-white font-black text-xs uppercase tracking-[0.2em] rounded-[2rem] shadow-xl hover:bg-blue-700 transition-all">
+                <button onClick={() => setMostrarModalConflictos(false)} className="w-full py-5 bg-blue-600 text-white font-black text-xs uppercase tracking-[0.2em] rounded-[1.25rem] shadow-xl hover:bg-blue-700 transition-all">
                   Finalizar Revisión y Cerrar Panel
                 </button>
               </div>
@@ -1077,7 +1069,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
               initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
-              className="bg-white w-full max-w-7xl h-[85vh] rounded-[3rem] shadow-2xl flex flex-col overflow-hidden text-left"
+              className="bg-white w-full max-w-7xl h-[85vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden text-left"
             >
               <div className="px-10 py-8 border-b border-slate-100 flex justify-between items-center shrink-0 bg-white">
                 <div className="flex items-center gap-5">
@@ -1100,7 +1092,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                 {paso === 1 ? (
                   <>
                     <aside className="w-[320px] border-r border-slate-100 p-8 bg-slate-50/50 space-y-8 overflow-y-auto hidden md:block">
-                      <div className="p-6 rounded-[2rem] bg-white border border-slate-100 shadow-sm text-center">
+                      <div className="p-6 rounded-[1.25rem] bg-white border border-slate-100 shadow-sm text-center">
                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2">Seleccionado</p>
                         <p className="text-5xl font-black tracking-tighter text-blue-600">{horasSeleccionadas.length}</p>
                       </div>
@@ -1195,7 +1187,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                     <div className="w-full md:w-1/2 border-r border-slate-100 p-8 md:p-12 bg-slate-50 overflow-y-auto space-y-6 custom-scrollbar text-left">
                       <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-500 mb-6 flex items-center gap-3"><Timer size={18} /> Ajuste de Tiempos</h3>
                       {horasSeleccionadas.map((s, idx) => (
-                        <div key={idx} className="bg-white p-6 rounded-[2rem] border border-slate-100 flex items-center justify-between shadow-sm hover:shadow-md transition-shadow group">
+                        <div key={idx} className="bg-white p-6 rounded-[1.25rem] border border-slate-100 flex items-center justify-between shadow-sm hover:shadow-md transition-shadow group">
                           <div>
                             <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{s.fecha}</p>
                             <p className="text-2xl font-black text-slate-800 tracking-tighter mt-1">{s.hora} hrs</p>
@@ -1229,7 +1221,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                       <div className="space-y-6">
                         <h3 className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">Paciente</h3>
                         {citaEnReprogramacion ? (
-                          <div className="p-6 rounded-[2rem] bg-purple-50 border border-purple-200 flex items-center justify-between">
+                          <div className="p-6 rounded-[1.25rem] bg-purple-50 border border-purple-200 flex items-center justify-between">
                             <div>
                               <p className="text-lg font-black uppercase text-purple-900 tracking-tighter">{citaEnReprogramacion.pacientes?.nombre} {citaEnReprogramacion.pacientes?.apellido}</p>
                               <p className="text-xs font-bold text-purple-500 tracking-widest mt-1">RUT: {citaEnReprogramacion.pacientes?.rut}</p>
@@ -1239,7 +1231,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                         ) : (
                           <div className="space-y-5">
                             {modoNuevoPaciente ? (
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white p-6 rounded-[1.25rem] border border-slate-100 shadow-sm">
                                 <input placeholder="Nombre" className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.nombre} onChange={e => setNuevoPaciente(prev => ({ ...prev, nombre: e.target.value }))} />
                                 <input placeholder="Apellido" className="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" value={nuevoPaciente.apellido} onChange={e => setNuevoPaciente(prev => ({ ...prev, apellido: e.target.value }))} />
                                  
@@ -1304,7 +1296,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                                   <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-blue-500" size={18} />
                                   <input
                                     placeholder="Buscar por Nombre o RUT..."
-                                    className="w-full pl-12 pr-5 py-4 bg-white border border-slate-200 rounded-[2rem] text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 shadow-sm transition-all placeholder:normal-case"
+                                    className="w-full pl-12 pr-5 py-4 bg-white border border-slate-200 rounded-[1.25rem] text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 shadow-sm transition-all placeholder:normal-case"
                                     value={busquedaPac}
                                     onChange={e => { setBusquedaPac(e.target.value); buscarPacientes(e.target.value); }}
                                   />
@@ -1313,7 +1305,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                                   <button
                                     key={p.id}
                                     onClick={() => seleccionarPacienteExistente(p)}
-                                    className="w-full p-5 rounded-[2rem] bg-white border border-slate-100 hover:border-blue-400 hover:shadow-md transition-all flex items-center justify-between group"
+                                    className="w-full p-5 rounded-[1.25rem] bg-white border border-slate-100 hover:border-blue-400 hover:shadow-md transition-all flex items-center justify-between group"
                                   >
                                     <div className="text-left">
                                       <p className="font-black text-sm uppercase text-slate-800 tracking-tighter">{p.nombre} {p.apellido}</p>
@@ -1323,7 +1315,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                                   </button>
                                 ))}
                                 {pacienteSeleccionado && pacientesEncontrados.length === 0 && (
-                                  <div className="p-6 rounded-[2rem] border border-blue-200 bg-blue-50 flex items-center justify-between shadow-sm">
+                                  <div className="p-6 rounded-[1.25rem] border border-blue-200 bg-blue-50 flex items-center justify-between shadow-sm">
                                     <p className="font-black text-lg uppercase text-blue-900 tracking-tighter">{pacienteSeleccionado.nombre} {pacienteSeleccionado.apellido}</p>
                                     <CheckCircle2 size={24} className="text-blue-500" />
                                   </div>
@@ -1334,7 +1326,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                         )}
                       </div>
                       {(pacienteSeleccionado || modoNuevoPaciente) && (
-                        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="p-8 bg-slate-900 rounded-[2.5rem] text-white shadow-2xl relative overflow-hidden">
+                        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="p-8 bg-slate-900 rounded-3xl text-white shadow-2xl relative overflow-hidden">
                           <div className="absolute top-0 right-0 p-6 opacity-10 pointer-events-none"><Briefcase size={80} /></div>
                           <h4 className="text-[10px] font-black uppercase text-slate-400 mb-6 tracking-[0.2em] relative z-10">Motivo / Tratamiento</h4>
                           {!modoNuevoPaciente && tratamientosPaciente.length > 0 ? (
@@ -1389,14 +1381,14 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                     {paso === 2 && !citaEnReprogramacion && (modoNuevoPaciente ? 'Buscar Existente' : '+ Registrar Nuevo Paciente')}
                   </button>
                   {paso === 2 && (
-                    <button onClick={() => setPaso(1)} className="px-8 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-xs font-black uppercase tracking-widest text-slate-600 hover:bg-slate-100 shadow-sm transition-all">
+                    <button onClick={() => setPaso(1)} className="px-8 py-4 bg-slate-50 border border-slate-200 rounded-[1.25rem] text-xs font-black uppercase tracking-widest text-slate-600 hover:bg-slate-100 shadow-sm transition-all">
                       Volver
                     </button>
                   )}
                   <button
                     disabled={cargandoAccion || horasSeleccionadas.length === 0 || (paso === 2 && !modoNuevoPaciente && !pacienteSeleccionado)}
                     onClick={() => { if (paso === 1) setPaso(2); else handleGuardar(); }}
-                    className={`px-10 py-4 rounded-[2rem] text-xs font-black uppercase tracking-widest text-white shadow-xl transition-all active:scale-95 whitespace-nowrap w-full sm:w-auto flex items-center justify-center gap-2 ${citaEnReprogramacion ? 'bg-purple-600 hover:bg-purple-700 shadow-purple-500/30' : 'bg-slate-900 hover:bg-black shadow-slate-900/30'}`}
+                    className={`px-10 py-4 rounded-[1.25rem] text-xs font-black uppercase tracking-widest text-white shadow-xl transition-all active:scale-95 whitespace-nowrap w-full sm:w-auto flex items-center justify-center gap-2 ${citaEnReprogramacion ? 'bg-purple-600 hover:bg-purple-700 shadow-purple-500/30' : 'bg-slate-900 hover:bg-black shadow-slate-900/30'}`}
                   >
                     {cargandoAccion ? <Loader2 className="animate-spin" size={16} /> : (paso === 1 ? 'Continuar al Paso 2' : citaEnReprogramacion ? 'Confirmar Reprogramación' : 'Confirmar Reserva')}
                   </button>
@@ -1412,7 +1404,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
         {mostrarTicket && (
           <div className="fixed inset-0 z-[10001] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm">
             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative w-full max-w-sm">
-              <div className="bg-white rounded-[3rem] shadow-2xl p-10 text-center space-y-8">
+              <div className="bg-white rounded-3xl shadow-2xl p-10 text-center space-y-8">
                 <CheckCircle2 className="mx-auto text-emerald-500" size={64} />
                 <h2 className="text-3xl font-black uppercase tracking-tighter text-slate-800">¡Cita Lista!</h2>
                 <div className="text-left bg-slate-50 p-6 rounded-3xl border border-slate-100 space-y-4">

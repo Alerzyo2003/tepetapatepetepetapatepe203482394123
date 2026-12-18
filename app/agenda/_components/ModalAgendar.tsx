@@ -62,7 +62,7 @@ export default function ModalAgendar(props: Props) {
         onClose={onClose}
         cerrarConEscape={!ticket}
         ancho="max-w-4xl"
-        icono={<CalendarIcon size={24} className="text-[#C9A24B]" />}
+        icono={<CalendarIcon size={24} className="text-[#1290A5]" />}
         colorIcono={{ bg: 'rgba(255,255,255,0.1)', border: 'rgba(255,255,255,0.2)' }}
         titulo={esReprogramacion ? 'Reprogramar Cita' : 'Agendar Nueva Cita'}
         subtitulo={
@@ -428,14 +428,14 @@ function FormularioAgendar({
 
         {/* 1. PACIENTE */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 className="text-sm font-black uppercase text-slate-800 mb-4 flex items-center gap-2"><User size={16} className="text-[#C9A24B]" /> 1. Datos del Paciente</h3>
+          <h3 className="text-sm font-black uppercase text-slate-800 mb-4 flex items-center gap-2"><User size={16} className="text-[#1290A5]" /> 1. Datos del Paciente</h3>
 
           {!modoNuevoPaciente ? (
             <div className="space-y-4">
               {!pacienteSeleccionado && (
                 <div className="relative">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                  <input autoFocus type="text" placeholder="Buscar por RUT o Nombre..." className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:border-[#C9A24B] outline-none transition-all" value={busqueda} onChange={(e) => onCambioBusqueda(e.target.value)} disabled={!!citaEnReprogramacion} />
+                  <input autoFocus type="text" placeholder="Buscar por RUT o Nombre..." className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:border-[#1290A5] outline-none transition-all" value={busqueda} onChange={(e) => onCambioBusqueda(e.target.value)} disabled={!!citaEnReprogramacion} />
                 </div>
               )}
 
@@ -482,21 +482,21 @@ function FormularioAgendar({
           ) : (
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input type="text" placeholder="Nombres *" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.nombre} onChange={e => setNuevoPaciente({ ...nuevoPaciente, nombre: e.target.value })} />
-                <input type="text" placeholder="Apellidos *" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.apellido} onChange={e => setNuevoPaciente({ ...nuevoPaciente, apellido: e.target.value })} />
-                <input type="text" placeholder={esOtroDocumento ? "N° Pasaporte / Documento" : "RUT (Sin puntos, con guión)"} className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.rut} onChange={e => setNuevoPaciente({ ...nuevoPaciente, rut: e.target.value })} />
-                <input type="tel" placeholder="Teléfono (9 dígitos)" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.telefono} onChange={e => setNuevoPaciente({ ...nuevoPaciente, telefono: e.target.value })} />
-                <input type="email" placeholder="Email (opcional)" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.email} onChange={e => setNuevoPaciente({ ...nuevoPaciente, email: e.target.value })} />
+                <input type="text" placeholder="Nombres *" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#1290A5]" value={nuevoPaciente.nombre} onChange={e => setNuevoPaciente({ ...nuevoPaciente, nombre: e.target.value })} />
+                <input type="text" placeholder="Apellidos *" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#1290A5]" value={nuevoPaciente.apellido} onChange={e => setNuevoPaciente({ ...nuevoPaciente, apellido: e.target.value })} />
+                <input type="text" placeholder={esOtroDocumento ? "N° Pasaporte / Documento" : "RUT (Sin puntos, con guión)"} className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#1290A5]" value={nuevoPaciente.rut} onChange={e => setNuevoPaciente({ ...nuevoPaciente, rut: e.target.value })} />
+                <input type="tel" placeholder="Teléfono (9 dígitos)" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#1290A5]" value={nuevoPaciente.telefono} onChange={e => setNuevoPaciente({ ...nuevoPaciente, telefono: e.target.value })} />
+                <input type="email" placeholder="Email (opcional)" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#1290A5]" value={nuevoPaciente.email} onChange={e => setNuevoPaciente({ ...nuevoPaciente, email: e.target.value })} />
                 <div>
                   <label className="ml-1 text-[9px] font-black uppercase tracking-widest text-slate-400">Fecha de nacimiento (opcional)</label>
-                  <input type="date" className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.fecha_nacimiento} onChange={e => setNuevoPaciente({ ...nuevoPaciente, fecha_nacimiento: e.target.value })} />
+                  <input type="date" className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#1290A5]" value={nuevoPaciente.fecha_nacimiento} onChange={e => setNuevoPaciente({ ...nuevoPaciente, fecha_nacimiento: e.target.value })} />
                 </div>
                 <SelectorConvenio value={nuevoPaciente.prevision} onChange={v => setNuevoPaciente({ ...nuevoPaciente, prevision: v })}
-                  className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" />
+                  className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#1290A5]" />
               </div>
               <AvisoRutRepetido rut={nuevoPaciente.rut} esOtroDocumento={esOtroDocumento} onUsarPaciente={usarPacienteDelRut} />
               <label className="flex items-center gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-widest cursor-pointer w-fit">
-                <input type="checkbox" checked={esOtroDocumento} onChange={e => setEsOtroDocumento(e.target.checked)} className="accent-[#C9A24B] w-4 h-4" /> Extranjero / otro documento
+                <input type="checkbox" checked={esOtroDocumento} onChange={e => setEsOtroDocumento(e.target.checked)} className="accent-[#1290A5] w-4 h-4" /> Extranjero / otro documento
               </label>
               <button onClick={() => setModoNuevoPaciente(false)} className="text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-700 mt-2 flex items-center gap-1"><ChevronLeft size={14} /> Volver a buscar</button>
             </div>
@@ -505,10 +505,10 @@ function FormularioAgendar({
 
         {/* 2. MOTIVO */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 className="text-sm font-black uppercase text-slate-800 mb-4 flex items-center gap-2"><ClipboardList size={16} className="text-[#C9A24B]" /> 2. Motivo o Tratamiento</h3>
+          <h3 className="text-sm font-black uppercase text-slate-800 mb-4 flex items-center gap-2"><ClipboardList size={16} className="text-[#1290A5]" /> 2. Motivo o Tratamiento</h3>
           <div className="space-y-3">
             {tratamientosPaciente.length > 0 && (
-              <select className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:border-[#C9A24B]" value={tratamientoSeleccionadoId || 'MANUAL'} onChange={e => {
+              <select className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:border-[#1290A5]" value={tratamientoSeleccionadoId || 'MANUAL'} onChange={e => {
                 const id = e.target.value;
                 setTratamientoSeleccionadoId(id);
                 const t = tratamientosPaciente.find(x => x.id === id);
@@ -518,14 +518,14 @@ function FormularioAgendar({
                 {tratamientosPaciente.map(t => <option key={t.id} value={t.id}>{t.nombre_tratamiento || 'Tratamiento sin nombre'}</option>)}
               </select>
             )}
-            <input type="text" placeholder="Ej: Evaluación, Limpieza, Control..." className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={motivo} onChange={e => setMotivo(e.target.value)} />
+            <input type="text" placeholder="Ej: Evaluación, Limpieza, Control..." className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#1290A5]" value={motivo} onChange={e => setMotivo(e.target.value)} />
           </div>
         </div>
 
         {/* 3. FECHA Y HORA */}
         <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
           <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-4">
-            <h3 className="text-sm font-black uppercase text-slate-800 flex items-center gap-2"><Clock size={16} className="text-[#C9A24B]" /> 3. Fecha y Hora</h3>
+            <h3 className="text-sm font-black uppercase text-slate-800 flex items-center gap-2"><Clock size={16} className="text-[#1290A5]" /> 3. Fecha y Hora</h3>
             <div className="flex items-center gap-2 w-full md:w-auto">
               <select
                 className="w-full md:w-auto p-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg outline-none disabled:cursor-not-allowed disabled:bg-slate-100"
@@ -569,7 +569,7 @@ function FormularioAgendar({
                       <div className="mb-3">
                         {sugerido && <p className="text-[8px] font-black text-emerald-600 uppercase tracking-widest">Sugerido</p>}
                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{dia.toLocaleDateString('es-CL', { weekday: 'short' })}</p>
-                        <p className={`text-base font-black ${diaStr === hoyISO ? 'text-[#C9A24B]' : 'text-slate-800'}`}>{dia.getDate()}</p>
+                        <p className={`text-base font-black ${diaStr === hoyISO ? 'text-[#1290A5]' : 'text-slate-800'}`}>{dia.getDate()}</p>
                       </div>
                       <div className="flex flex-col gap-1.5 max-h-56 overflow-y-auto custom-scrollbar pr-1">
                         {slotsDia.length === 0 && <span className="text-[10px] font-bold text-slate-300 italic py-4">Sin horario</span>}
@@ -581,7 +581,7 @@ function FormularioAgendar({
                             ? 'bg-emerald-500 text-white border-emerald-600 shadow-md'
                             : ocupado || bloqueado
                               ? 'bg-red-50 text-red-500 border-red-200 opacity-60'
-                              : 'bg-white text-slate-600 border-slate-200 hover:border-[#C9A24B] hover:text-[#C9A24B] shadow-sm';
+                              : 'bg-white text-slate-600 border-slate-200 hover:border-[#1290A5] hover:text-[#1290A5] shadow-sm';
                           return (
                             <button key={hora} onClick={() => handleSlotClick(diaStr, hora)} className={`py-2 text-[11px] font-black rounded-lg border transition-all ${clase}`} title={bloqueado ? 'Bloqueado' : ocupado ? 'Ocupado (sobrecupo)' : 'Disponible'}>
                               {hora}
@@ -672,7 +672,7 @@ function TicketCitaLista({ ticket, profesionales, onFinalizar }: { ticket: Ticke
 
   return (
     <ModalShell abierto={!!ticket} onClose={onFinalizar} sinEncabezado cerrarConEscape={false} ancho="max-w-sm" zIndex={1000000}>
-      <div className="bg-white rounded-[3rem] shadow-2xl p-8 md:p-10 text-center space-y-8">
+      <div className="bg-white rounded-3xl shadow-2xl p-8 md:p-10 text-center space-y-8">
         <CheckCircle2 className="mx-auto text-emerald-500 md:w-[64px] md:h-[64px]" size={80} />
         <h2 className="text-3xl font-black uppercase tracking-tighter text-slate-800">¡Cita Lista!</h2>
         <div className="text-left bg-slate-50 p-6 rounded-3xl border border-slate-100 space-y-4">

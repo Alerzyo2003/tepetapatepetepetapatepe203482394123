@@ -86,13 +86,13 @@ export default function InventarioPage() {
       <div className="max-w-7xl mx-auto space-y-8">
         
         {/* HEADER */}
-        <div className="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
+        <div className="bg-white p-10 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-6 text-left">
-            <div className="bg-blue-600 p-5 rounded-[2rem] text-white shadow-xl shadow-blue-100">
+            <div className="bg-blue-600 p-5 rounded-[1.25rem] text-white shadow-xl shadow-blue-100">
               <Package size={32} />
             </div>
             <div className="text-left">
-              <h1 className="text-3xl font-black text-slate-800 uppercase italic leading-none text-left">Inventario</h1>
+              <h1 className="text-3xl font-black text-slate-800 uppercase leading-none text-left">Inventario</h1>
               <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.3em] mt-3 text-left">Bodega Central - Centro Médico Dignidad</p>
             </div>
           </div>
@@ -135,7 +135,7 @@ export default function InventarioPage() {
         </div>
 
         {/* TABLA */}
-        <div className="bg-white rounded-[3rem] shadow-sm border border-slate-100 overflow-hidden text-left">
+        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden text-left">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50/50">
@@ -150,7 +150,7 @@ export default function InventarioPage() {
             <tbody className="divide-y divide-slate-50">
               {productosFiltrados.map((p) => (
                 <tr key={p.id} className="hover:bg-slate-50/50 transition-colors">
-                  <td className="px-10 py-6 font-black text-slate-700 uppercase text-xs italic text-left">{p.nombre}</td>
+                  <td className="px-10 py-6 font-black text-slate-700 uppercase text-xs text-left">{p.nombre}</td>
                   <td className="px-10 py-6 text-xs font-bold text-slate-400 text-center">{p.stock_seguridad}</td>
                   <td className={`px-10 py-6 text-sm font-black text-center ${p.stock_actual <= p.stock_seguridad ? 'text-red-500' : 'text-slate-800'}`}>
                     {p.stock_actual}
@@ -177,9 +177,9 @@ export default function InventarioPage() {
       <AnimatePresence>
         {modalCrear && (
           <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
-            <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="bg-white w-full max-w-lg rounded-[3.5rem] shadow-2xl overflow-hidden text-left">
+            <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden text-left">
               <div className="p-8 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
-                <h2 className="text-xl font-black text-slate-800 uppercase italic text-left">Nuevo Insumo</h2>
+                <h2 className="text-xl font-black text-slate-800 uppercase text-left">Nuevo Insumo</h2>
                 <button onClick={() => setModalCrear(false)} className="text-slate-300 hover:text-red-500 transition-colors"><X size={24}/></button>
               </div>
               <div className="p-10 space-y-6 text-left">
@@ -203,11 +203,11 @@ export default function InventarioPage() {
       <AnimatePresence>
         {modalEgreso && (
           <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
-            <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="bg-white w-full max-w-md rounded-[3rem] shadow-2xl p-10 text-left">
-              <h2 className="text-xl font-black text-slate-800 uppercase italic mb-8 flex items-center gap-2 text-left"><ArrowDownLeft className="text-red-500" /> Salida de Insumo</h2>
+            <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="bg-white w-full max-w-md rounded-3xl shadow-2xl p-10 text-left">
+              <h2 className="text-xl font-black text-slate-800 uppercase mb-8 flex items-center gap-2 text-left"><ArrowDownLeft className="text-red-500" /> Salida de Insumo</h2>
               <div className="space-y-6 text-left">
                 <div className="space-y-2 text-left">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2 italic text-left">Producto</label>
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2 text-left">Producto</label>
                   <select 
                     className="w-full bg-slate-50 p-5 rounded-2xl text-xs font-bold outline-none border-none shadow-inner text-slate-900"
                     value={egreso.producto_id} onChange={(e) => setEgreso({...egreso, producto_id: e.target.value})}
@@ -233,7 +233,7 @@ export default function InventarioPage() {
 function Input({ label, value, onChange, type = "text" }: any) {
   return (
     <div className="space-y-2 text-left">
-      <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2 italic text-left">{label}</label>
+      <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2 text-left">{label}</label>
       <input 
         type={type} value={value} onChange={(e) => onChange(e.target.value)}
         className="w-full bg-slate-50 p-5 rounded-2xl text-xs font-bold border-none outline-none focus:ring-2 ring-blue-500/20 shadow-inner text-slate-900"

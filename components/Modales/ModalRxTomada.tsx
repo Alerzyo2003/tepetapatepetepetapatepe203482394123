@@ -34,12 +34,12 @@ function PiezaEditable({ diente, clase, onGuardar }: { diente: number | null; cl
     <span className="w-20 shrink-0 flex items-center" onClick={e => e.stopPropagation()}>
       <input autoFocus value={valor} disabled={guardando} onChange={e => setValor(e.target.value)} placeholder="3.6"
         onKeyDown={e => { if (e.key === 'Enter') guardar(); if (e.key === 'Escape') setEditando(false) }} onBlur={guardar}
-        className="w-full text-center rounded-xl py-1.5 font-black text-sm border-2 border-[#C9A24B] outline-none bg-white text-slate-800" />
+        className="w-full text-center rounded-xl py-1.5 font-black text-sm border-2 border-[#1290A5] outline-none bg-white text-slate-800" />
     </span>
   )
   return (
     <button type="button" onClick={abrir} title={diente ? 'Cambiar pieza' : 'Agregar pieza'}
-      className={`w-20 shrink-0 text-center rounded-xl py-1.5 font-black text-sm flex items-center justify-center gap-1 group/pieza hover:ring-2 hover:ring-[#C9A24B] ${clase}`}>
+      className={`w-20 shrink-0 text-center rounded-xl py-1.5 font-black text-sm flex items-center justify-center gap-1 group/pieza hover:ring-2 hover:ring-[#1290A5] ${clase}`}>
       {diente ? piezaTexto(diente) : <span className="text-[9px] uppercase tracking-wide">+ Pieza</span>}
       <Pencil size={10} className="opacity-50 group-hover/pieza:opacity-100" />
     </button>
@@ -153,11 +153,11 @@ export default function ModalRxTomada({ pacienteId, pacienteNombre, motivoCita, 
   }
 
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-[#0A111F]/60 backdrop-blur-sm p-3" onClick={onClose}>
-      <div className="bg-white w-full max-w-2xl max-h-[92vh] rounded-[2rem] shadow-2xl border border-slate-200 flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-[#142340]/60 backdrop-blur-sm p-3" onClick={onClose}>
+      <div className="bg-white w-full max-w-2xl max-h-[92vh] rounded-[1.25rem] shadow-2xl border border-slate-200 flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
         <div className="px-6 py-5 border-b border-slate-100 flex items-start justify-between gap-3 bg-slate-50/70">
           <div className="min-w-0">
-            <h2 className="text-base font-black text-[#0A111F] uppercase tracking-tight flex items-center gap-2"><ScanLine size={18} className="text-[#C9A24B]" /> Rx tomada</h2>
+            <h2 className="text-base font-black text-[#142340] uppercase tracking-tight flex items-center gap-2"><ScanLine size={18} className="text-[#1290A5]" /> Rx tomada</h2>
             <p className="text-[11px] font-bold text-slate-500 uppercase truncate">{pacienteNombre}</p>
             {motivoCita && <p className="text-[10px] font-semibold text-slate-400 mt-0.5 truncate">Cita: {motivoCita}</p>}
           </div>
@@ -168,7 +168,7 @@ export default function ModalRxTomada({ pacienteId, pacienteNombre, motivoCita, 
           <p className="text-[11px] font-semibold text-slate-500">Marca solo las radiografías que se tomaron hoy. Quedan como realizadas y aparecen en Pagos para cobrarlas antes de que el paciente se vaya.</p>
 
           {cargando ? (
-            <div className="py-10 flex justify-center"><Loader2 className="animate-spin text-[#C9A24B]" /></div>
+            <div className="py-10 flex justify-center"><Loader2 className="animate-spin text-[#1290A5]" /></div>
           ) : (
             <>
               <div className="space-y-2">
@@ -179,9 +179,9 @@ export default function ModalRxTomada({ pacienteId, pacienteNombre, motivoCita, 
                   const sugerida = !!p.diente && piezasCita.has(p.diente)
                   return (
                     <div key={p.id} role="button" tabIndex={0} onClick={() => alternar(p.id)} onKeyDown={e => { if (e.key === ' ' && e.target === e.currentTarget) { e.preventDefault(); alternar(p.id) } }}
-                      className={`w-full flex items-center gap-3 p-3 rounded-2xl border text-left transition-all cursor-pointer select-none ${on ? 'border-[#C9A24B] bg-[#C9A24B]/10 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'}`}>
-                      {on ? <CheckSquare size={20} className="text-[#C9A24B] shrink-0" /> : <Square size={20} className="text-slate-300 shrink-0" />}
-                      <PiezaEditable diente={p.diente} clase={p.diente ? 'bg-[#0A111F] text-white' : 'bg-slate-100 text-slate-500 border border-dashed border-slate-300'} onGuardar={d => cambiarPieza(p, d)} />
+                      className={`w-full flex items-center gap-3 p-3 rounded-2xl border text-left transition-all cursor-pointer select-none ${on ? 'border-[#1290A5] bg-[#1290A5]/10 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'}`}>
+                      {on ? <CheckSquare size={20} className="text-[#1290A5] shrink-0" /> : <Square size={20} className="text-slate-300 shrink-0" />}
+                      <PiezaEditable diente={p.diente} clase={p.diente ? 'bg-[#142340] text-white' : 'bg-slate-100 text-slate-500 border border-dashed border-slate-300'} onGuardar={d => cambiarPieza(p, d)} />
                       <span className="flex-1 min-w-0">
                         <span className="block text-xs font-black text-slate-800 truncate">{p.nombre}{sugerida && <span className="ml-2 text-[9px] font-black text-emerald-600 uppercase">según la cita</span>}</span>
                         <span className="block text-[10px] font-semibold text-slate-500 truncate">{p.presupuesto}{p.doctor ? ` · Dr/a. ${p.doctor}` : ''}</span>
@@ -193,12 +193,12 @@ export default function ModalRxTomada({ pacienteId, pacienteNombre, motivoCita, 
               </div>
 
               {!agregando ? (
-                <button type="button" onClick={abrirAgregar} className="w-full flex items-center justify-center gap-2 p-3 rounded-2xl border border-dashed border-slate-300 text-[11px] font-black text-slate-500 uppercase tracking-widest hover:border-[#C9A24B] hover:text-[#8A6D2F]">
+                <button type="button" onClick={abrirAgregar} className="w-full flex items-center justify-center gap-2 p-3 rounded-2xl border border-dashed border-slate-300 text-[11px] font-black text-slate-500 uppercase tracking-widest hover:border-[#1290A5] hover:text-[#0B7181]">
                   <Plus size={14} /> Agregar Rx que no estaba presupuestada
                 </button>
               ) : (
-                <div className="p-4 rounded-2xl border border-[#C9A24B]/40 bg-[#C9A24B]/5 space-y-3">
-                  <p className="text-[10px] font-black text-[#8A6D2F] uppercase tracking-widest">Agregar Rx tomada</p>
+                <div className="p-4 rounded-2xl border border-[#1290A5]/40 bg-[#1290A5]/5 space-y-3">
+                  <p className="text-[10px] font-black text-[#0B7181] uppercase tracking-widest">Agregar Rx tomada</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <select value={nuevaPrest} onChange={e => setNuevaPrest(e.target.value)} className="p-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white">
                       <option value="">— Tipo de radiografía —</option>
@@ -213,7 +213,7 @@ export default function ModalRxTomada({ pacienteId, pacienteNombre, motivoCita, 
                   <p className="text-[10px] font-semibold text-slate-500">Si pones varias piezas se agrega una Rx por cada pieza.</p>
                   <div className="flex gap-2 justify-end">
                     <button type="button" onClick={() => setAgregando(false)} className="px-4 py-2 rounded-xl text-[10px] font-black uppercase text-slate-500 hover:bg-slate-100">Cancelar</button>
-                    <button type="button" disabled={guardando || !nuevaPrest} onClick={confirmarAgregar} className="px-4 py-2 rounded-xl text-[10px] font-black uppercase text-white bg-[#0A111F] disabled:opacity-40 flex items-center gap-1.5">
+                    <button type="button" disabled={guardando || !nuevaPrest} onClick={confirmarAgregar} className="px-4 py-2 rounded-xl text-[10px] font-black uppercase text-white bg-[#142340] disabled:opacity-40 flex items-center gap-1.5">
                       {guardando ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />} Agregar como tomada
                     </button>
                   </div>
@@ -250,8 +250,8 @@ export default function ModalRxTomada({ pacienteId, pacienteNombre, motivoCita, 
             <a href={`/pacientes/${pacienteId}/pagos`} className="text-[10px] font-black uppercase tracking-widest text-emerald-700 hover:underline flex items-center gap-1.5"><Wallet size={13} /> Ir a Pagos para cobrar</a>
           ) : <span />}
           <button type="button" disabled={guardando || !seleccion.length} onClick={confirmar}
-            className="px-6 py-3 rounded-2xl bg-[#0A111F] text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-40 flex items-center justify-center gap-2 shadow-lg">
-            {guardando ? <Loader2 size={14} className="animate-spin" /> : <ScanLine size={14} className="text-[#C9A24B]" />}
+            className="px-6 py-3 rounded-2xl bg-[#142340] text-white text-[11px] font-black uppercase tracking-widest disabled:opacity-40 flex items-center justify-center gap-2 shadow-lg">
+            {guardando ? <Loader2 size={14} className="animate-spin" /> : <ScanLine size={14} className="text-[#1290A5]" />}
             {seleccion.length ? `Marcar ${seleccion.length} como tomada${seleccion.length > 1 ? 's' : ''} · ${pesos(totalSeleccion)}` : 'Marca las que se tomaron'}
           </button>
         </div>

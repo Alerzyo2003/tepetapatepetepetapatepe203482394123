@@ -59,8 +59,8 @@ export default function HorariosDisponiblesPage() {
 
   return (
     <div className="mx-auto max-w-4xl p-6 md:p-10">
-      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#C9A24B]">Mi menú</p>
-      <h1 className="font-serif text-3xl font-black text-[#0A111F]">Horarios disponibles</h1>
+      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#1290A5]">Mi menú</p>
+      <h1 className="text-3xl font-black text-[#142340]">Horarios disponibles</h1>
       <p className="mt-1 max-w-2xl text-[12px] font-semibold text-slate-500">
         Cuando un doctor no puede venir, su horario queda libre. Aquí puedes reclamarlo: el primero que lo toma se lo queda y se agrega de inmediato a su agenda.
         {!puedeReclamar && !esAdmin && ' Solo los doctores pueden reclamar horarios.'}
@@ -85,12 +85,12 @@ export default function HorariosDisponiblesPage() {
         <div className="mt-5 space-y-3">
           {dias.map(d => (
             <div key={d} className="rounded-2xl border border-slate-100 bg-white p-4">
-              <p className="text-[12px] font-black capitalize text-[#0A111F]">{etiquetaDia(d)}</p>
+              <p className="text-[12px] font-black capitalize text-[#142340]">{etiquetaDia(d)}</p>
               <div className="mt-2 space-y-2">
                 {porDia[d].map((f: any) => (
-                  <div key={clave(f)} className="flex flex-wrap items-center gap-3 rounded-xl bg-[#FBF8F2] px-3 py-2.5">
+                  <div key={clave(f)} className="flex flex-wrap items-center gap-3 rounded-xl bg-[#F4F6F9] px-3 py-2.5">
                     <span className="flex items-center gap-1.5 text-[12px] font-black text-slate-700">
-                      {esAM(f.hora_inicio) ? <Sun size={13} className="text-[#C9A24B]" /> : <Sunset size={13} className="text-[#C9A24B]" />}
+                      {esAM(f.hora_inicio) ? <Sun size={13} className="text-[#1290A5]" /> : <Sunset size={13} className="text-[#1290A5]" />}
                       {esAM(f.hora_inicio) ? 'AM' : 'PM'} · {hhmm(f.hora_inicio)}–{hhmm(f.hora_fin)}
                     </span>
                     <span className="flex-1 text-[11px] font-semibold text-slate-500">
@@ -105,7 +105,7 @@ export default function HorariosDisponiblesPage() {
                       <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Ya cubierto por {nombreCorto(f.cubierto_por)}</span>
                     ) : puedeReclamar && f.origen_user_id !== undefined ? (
                       <button onClick={() => reclamar(f)} disabled={trabajando === clave(f)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#0A111F] px-4 py-2 text-[10px] font-black uppercase tracking-widest text-white disabled:opacity-40">
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#142340] px-4 py-2 text-[10px] font-black uppercase tracking-widest text-white disabled:opacity-40">
                         {trabajando === clave(f) ? <Loader2 size={12} className="animate-spin" /> : <CalendarCheck2 size={12} />} Reclamar
                       </button>
                     ) : null}

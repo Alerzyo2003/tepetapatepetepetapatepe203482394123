@@ -61,30 +61,26 @@ export default function PagosPendientesPage() {
   )
 
   if (cargando) return (
-    <div className="h-screen flex flex-col items-center justify-center bg-[#FBF8F2]">
-      <Loader2 className="animate-spin text-[#C9A24B] mb-4" size={40} />
-      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest italic">Cargando base de datos...</p>
+    <div className="h-screen flex flex-col items-center justify-center bg-[#F4F6F9]">
+      <Loader2 className="animate-spin text-[#1290A5] mb-4" size={40} />
+      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Cargando base de datos...</p>
     </div>
   )
 
   return (
-    <main className="min-h-screen bg-[#FBF8F2] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
+    <main className="min-h-screen bg-[#F4F6F9] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
       
-      {/* IMAGEN DE FONDO GLOBAL */}
-      <div 
-        className="absolute top-0 right-0 w-[700px] h-[800px] bg-[url('/fondo-profesionales.png')] bg-contain bg-right-top bg-no-repeat -z-10 pointer-events-none opacity-40 mix-blend-multiply"
-      ></div>
 
       <div className="max-w-7xl mx-auto space-y-8 relative z-10 text-left">
         
         {/* HEADER */}
-        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
+        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full md:w-auto">
-            <div className="bg-[#0A111F] w-16 h-16 rounded-full flex items-center justify-center text-[#C9A24B] shadow-lg shrink-0">
+            <div className="bg-[#142340] w-16 h-16 rounded-full flex items-center justify-center text-[#1290A5] shadow-lg shrink-0">
               <Wallet size={28} />
             </div>
             <div className="text-left">
-              <h1 className="text-2xl md:text-3xl font-black text-[#0A111F] uppercase italic leading-none tracking-tight text-left">
+              <h1 className="text-2xl md:text-3xl font-black text-[#142340] uppercase leading-none tracking-tight text-left">
                 CUENTAS POR COBRAR
               </h1>
               <p className="text-slate-400 text-[10px] md:text-xs font-bold uppercase tracking-widest mt-1.5 text-left">
@@ -93,9 +89,9 @@ export default function PagosPendientesPage() {
             </div>
           </div>
           
-          <div className="bg-[#0A111F] px-8 py-4 rounded-3xl text-right shadow-md min-w-[240px] text-left">
+          <div className="bg-[#142340] px-8 py-4 rounded-3xl text-right shadow-md min-w-[240px] text-left">
             <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1 text-left">Deuda Total Cartera</p>
-            <p className="text-2xl font-black text-[#C9A24B] italic tracking-tight text-left">
+            <p className="text-2xl font-black text-[#1290A5] italic tracking-tight text-left">
               {formatearMoneda(filtrados.reduce((acc, curr) => acc + Number(curr.saldo_pendiente), 0))}
             </p>
           </div>
@@ -103,11 +99,11 @@ export default function PagosPendientesPage() {
 
         {/* BUSCADOR */}
         <div className="relative group max-w-md text-left">
-          <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#C9A24B] transition-colors" size={18} />
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#1290A5] transition-colors" size={18} />
           <input 
             type="text"
             placeholder="BUSCAR DEUDOR POR NOMBRE O RUT..."
-            className="w-full bg-white/95 backdrop-blur-sm p-4 pl-12 pr-6 rounded-full border border-slate-200 shadow-sm outline-none focus:border-[#C9A24B] transition-all font-bold text-xs uppercase text-slate-900 placeholder:text-slate-400"
+            className="w-full bg-white/95 backdrop-blur-sm p-4 pl-12 pr-6 rounded-full border border-slate-200 shadow-sm outline-none focus:border-[#1290A5] transition-all font-bold text-xs uppercase text-slate-900 placeholder:text-slate-400"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
           />
@@ -123,7 +119,7 @@ export default function PagosPendientesPage() {
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                className="bg-white/95 backdrop-blur-sm p-8 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-md transition-all group relative overflow-hidden text-left flex flex-col justify-between"
+                className="bg-white/95 backdrop-blur-sm p-8 rounded-[1.25rem] border border-slate-100 shadow-sm hover:shadow-md transition-all group relative overflow-hidden text-left flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center gap-4 mb-6 text-left">
@@ -131,11 +127,11 @@ export default function PagosPendientesPage() {
                       <User size={22} />
                     </div>
                     <div className="overflow-hidden text-left flex-1">
-                      <p className="text-sm font-black text-[#0A111F] uppercase italic truncate leading-tight">
+                      <p className="text-sm font-black text-[#142340] uppercase truncate leading-tight">
                         {p.nombre} {p.apellido}
                       </p>
                       <p className="text-[10px] font-bold text-slate-400 uppercase mt-1 flex items-center gap-1.5">
-                        <Hash size={12} className="text-[#C9A24B]" /> {p.rut}
+                        <Hash size={12} className="text-[#1290A5]" /> {p.rut}
                       </p>
                     </div>
                   </div>
@@ -150,7 +146,7 @@ export default function PagosPendientesPage() {
 
                 <Link 
                   href={`/pacientes/${p.id}/pagos`}
-                  className="flex items-center justify-center gap-2 w-full py-4 bg-[#0A111F] text-white rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-[#1a2538] transition-all active:scale-95 shadow-md"
+                  className="flex items-center justify-center gap-2 w-full py-4 bg-[#142340] text-white rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-[#1F3356] transition-all active:scale-95 shadow-md"
                 >
                   Gestionar Cobro <ArrowRight size={14}/>
                 </Link>
@@ -160,7 +156,7 @@ export default function PagosPendientesPage() {
         </div>
 
         {filtrados.length === 0 && !cargando && (
-          <div className="py-24 text-center flex flex-col items-center gap-4 bg-white/95 backdrop-blur-sm rounded-[2.5rem] border border-slate-100 shadow-sm">
+          <div className="py-24 text-center flex flex-col items-center gap-4 bg-white/95 backdrop-blur-sm rounded-3xl border border-slate-100 shadow-sm">
             <CheckCircle2 size={48} className="text-emerald-500 opacity-80" />
             <p className="text-slate-700 font-black text-xs uppercase tracking-widest">No hay saldos pendientes en el sistema</p>
           </div>

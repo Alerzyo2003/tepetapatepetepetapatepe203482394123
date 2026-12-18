@@ -255,7 +255,7 @@ export default function ModalHuerfanas({ abierto, onClose, onCambio, filtroEspec
               const editando = citaEnEdicion === cita.id;
               const doc = buscarDoctor(profesionales, cita.profesional_id);
               return (
-                <div key={cita.id} className="bg-white p-5 rounded-[2rem] border border-slate-200 shadow-sm flex flex-col transition-all">
+                <div key={cita.id} className="bg-white p-5 rounded-[1.25rem] border border-slate-200 shadow-sm flex flex-col transition-all">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-4 md:gap-5 w-full md:w-auto">
                       <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex flex-col items-center justify-center border border-amber-100 shrink-0">
@@ -306,7 +306,7 @@ export default function ModalHuerfanas({ abierto, onClose, onCambio, filtroEspec
                             <div className="space-y-2 flex-1 w-full">
                               <label className="text-[11px] md:text-[9px] font-black uppercase ml-2 flex items-center gap-1" style={{ color: GOLD }}><UserCheck size={14} /> Especialista a derivar</label>
                               <select
-                                className="w-full p-4 bg-white border border-[#C9A24B]/40 rounded-xl font-bold text-base md:text-xs outline-none text-slate-700 disabled:cursor-not-allowed disabled:bg-slate-50"
+                                className="w-full p-4 bg-white border border-[#1290A5]/40 rounded-xl font-bold text-base md:text-xs outline-none text-slate-700 disabled:cursor-not-allowed disabled:bg-slate-50"
                                 value={nuevoEspecialista}
                                 onChange={(e) => { setNuevoEspecialista(e.target.value); setNuevaFecha(''); setNuevaHora(''); }}
                                 disabled={!puedeVerAgendaCompleta}
@@ -334,7 +334,7 @@ export default function ModalHuerfanas({ abierto, onClose, onCambio, filtroEspec
                               ) : dispoSemana.map((dia, idx) => {
                                 const esHoy = dia.date === hoyISO;
                                 return (
-                                  <div key={idx} className={`snap-center min-w-[130px] md:min-w-[110px] flex-1 bg-white border ${esHoy ? 'border-[#C9A24B] shadow-md' : 'border-slate-200'} rounded-2xl p-4 md:p-3 flex flex-col items-center`}>
+                                  <div key={idx} className={`snap-center min-w-[130px] md:min-w-[110px] flex-1 bg-white border ${esHoy ? 'border-[#1290A5] shadow-md' : 'border-slate-200'} rounded-2xl p-4 md:p-3 flex flex-col items-center`}>
                                     <div className="text-center mb-4 md:mb-3">
                                       <span className="block text-[11px] md:text-[9px] font-black text-slate-400 uppercase tracking-widest">{dia.dateObj.toLocaleDateString('es-CL', { weekday: 'short' })}</span>
                                       <span className={`block text-xl md:text-lg font-black ${esHoy ? '' : 'text-slate-800'}`} style={esHoy ? { color: '#8A6D2F' } : undefined}>{dia.dateObj.getDate()}</span>

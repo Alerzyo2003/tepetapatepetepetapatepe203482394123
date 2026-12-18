@@ -127,13 +127,13 @@ export default function GestionProfesionalesPage() {
       <div className="max-w-7xl mx-auto space-y-8">
         
         {/* HEADER */}
-        <header className="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6">
+        <header className="bg-white p-10 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-6">
-            <div className="bg-blue-600 p-5 rounded-[2rem] text-white shadow-xl shadow-blue-100">
+            <div className="bg-blue-600 p-5 rounded-[1.25rem] text-white shadow-xl shadow-blue-100">
               <Stethoscope size={32} />
             </div>
             <div>
-              <h1 className="text-3xl font-black text-slate-800 uppercase italic leading-none">Gestión de Staff</h1>
+              <h1 className="text-3xl font-black text-slate-800 uppercase leading-none">Gestión de Staff</h1>
               <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-2">Administración de accesos</p>
             </div>
           </div>
@@ -160,7 +160,7 @@ export default function GestionProfesionalesPage() {
                         key={prof.id} 
                         whileHover={{ y: -5 }} 
                         onClick={() => abrirEditor(prof)} 
-                        className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm cursor-pointer group"
+                        className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm cursor-pointer group"
                     >
                         <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-all mb-6">
                             <UserCircle size={32} />
@@ -168,7 +168,7 @@ export default function GestionProfesionalesPage() {
                         <h3 className="text-xl font-black text-slate-800 uppercase">{prof.nombre} {prof.apellido}</h3>
                         <p className="text-blue-500 text-[10px] font-bold uppercase mt-1">{prof.especialidades?.nombre || 'General'}</p>
                         <div className="mt-8 pt-6 border-t border-slate-50 flex items-center justify-between text-slate-300 group-hover:text-blue-400">
-                            <span className="text-[9px] font-black uppercase italic">Editar / Borrar</span>
+                            <span className="text-[9px] font-black uppercase">Editar / Borrar</span>
                             <ChevronRight size={18} />
                         </div>
                     </motion.div>
@@ -188,10 +188,10 @@ export default function GestionProfesionalesPage() {
               animate={{ x: 0, opacity: 1 }} 
               exit={{ x: '100%', opacity: 0 }} 
               transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="bg-white w-full max-w-lg h-[calc(100vh-120px)] mt-24 rounded-[3rem] shadow-2xl flex flex-col relative z-10 overflow-hidden border border-slate-100"
+              className="bg-white w-full max-w-lg h-[calc(100vh-120px)] mt-24 rounded-3xl shadow-2xl flex flex-col relative z-10 overflow-hidden border border-slate-100"
             >
               <div className="p-10 flex justify-between items-center border-b border-slate-100 bg-slate-50/50">
-                <h2 className="text-2xl font-black text-slate-800 uppercase italic leading-none">
+                <h2 className="text-2xl font-black text-slate-800 uppercase leading-none">
                    {editandoProf ? 'Editar Perfil' : 'Nuevo Acceso'}
                 </h2>
                 <button 
@@ -210,15 +210,15 @@ export default function GestionProfesionalesPage() {
                 </div>
 
                 {!editandoProf && (
-                  <div className="space-y-4 bg-blue-50/50 p-6 rounded-[2.5rem] border border-blue-100">
-                    <p className="text-[10px] font-black text-blue-600 uppercase italic flex items-center gap-2"><KeyRound size={12}/> Credenciales</p>
+                  <div className="space-y-4 bg-blue-50/50 p-6 rounded-3xl border border-blue-100">
+                    <p className="text-[10px] font-black text-blue-600 uppercase flex items-center gap-2"><KeyRound size={12}/> Credenciales</p>
                     <Input label="Email" value={form.correo} icon={<Mail size={14}/>} onChange={(v:any) => setForm({...form, correo: v})} />
                     <Input label="Contraseña" value={form.password} type="password" icon={<Lock size={14}/>} onChange={(v:any) => setForm({...form, password: v})} />
                   </div>
                 )}
 
                 <div className="space-y-3">
-                  <label className="text-[10px] font-black text-slate-400 uppercase italic ml-3">Especialidad</label>
+                  <label className="text-[10px] font-black text-slate-400 uppercase ml-3">Especialidad</label>
                   <select 
                     disabled={guardando}
                     className="w-full bg-slate-50 p-5 rounded-2xl text-xs font-bold outline-none focus:ring-2 ring-blue-500/20 border-none shadow-inner" 
@@ -265,7 +265,7 @@ export default function GestionProfesionalesPage() {
 function Input({ label, value, onChange, icon, type = "text" }: any) {
   return (
     <div className="space-y-2">
-      <label className="text-[10px] font-black text-slate-400 uppercase italic ml-3 flex items-center gap-2">{icon} {label}</label>
+      <label className="text-[10px] font-black text-slate-400 uppercase ml-3 flex items-center gap-2">{icon} {label}</label>
       <input 
         type={type} 
         value={value || ''} 

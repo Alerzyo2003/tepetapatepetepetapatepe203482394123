@@ -62,7 +62,7 @@ export default function ModalAbonoTratamientos({ abierto, tratamientos, saldoAFa
   if (!abierto) return null
   return (
     <div className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center bg-slate-950/40 backdrop-blur-md sm:p-4" onClick={onClose}>
-      <div className="bg-white w-full sm:max-w-2xl max-h-[94vh] rounded-t-[2rem] sm:rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden text-left" onClick={e => e.stopPropagation()}>
+      <div className="bg-white w-full sm:max-w-2xl max-h-[94vh] rounded-t-[1.25rem] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden text-left" onClick={e => e.stopPropagation()}>
         <div className="p-5 sm:p-7 border-b border-blue-100 bg-blue-50/80 flex justify-between items-center shrink-0">
           <div className="flex items-center gap-3">
             <div className="p-3 bg-blue-600 text-white rounded-2xl shadow-sm"><ClipboardList size={22} /></div>

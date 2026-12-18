@@ -250,7 +250,7 @@ export default function OdontogramaHistorialPage() {
   if (cargando) return (
     <div className="h-screen flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-blue-600" size={45} />
-      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest italic">Cargando Odontograma Histórico...</p>
+      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Cargando Odontograma Histórico...</p>
     </div>
   )
 
@@ -259,7 +259,7 @@ export default function OdontogramaHistorialPage() {
       <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
         
         {/* HEADER / NAVEGACIÓN */}
-        <div className="flex flex-col sm:flex-row gap-3 justify-between sm:items-center bg-white/90 backdrop-blur-xl p-4 sm:p-6 rounded-[2rem] shadow-xl border border-white/60">
+        <div className="flex flex-col sm:flex-row gap-3 justify-between sm:items-center bg-white p-4 sm:p-6 rounded-[1.25rem] shadow-sm border border-slate-200/80">
             <Link href={`/pacientes/${pacienteId}`} className="group inline-flex items-center gap-2 font-black text-[10px] text-slate-500 uppercase tracking-widest hover:text-blue-600 transition-all bg-slate-100/80 px-4 py-2.5 rounded-xl shadow-sm border border-slate-200/60">
               <ChevronLeft size={16} className="group-hover:-translate-x-1 transition-transform"/> Volver a la ficha
             </Link>
@@ -271,13 +271,13 @@ export default function OdontogramaHistorialPage() {
         </div>
 
         {/* ODONTOGRAMA VISUAL */}
-        <section id="odontograma-historial" className="bg-white/90 backdrop-blur-xl p-4 sm:p-8 md:p-12 rounded-[2rem] sm:rounded-[3rem] shadow-2xl border border-white/60 overflow-visible relative">
+        <section id="odontograma-historial" className="bg-white p-4 sm:p-8 md:p-12 rounded-[1.25rem] sm:rounded-3xl shadow-sm border border-slate-200/80 overflow-visible relative">
           <div className="flex items-center gap-3 mb-8 text-blue-600 border-b border-slate-100 pb-6">
             <div className="bg-blue-50 p-2.5 rounded-2xl shadow-inner">
               <Stethoscope size={22} strokeWidth={2.5}/>
             </div>
             <div>
-              <h2 className="text-xl font-black uppercase italic tracking-tight text-slate-800">Odontograma Histórico</h2>
+              <h2 className="text-xl font-black uppercase tracking-tight text-slate-800">Odontograma Histórico</h2>
               <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Tratamientos Iniciados y Realizados</p>
             </div>
           </div>
@@ -318,10 +318,10 @@ export default function OdontogramaHistorialPage() {
           <AnimatePresence>
             {menuContextual && (
               <div style={{ position: 'absolute', top: menuContextual.y + 10, left: menuContextual.lado === 'derecha' ? menuContextual.x + 20 : menuContextual.x - 220, zIndex: 999 }}>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-[2rem] p-3 w-[220px]" onClick={(e) => e.stopPropagation()}>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-[1.25rem] p-3 w-[220px]" onClick={(e) => e.stopPropagation()}>
                   {vistaMenu === 'principal' ? (
                       <div className="space-y-1 text-left">
-                        <p className="px-3 py-2 text-[10px] font-black uppercase text-blue-600 border-b border-slate-100 mb-2 text-center italic">{menuContextual.zona || (menuContextual.cara ? `Pieza ${menuContextual.diente} (${menuContextual.cara})` : `Pieza ${menuContextual.diente}`)}</p>
+                        <p className="px-3 py-2 text-[10px] font-black uppercase text-blue-600 border-b border-slate-100 mb-2 text-center">{menuContextual.zona || (menuContextual.cara ? `Pieza ${menuContextual.diente} (${menuContextual.cara})` : `Pieza ${menuContextual.diente}`)}</p>
                         <button onClick={() => setVistaMenu('preexistencias')} className="w-full flex justify-between items-center px-3 py-2.5 rounded-xl hover:bg-blue-50 font-black uppercase text-[9px] text-slate-700 transition-colors">Preexistencia <ChevronRight size={14}/></button>
                         <button onClick={() => setVistaMenu('lesiones')} className="w-full flex justify-between items-center px-3 py-2.5 rounded-xl hover:bg-red-50 font-black uppercase text-[9px] text-slate-700 transition-colors">Definir Lesión <ChevronRight size={14}/></button>
                         <div className="h-px bg-slate-100 my-1"></div>
@@ -334,7 +334,7 @@ export default function OdontogramaHistorialPage() {
                       </div>
                   ) : (
                       <div className="p-1 flex flex-col">
-                        <div className="flex justify-between items-center mb-2 border-b border-slate-100 pb-2 px-2"><p className="text-[9px] font-black uppercase text-slate-400 italic">{vistaMenu}</p><button onClick={() => setVistaMenu('principal')} className="text-[8px] font-black uppercase bg-slate-100 px-2.5 py-1 rounded-full hover:bg-slate-200 transition-all">Volver</button></div>
+                        <div className="flex justify-between items-center mb-2 border-b border-slate-100 pb-2 px-2"><p className="text-[9px] font-black uppercase text-slate-400">{vistaMenu}</p><button onClick={() => setVistaMenu('principal')} className="text-[8px] font-black uppercase bg-slate-100 px-2.5 py-1 rounded-full hover:bg-slate-200 transition-all">Volver</button></div>
                         <div className="grid grid-cols-1 gap-1 max-h-[260px] overflow-y-auto custom-scrollbar p-1">
                           {(vistaMenu === 'preexistencias' ? PREEXISTENCIAS_LISTA : LESIONES_LISTA).map(op => (
                             <button key={op} onClick={() => aplicarHallazgo(op)} className="flex items-center gap-3 w-full p-2.5 hover:bg-blue-50 rounded-xl text-left transition-colors">
@@ -352,12 +352,12 @@ export default function OdontogramaHistorialPage() {
         </section>
 
         {/* TABLA HISTORIAL */}
-        <section className="bg-white/90 backdrop-blur-xl rounded-[3rem] shadow-2xl border border-white/60 overflow-hidden">
+        <section className="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
           <div className="p-8 border-b border-slate-100 flex items-center gap-3 bg-slate-50/50">
             <div className="bg-blue-50 p-2.5 rounded-2xl text-blue-600 shadow-inner">
               <CalendarDays size={20} strokeWidth={2.5}/>
             </div>
-            <h3 className="text-lg font-black uppercase italic tracking-tight text-slate-800">Registro Clínico</h3>
+            <h3 className="text-lg font-black uppercase tracking-tight text-slate-800">Registro Clínico</h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
@@ -374,7 +374,7 @@ export default function OdontogramaHistorialPage() {
               <tbody className="divide-y divide-slate-100">
                 {historialCombinado.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-16 text-center text-slate-400 italic text-xs uppercase tracking-wider font-bold">Sin registros clínicos</td>
+                    <td colSpan={6} className="py-16 text-center text-slate-400 text-xs uppercase tracking-wider font-bold">Sin registros clínicos</td>
                   </tr>
                 ) : (
                   historialCombinado.map((h, i) => (
@@ -411,13 +411,13 @@ export default function OdontogramaHistorialPage() {
         {verInfoElemento && (
           <motion.aside initial={{ x: 450, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 450, opacity: 0 }} className="fixed top-0 right-0 h-screen w-[400px] bg-white/95 backdrop-blur-2xl shadow-2xl z-[1000] border-l border-white/80 flex flex-col overflow-hidden">
             <div className="p-6 bg-slate-900 text-white flex justify-between items-center">
-              <h3 className="font-black text-base uppercase italic tracking-tight">Detalles {typeof verInfoElemento === 'number' ? `Pieza ${verInfoElemento}` : verInfoElemento}</h3>
+              <h3 className="font-black text-base uppercase tracking-tight">Detalles {typeof verInfoElemento === 'number' ? `Pieza ${verInfoElemento}` : verInfoElemento}</h3>
               <button onClick={() => setVerInfoElemento(null)} className="p-2.5 bg-white/10 hover:bg-white/20 rounded-2xl transition-all"><X size={18}/></button>
             </div>
             
             <div className="flex-1 overflow-y-auto p-8 space-y-8 text-left text-slate-800">
                {typeof verInfoElemento === 'number' && (
-                 <div className="bg-slate-50/80 p-6 rounded-[2rem] border border-slate-200/60 flex flex-col items-center shadow-inner">
+                 <div className="bg-slate-50/80 p-6 rounded-[1.25rem] border border-slate-200/60 flex flex-col items-center shadow-inner">
                     <div className="w-24 h-28 mb-4 pointer-events-none">
                        <DienteVisual id={verInfoElemento} seleccionado={false} onSelect={()=>{}} estadoDiente={dentadura[verInfoElemento.toString()]} itemsDiente={todosLosTratamientos.filter(t => String(t.diente_id) === String(verInfoElemento))} onFaceClick={()=>{}} onContextMenu={()=>{}} abrirPanelAgregar={()=>{}} />
                     </div>

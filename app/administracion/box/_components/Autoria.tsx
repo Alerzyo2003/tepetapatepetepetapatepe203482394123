@@ -66,8 +66,8 @@ export function HistorialBox({ userId, profesionalId, recargar }: { userId: stri
 
   return (
     <div className="space-y-4 mt-12">
-      <h3 className="text-[11px] font-black text-[#0A111F] uppercase tracking-widest flex items-center gap-2 pb-4 border-b border-slate-100">
-        <History size={14} className="text-[#C9A24B]" /> Historial de cambios
+      <h3 className="text-[11px] font-black text-[#142340] uppercase tracking-widest flex items-center gap-2 pb-4 border-b border-slate-100">
+        <History size={14} className="text-[#1290A5]" /> Historial de cambios
       </h3>
       <ul className="space-y-2">
         {lista.map(f => (
@@ -85,7 +85,7 @@ export function HistorialBox({ userId, profesionalId, recargar }: { userId: stri
         ))}
       </ul>
       {filas.length > 8 && (
-        <button type="button" onClick={() => setVerTodo(v => !v)} className="text-[10px] font-black uppercase tracking-widest text-[#C9A24B] hover:underline">
+        <button type="button" onClick={() => setVerTodo(v => !v)} className="text-[10px] font-black uppercase tracking-widest text-[#1290A5] hover:underline">
           {verTodo ? 'Ver menos' : `Ver todo (${filas.length})`}
         </button>
       )}

@@ -217,7 +217,7 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
         </div>
         <div className="flex gap-2 w-full sm:w-auto shrink-0">
           {!s && (
-            <button onClick={() => onReagendar(c)} className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#C9A24B] text-[#0A111F] hover:bg-[#B38D3A] text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 shadow-sm">
+            <button onClick={() => onReagendar(c)} className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#1290A5] text-[#142340] hover:bg-[#0E7A8C] text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 shadow-sm">
               <CalendarPlus size={15} /> Reagendar
             </button>
           )}
@@ -244,7 +244,7 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
     );
   };
 
-  const chip = (activo: boolean) => `px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest border transition-colors ${activo ? 'bg-[#0A111F] text-white border-[#0A111F]' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100'}`;
+  const chip = (activo: boolean) => `px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest border transition-colors ${activo ? 'bg-[#142340] text-white border-[#142340]' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100'}`;
 
   return (
     <ModalShell
@@ -333,7 +333,7 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
       <div className="flex-1 p-6 md:p-8 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-3">
         {cargando ? (
           <div className="flex flex-col items-center justify-center py-16 text-slate-400 gap-3">
-            <Loader2 className="animate-spin text-[#C9A24B]" size={28} />
+            <Loader2 className="animate-spin text-[#1290A5]" size={28} />
             <p className="text-[11px] font-black uppercase tracking-widest">Revisando inasistencias...</p>
           </div>
         ) : lista.length === 0 ? (

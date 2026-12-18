@@ -103,8 +103,8 @@ export default function PanelSolicitudes({ modo }: { modo: 'agenda' | 'general' 
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
       <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#C9A24B]">Centro Odontológico Dignidad</p>
-          <h1 className="text-2xl md:text-3xl font-black text-[#0A111F] tracking-tight">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#1290A5]">Centro Odontológico Dignidad</p>
+          <h1 className="text-2xl md:text-3xl font-black text-[#142340] tracking-tight">
             {modo === 'agenda' ? 'Solicitudes de agenda' : modo === 'recepcion' ? 'Solicitudes a recepción' : 'Solicitudes a administración'}
           </h1>
           <p className="text-xs font-semibold text-slate-500 mt-1">
@@ -118,8 +118,8 @@ export default function PanelSolicitudes({ modo }: { modo: 'agenda' | 'general' 
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-black text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">{pendientes} por resolver</span>
           <div className="flex p-1 bg-white rounded-xl border border-slate-200">
-            <button onClick={() => setVerTodas(false)} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase ${!verTodas ? 'bg-[#0A111F] text-white' : 'text-slate-500'}`}>Por resolver</button>
-            <button onClick={() => setVerTodas(true)} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase ${verTodas ? 'bg-[#0A111F] text-white' : 'text-slate-500'}`}>Todas</button>
+            <button onClick={() => setVerTodas(false)} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase ${!verTodas ? 'bg-[#142340] text-white' : 'text-slate-500'}`}>Por resolver</button>
+            <button onClick={() => setVerTodas(true)} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase ${verTodas ? 'bg-[#142340] text-white' : 'text-slate-500'}`}>Todas</button>
           </div>
         </div>
       </header>
@@ -172,22 +172,22 @@ function NotaAdmin({ f, esAdmin, guardarRespuesta }: any) {
   const [texto, setTexto] = useState(f.respuesta || '')
   if (!esAdmin) return f.respuesta ? <p className="text-[10px] font-semibold text-slate-600 bg-slate-50 rounded-lg px-2 py-1 mt-1"><MessageSquare size={10} className="inline mr-1" />{f.respuesta}</p> : null
   if (!editando) return (
-    <button type="button" onClick={() => setEditando(true)} className="text-[10px] font-semibold text-slate-500 hover:text-[#0A111F] mt-1 text-left">
+    <button type="button" onClick={() => setEditando(true)} className="text-[10px] font-semibold text-slate-500 hover:text-[#142340] mt-1 text-left">
       <MessageSquare size={10} className="inline mr-1" />{f.respuesta || 'Agregar nota'}
     </button>
   )
   return (
     <div className="flex gap-1 mt-1">
       <input autoFocus value={texto} onChange={e => setTexto(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { guardarRespuesta(f, texto); setEditando(false) } if (e.key === 'Escape') setEditando(false) }}
-        className="flex-1 min-w-0 rounded-lg border border-slate-200 px-2 py-1 text-[11px] outline-none focus:border-[#C9A24B]" placeholder="Nota para quien pidió" />
-      <button onClick={() => { guardarRespuesta(f, texto); setEditando(false) }} className="p-1 rounded-lg bg-[#0A111F] text-white"><Check size={12} /></button>
+        className="flex-1 min-w-0 rounded-lg border border-slate-200 px-2 py-1 text-[11px] outline-none focus:border-[#1290A5]" placeholder="Nota para quien pidió" />
+      <button onClick={() => { guardarRespuesta(f, texto); setEditando(false) }} className="p-1 rounded-lg bg-[#142340] text-white"><Check size={12} /></button>
     </div>
   )
 }
 
 const puedeBorrar = (f: any, esAdmin: boolean, miId?: string) => esAdmin || (f.creado_por === miId && f.estado === 'pendiente')
 
-const inputCls = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-[#C9A24B]'
+const inputCls = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-[#1290A5]'
 
 // ---------- agenda ----------
 
@@ -221,10 +221,10 @@ function SeccionAgenda({ sec, filas, profesionales, nombres, esAdmin, miId, onCa
   }
 
   return (
-    <section className="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm overflow-hidden">
+    <section className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
       <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-2">
-        <Icono size={16} className="text-[#C9A24B]" />
-        <h2 className="text-[12px] font-black uppercase tracking-widest text-[#0A111F]">{sec.titulo}</h2>
+        <Icono size={16} className="text-[#1290A5]" />
+        <h2 className="text-[12px] font-black uppercase tracking-widest text-[#142340]">{sec.titulo}</h2>
         <span className="ml-auto text-[10px] font-bold text-slate-400">{filas.length}</span>
       </div>
       <div className="overflow-x-auto">
@@ -256,7 +256,7 @@ function SeccionAgenda({ sec, filas, profesionales, nombres, esAdmin, miId, onCa
             ))}
             {filas.length === 0 && <tr><td colSpan={6} className="px-4 py-4 text-[11px] font-semibold text-slate-400 italic">Sin solicitudes.</td></tr>}
             {/* Fila para agregar */}
-            <tr className="border-t border-dashed border-slate-200 bg-[#FBF8F2]/60 align-top">
+            <tr className="border-t border-dashed border-slate-200 bg-[#F4F6F9]/60 align-top">
               <td className="px-4 py-3 space-y-1.5">
                 <select value={nueva.profesional_id} onChange={e => setNueva({ ...nueva, profesional_id: e.target.value })} className={inputCls}>
                   <option value="">— Profesional —</option>
@@ -268,7 +268,7 @@ function SeccionAgenda({ sec, filas, profesionales, nombres, esAdmin, miId, onCa
               <td className="px-4 py-3"><input value={nueva.horario_texto} onChange={e => setNueva({ ...nueva, horario_texto: e.target.value })} className={inputCls} placeholder="Ej: AM (hasta 13:00)" /></td>
               <td className="px-4 py-3" colSpan={2}><input value={nueva.detalle} onChange={e => setNueva({ ...nueva, detalle: e.target.value })} onKeyDown={e => e.key === 'Enter' && agregar()} className={inputCls} placeholder="Comentario (opcional)" /></td>
               <td className="px-2 py-3">
-                <button onClick={agregar} disabled={guardando} className="w-8 h-8 rounded-xl bg-[#0A111F] text-white flex items-center justify-center hover:bg-[#104a5a] disabled:opacity-50" title="Agregar">
+                <button onClick={agregar} disabled={guardando} className="w-8 h-8 rounded-xl bg-[#142340] text-white flex items-center justify-center hover:bg-[#104a5a] disabled:opacity-50" title="Agregar">
                   {guardando ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
                 </button>
               </td>
@@ -341,8 +341,8 @@ function SeccionGeneral({ filas, nombres, esAdmin, miId, onCambio, cambiarEstado
 
   return (
     <>
-      <section className="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm p-5 space-y-3">
-        <h2 className="text-[12px] font-black uppercase tracking-widest text-[#0A111F] flex items-center gap-2"><Plus size={14} className="text-[#C9A24B]" /> Nueva solicitud</h2>
+      <section className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 space-y-3">
+        <h2 className="text-[12px] font-black uppercase tracking-widest text-[#142340] flex items-center gap-2"><Plus size={14} className="text-[#1290A5]" /> Nueva solicitud</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <select value={tipo} onChange={e => setTipo(e.target.value)} className={inputCls}>
             {TIPOS_GENERAL.map(t => <option key={t}>{t}</option>)}
@@ -352,13 +352,13 @@ function SeccionGeneral({ filas, nombres, esAdmin, miId, onCambio, cambiarEstado
         <textarea value={detalle} onChange={e => setDetalle(e.target.value)} rows={3} className={inputCls}
           placeholder="Ej: El pago del 23-11 de $3.500 era $3.000 con transferencia, voucher 20733" />
         <div className="flex justify-end">
-          <button onClick={agregar} disabled={guardando} className="px-5 py-2.5 rounded-xl bg-[#0A111F] text-white text-[11px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-[#104a5a] disabled:opacity-50">
+          <button onClick={agregar} disabled={guardando} className="px-5 py-2.5 rounded-xl bg-[#142340] text-white text-[11px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-[#104a5a] disabled:opacity-50">
             {guardando ? <Loader2 size={14} className="animate-spin" /> : <ClipboardList size={14} />} Enviar a administración
           </button>
         </div>
       </section>
 
-      <section className="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm overflow-hidden">
+      <section className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
@@ -376,7 +376,7 @@ function SeccionGeneral({ filas, nombres, esAdmin, miId, onCambio, cambiarEstado
                 <tr key={f.id} className="border-t border-slate-100 align-top">
                   <td className="px-4 py-3 font-bold text-slate-700">{f.tipo || '—'}</td>
                   <td className="px-4 py-3 font-semibold">
-                    {f.pacientes ? <Link href={`/pacientes/${f.pacientes.id}/pagos`} className="text-[#0A111F] hover:text-[#C9A24B] hover:underline">{f.pacientes.nombre} {f.pacientes.apellido}</Link> : <span className="text-slate-400">—</span>}
+                    {f.pacientes ? <Link href={`/pacientes/${f.pacientes.id}/pagos`} className="text-[#142340] hover:text-[#1290A5] hover:underline">{f.pacientes.nombre} {f.pacientes.apellido}</Link> : <span className="text-slate-400">—</span>}
                   </td>
                   <td className="px-4 py-3 font-semibold text-slate-700 whitespace-pre-line">{f.detalle}</td>
                   <td className="px-4 py-3"><SelectorEstado f={f} esAdmin={esAdmin} cambiarEstado={cambiarEstado} /></td>
@@ -422,8 +422,8 @@ function SeccionRecepcion({ filas, profesionales, nombres, esAdmin, miId, onCamb
 
   return (
     <>
-      <section className="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm p-5 space-y-3">
-        <h2 className="text-[12px] font-black uppercase tracking-widest text-[#0A111F] flex items-center gap-2"><Plus size={14} className="text-[#C9A24B]" /> Nueva solicitud a recepción</h2>
+      <section className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 space-y-3">
+        <h2 className="text-[12px] font-black uppercase tracking-widest text-[#142340] flex items-center gap-2"><Plus size={14} className="text-[#1290A5]" /> Nueva solicitud a recepción</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <select value={tipo} onChange={e => setTipo(e.target.value)} className={inputCls}>
             {TIPOS_RECEPCION.map(t => <option key={t}>{t}</option>)}
@@ -441,13 +441,13 @@ function SeccionRecepcion({ filas, profesionales, nombres, esAdmin, miId, onCamb
         <textarea value={detalle} onChange={e => setDetalle(e.target.value)} rows={2} className={inputCls}
           placeholder="Detalle (opcional). Ej: el paciente de las 12:00 puede venir antes, tengo el box libre" />
         <div className="flex justify-end">
-          <button onClick={agregar} disabled={guardando} className="px-5 py-2.5 rounded-xl bg-[#0A111F] text-white text-[11px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-[#104a5a] disabled:opacity-50">
+          <button onClick={agregar} disabled={guardando} className="px-5 py-2.5 rounded-xl bg-[#142340] text-white text-[11px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-[#104a5a] disabled:opacity-50">
             {guardando ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Enviar a recepción
           </button>
         </div>
       </section>
 
-      <section className="bg-white rounded-[1.5rem] border border-slate-100 shadow-sm overflow-hidden">
+      <section className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
@@ -467,7 +467,7 @@ function SeccionRecepcion({ filas, profesionales, nombres, esAdmin, miId, onCamb
                   <td className="px-4 py-3 font-bold text-slate-700">{f.tipo || '—'}</td>
                   <td className="px-4 py-3 font-semibold">
                     {f.pacientes ? (
-                      <Link href={`/pacientes/${f.pacientes.id}`} className="text-[#0A111F] hover:text-[#C9A24B] hover:underline">
+                      <Link href={`/pacientes/${f.pacientes.id}`} className="text-[#142340] hover:text-[#1290A5] hover:underline">
                         {f.pacientes.nombre} {f.pacientes.apellido}
                         {f.pacientes.rut && <span className="block text-[10px] font-semibold text-slate-400">{f.pacientes.rut}</span>}
                       </Link>
@@ -475,7 +475,7 @@ function SeccionRecepcion({ filas, profesionales, nombres, esAdmin, miId, onCamb
                   </td>
                   <td className="px-4 py-3 font-semibold text-slate-700">{nombreProf(f) || '—'}</td>
                   <td className="px-4 py-3 font-semibold text-slate-700 whitespace-pre-line">
-                    {f.fecha_texto && <span className="block font-bold text-[#0A111F]">{f.fecha_texto}</span>}
+                    {f.fecha_texto && <span className="block font-bold text-[#142340]">{f.fecha_texto}</span>}
                     {f.detalle}
                   </td>
                   <td className="px-4 py-3"><SelectorEstado f={f} esAdmin={esAdmin} cambiarEstado={cambiarEstado} /></td>

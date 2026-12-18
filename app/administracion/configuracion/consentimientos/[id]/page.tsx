@@ -11,7 +11,7 @@ import DOMPurify from 'isomorphic-dompurify'
 import dynamic from 'next/dynamic'
 const ReactQuill = dynamic(() => import('react-quill-new'), { 
   ssr: false,
-  loading: () => <div className="h-64 bg-slate-50 animate-pulse rounded-[2rem]" />
+  loading: () => <div className="h-64 bg-slate-50 animate-pulse rounded-[1.25rem]" />
 })
 import 'react-quill-new/dist/quill.snow.css';
 
@@ -107,10 +107,10 @@ export default function DetalleConsentimientoPage() {
     <div className={`min-h-screen transition-all ${modoVistaPrevia ? 'bg-slate-100 p-0' : 'bg-[#F8FAFC] p-8'}`}>
       
       {!modoVistaPrevia && (
-        <div className="max-w-5xl mx-auto mb-8 flex flex-col md:flex-row justify-between items-center gap-4 bg-white p-6 rounded-[2.5rem] shadow-sm border border-slate-100 sticky top-4 z-[100] print:hidden">
+        <div className="max-w-5xl mx-auto mb-8 flex flex-col md:flex-row justify-between items-center gap-4 bg-white p-6 rounded-3xl shadow-sm border border-slate-100 sticky top-4 z-[100] print:hidden">
           <div className="flex items-center gap-4">
             <button onClick={() => router.back()} className="p-4 bg-slate-50 text-slate-400 rounded-2xl hover:bg-red-50 hover:text-red-500 transition-all"><ArrowLeft size={20}/></button>
-            <h1 className="text-xl font-black text-slate-800 uppercase italic leading-none">{nombre}</h1>
+            <h1 className="text-xl font-black text-slate-800 uppercase leading-none">{nombre}</h1>
           </div>
           <div className="flex gap-2">
             <button onClick={() => setModoVistaPrevia(true)} className="flex items-center gap-2 px-5 py-3.5 bg-slate-100 text-slate-600 rounded-2xl font-black text-[10px] uppercase hover:bg-blue-600 hover:text-white transition-all"><Eye size={16}/> Vista Previa</button>
@@ -138,13 +138,13 @@ export default function DetalleConsentimientoPage() {
             <img src="/logo.png" className="h-20 w-auto" alt="Logo" />
             <div className="text-right">
               <h2 className="text-lg font-black uppercase text-slate-900 leading-tight">Centro Médico y Dental Dignidad SpA</h2>
-              <p className="text-[11px] font-bold text-slate-500 uppercase mt-1 italic">Fecha: {new Date().toLocaleDateString('es-CL')}</p>
+              <p className="text-[11px] font-bold text-slate-500 uppercase mt-1">Fecha: {new Date().toLocaleDateString('es-CL')}</p>
             </div>
           </div>
         )}
 
         {/* CUERPO TEXTO */}
-        <div className={modoVistaPrevia ? 'mt-6' : 'bg-white rounded-[3rem] p-10 border border-slate-100 shadow-sm'}>
+        <div className={modoVistaPrevia ? 'mt-6' : 'bg-white rounded-3xl p-10 border border-slate-100 shadow-sm'}>
           {!modoVistaPrevia && <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6 ml-4 flex items-center gap-2 print:hidden"><FileText size={14}/> Cuerpo del Consentimiento</p>}
           
           {modoVistaPrevia ? (
@@ -187,10 +187,10 @@ export default function DetalleConsentimientoPage() {
 
         {!modoVistaPrevia && (
           <div className="grid grid-cols-2 gap-4">
-            <button onClick={() => setMostrarFirmaPaciente(!mostrarFirmaPaciente)} className={`flex items-center justify-between p-6 rounded-[2rem] border-2 transition-all ${mostrarFirmaPaciente ? 'bg-blue-50 border-blue-500 text-blue-700' : 'bg-white border-slate-100 text-slate-400'}`}>
+            <button onClick={() => setMostrarFirmaPaciente(!mostrarFirmaPaciente)} className={`flex items-center justify-between p-6 rounded-[1.25rem] border-2 transition-all ${mostrarFirmaPaciente ? 'bg-blue-50 border-blue-500 text-blue-700' : 'bg-white border-slate-100 text-slate-400'}`}>
               <div className="flex items-center gap-3">{mostrarFirmaPaciente ? <CheckSquare size={20}/> : <Square size={20}/>}<span className="text-[11px] font-black uppercase">Firma Paciente</span></div>
             </button>
-            <button onClick={() => setMostrarFirmaProfesional(!mostrarFirmaProfesional)} className={`flex items-center justify-between p-6 rounded-[2rem] border-2 transition-all ${mostrarFirmaProfesional ? 'bg-blue-50 border-blue-500 text-blue-700' : 'bg-white border-slate-100 text-slate-400'}`}>
+            <button onClick={() => setMostrarFirmaProfesional(!mostrarFirmaProfesional)} className={`flex items-center justify-between p-6 rounded-[1.25rem] border-2 transition-all ${mostrarFirmaProfesional ? 'bg-blue-50 border-blue-500 text-blue-700' : 'bg-white border-slate-100 text-slate-400'}`}>
               <div className="flex items-center gap-3">{mostrarFirmaProfesional ? <CheckSquare size={20}/> : <Square size={20}/>}<span className="text-[11px] font-black uppercase">Firma Profesional</span></div>
             </button>
           </div>

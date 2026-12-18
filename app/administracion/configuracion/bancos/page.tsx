@@ -89,13 +89,13 @@ export default function BancosPage() {
       <div className="max-w-5xl mx-auto space-y-8">
         
         {/* HEADER */}
-        <header className="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6">
+        <header className="bg-white p-10 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-6">
-            <div className="bg-slate-900 p-5 rounded-[2rem] text-white shadow-xl">
+            <div className="bg-slate-900 p-5 rounded-[1.25rem] text-white shadow-xl">
               <Building2 size={32} />
             </div>
             <div>
-              <h1 className="text-3xl font-black text-slate-800 uppercase italic leading-none">Entidades Bancarias</h1>
+              <h1 className="text-3xl font-black text-slate-800 uppercase leading-none">Entidades Bancarias</h1>
               <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.3em] mt-3">Configuración de bancos para pagos</p>
             </div>
           </div>
@@ -120,7 +120,7 @@ export default function BancosPage() {
         </div>
 
         {/* TABLA */}
-        <div className="bg-white rounded-[3rem] shadow-sm border border-slate-100 overflow-hidden">
+        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50/50 text-slate-400 text-[10px] font-black uppercase tracking-[0.2em]">
@@ -137,7 +137,7 @@ export default function BancosPage() {
                       <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 group-hover:bg-white group-hover:text-blue-600 transition-all shadow-sm">
                         <Building2 size={18} />
                       </div>
-                      <span className="text-sm font-black text-slate-700 uppercase italic">{banco.nombre}</span>
+                      <span className="text-sm font-black text-slate-700 uppercase">{banco.nombre}</span>
                     </div>
                   </td>
                   <td className="p-8 text-center">
@@ -169,7 +169,7 @@ export default function BancosPage() {
           {bancosFiltrados.length === 0 && (
             <div className="p-20 text-center flex flex-col items-center gap-4">
               <AlertCircle size={40} className="text-slate-200" />
-              <p className="text-slate-400 font-black text-xs uppercase italic tracking-widest">No se encontraron bancos</p>
+              <p className="text-slate-400 font-black text-xs uppercase tracking-widest">No se encontraron bancos</p>
             </div>
           )}
         </div>
@@ -183,13 +183,13 @@ export default function BancosPage() {
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white w-full max-w-sm rounded-[3rem] p-10 shadow-2xl relative border border-white/20"
+              className="bg-white w-full max-w-sm rounded-3xl p-10 shadow-2xl relative border border-white/20"
             >
               <button onClick={() => setModalAbierto(false)} className="absolute top-8 right-8 text-slate-400 hover:text-red-500 transition-colors">
                 <X size={24}/>
               </button>
               
-              <h2 className="text-2xl font-black text-slate-900 tracking-tighter uppercase italic leading-none mb-6">
+              <h2 className="text-2xl font-black text-slate-900 tracking-tighter uppercase leading-none mb-6">
                 {editandoId ? 'Editar Banco' : 'Nuevo Banco'}
               </h2>
               
@@ -207,7 +207,7 @@ export default function BancosPage() {
                 <button 
                   onClick={handleGuardar}
                   disabled={guardando || !nombreBanco}
-                  className="w-full bg-slate-900 text-white py-6 rounded-[2rem] font-black text-sm uppercase shadow-xl hover:bg-blue-600 transition-all flex items-center justify-center gap-3 disabled:bg-slate-200"
+                  className="w-full bg-slate-900 text-white py-6 rounded-[1.25rem] font-black text-sm uppercase shadow-xl hover:bg-blue-600 transition-all flex items-center justify-center gap-3 disabled:bg-slate-200"
                 >
                   {guardando ? <Loader2 className="animate-spin" /> : <Save size={18} />} 
                   {editandoId ? 'Actualizar' : 'Guardar Banco'}

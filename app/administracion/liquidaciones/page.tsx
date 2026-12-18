@@ -336,39 +336,35 @@ if (tipoReparto === 'doctor') {
   )
 
   return (
-    <main className="min-h-screen bg-[#FBF8F2] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
+    <main className="min-h-screen bg-[#F4F6F9] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
       
-      {/* IMAGEN DE FONDO GLOBAL */}
-      <div 
-        className="absolute top-0 right-0 w-[700px] h-[800px] bg-[url('/fondo-profesionales.png')] bg-contain bg-right-top bg-no-repeat -z-10 pointer-events-none opacity-40 mix-blend-multiply"
-      ></div>
 
       <div className="max-w-7xl mx-auto space-y-8 relative z-10 text-left">
         
         {/* HEADER */}
-        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 text-left">
+        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full lg:w-auto">
-            <div className="bg-[#0A111F] w-16 h-16 rounded-full flex items-center justify-center text-[#C9A24B] shadow-lg shrink-0">
+            <div className="bg-[#142340] w-16 h-16 rounded-full flex items-center justify-center text-[#1290A5] shadow-lg shrink-0">
               <Calculator size={28} />
             </div>
             <div className="text-left">
-              <h1 className="text-2xl md:text-3xl font-black text-[#0A111F] uppercase italic leading-none tracking-tight text-left">
+              <h1 className="text-2xl md:text-3xl font-black text-[#142340] uppercase leading-none tracking-tight text-left">
                 CIERRE DE CAJA
               </h1>
               <p className="text-slate-400 text-[10px] md:text-xs font-bold uppercase tracking-widest mt-1.5 flex items-center gap-2">
-                <TrendingUp size={14} className="text-[#C9A24B]"/> Rendimiento por especialista
+                <TrendingUp size={14} className="text-[#1290A5]"/> Rendimiento por especialista
               </p>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-4 w-full lg:w-auto">
-            <div className="flex items-center gap-3 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-full w-full sm:w-auto focus-within:border-[#C9A24B] transition-colors shadow-inner">
+            <div className="flex items-center gap-3 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-full w-full sm:w-auto focus-within:border-[#1290A5] transition-colors shadow-inner">
               <CalendarIcon size={16} className="text-slate-400"/>
               <input 
                 type="month" 
                 value={mesSeleccionado} 
                 onChange={(e) => setMesSeleccionado(e.target.value)}
-                className="bg-transparent font-black text-xs uppercase outline-none text-[#0A111F] cursor-pointer"
+                className="bg-transparent font-black text-xs uppercase outline-none text-[#142340] cursor-pointer"
               />
             </div>
             <div className="relative w-full sm:w-auto text-left flex-1">
@@ -376,7 +372,7 @@ if (tipoReparto === 'doctor') {
               <input 
                 type="text" 
                 placeholder="Buscar especialista..." 
-                className="w-full pl-12 pr-6 py-3.5 bg-slate-50 border border-slate-200 rounded-full text-xs font-bold outline-none focus:border-[#C9A24B] transition-colors shadow-inner text-[#0A111F] placeholder:text-slate-400"
+                className="w-full pl-12 pr-6 py-3.5 bg-slate-50 border border-slate-200 rounded-full text-xs font-bold outline-none focus:border-[#1290A5] transition-colors shadow-inner text-[#142340] placeholder:text-slate-400"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
@@ -393,23 +389,23 @@ if (tipoReparto === 'doctor') {
         </div>
 
         {/* TABLA DE LIQUIDACIONES */}
-        <div className="bg-white/95 backdrop-blur-sm rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden text-left">
+        <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-sm border border-slate-100 overflow-hidden text-left">
           <div className="overflow-x-auto text-left">
             <table className="w-full text-left border-collapse min-w-[800px]">
               <thead>
-                <tr className="border-b border-slate-100 bg-[#FBF8F2]/50">
-                  <th className="px-10 py-6 text-[10px] font-black text-[#0A111F] uppercase tracking-widest whitespace-nowrap">Especialista Responsable</th>
-                  <th className="px-6 py-6 text-[10px] font-black text-[#0A111F] uppercase tracking-widest text-center whitespace-nowrap">Contrato (%)</th>
-                  <th className="px-6 py-6 text-[10px] font-black text-[#0A111F] uppercase tracking-widest text-center whitespace-nowrap">Producción</th>
+                <tr className="border-b border-slate-100 bg-[#F4F6F9]/50">
+                  <th className="px-10 py-6 text-[10px] font-black text-[#142340] uppercase tracking-widest whitespace-nowrap">Especialista Responsable</th>
+                  <th className="px-6 py-6 text-[10px] font-black text-[#142340] uppercase tracking-widest text-center whitespace-nowrap">Contrato (%)</th>
+                  <th className="px-6 py-6 text-[10px] font-black text-[#142340] uppercase tracking-widest text-center whitespace-nowrap">Producción</th>
                   <th className="px-6 py-6 text-[10px] font-black text-emerald-600 uppercase tracking-widest text-center whitespace-nowrap">Líquido a Pagar</th>
-                  <th className="px-10 py-6 text-[10px] font-black text-[#0A111F] uppercase tracking-widest text-right whitespace-nowrap">Acciones</th>
+                  <th className="px-10 py-6 text-[10px] font-black text-[#142340] uppercase tracking-widest text-right whitespace-nowrap">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100/60 text-left">
                 {cargando ? (
                   <tr>
                     <td colSpan={5} className="py-24 text-center">
-                      <Loader2 className="animate-spin mx-auto text-[#C9A24B] mb-4" size={40} />
+                      <Loader2 className="animate-spin mx-auto text-[#1290A5] mb-4" size={40} />
                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Calculando balances y contratos...</p>
                     </td>
                   </tr>
@@ -424,11 +420,11 @@ if (tipoReparto === 'doctor') {
                   <tr key={liq.id} className={`transition-all group text-left ${liq.yaPagado ? 'bg-slate-50/50 opacity-70' : 'hover:bg-slate-50/80 cursor-pointer'}`}>
                     <td className="px-10 py-6 text-left">
                       <div className="flex items-center gap-5 text-left">
-                        <div className="w-12 h-12 bg-[#C9A24B]/10 rounded-2xl flex items-center justify-center font-black text-[#C9A24B] group-hover:bg-[#C9A24B] group-hover:text-white transition-colors shrink-0">
+                        <div className="w-12 h-12 bg-[#1290A5]/10 rounded-2xl flex items-center justify-center font-black text-[#1290A5] group-hover:bg-[#1290A5] group-hover:text-white transition-colors shrink-0">
                           {liq.nombreCompleto.charAt(0)}
                         </div>
                         <div className="text-left">
-                          <p className="text-sm font-black text-[#0A111F] uppercase leading-tight text-left">{liq.nombreCompleto}</p>
+                          <p className="text-sm font-black text-[#142340] uppercase leading-tight text-left">{liq.nombreCompleto}</p>
                           <p className="text-[9px] text-slate-400 font-bold uppercase mt-1 tracking-widest text-left">ID: {liq.user_id.substring(0,8)}</p>
                         </div>
                       </div>
@@ -437,15 +433,15 @@ if (tipoReparto === 'doctor') {
                     <td className="px-6 py-6 text-center">
                       <button 
                         onClick={() => setModalContrato({abierto: true, prof: liq, porcentaje: liq.porcentaje_comision})} 
-                        className="flex items-center justify-center gap-2 mx-auto bg-slate-50 border border-slate-200 px-4 py-2 rounded-xl hover:border-[#C9A24B] hover:bg-[#C9A24B]/10 hover:text-[#C9A24B] transition-colors text-[11px] font-black text-[#0A111F]"
+                        className="flex items-center justify-center gap-2 mx-auto bg-slate-50 border border-slate-200 px-4 py-2 rounded-xl hover:border-[#1290A5] hover:bg-[#1290A5]/10 hover:text-[#1290A5] transition-colors text-[11px] font-black text-[#142340]"
                         title="Modificar porcentaje del doctor"
                       >
-                        {liq.porcentaje_comision}% <Edit3 size={14} className="text-slate-400 group-hover:text-[#C9A24B]"/>
+                        {liq.porcentaje_comision}% <Edit3 size={14} className="text-slate-400 group-hover:text-[#1290A5]"/>
                       </button>
                     </td>
 
                     <td className="px-6 py-6 text-center">
-                      <span className="bg-slate-50 px-4 py-2 rounded-xl text-xs font-black text-[#0A111F] border border-slate-100">
+                      <span className="bg-slate-50 px-4 py-2 rounded-xl text-xs font-black text-[#142340] border border-slate-100">
                         ${(liq.total || 0).toLocaleString('es-CL')}
                       </span>
                     </td>
@@ -458,7 +454,7 @@ if (tipoReparto === 'doctor') {
                           ${Math.round(liq.honorarios).toLocaleString('es-CL')}
                         </span>
                         {liq.totalYaPagado > 0 && (
-                          <span className="text-[9px] font-black text-[#C9A24B] uppercase tracking-widest bg-[#C9A24B]/10 px-2.5 py-1 rounded-md border border-[#C9A24B]/20">
+                          <span className="text-[9px] font-black text-[#1290A5] uppercase tracking-widest bg-[#1290A5]/10 px-2.5 py-1 rounded-md border border-[#1290A5]/20">
                             Ya Pagado: ${liq.totalYaPagado.toLocaleString('es-CL')}
                           </span>
                         )}
@@ -469,7 +465,7 @@ if (tipoReparto === 'doctor') {
                       <div className="flex items-center justify-end gap-3 text-right">
                         <Link 
                           href={`/administracion/liquidaciones/${liq.user_id}?mes=${mesSeleccionado}`}
-                          className="inline-flex items-center justify-center w-12 h-12 bg-white text-slate-400 rounded-2xl hover:border-[#C9A24B] hover:text-[#C9A24B] transition-colors shadow-sm border border-slate-200"
+                          className="inline-flex items-center justify-center w-12 h-12 bg-white text-slate-400 rounded-2xl hover:border-[#1290A5] hover:text-[#1290A5] transition-colors shadow-sm border border-slate-200"
                           title="Ver Detalle"
                         >
                           <Eye size={18} />
@@ -510,17 +506,17 @@ if (tipoReparto === 'doctor') {
       {isMounted && typeof document !== 'undefined' ? createPortal(
         <AnimatePresence>
           {modalContrato.abierto && (
-            <div className="fixed inset-0 z-[999999] bg-[#0A111F]/60 backdrop-blur-sm flex items-center justify-center p-4 text-left">
-              <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-sm rounded-[2.5rem] shadow-2xl overflow-hidden text-left border border-slate-100">
-                <div className="p-8 bg-[#FBF8F2] flex justify-between items-center text-left border-b border-slate-100">
-                  <h3 className="text-xl font-black text-[#0A111F] uppercase italic tracking-tight text-left">Editar Contrato</h3>
+            <div className="fixed inset-0 z-[999999] bg-[#142340]/60 backdrop-blur-sm flex items-center justify-center p-4 text-left">
+              <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden text-left border border-slate-100">
+                <div className="p-8 bg-[#F4F6F9] flex justify-between items-center text-left border-b border-slate-100">
+                  <h3 className="text-xl font-black text-[#142340] uppercase tracking-tight text-left">Editar Contrato</h3>
                   <button onClick={() => setModalContrato({abierto: false, prof: null, porcentaje: 40})} className="p-2 bg-white rounded-full hover:text-red-500 transition-colors shadow-sm text-slate-400 text-left"><X size={20}/></button>
                 </div>
                 
                 <div className="p-8 space-y-6 text-left">
                   <div className="text-left bg-slate-50 p-4 rounded-2xl border border-slate-100">
                     <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest text-left">Especialista</p>
-                    <p className="text-sm font-black text-[#0A111F] uppercase leading-tight mt-1.5 text-left">{modalContrato.prof?.nombreCompleto}</p>
+                    <p className="text-sm font-black text-[#142340] uppercase leading-tight mt-1.5 text-left">{modalContrato.prof?.nombreCompleto}</p>
                   </div>
                   
                   <div className="space-y-3 text-left">
@@ -530,15 +526,15 @@ if (tipoReparto === 'doctor') {
                         type="number" 
                         autoFocus 
                         min={0} max={100}
-                        className="w-full p-5 rounded-2xl bg-white font-black text-xl text-[#C9A24B] border border-slate-200 outline-none focus:border-[#C9A24B] transition-colors text-center shadow-sm" 
+                        className="w-full p-5 rounded-2xl bg-white font-black text-xl text-[#1290A5] border border-slate-200 outline-none focus:border-[#1290A5] transition-colors text-center shadow-sm" 
                         value={modalContrato.porcentaje} 
                         onChange={(e) => setModalContrato({...modalContrato, porcentaje: Number(e.target.value)})} 
                       />
                       <span className="absolute right-5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
                     </div>
                     
-                    <div className="bg-[#C9A24B]/10 p-3 rounded-xl border border-[#C9A24B]/20 text-center">
-                      <p className="text-[9px] font-bold text-[#8A6D2F] uppercase tracking-widest leading-relaxed">
+                    <div className="bg-[#1290A5]/10 p-3 rounded-xl border border-[#1290A5]/20 text-center">
+                      <p className="text-[9px] font-bold text-[#0B7181] uppercase tracking-widest leading-relaxed">
                         Clínica margen: <span className="font-black">{100 - modalContrato.porcentaje}%</span>
                       </p>
                     </div>
@@ -547,7 +543,7 @@ if (tipoReparto === 'doctor') {
                   <button 
                     onClick={handleGuardarContrato} 
                     disabled={guardandoContrato} 
-                    className="w-full bg-[#0A111F] text-white py-5 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg hover:bg-[#1a2538] transition-all flex items-center justify-center gap-3 disabled:opacity-50 text-left mt-4"
+                    className="w-full bg-[#142340] text-white py-5 rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:opacity-50 text-left mt-4"
                   >
                     {guardandoContrato ? <Loader2 size={18} className="animate-spin"/> : <Save size={18}/>}
                     Actualizar Contrato
@@ -569,21 +565,21 @@ function StatCard({ label, value, icon, type }: { label: string, value: number, 
   let badgeStyle = '';
 
   if (type === 'dark') {
-    styleClasses = 'bg-[#0A111F] border-[#0A111F] text-white shadow-2xl';
-    iconStyle = 'bg-white/10 text-[#C9A24B]';
-    badgeStyle = 'bg-white/10 text-[#C9A24B] border border-[#C9A24B]/30';
+    styleClasses = 'bg-[#142340] border-[#142340] text-white shadow-2xl';
+    iconStyle = 'bg-white/10 text-[#1290A5]';
+    badgeStyle = 'bg-white/10 text-[#1290A5] border border-[#1290A5]/30';
   } else if (type === 'gold') {
-    styleClasses = 'bg-[#C9A24B] border-[#C9A24B] text-white shadow-xl';
+    styleClasses = 'bg-[#1290A5] border-[#1290A5] text-white shadow-xl';
     iconStyle = 'bg-white/20 text-white';
     badgeStyle = 'bg-white/20 text-white border border-white/40';
   } else {
-    styleClasses = 'bg-white/95 backdrop-blur-sm border-slate-100 text-[#0A111F] shadow-sm';
-    iconStyle = 'bg-[#0A111F] text-[#C9A24B] shadow-inner';
-    badgeStyle = 'bg-[#FBF8F2] text-slate-500 border border-slate-200';
+    styleClasses = 'bg-white/95 backdrop-blur-sm border-slate-100 text-[#142340] shadow-sm';
+    iconStyle = 'bg-[#142340] text-[#1290A5] shadow-inner';
+    badgeStyle = 'bg-[#F4F6F9] text-slate-500 border border-slate-200';
   }
 
   return (
-    <div className={`p-8 rounded-[2.5rem] border transition-transform hover:-translate-y-1 duration-300 text-left flex flex-col justify-between min-h-[180px] ${styleClasses}`}>
+    <div className={`p-8 rounded-3xl border transition-transform hover:-translate-y-1 duration-300 text-left flex flex-col justify-between min-h-[180px] ${styleClasses}`}>
       <div className="flex justify-between items-start mb-6 text-left">
         <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${iconStyle}`}>
           {icon}

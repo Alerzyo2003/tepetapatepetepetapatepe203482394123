@@ -274,7 +274,7 @@ export default function PresupuestosSinAprobarPage() {
         {/* Encabezado */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-[#0A111F] flex items-center justify-center shadow-lg shrink-0"><FileText className="text-[#C9A24B]" size={24} /></div>
+            <div className="w-12 h-12 rounded-2xl bg-[#142340] flex items-center justify-center shadow-lg shrink-0"><FileText className="text-[#1290A5]" size={24} /></div>
             <div className="min-w-0">
               <h1 className="text-xl md:text-2xl font-black text-slate-900 tracking-tight">Presupuestos sin aprobar</h1>
               <p className="text-xs md:text-sm text-slate-500 font-medium">Lo que el paciente no ha aprobado ni abonado, y a quién escribirle primero</p>
@@ -298,13 +298,13 @@ export default function PresupuestosSinAprobarPage() {
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mr-1">Presupuestados en</span>
             {PERIODOS.map(p => (
               <button key={p.id} type="button" onClick={() => setPeriodo(p.id)} disabled={cargando}
-                className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest border transition-colors disabled:opacity-60 ${periodo === p.id ? 'bg-[#0A111F] border-[#0A111F] text-white' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}`}>
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest border transition-colors disabled:opacity-60 ${periodo === p.id ? 'bg-[#142340] border-[#142340] text-white' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}`}>
                 {p.texto}
               </button>
             ))}
           </div>
           <select value={montoMin} onChange={e => setMontoMin(Number(e.target.value))} disabled={cargando}
-            className="md:ml-auto px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 outline-none focus:border-[#C9A24B] disabled:opacity-60">
+            className="md:ml-auto px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 outline-none focus:border-[#1290A5] disabled:opacity-60">
             {MONTOS.map(m => <option key={m.valor} value={m.valor}>{m.texto}</option>)}
           </select>
         </div>
@@ -335,7 +335,7 @@ export default function PresupuestosSinAprobarPage() {
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
               {kpis.map(k => (
                 <button key={k.titulo} type="button" onClick={() => { setEtapa(k.id); if (k.titulo === 'Ya tienen hora') setOcultarConHora(false) }}
-                  className={`text-left bg-white rounded-2xl border shadow-sm p-4 hover:border-[#C9A24B]/60 hover:shadow transition-all ${etapa === k.id && k.titulo !== 'Ya tienen hora' ? 'border-[#C9A24B] ring-2 ring-[#C9A24B]/20' : 'border-slate-200'}`}>
+                  className={`text-left bg-white rounded-2xl border shadow-sm p-4 hover:border-[#1290A5]/60 hover:shadow transition-all ${etapa === k.id && k.titulo !== 'Ya tienen hora' ? 'border-[#1290A5] ring-2 ring-[#1290A5]/20' : 'border-slate-200'}`}>
                   <span className="text-[10px] font-black uppercase tracking-widest leading-tight text-slate-400">{k.titulo}</span>
                   <p className={`text-2xl font-black mt-2 tabular-nums ${k.color}`}>{k.valor}</p>
                   <p className="text-[10px] font-semibold text-slate-400 mt-0.5 leading-tight">{k.sub}</p>
@@ -364,7 +364,7 @@ export default function PresupuestosSinAprobarPage() {
                     const tono = c.id !== 'seguir' && c.id !== 'todas' ? etapaSA(c.id).tono : null
                     return (
                       <button key={c.id} type="button" onClick={() => setEtapa(c.id)} title={c.titulo}
-                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${activo ? 'bg-[#0A111F] border-[#0A111F] text-white' : tono ? `${CLASE_TONO[tono]} hover:brightness-95` : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${activo ? 'bg-[#142340] border-[#142340] text-white' : tono ? `${CLASE_TONO[tono]} hover:brightness-95` : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
                         {c.texto} <span className={activo ? 'text-slate-300' : 'opacity-70'}>{cuenta(c.id)}</span>
                       </button>
                     )
@@ -375,14 +375,14 @@ export default function PresupuestosSinAprobarPage() {
                   <div className="relative flex-1 min-w-0">
                     <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Buscar paciente, RUT o teléfono…"
-                      className="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-[#C9A24B]" />
+                      className="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-[#1290A5]" />
                     {busqueda && <button type="button" onClick={() => setBusqueda('')} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600" aria-label="Limpiar"><X size={14} /></button>}
                   </div>
-                  <select value={doctor} onChange={e => setDoctor(e.target.value)} className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 outline-none focus:border-[#C9A24B]">
+                  <select value={doctor} onChange={e => setDoctor(e.target.value)} className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 outline-none focus:border-[#1290A5]">
                     <option value="">Todos los doctores</option>
                     {doctoresActivos.map(p => <option key={p.user_id} value={p.user_id}>{`${p.nombre} ${p.apellido}`}</option>)}
                   </select>
-                  <select value={orden} onChange={e => setOrden(e.target.value as Orden)} className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 outline-none focus:border-[#C9A24B]">
+                  <select value={orden} onChange={e => setOrden(e.target.value as Orden)} className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 outline-none focus:border-[#1290A5]">
                     <option value="prioridad">Primero a quién escribir</option>
                     <option value="reciente">Más recientes primero</option>
                     <option value="monto">Mayor monto primero</option>

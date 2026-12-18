@@ -124,23 +124,19 @@ export default function ConveniosPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FBF8F2] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
+    <main className="min-h-screen bg-[#F4F6F9] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
       
-      {/* IMAGEN DE FONDO GLOBAL */}
-      <div 
-        className="absolute top-0 right-0 w-[700px] h-[800px] bg-[url('/fondo-profesionales.png')] bg-contain bg-right-top bg-no-repeat -z-10 pointer-events-none opacity-40 mix-blend-multiply"
-      ></div>
 
       <div className="max-w-7xl mx-auto space-y-8 relative z-10 text-left">
         
         {/* HEADER TIPO TARJETA BLANCA */}
-        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
+        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full md:w-auto">
-            <div className="bg-[#0A111F] w-16 h-16 rounded-full flex items-center justify-center text-white shadow-lg shrink-0">
+            <div className="bg-[#142340] w-16 h-16 rounded-full flex items-center justify-center text-white shadow-lg shrink-0">
               <Building2 size={28} />
             </div>
             <div className="text-left">
-              <h1 className="text-2xl md:text-3xl font-black text-[#0A111F] uppercase italic leading-none tracking-tight text-left">
+              <h1 className="text-2xl md:text-3xl font-black text-[#142340] uppercase leading-none tracking-tight text-left">
                 CONVENIOS
               </h1>
               <p className="text-slate-400 text-[10px] md:text-xs font-bold uppercase tracking-widest mt-1.5 text-left">
@@ -151,7 +147,7 @@ export default function ConveniosPage() {
           
           <button 
             onClick={() => { resetForm(); setModalAbierto(true); }}
-            className="bg-[#0A111F] text-white px-6 py-4 rounded-full font-bold text-[11px] uppercase tracking-wider hover:bg-[#1a2538] transition-all shadow-md flex items-center justify-center gap-2 shrink-0 w-full md:w-auto text-left"
+            className="bg-[#142340] text-white px-6 py-4 rounded-full font-bold text-[11px] uppercase tracking-wider hover:bg-[#1F3356] transition-all shadow-md flex items-center justify-center gap-2 shrink-0 w-full md:w-auto text-left"
           >
             <Plus size={16} /> Crear Convenio
           </button>
@@ -159,9 +155,9 @@ export default function ConveniosPage() {
 
         {/* LISTADO */}
         {cargando ? (
-           <div className="flex justify-center py-20"><Loader2 className="animate-spin text-[#C9A24B]" size={40}/></div>
+           <div className="flex justify-center py-20"><Loader2 className="animate-spin text-[#1290A5]" size={40}/></div>
         ) : convenios.length === 0 ? (
-          <div className="bg-white/95 backdrop-blur-sm p-12 rounded-[2.5rem] shadow-sm border border-slate-100 text-center">
+          <div className="bg-white/95 backdrop-blur-sm p-12 rounded-3xl shadow-sm border border-slate-100 text-center">
              <p className="text-slate-400 font-bold uppercase text-xs tracking-widest">No hay convenios creados</p>
           </div>
         ) : (
@@ -171,28 +167,28 @@ export default function ConveniosPage() {
                 key={conv.id} 
                 whileHover={{ y: -4 }} 
                 onClick={() => abrirEditor(conv)}
-                className="bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-md transition-all group cursor-pointer text-left flex flex-col justify-between"
+                className="bg-white p-8 rounded-[1.25rem] border border-slate-100 shadow-sm hover:shadow-md transition-all group cursor-pointer text-left flex flex-col justify-between"
               >
                 <div>
                   <div className="flex justify-between items-start mb-6">
-                    <div className="bg-[#C9A24B]/10 p-3.5 rounded-2xl text-[#C9A24B] group-hover:bg-[#C9A24B] group-hover:text-white transition-all">
+                    <div className="bg-[#1290A5]/10 p-3.5 rounded-2xl text-[#1290A5] group-hover:bg-[#1290A5] group-hover:text-white transition-all">
                       <Building2 size={24}/>
                     </div>
                     <span className={`text-[9px] font-black px-3 py-1.5 rounded-full uppercase tracking-widest shadow-sm ${conv.estado === 'Habilitado' ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'}`}>
                       {conv.estado}
                     </span>
                   </div>
-                  <h3 className="text-xl font-black text-[#0A111F] uppercase leading-tight text-left">{conv.nombre_empresa}</h3>
-                  <p className="text-[#C9A24B] text-[11px] font-bold uppercase tracking-widest mt-1 text-left">{conv.nombre_convenio}</p>
+                  <h3 className="text-xl font-black text-[#142340] uppercase leading-tight text-left">{conv.nombre_empresa}</h3>
+                  <p className="text-[#1290A5] text-[11px] font-bold uppercase tracking-widest mt-1 text-left">{conv.nombre_convenio}</p>
                 </div>
                 
                 <div className="mt-6 pt-6 border-t border-slate-50 space-y-3">
                   <p className="text-xs text-slate-500 flex items-center gap-2 font-medium tracking-tight text-left truncate">
                     <MapPin size={14} className="text-slate-400 shrink-0"/> {conv.comuna || 'Sin comuna'}, {conv.ciudad || 'Sin ciudad'}
                   </p>
-                  <div className="flex justify-between items-center bg-[#FBF8F2] p-3 rounded-xl">
-                    <p className="text-[10px] font-black text-[#0A111F] uppercase tracking-widest">Descuento</p>
-                    <p className="text-sm font-black text-[#C9A24B]">{conv.porcentaje_descuento}%</p>
+                  <div className="flex justify-between items-center bg-[#F4F6F9] p-3 rounded-xl">
+                    <p className="text-[10px] font-black text-[#142340] uppercase tracking-widest">Descuento</p>
+                    <p className="text-sm font-black text-[#1290A5]">{conv.porcentaje_descuento}%</p>
                   </div>
                 </div>
               </motion.div>
@@ -205,13 +201,13 @@ export default function ConveniosPage() {
       {isMounted && typeof document !== 'undefined' ? createPortal(
         <AnimatePresence>
           {modalAbierto && (
-            <div className="fixed inset-0 bg-[#0A111F]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4">
+            <div className="fixed inset-0 bg-[#142340]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4">
               <motion.div 
                 initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }}
-                className="bg-white w-full max-w-5xl max-h-[90vh] rounded-[3rem] overflow-hidden shadow-2xl flex flex-col text-left"
+                className="bg-white w-full max-w-5xl max-h-[90vh] rounded-3xl overflow-hidden shadow-2xl flex flex-col text-left"
               >
-                <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-[#FBF8F2]">
-                  <h2 className="text-xl font-black text-[#0A111F] uppercase italic text-left tracking-tight">
+                <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-[#F4F6F9]">
+                  <h2 className="text-xl font-black text-[#142340] uppercase text-left tracking-tight">
                     {editandoId ? 'Editar Parámetros de Convenio' : 'Nuevo Convenio Corporativo'}
                   </h2>
                   <button onClick={() => setModalAbierto(false)} className="p-2 bg-white rounded-full text-slate-400 hover:text-red-500 transition-colors shadow-sm">
@@ -223,8 +219,8 @@ export default function ConveniosPage() {
                   
                   {/* 1. DATOS DE CONTACTO */}
                   <section className="space-y-6">
-                    <h4 className="text-[11px] font-black text-[#0A111F] uppercase tracking-[0.2em] flex items-center gap-2 text-left">
-                      <User size={14} className="text-[#C9A24B]"/> Ficha de Contacto y Ubicación
+                    <h4 className="text-[11px] font-black text-[#142340] uppercase tracking-[0.2em] flex items-center gap-2 text-left">
+                      <User size={14} className="text-[#1290A5]"/> Ficha de Contacto y Ubicación
                     </h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                       <Input label="Nombre Empresa" value={form.nombre_empresa} onChange={(v: any) => setForm({...form, nombre_empresa: v})} />
@@ -244,15 +240,15 @@ export default function ConveniosPage() {
                   </section>
 
                   {/* 2. REGLAS COMERCIALES */}
-                  <section className="space-y-6 bg-[#FBF8F2] p-8 rounded-[2.5rem] border border-[#C9A24B]/20 shadow-sm text-left">
-                    <h4 className="text-[11px] font-black text-[#0A111F] uppercase tracking-[0.2em] flex items-center gap-2 text-left">
-                      <Settings2 size={14} className="text-[#C9A24B]"/> Configuración de Arancel y Descuentos
+                  <section className="space-y-6 bg-[#F4F6F9] p-8 rounded-3xl border border-[#1290A5]/20 shadow-sm text-left">
+                    <h4 className="text-[11px] font-black text-[#142340] uppercase tracking-[0.2em] flex items-center gap-2 text-left">
+                      <Settings2 size={14} className="text-[#1290A5]"/> Configuración de Arancel y Descuentos
                     </h4>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                       <div className="space-y-2 text-left">
                         <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-2 text-left">Arancel de Precios</label>
                         <select 
-                          className="w-full bg-white p-4 rounded-2xl text-xs font-bold border border-slate-200 outline-none shadow-sm text-slate-900 focus:border-[#C9A24B] transition-colors"
+                          className="w-full bg-white p-4 rounded-2xl text-xs font-bold border border-slate-200 outline-none shadow-sm text-slate-900 focus:border-[#1290A5] transition-colors"
                           value={form.arancel_id}
                           onChange={(e) => setForm({...form, arancel_id: e.target.value})}
                         >
@@ -266,7 +262,7 @@ export default function ConveniosPage() {
                       <div className="space-y-2 text-left">
                         <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-2 text-left">Descuento (%)</label>
                         <select 
-                          className="w-full bg-white p-4 rounded-2xl text-xs font-bold border border-slate-200 outline-none shadow-sm text-slate-900 focus:border-[#C9A24B] transition-colors"
+                          className="w-full bg-white p-4 rounded-2xl text-xs font-bold border border-slate-200 outline-none shadow-sm text-slate-900 focus:border-[#1290A5] transition-colors"
                           value={form.porcentaje_descuento}
                           onChange={(e) => setForm({...form, porcentaje_descuento: parseInt(e.target.value)})}
                         >
@@ -278,14 +274,14 @@ export default function ConveniosPage() {
                         <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-2 text-left">Estado / Visibilidad</label>
                         <div className="grid grid-cols-2 gap-2 text-left">
                           <select 
-                            className="bg-white p-4 rounded-xl text-[10px] font-black uppercase outline-none border border-slate-200 shadow-sm text-slate-900 focus:border-[#C9A24B] transition-colors"
+                            className="bg-white p-4 rounded-xl text-[10px] font-black uppercase outline-none border border-slate-200 shadow-sm text-slate-900 focus:border-[#1290A5] transition-colors"
                             value={form.estado} onChange={(e) => setForm({...form, estado: e.target.value})}
                           >
                             <option value="Habilitado">Habilitado</option>
                             <option value="Deshabilitado">Deshabilitado</option>
                           </select>
                           <select 
-                            className="bg-white p-4 rounded-xl text-[10px] font-black uppercase outline-none border border-slate-200 shadow-sm text-slate-900 focus:border-[#C9A24B] transition-colors"
+                            className="bg-white p-4 rounded-xl text-[10px] font-black uppercase outline-none border border-slate-200 shadow-sm text-slate-900 focus:border-[#1290A5] transition-colors"
                             value={form.visibilidad} onChange={(e) => setForm({...form, visibilidad: e.target.value})}
                           >
                             <option value="Público">Público</option>
@@ -312,10 +308,10 @@ export default function ConveniosPage() {
                   ) : <div></div>}
                   
                   <div className="flex flex-col md:flex-row gap-3 w-full md:w-auto text-left">
-                    <button onClick={() => setModalAbierto(false)} className="w-full md:w-auto px-8 py-4 text-slate-400 font-black text-[10px] uppercase hover:text-[#0A111F] transition-colors text-center">
+                    <button onClick={() => setModalAbierto(false)} className="w-full md:w-auto px-8 py-4 text-slate-400 font-black text-[10px] uppercase hover:text-[#142340] transition-colors text-center">
                       Cancelar
                     </button>
-                    <button onClick={handleGuardar} disabled={guardando} className="w-full md:w-auto bg-[#0A111F] text-white px-10 py-4 rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-lg hover:bg-[#1a2538] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300">
+                    <button onClick={handleGuardar} disabled={guardando} className="w-full md:w-auto bg-[#142340] text-white px-10 py-4 rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300">
                       {guardando ? <Loader2 className="animate-spin" size={18}/> : <Save size={18}/>}
                       {editandoId ? 'Actualizar Registro' : 'Crear Nuevo Convenio'}
                     </button>
@@ -335,12 +331,12 @@ function Input({ label, value, onChange, icon }: any) {
   return (
     <div className="space-y-2 text-left">
       <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-2 flex items-center gap-2 text-left">
-        {icon && <span className="text-[#C9A24B]">{icon}</span>}
+        {icon && <span className="text-[#1290A5]">{icon}</span>}
         {label}
       </label>
       <input 
         type="text" value={value || ''} onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-slate-50 p-4 rounded-2xl text-xs font-bold border border-slate-200 outline-none focus:border-[#C9A24B] focus:bg-white transition-all shadow-sm text-slate-900"
+        className="w-full bg-slate-50 p-4 rounded-2xl text-xs font-bold border border-slate-200 outline-none focus:border-[#1290A5] focus:bg-white transition-all shadow-sm text-slate-900"
       />
     </div>
   )
@@ -348,9 +344,9 @@ function Input({ label, value, onChange, icon }: any) {
 
 function Toggle({ label, active, onClick }: any) {
   return (
-    <div className="flex items-center justify-between bg-white p-5 rounded-[1.5rem] shadow-sm border border-slate-200">
+    <div className="flex items-center justify-between bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
       <span className="text-[10px] font-black text-slate-700 uppercase tracking-tight">{label}</span>
-      <button type="button" onClick={onClick} className={`w-11 h-6 rounded-full transition-all relative shadow-inner ${active ? 'bg-[#C9A24B]' : 'bg-slate-200'}`}>
+      <button type="button" onClick={onClick} className={`w-11 h-6 rounded-full transition-all relative shadow-inner ${active ? 'bg-[#1290A5]' : 'bg-slate-200'}`}>
         <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all shadow-sm ${active ? 'right-1' : 'left-1'}`} />
       </button>
     </div>

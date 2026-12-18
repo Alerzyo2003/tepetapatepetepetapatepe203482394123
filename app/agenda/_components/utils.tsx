@@ -7,8 +7,8 @@ import { variarMensaje } from '@/lib/mensajes'
 // ─────────────────────────────────────────────────────────────
 // Colores de marca
 // ─────────────────────────────────────────────────────────────
-export const GOLD = '#C9A24B';
-export const NAVY = '#0E1B2E';
+export const GOLD = '#1290A5';
+export const NAVY = '#142340';
 export const GOLD_LIGHT = '#E8CD8A';
 
 // ─────────────────────────────────────────────────────────────

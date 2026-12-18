@@ -12,7 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import Link from 'next/link'
 
-const GOLD = '#C9A24B'
+const GOLD = '#1290A5'
 const NAVY = '#0E1B2E'
 const GOLD_LIGHT = '#E8CD8A'
 
@@ -416,22 +416,22 @@ export default function ClientesPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 md:p-10 bg-[#FBF8F2] min-h-screen text-left text-slate-800 font-sans pb-24">
+    <div className="p-4 sm:p-6 md:p-10 bg-[#F4F6F9] min-h-screen text-left text-slate-800 font-sans pb-24">
       <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
         
         {/* HEADER */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
           <div className="text-left">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0A111F]">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#142340]">
               Pacientes
             </h1>
             <p className="text-slate-500 text-xs font-bold uppercase tracking-widest mt-1">Base de datos maestra</p>
           </div>
           <div className="flex items-center gap-3">
-            <button onClick={() => setVerDeshabilitados(!verDeshabilitados)} className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-sm border ${verDeshabilitados ? 'text-[#0A111F]' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'}`} style={verDeshabilitados ? { backgroundColor: GOLD, borderColor: GOLD } : undefined}>
+            <button onClick={() => setVerDeshabilitados(!verDeshabilitados)} className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-sm border ${verDeshabilitados ? 'text-[#142340]' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'}`} style={verDeshabilitados ? { backgroundColor: GOLD, borderColor: GOLD } : undefined}>
               {verDeshabilitados ? <UserCheck size={14} /> : <UserX size={14} />} {verDeshabilitados ? 'Ver Activos' : 'Ver Inactivos'}
             </button>
-            <Link href="/pacientes/nuevo" className="flex-1 sm:flex-none px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-wider shadow-md transition-all flex items-center justify-center gap-2 text-[#0A111F] bg-[#C9A24B] hover:bg-[#B38D3A]">
+            <Link href="/pacientes/nuevo" className="flex-1 sm:flex-none px-6 py-3 rounded-xl text-[10px] font-black uppercase tracking-wider shadow-md transition-all flex items-center justify-center gap-2 text-[#142340] bg-[#1290A5] hover:bg-[#0E7A8C]">
               <UserPlus size={16} /> Nuevo Ingreso
             </Link>
           </div>
@@ -441,16 +441,16 @@ export default function ClientesPage() {
         <div className="relative">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <div className="relative w-full group">
-              <div className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#C9A24B] transition-colors">
+              <div className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#1290A5] transition-colors">
                 {buscando ? <Loader2 size={18} className="animate-spin" /> : <Search size={18} />}
               </div>
-              <input type="text" placeholder="Filtrar por nombre, RUT o identificación..." className="w-full bg-white border border-slate-200 py-3.5 pl-14 pr-4 rounded-full shadow-sm outline-none font-bold text-sm text-slate-700 focus:border-[#C9A24B] focus:ring-4 focus:ring-[#C9A24B]/10 transition-all" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
+              <input type="text" placeholder="Filtrar por nombre, RUT o identificación..." className="w-full bg-white border border-slate-200 py-3.5 pl-14 pr-4 rounded-full shadow-sm outline-none font-bold text-sm text-slate-700 focus:border-[#1290A5] focus:ring-4 focus:ring-[#1290A5]/10 transition-all" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
             </div>
             <button
               onClick={() => setFiltrosAbiertos(!filtrosAbiertos)}
               className={`flex items-center justify-center gap-2 px-5 py-3 rounded-full shadow-sm text-[11px] font-black uppercase tracking-wider shrink-0 border transition-all ${
                 filtrosAbiertos || cantidadFiltrosActivos > 0
-                  ? 'text-[#0A111F] border-transparent'
+                  ? 'text-[#142340] border-transparent'
                   : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'
               }`}
               style={filtrosAbiertos || cantidadFiltrosActivos > 0 ? { backgroundColor: GOLD } : undefined}
@@ -458,7 +458,7 @@ export default function ClientesPage() {
               <SlidersHorizontal size={14} />
               Filtros
               {cantidadFiltrosActivos > 0 && (
-                <span className="w-4 h-4 rounded-full bg-[#0A111F] text-white text-[9px] flex items-center justify-center">{cantidadFiltrosActivos}</span>
+                <span className="w-4 h-4 rounded-full bg-[#142340] text-white text-[9px] flex items-center justify-center">{cantidadFiltrosActivos}</span>
               )}
               <ChevronDown size={13} className={`transition-transform ${filtrosAbiertos ? 'rotate-180' : ''}`} />
             </button>
@@ -474,12 +474,12 @@ export default function ClientesPage() {
                 transition={{ duration: 0.18 }}
                 className="overflow-hidden"
               >
-                <div className="mt-3 bg-white border border-slate-200 rounded-[2rem] shadow-lg p-6 space-y-5">
+                <div className="mt-3 bg-white border border-slate-200 rounded-[1.25rem] shadow-lg p-6 space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div className="space-y-1.5">
                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Convenio</label>
                       <select
-                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs outline-none focus:border-[#C9A24B] transition-all cursor-pointer"
+                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs outline-none focus:border-[#1290A5] transition-all cursor-pointer"
                         value={filtros.convenio}
                         onChange={(e) => setFiltros(prev => ({ ...prev, convenio: e.target.value }))}
                       >
@@ -497,7 +497,7 @@ export default function ClientesPage() {
                     <div className="space-y-1.5">
                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Sexo</label>
                       <select
-                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs outline-none focus:border-[#C9A24B] transition-all cursor-pointer"
+                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs outline-none focus:border-[#1290A5] transition-all cursor-pointer"
                         value={filtros.sexo}
                         onChange={(e) => setFiltros(prev => ({ ...prev, sexo: e.target.value }))}
                       >
@@ -512,7 +512,7 @@ export default function ClientesPage() {
                       <div className="space-y-1.5">
                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Tipo de paciente</label>
                         <select
-                          className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs outline-none focus:border-[#C9A24B] transition-all cursor-pointer"
+                          className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs outline-none focus:border-[#1290A5] transition-all cursor-pointer"
                           value={filtros.tipoPaciente}
                           onChange={(e) => setFiltros(prev => ({ ...prev, tipoPaciente: e.target.value }))}
                         >
@@ -526,7 +526,7 @@ export default function ClientesPage() {
                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Edad mínima</label>
                       <input
                         type="number" min={0} placeholder="Ej: 18"
-                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs outline-none focus:border-[#C9A24B] transition-all"
+                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs outline-none focus:border-[#1290A5] transition-all"
                         value={filtros.edadMin}
                         onChange={(e) => setFiltros(prev => ({ ...prev, edadMin: e.target.value }))}
                       />
@@ -536,7 +536,7 @@ export default function ClientesPage() {
                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Edad máxima</label>
                       <input
                         type="number" min={0} placeholder="Ej: 65"
-                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs outline-none focus:border-[#C9A24B] transition-all"
+                        className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs outline-none focus:border-[#1290A5] transition-all"
                         value={filtros.edadMax}
                         onChange={(e) => setFiltros(prev => ({ ...prev, edadMax: e.target.value }))}
                       />
@@ -545,7 +545,7 @@ export default function ClientesPage() {
                     <label className="flex items-center gap-2 p-3 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer">
                       <input
                         type="checkbox"
-                        className="w-4 h-4 accent-[#C9A24B] cursor-pointer"
+                        className="w-4 h-4 accent-[#1290A5] cursor-pointer"
                         checked={filtros.soloConvenio}
                         onChange={(e) => setFiltros(prev => ({ ...prev, soloConvenio: e.target.checked }))}
                       />
@@ -563,7 +563,7 @@ export default function ClientesPage() {
                     </button>
                     <button
                       onClick={() => setFiltrosAbiertos(false)}
-                      className="px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-[#0A111F] shadow-sm hover:brightness-105 transition-all"
+                      className="px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest text-[#142340] shadow-sm hover:brightness-105 transition-all"
                       style={{ backgroundColor: GOLD }}
                     >
                       Listo
@@ -584,9 +584,9 @@ export default function ClientesPage() {
 
         {/* LISTADO DE PACIENTES */}
         {loading ? (
-          <div className="py-20 flex justify-center"><Loader2 className="animate-spin text-[#C9A24B]" size={36} /></div>
+          <div className="py-20 flex justify-center"><Loader2 className="animate-spin text-[#1290A5]" size={36} /></div>
         ) : pacientes.length === 0 ? (
-          <div className="py-20 text-center text-slate-400 font-bold text-sm bg-white rounded-[2rem] border border-slate-100 shadow-sm">
+          <div className="py-20 text-center text-slate-400 font-bold text-sm bg-white rounded-[1.25rem] border border-slate-100 shadow-sm">
             No se encontraron pacientes.
           </div>
         ) : (
@@ -607,7 +607,7 @@ export default function ClientesPage() {
               <button
                 onClick={() => { setCargandoMas(true); setLimite(l => l + PAGINA) }}
                 disabled={cargandoMas}
-                className="w-full py-3.5 rounded-2xl bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-600 hover:border-[#C9A24B] hover:text-[#0A111F] transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-60"
+                className="w-full py-3.5 rounded-2xl bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-600 hover:border-[#1290A5] hover:text-[#142340] transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {cargandoMas ? <Loader2 size={14} className="animate-spin" /> : <ChevronDown size={14} />}
                 Cargar {Math.min(PAGINA, total - pacientes.length)} más
@@ -623,13 +623,13 @@ export default function ClientesPage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
              <motion.div
                initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
-               className="bg-white max-w-md w-full rounded-[2.5rem] p-8 sm:p-10 shadow-2xl text-center"
+               className="bg-white max-w-md w-full rounded-3xl p-8 sm:p-10 shadow-2xl text-center"
              >
                 <div className={`w-20 h-20 mx-auto rounded-full flex items-center justify-center mb-6 border-[8px] ${pacienteEstado.activo ? 'bg-red-50 text-red-500 border-red-500/10' : 'bg-emerald-50 text-emerald-500 border-emerald-500/10'}`}>
                   {pacienteEstado.activo ? <AlertTriangle size={32}/> : <ShieldCheck size={32}/>}
                 </div>
                 
-                <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tighter text-[#0A111F] mb-2">
+                <h3 className="text-xl sm:text-2xl font-black uppercase tracking-tighter text-[#142340] mb-2">
                   {pacienteEstado.activo ? 'Inhabilitar Paciente' : 'Reactivar Paciente'}
                 </h3>
                 
@@ -669,10 +669,10 @@ export default function ClientesPage() {
       <AnimatePresence>
         {modalPagoAbierto && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4">
-             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-2xl max-h-[90vh] rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden text-left">
+             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-2xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden text-left">
                 <div className="p-6 sm:p-8 border-b border-slate-100 flex justify-between items-center shrink-0 text-left" style={{ background: `linear-gradient(135deg, ${NAVY}, #081420)` }}>
                    <div className="flex items-center gap-4 text-left">
-                      <div className="p-3 rounded-2xl shadow-sm" style={{ backgroundColor: 'rgba(201,162,75,0.15)', border: `1px solid ${GOLD}` }}><ReceiptText size={24} style={{ color: GOLD_LIGHT }}/></div>
+                      <div className="p-3 rounded-2xl shadow-sm" style={{ backgroundColor: 'rgba(18,144,165,0.15)', border: `1px solid ${GOLD}` }}><ReceiptText size={24} style={{ color: GOLD_LIGHT }}/></div>
                       <div>
                         <h2 className="font-display text-lg sm:text-xl tracking-tight text-white leading-none">Caja y Pagos</h2>
                         <p className="text-[10px] text-white/50 font-bold uppercase tracking-widest mt-1" style={{ color: GOLD }}>Paciente: {pacientePago?.nombre} {pacientePago?.apellido}</p>
@@ -692,7 +692,7 @@ export default function ClientesPage() {
                         </div>
                     ) : (
                         <div className="space-y-6">
-                           <div className="bg-white p-6 rounded-[2rem] border border-slate-200 shadow-sm text-center md:text-left flex flex-col md:flex-row md:items-center justify-between gap-4">
+                           <div className="bg-white p-6 rounded-[1.25rem] border border-slate-200 shadow-sm text-center md:text-left flex flex-col md:flex-row md:items-center justify-between gap-4">
                               <div>
                                 <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Deuda Pendiente Total</h4>
                                 <p className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tighter">${calcularDeudaTotalCaja().toLocaleString('es-CL')}</p>
@@ -704,7 +704,7 @@ export default function ClientesPage() {
                               <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3 pl-2">Detalle de Tratamientos Aprobados</h4>
                               <div className="space-y-2">
                                  {deudasPaciente.map(d => (
-                                     <div key={d.id} className="flex justify-between items-center bg-white p-5 rounded-2xl border border-slate-200 shadow-sm transition-all hover:border-[#C9A24B]/40 gap-3">
+                                     <div key={d.id} className="flex justify-between items-center bg-white p-5 rounded-2xl border border-slate-200 shadow-sm transition-all hover:border-[#1290A5]/40 gap-3">
                                          <div className="min-w-0">
                                             <div className="flex items-center gap-2 flex-wrap">
                                                 <p className="text-xs font-black uppercase text-slate-800 leading-tight">{d.nombreDisplay}</p>
@@ -723,7 +723,7 @@ export default function ClientesPage() {
                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-200">
                               <div className="space-y-2">
                                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-2">Método de Pago</label>
-                                 <select className="w-full p-4 bg-white border border-slate-200 rounded-2xl font-bold text-xs uppercase outline-none focus:border-[#C9A24B] focus:ring-4 focus:ring-[#C9A24B]/10 transition-all cursor-pointer shadow-sm" value={metodoPago} onChange={(e) => setMetodoPago(e.target.value)}>
+                                 <select className="w-full p-4 bg-white border border-slate-200 rounded-2xl font-bold text-xs uppercase outline-none focus:border-[#1290A5] focus:ring-4 focus:ring-[#1290A5]/10 transition-all cursor-pointer shadow-sm" value={metodoPago} onChange={(e) => setMetodoPago(e.target.value)}>
                                      <option value="Tarjeta">Tarjeta (Débito/Crédito)</option>
                                      <option value="Efectivo">Efectivo</option>
                                      <option value="Transferencia">Transferencia</option>
@@ -746,7 +746,7 @@ export default function ClientesPage() {
                                    <input 
                                      type="text" 
                                      placeholder={metodoPago === 'Efectivo' ? 'Ej: 12345' : 'Ej: TX-98765'} 
-                                     className="w-full p-4 bg-white border border-slate-200 rounded-2xl font-bold text-xs outline-none focus:border-[#C9A24B] placeholder:text-slate-300 uppercase transition-all shadow-sm" value={codigoTransaccion} onChange={(e) => setCodigoTransaccion(e.target.value)} />
+                                     className="w-full p-4 bg-white border border-slate-200 rounded-2xl font-bold text-xs outline-none focus:border-[#1290A5] placeholder:text-slate-300 uppercase transition-all shadow-sm" value={codigoTransaccion} onChange={(e) => setCodigoTransaccion(e.target.value)} />
                                 </div>
                               )}
                            </div>
@@ -758,7 +758,7 @@ export default function ClientesPage() {
                    <button
                       onClick={procesarPagoCaja}
                       disabled={cargandoAccion || deudasPaciente.length === 0 || !montoIngresado}
-                      className="w-full py-5 rounded-[1.5rem] font-black text-xs uppercase tracking-widest shadow-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 hover:brightness-110"
+                      className="w-full py-5 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 hover:brightness-110"
                       style={{ background: NAVY, color: GOLD_LIGHT }}
                    >
                       {cargandoAccion ? <Loader2 className="animate-spin" size={18}/> : <Coins size={18}/>}
@@ -865,10 +865,10 @@ function FilaPaciente({ p, isExpanded, onExpand, onPagar, onCambiarEstado, refre
   const tieneAntecedentes = antecedentesBD.length > 0;
 
   return (
-    <div className={`bg-white rounded-[2rem] border shadow-sm overflow-hidden transition-all ${isExpanded ? 'border-[#C9A24B]/50 shadow-md' : 'border-slate-100'}`}>
+    <div className={`bg-white rounded-[1.25rem] border shadow-sm overflow-hidden transition-all ${isExpanded ? 'border-[#1290A5]/50 shadow-md' : 'border-slate-100'}`}>
       
       {/* FILA PRINCIPAL (COLAPSADA) */}
-      <div onClick={onExpand} className={`cursor-pointer transition-all relative ${isExpanded ? 'bg-[#C9A24B]/5' : 'hover:bg-slate-50/60'} ${isExpanded ? 'border-l-4' : 'border-l-4 border-transparent'}`} style={isExpanded ? { borderLeftColor: GOLD } : undefined}>
+      <div onClick={onExpand} className={`cursor-pointer transition-all relative ${isExpanded ? 'bg-[#1290A5]/5' : 'hover:bg-slate-50/60'} ${isExpanded ? 'border-l-4' : 'border-l-4 border-transparent'}`} style={isExpanded ? { borderLeftColor: GOLD } : undefined}>
         <div className="flex items-center justify-between gap-3 p-4 sm:p-6">
           <div className="flex items-center gap-3 sm:gap-5 min-w-0">
             <div className={`w-11 h-11 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center font-black text-xs sm:text-sm shrink-0 transition-all relative ${!p.activo ? 'bg-red-50 text-red-400' : 'text-white'}`} style={p.activo ? { backgroundColor: NAVY } : undefined}>
@@ -876,7 +876,7 @@ function FilaPaciente({ p, isExpanded, onExpand, onPagar, onCambiarEstado, refre
               {p.activo && <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white" />}
             </div>
             <div className="min-w-0 text-left">
-              <p className={`font-black uppercase text-xs sm:text-sm leading-tight mb-1 truncate ${!p.activo ? 'text-slate-400 line-through' : 'text-[#0A111F]'}`}>{p.nombre} {p.apellido}</p>
+              <p className={`font-black uppercase text-xs sm:text-sm leading-tight mb-1 truncate ${!p.activo ? 'text-slate-400 line-through' : 'text-[#142340]'}`}>{p.nombre} {p.apellido}</p>
               <span className={`text-[9px] sm:text-[10px] font-black uppercase tracking-widest flex items-center gap-1 ${p.activo ? 'text-emerald-500' : 'text-red-500'}`}>
                 {p.activo ? <><CheckCircle2 size={10}/> Paciente Vigente</> : <><AlertTriangle size={10}/> Archivo Bloqueado</>}
               </span>
@@ -903,7 +903,7 @@ function FilaPaciente({ p, isExpanded, onExpand, onPagar, onCambiarEstado, refre
               </div>
 
               {stats.loading ? (
-                 <div className="p-16 flex flex-col items-center justify-center gap-3 bg-slate-50/50 rounded-[1.5rem] border border-slate-100">
+                 <div className="p-16 flex flex-col items-center justify-center gap-3 bg-slate-50/50 rounded-2xl border border-slate-100">
                      <Loader2 className="animate-spin" style={{ color: GOLD }} size={32} />
                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Sincronizando Historial...</p>
                  </div>
@@ -911,13 +911,13 @@ function FilaPaciente({ p, isExpanded, onExpand, onPagar, onCambiarEstado, refre
                  <div className={`grid grid-cols-1 ${esAsistente ? 'md:grid-cols-2' : 'md:grid-cols-3'} gap-4`}>
                      
                      {/* COLUMNA 1: DATOS PERSONALES */}
-                     <div className="p-6 flex flex-col h-full bg-slate-50/60 rounded-[1.5rem] border border-slate-100">
+                     <div className="p-6 flex flex-col h-full bg-slate-50/60 rounded-2xl border border-slate-100">
                         <div className="flex-1 space-y-4">
                            <div>
                               <p className="text-[10px] font-black text-slate-400 mb-1 uppercase tracking-widest flex items-center gap-1.5">
-                                  <User size={12} className="text-[#C9A24B]"/> Ficha Personal
+                                  <User size={12} className="text-[#1290A5]"/> Ficha Personal
                               </p>
-                              <h3 className="text-base sm:text-lg font-black text-[#0A111F] leading-tight mt-2 uppercase">{p.nombre} {p.apellido}</h3>
+                              <h3 className="text-base sm:text-lg font-black text-[#142340] leading-tight mt-2 uppercase">{p.nombre} {p.apellido}</h3>
                               <p className="text-xs font-bold text-slate-500 mt-1">{calcularEdad(p.fecha_nacimiento)} años</p>
                            </div>
                            
@@ -966,7 +966,7 @@ function FilaPaciente({ p, isExpanded, onExpand, onPagar, onCambiarEstado, refre
                               <p className="flex items-center gap-2"><Fingerprint size={14} className="text-slate-400 shrink-0"/> {p.rut}</p>
                               <p className="flex items-center gap-2 truncate"><Mail size={14} className="text-slate-400 shrink-0"/> <span className="truncate">{p.email || 'Sin correo'}</span></p>
                               <p className="flex items-center gap-2"><Phone size={14} className="text-slate-400 shrink-0"/> {p.telefono || 'Sin teléfono'}</p>
-                              <p className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-50" style={{ color: '#8A6D2F' }}><ShieldCheck size={14} style={{ color: GOLD }}/> {p.prevision || 'Particular'}</p>
+                              <p className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-50" style={{ color: '#0B7181' }}><ShieldCheck size={14} style={{ color: GOLD }}/> {p.prevision || 'Particular'}</p>
                            </div>
                         </div>
                         <Link href={`/pacientes/${p.id}/datos`} className="w-full mt-5 py-3.5 text-white text-[10px] font-black uppercase hover:brightness-125 rounded-xl transition-all flex items-center justify-center gap-2 shadow-md" style={{ backgroundColor: NAVY }}>
@@ -975,7 +975,7 @@ function FilaPaciente({ p, isExpanded, onExpand, onPagar, onCambiarEstado, refre
                      </div>
 
                      {/* COLUMNA 2: TRATAMIENTOS */}
-                     <div className="p-6 flex flex-col h-full bg-slate-50/60 rounded-[1.5rem] border border-slate-100">
+                     <div className="p-6 flex flex-col h-full bg-slate-50/60 rounded-2xl border border-slate-100">
                         <div className="flex-1 space-y-5">
                            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5 border-b border-slate-200 pb-3">
                                <Stethoscope size={14} style={{ color: GOLD }}/> Resumen Clínico
@@ -1005,7 +1005,7 @@ function FilaPaciente({ p, isExpanded, onExpand, onPagar, onCambiarEstado, refre
 
                      {/* COLUMNA 3: RECAUDACIÓN */}
                      {!esAsistente && (
-                       <div className="p-6 flex flex-col h-full bg-slate-50/60 rounded-[1.5rem] border border-slate-100">
+                       <div className="p-6 flex flex-col h-full bg-slate-50/60 rounded-2xl border border-slate-100">
                           <div className="flex-1 space-y-4">
                              <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5 border-b border-slate-200 pb-3">
                                  <Wallet size={14} style={{ color: GOLD }}/> Estado Financiero
@@ -1036,7 +1036,7 @@ function FilaPaciente({ p, isExpanded, onExpand, onPagar, onCambiarEstado, refre
                                 </div>
                              </div>
                           </div>
-                          <button onClick={(e) => { e.stopPropagation(); onPagar(); }} className="w-full mt-5 py-3.5 text-[#0A111F] text-[10px] font-black uppercase rounded-xl transition-all flex items-center justify-center gap-2 shadow-md hover:brightness-105" style={{ backgroundColor: GOLD }}>
+                          <button onClick={(e) => { e.stopPropagation(); onPagar(); }} className="w-full mt-5 py-3.5 text-[#142340] text-[10px] font-black uppercase rounded-xl transition-all flex items-center justify-center gap-2 shadow-md hover:brightness-105" style={{ backgroundColor: GOLD }}>
                              <Coins size={14}/> Ir a Recaudación
                           </button>
                        </div>
@@ -1046,7 +1046,7 @@ function FilaPaciente({ p, isExpanded, onExpand, onPagar, onCambiarEstado, refre
               )}
               
               {['ADMIN', 'RECEPCIONISTA'].includes(perfil?.rol) && (
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mt-4 p-4 sm:p-5 bg-slate-50/60 rounded-[1.5rem] border border-slate-100">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mt-4 p-4 sm:p-5 bg-slate-50/60 rounded-2xl border border-slate-100">
                     <div className="flex items-start gap-2 text-left">
                       <ShieldCheck size={16} className="text-slate-400 shrink-0 mt-0.5" />
                       <div>

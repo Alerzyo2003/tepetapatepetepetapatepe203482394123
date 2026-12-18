@@ -62,23 +62,19 @@ export default function LaboratoriosPage() {
   )
 
   return (
-    <main className="min-h-screen bg-[#FBF8F2] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
+    <main className="min-h-screen bg-[#F4F6F9] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
       
-      {/* IMAGEN DE FONDO GLOBAL */}
-      <div 
-        className="absolute top-0 right-0 w-[700px] h-[800px] bg-[url('/fondo-profesionales.png')] bg-contain bg-right-top bg-no-repeat -z-10 pointer-events-none opacity-40 mix-blend-multiply"
-      ></div>
 
       <div className="max-w-7xl mx-auto space-y-8 relative z-10 text-left">
         
         {/* HEADER TIPO TARJETA BLANCA */}
-        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
+        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full md:w-auto">
-            <div className="bg-[#0A111F] w-16 h-16 rounded-full flex items-center justify-center text-[#C9A24B] shadow-lg shrink-0">
+            <div className="bg-[#142340] w-16 h-16 rounded-full flex items-center justify-center text-[#1290A5] shadow-lg shrink-0">
               <FlaskConical size={28} />
             </div>
             <div className="text-left">
-              <h1 className="text-2xl md:text-3xl font-black text-[#0A111F] uppercase italic leading-none tracking-tight text-left">
+              <h1 className="text-2xl md:text-3xl font-black text-[#142340] uppercase leading-none tracking-tight text-left">
                 LABORATORIOS
               </h1>
               <p className="text-slate-400 text-[10px] md:text-xs font-bold uppercase tracking-widest mt-1.5 text-left">
@@ -93,14 +89,14 @@ export default function LaboratoriosPage() {
               <input 
                 type="text" 
                 placeholder="Buscar laboratorio..." 
-                className="pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-full text-xs font-bold w-full outline-none shadow-inner text-slate-900 focus:border-[#C9A24B]/50 transition-colors"
+                className="pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-full text-xs font-bold w-full outline-none shadow-inner text-slate-900 focus:border-[#1290A5]/50 transition-colors"
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
               />
             </div>
             <button 
               onClick={() => setModalCrear(true)}
-              className="bg-[#0A111F] text-white px-6 py-3 rounded-full font-bold text-[11px] uppercase tracking-wider hover:bg-[#1a2538] transition-all shadow-md flex items-center gap-2 shrink-0 text-left"
+              className="bg-[#142340] text-white px-6 py-3 rounded-full font-bold text-[11px] uppercase tracking-wider hover:bg-[#1F3356] transition-all shadow-md flex items-center gap-2 shrink-0 text-left"
             >
               <Plus size={16} /> Nuevo Laboratorio
             </button>
@@ -108,7 +104,7 @@ export default function LaboratoriosPage() {
         </header>
 
         {/* TABLA PRINCIPAL ESTILIZADA */}
-        <div className="bg-white/95 backdrop-blur-sm rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden text-left">
+        <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-sm border border-slate-100 overflow-hidden text-left">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -123,7 +119,7 @@ export default function LaboratoriosPage() {
                 {cargando ? (
                   <tr>
                     <td colSpan={4} className="py-20 text-center">
-                      <Loader2 className="animate-spin mx-auto text-[#C9A24B]" size={30} />
+                      <Loader2 className="animate-spin mx-auto text-[#1290A5]" size={30} />
                     </td>
                   </tr>
                 ) : laboratoriosFiltrados.length === 0 ? (
@@ -136,17 +132,17 @@ export default function LaboratoriosPage() {
                   <tr key={lab.id} className="group hover:bg-slate-50/50 transition-all text-left cursor-pointer">
                     <td className="px-10 py-5">
                       <div className="flex items-center gap-5">
-                        <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-[#C9A24B]/10 text-[#C9A24B]">
+                        <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-[#1290A5]/10 text-[#1290A5]">
                           <Beaker size={20} />
                         </div>
                         <div>
-                          <Link href={`/administracion/laboratorios/${lab.id}`} className="text-[13px] font-black text-[#0A111F] uppercase tracking-wide hover:text-[#C9A24B] transition-colors flex items-center gap-2">
+                          <Link href={`/administracion/laboratorios/${lab.id}`} className="text-[13px] font-black text-[#142340] uppercase tracking-wide hover:text-[#1290A5] transition-colors flex items-center gap-2">
                             {lab.nombre}
                           </Link>
                           <div className="flex items-center gap-3 mt-1.5">
                             {lab.telefono && (
                               <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1 uppercase tracking-widest">
-                                <Phone size={10} className="text-[#C9A24B]"/> {lab.telefono}
+                                <Phone size={10} className="text-[#1290A5]"/> {lab.telefono}
                               </span>
                             )}
                           </div>
@@ -181,13 +177,13 @@ export default function LaboratoriosPage() {
       {isMounted && typeof document !== 'undefined' ? createPortal(
         <AnimatePresence>
           {modalCrear && (
-            <div className="fixed inset-0 bg-[#0A111F]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4">
+            <div className="fixed inset-0 bg-[#142340]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4">
               <motion.div 
                 initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }}
-                className="bg-white w-full max-w-lg rounded-[3rem] shadow-2xl overflow-hidden text-left"
+                className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden text-left"
               >
-                <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-[#FBF8F2] text-left">
-                  <h3 className="text-xl font-black text-[#0A111F] uppercase italic text-left tracking-tight">
+                <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-[#F4F6F9] text-left">
+                  <h3 className="text-xl font-black text-[#142340] uppercase text-left tracking-tight">
                     Nuevo Laboratorio
                   </h3>
                   <button onClick={() => setModalCrear(false)} className="p-2 bg-white rounded-full text-slate-400 hover:text-red-500 transition-colors shadow-sm text-left">
@@ -204,7 +200,7 @@ export default function LaboratoriosPage() {
                   <button 
                     onClick={handleCrear}
                     disabled={guardando}
-                    className="w-full bg-[#0A111F] text-white py-5 rounded-2xl font-black text-[11px] uppercase shadow-lg hover:bg-[#1a2538] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300 text-left tracking-widest mt-4"
+                    className="w-full bg-[#142340] text-white py-5 rounded-2xl font-black text-[11px] uppercase shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300 text-left tracking-widest mt-4"
                   >
                     {guardando ? <Loader2 className="animate-spin" size={18}/> : <Save size={18} />}
                     Registrar Laboratorio
@@ -224,12 +220,12 @@ function Input({ label, value, onChange, icon }: any) {
   return (
     <div className="space-y-2 text-left">
       <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-2 flex items-center gap-2 text-left">
-        {icon && <span className="text-[#C9A24B]">{icon}</span>}
+        {icon && <span className="text-[#1290A5]">{icon}</span>}
         {label}
       </label>
       <input 
         type="text" value={value} onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-slate-50 p-4 rounded-2xl text-xs font-bold border border-slate-200 outline-none focus:border-[#C9A24B] focus:bg-white transition-colors shadow-sm text-slate-900 placeholder:text-slate-300"
+        className="w-full bg-slate-50 p-4 rounded-2xl text-xs font-bold border border-slate-200 outline-none focus:border-[#1290A5] focus:bg-white transition-colors shadow-sm text-slate-900 placeholder:text-slate-300"
       />
     </div>
   )

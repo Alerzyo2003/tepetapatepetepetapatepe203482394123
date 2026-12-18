@@ -955,7 +955,7 @@ export default function PeriodontogramaPage() {
   if (cargando) return (
     <div className="h-[500px] flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-blue-600" size={45} />
-      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest italic">Cargando Periodontograma...</p>
+      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Cargando Periodontograma...</p>
     </div>
   )
 
@@ -1052,13 +1052,13 @@ export default function PeriodontogramaPage() {
         </div>
 
         {/* HEADER / NAVEGACIÓN */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white/90 backdrop-blur-xl p-5 md:p-8 rounded-[2.5rem] shadow-xl border border-white/60 print:hidden">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-5 md:p-8 rounded-3xl shadow-sm border border-slate-200/80 print:hidden">
           <div className="flex items-center gap-4">
-            <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-3 md:p-4 rounded-[1.2rem] md:rounded-[1.5rem] text-white shadow-xl shadow-blue-600/20">
+            <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-3 md:p-4 rounded-xl md:rounded-2xl text-white shadow-xl shadow-blue-600/20">
               <Spline size={24} strokeWidth={2.5} />
             </div>
             <div>
-              <h2 className="text-xl md:text-2xl font-black uppercase italic tracking-tighter text-slate-800 leading-none">Periodontograma</h2>
+              <h2 className="text-xl md:text-2xl font-black uppercase tracking-tighter text-slate-800 leading-none">Periodontograma</h2>
               <p className="text-slate-400 text-[9px] md:text-[10px] font-bold uppercase tracking-widest mt-1">Historial Clínico del Paciente</p>
             </div>
           </div>
@@ -1076,7 +1076,7 @@ export default function PeriodontogramaPage() {
         </div>
 
         {/* SELECTOR DE EXÁMENES Y ACCIONES */}
-        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 md:gap-4 bg-white/90 backdrop-blur-xl p-5 md:p-6 rounded-[2.5rem] shadow-xl border border-white/60 print:hidden">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 md:gap-4 bg-white p-5 md:p-6 rounded-3xl shadow-sm border border-slate-200/80 print:hidden">
           <div className="relative flex-1 md:flex-none">
             <select 
               value={selectedId || ''}
@@ -1104,7 +1104,7 @@ export default function PeriodontogramaPage() {
         </div>
 
         {/* LEYENDA */}
-        <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 md:gap-4 bg-white/80 backdrop-blur-md px-4 md:px-6 py-4 rounded-2xl text-[8px] md:text-[9px] font-bold uppercase text-slate-600 shadow-sm border border-white/60 print:border-slate-300 print:shadow-none print:bg-white print:text-black print:mb-6">
+        <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 md:gap-4 bg-white px-4 md:px-6 py-4 rounded-2xl text-[8px] md:text-[9px] font-bold uppercase text-slate-600 shadow-sm border border-slate-200/80 print:border-slate-300 print:shadow-none print:bg-white print:text-black print:mb-6">
           <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-green-500 inline-block shadow-sm print:shadow-none print:border print:border-green-600" style={{WebkitPrintColorAdjust: 'exact', colorAdjust: 'exact'}}></span> Bolsa ≤3mm</span>
           <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-yellow-500 inline-block shadow-sm print:shadow-none print:border print:border-yellow-600" style={{WebkitPrintColorAdjust: 'exact', colorAdjust: 'exact'}}></span> Bolsa 4-5mm</span>
           <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-sm bg-red-600 inline-block shadow-sm print:shadow-none print:border print:border-red-700" style={{WebkitPrintColorAdjust: 'exact', colorAdjust: 'exact'}}></span> Bolsa ≥6mm</span>
@@ -1126,8 +1126,8 @@ export default function PeriodontogramaPage() {
         <div className="space-y-6 md:space-y-8 print:space-y-6">
           
           {/* Maxilar Superior */}
-          <div className="bg-white/90 backdrop-blur-xl pt-6 pb-2 px-0 md:px-8 rounded-[2rem] md:rounded-[3rem] shadow-2xl border border-white/60 print:shadow-none print:border-none print:p-0 print:bg-transparent">
-            <h3 className="text-base md:text-lg font-black text-slate-800 uppercase italic mb-4 md:mb-6 px-4 md:px-0 print:text-black">Maxilar Superior</h3>
+          <div className="bg-white pt-6 pb-2 px-0 md:px-8 rounded-[1.25rem] md:rounded-3xl shadow-sm border border-slate-200/80 print:shadow-none print:border-none print:p-0 print:bg-transparent">
+            <h3 className="text-base md:text-lg font-black text-slate-800 uppercase mb-4 md:mb-6 px-4 md:px-0 print:text-black">Maxilar Superior</h3>
             
             <div className="w-full overflow-x-auto custom-scrollbar print:overflow-visible print:w-auto">
                <div className="flex flex-col gap-2 min-w-max px-4 md:px-0 pb-4 print:min-w-fit print-w-auto">
@@ -1140,8 +1140,8 @@ export default function PeriodontogramaPage() {
           </div>
 
           {/* Maxilar Inferior */}
-          <div className="bg-white/90 backdrop-blur-xl pt-6 pb-2 px-0 md:px-8 rounded-[2rem] md:rounded-[3rem] shadow-2xl border border-white/60 print-page-break print:shadow-none print:border-none print:p-0 print:bg-transparent">
-            <h3 className="text-base md:text-lg font-black text-slate-800 uppercase italic mb-4 md:mb-6 px-4 md:px-0 print:text-black">Maxilar Inferior</h3>
+          <div className="bg-white pt-6 pb-2 px-0 md:px-8 rounded-[1.25rem] md:rounded-3xl shadow-sm border border-slate-200/80 print-page-break print:shadow-none print:border-none print:p-0 print:bg-transparent">
+            <h3 className="text-base md:text-lg font-black text-slate-800 uppercase mb-4 md:mb-6 px-4 md:px-0 print:text-black">Maxilar Inferior</h3>
             
             <div className="w-full overflow-x-auto custom-scrollbar print:overflow-visible print:w-auto">
                <div className="flex flex-col gap-2 min-w-max px-4 md:px-0 pb-4 print:min-w-fit print-w-auto">

@@ -778,7 +778,7 @@ export default function PagosPacientePage() {
   if (cargando) return (
     <div className="h-full min-h-[400px] flex flex-col items-center justify-center print:hidden">
       <Loader2 className="animate-spin text-emerald-500 mb-4" size={45} />
-      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest italic">Cargando estado de cuenta...</p>
+      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Cargando estado de cuenta...</p>
     </div>
   )
 
@@ -819,13 +819,13 @@ export default function PagosPacientePage() {
       <div className="sm:p-6 md:p-10 text-left h-full print:hidden max-w-full overflow-x-hidden">
         
         {/* CABECERA */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 mb-6 sm:mb-8 bg-white/90 backdrop-blur-xl p-5 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-xl border border-white/60">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 mb-6 sm:mb-8 bg-white p-5 sm:p-8 rounded-[1.25rem] sm:rounded-3xl shadow-sm border border-slate-200/80">
             <div className="flex items-center gap-4">
-              <div className="p-4 rounded-[1.5rem] bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-xl shadow-emerald-500/20">
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-xl shadow-emerald-500/20">
                 <ReceiptText size={28} strokeWidth={2.5} />
               </div>
               <div>
-                <h2 className="text-xl sm:text-2xl font-black uppercase italic tracking-tighter text-slate-800 leading-none">Caja y Recaudación</h2>
+                <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tighter text-slate-800 leading-none">Caja y Recaudación</h2>
                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1 flex items-center gap-1.5">
                   <User size={12}/> {pacienteInfo?.nombre} {pacienteInfo?.apellido}
                 </p>
@@ -839,8 +839,8 @@ export default function PagosPacientePage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-                <button onClick={() => setModalRxAbierto(true)} className="bg-white text-[#0A111F] px-5 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-sm border border-[#C9A24B]/50 hover:bg-[#C9A24B]/10 transition-all flex items-center gap-2 whitespace-nowrap shrink-0">
-                  <ScanLine size={15} className="text-[#C9A24B]" /> Rx tomada
+                <button onClick={() => setModalRxAbierto(true)} className="bg-white text-[#142340] px-5 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-sm border border-[#1290A5]/50 hover:bg-[#1290A5]/10 transition-all flex items-center gap-2 whitespace-nowrap shrink-0">
+                  <ScanLine size={15} className="text-[#1290A5]" /> Rx tomada
                 </button>
                 <button disabled={!puedeVerFinanzas} onClick={() => setModalAbonoTratAbierto(true)} className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex flex-1 md:flex-none justify-center items-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50 border border-blue-500">
                   <Plus size={16} strokeWidth={3} /> Ingresar abono a tratamiento/s
@@ -856,7 +856,7 @@ export default function PagosPacientePage() {
           
           {/* SECCIÓN SUPERIOR: COBRO DE DEUDAS (100% de ancho) */}
           <div className="space-y-6 w-full">
-            <div className="bg-slate-900 p-6 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl relative overflow-hidden flex flex-col sm:flex-row justify-between items-center sm:items-start gap-6 border border-slate-800">
+            <div className="bg-slate-900 p-6 sm:p-8 rounded-[1.25rem] sm:rounded-3xl shadow-2xl relative overflow-hidden flex flex-col sm:flex-row justify-between items-center sm:items-start gap-6 border border-slate-800">
               <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none text-white"><Coins size={120} /></div>
               <div className="relative z-10 w-full">
                 <p className="text-[10px] font-black text-blue-400 uppercase tracking-[0.2em] mb-2">Deuda Exigible</p>
@@ -883,7 +883,7 @@ export default function PagosPacientePage() {
             </div>
 
             {deudas.length > 0 && (
-              <div className="bg-white/90 backdrop-blur-xl p-6 md:p-8 rounded-[2.5rem] border border-white/60 shadow-xl">
+              <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200/80 shadow-sm">
                    <div className="flex justify-between items-center mb-6">
                        <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2"><CheckSquare size={14} /> Selecciona tratamientos a pagar</h4>
                        <button onClick={() => { if (Object.keys(pagosSeleccionados).length === deudas.length) setPagosSeleccionados({}); else { const todos: Record<string, number> = {}; deudas.forEach(d => { todos[d.id] = d.deuda; }); setPagosSeleccionados(todos); } }} className="text-[9px] font-black uppercase text-emerald-600 hover:text-emerald-800 transition-colors text-right">
@@ -934,7 +934,7 @@ export default function PagosPacientePage() {
             )}
 
             {deudaTotal > 0 ? (
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white/90 backdrop-blur-xl p-8 rounded-[2.5rem] border border-white/60 shadow-xl space-y-6">
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white p-8 rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
                 <div className="flex justify-between items-center">
                     <h3 className="text-sm font-black text-emerald-700 uppercase flex items-center gap-2"><Coins size={16} /> Procesar Pagos</h3>
                     <div className="text-right bg-emerald-50 py-1.5 px-4 rounded-xl border border-emerald-100">
@@ -1044,7 +1044,7 @@ export default function PagosPacientePage() {
                 </button>
               </motion.div>
             ) : (
-              <div className="py-16 border-2 border-dashed border-slate-200 rounded-[2.5rem] flex flex-col items-center justify-center text-center bg-white/50 backdrop-blur-md shadow-sm">
+              <div className="py-16 border-2 border-dashed border-slate-200 rounded-3xl flex flex-col items-center justify-center text-center bg-white/50 backdrop-blur-md shadow-sm">
                    <CheckCircle2 size={56} className="text-emerald-500 mb-4 opacity-80"/>
                    <h3 className="text-lg font-black uppercase text-slate-800">Paciente al día</h3>
                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1 max-w-[250px]">No existen tratamientos aprobados con deuda pendiente por cobrar.</p>
@@ -1054,7 +1054,7 @@ export default function PagosPacientePage() {
 
           {/* SECCIÓN INFERIOR: HISTORIAL DE PAGOS (100% de ancho) */}
           <aside className="w-full">
-            <div className="bg-white/90 backdrop-blur-xl rounded-[2rem] sm:rounded-[2.5rem] p-4 sm:p-8 border border-white/60 shadow-xl h-full w-full overflow-hidden">
+            <div className="bg-white rounded-[1.25rem] sm:rounded-3xl p-4 sm:p-8 border border-slate-200/80 shadow-sm h-full w-full overflow-hidden">
                 <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-6 flex items-center gap-2"><History size={14} /> Historial de Pagos</h4>
                 {historialPagos.length === 0 ? (
                     <div className="text-center py-16 opacity-50"><ReceiptText size={40} className="mx-auto text-slate-400 mb-3" /><p className="text-[10px] font-bold uppercase text-slate-500 tracking-widest">No hay pagos registrados</p></div>
@@ -1205,7 +1205,7 @@ export default function PagosPacientePage() {
       <AnimatePresence>
         {modalAbonoLibreAbierto && (
           <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/40 backdrop-blur-md p-4">
-             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-lg rounded-[3rem] shadow-2xl flex flex-col overflow-hidden text-left border border-white/80">
+             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-lg rounded-3xl shadow-2xl flex flex-col overflow-hidden text-left border border-white/80">
                 <div className="p-8 border-b border-emerald-100 bg-emerald-50/80 flex justify-between items-center shrink-0">
                    <div className="flex items-center gap-4">
                       <div className="p-3.5 bg-emerald-500 text-white rounded-2xl shadow-sm"><Wallet size={24}/></div>

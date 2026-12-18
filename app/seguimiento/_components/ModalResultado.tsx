@@ -45,11 +45,11 @@ export default function ModalResultado({ fila, paciente, ahora, onCerrar, onGuar
   return (
     <div className="fixed inset-0 z-[80] bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onCerrar}>
       <div className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
-        <div className="px-6 py-4 bg-[#0A111F] text-white flex items-center justify-between gap-3">
+        <div className="px-6 py-4 bg-[#142340] text-white flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <ClipboardList size={20} className="text-[#C9A24B] shrink-0" />
+            <ClipboardList size={20} className="text-[#1290A5] shrink-0" />
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-widest text-[#E8CD8A]">Resultado del contacto</p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-[#8ED8E3]">Resultado del contacto</p>
               <p className="text-sm font-bold truncate">{nombrePaciente(paciente)}</p>
             </div>
           </div>
@@ -60,7 +60,7 @@ export default function ModalResultado({ fila, paciente, ahora, onCerrar, onGuar
           <div className="grid grid-cols-2 gap-2">
             {opciones.map(r => (
               <button key={r.id} type="button" onClick={() => elegir(r.id)}
-                className={`px-3 py-2.5 rounded-xl border text-xs font-bold text-left transition-all ${resultado === r.id ? 'border-[#C9A24B] bg-[#C9A24B]/10 text-[#8A6D2F] ring-2 ring-[#C9A24B]/20' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+                className={`px-3 py-2.5 rounded-xl border text-xs font-bold text-left transition-all ${resultado === r.id ? 'border-[#1290A5] bg-[#1290A5]/10 text-[#0B7181] ring-2 ring-[#1290A5]/20' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
                 {r.texto}
               </button>
             ))}
@@ -68,16 +68,16 @@ export default function ModalResultado({ fila, paciente, ahora, onCerrar, onGuar
           <label className="block">
             <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Nota (opcional)</span>
             <textarea value={nota} onChange={e => setNota(e.target.value)} rows={2} maxLength={300} placeholder="Ej: llamar después de las 18:00, quiere pagar en cuotas…"
-              className="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-[#C9A24B] resize-none" />
+              className="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-[#1290A5] resize-none" />
           </label>
           <label className="block">
             <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Volver a mostrarlo desde</span>
             <input type="date" value={volver} onChange={e => setVolver(e.target.value)}
-              className="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:border-[#C9A24B]" />
+              className="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:border-[#1290A5]" />
             <span className="block text-[10px] text-slate-400 mt-1">Hasta esa fecha el paciente no aparece en las listas de venta (los saludos van aparte).</span>
           </label>
           <button type="button" onClick={guardar} disabled={guardando || !resultado || !volver}
-            className="w-full py-3.5 rounded-xl bg-[#0A111F] text-white text-xs font-black uppercase tracking-widest hover:bg-[#1a2538] disabled:opacity-50 flex items-center justify-center gap-2">
+            className="w-full py-3.5 rounded-xl bg-[#142340] text-white text-xs font-black uppercase tracking-widest hover:bg-[#1F3356] disabled:opacity-50 flex items-center justify-center gap-2">
             {guardando && <Loader2 size={16} className="animate-spin" />} Guardar
           </button>
         </div>

@@ -519,13 +519,13 @@ export default function DocumentosClinicosPage() {
     <div className="max-w-7xl mx-auto p-4 md:p-10 pb-20 space-y-8 min-h-screen text-left relative font-sans text-slate-900">
       
       {/* HEADER PRINCIPAL */}
-      <header className="bg-white/90 backdrop-blur-xl p-6 md:p-8 rounded-[2.5rem] shadow-xl border border-white/60 flex flex-col md:flex-row items-center justify-between gap-4">
+      <header className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200/80 flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-4 rounded-[1.5rem] text-white shadow-xl shadow-blue-600/20">
+          <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-4 rounded-2xl text-white shadow-xl shadow-blue-600/20">
             <FileText size={24} strokeWidth={2.5} />
           </div>
           <div>
-            <h3 className="text-2xl font-black uppercase italic leading-none text-slate-800">Documentos Clínicos</h3>
+            <h3 className="text-2xl font-black uppercase leading-none text-slate-800">Documentos Clínicos</h3>
             <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-1">Certificados y Registros Médicos</p>
           </div>
         </div>
@@ -597,10 +597,10 @@ export default function DocumentosClinicosPage() {
           {showModalEspecialista && (
             <div className="fixed inset-0 flex items-center justify-center p-4" style={{ zIndex: 999999 }}>
               <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={() => {setShowModalEspecialista(false); setIsOpenLista(false);}} className="absolute inset-0 bg-slate-950/40 backdrop-blur-md" />
-              <motion.div initial={{opacity:0, scale:0.95}} animate={{opacity:1, scale:1}} exit={{opacity:0, scale:0.95}} className="bg-white/95 backdrop-blur-2xl w-full max-w-sm rounded-[2.5rem] shadow-2xl relative z-[510] flex flex-col overflow-visible text-slate-900 border border-white/80 p-6">
+              <motion.div initial={{opacity:0, scale:0.95}} animate={{opacity:1, scale:1}} exit={{opacity:0, scale:0.95}} className="bg-white/95 backdrop-blur-2xl w-full max-w-sm rounded-3xl shadow-2xl relative z-[510] flex flex-col overflow-visible text-slate-900 border border-white/80 p-6">
                   <div className="flex justify-between items-center mb-6">
                       <div>
-                        <h2 className="text-sm font-black uppercase italic text-slate-800">Especialista Responsable</h2>
+                        <h2 className="text-sm font-black uppercase text-slate-800">Especialista Responsable</h2>
                         <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Asignar profesional a cargo</p>
                       </div>
                       <button onClick={() => {setShowModalEspecialista(false); setIsOpenLista(false);}} className="p-2.5 bg-slate-100 hover:bg-red-50 hover:text-red-500 rounded-xl transition-all text-slate-400"><X size={16}/></button>
@@ -616,7 +616,7 @@ export default function DocumentosClinicosPage() {
                           </button>
                           <AnimatePresence>
                               {isOpenLista && (
-                                  <motion.div initial={{opacity:0, y: 0}} animate={{opacity:1, y: 8}} exit={{opacity:0, y: 0}} className="absolute top-full left-0 right-0 bg-white border border-slate-200 rounded-[1.5rem] shadow-2xl z-[600] overflow-hidden">
+                                  <motion.div initial={{opacity:0, y: 0}} animate={{opacity:1, y: 8}} exit={{opacity:0, y: 0}} className="absolute top-full left-0 right-0 bg-white border border-slate-200 rounded-2xl shadow-2xl z-[600] overflow-hidden">
                                       <div className="p-2 bg-slate-50 border-b border-slate-100"><div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={12}/><input type="text" placeholder="BUSCAR..." className="w-full bg-white border border-slate-200 rounded-xl py-2 pl-8 pr-3 text-[9px] font-black uppercase outline-none focus:border-blue-500" value={busquedaEspecialista} onChange={(e)=>setBusquedaEspecialista(e.target.value)} onClick={(e) => e.stopPropagation()}/></div></div>
                                       <div className="max-h-[180px] overflow-y-auto p-1.5">
                                           {profesionalesFull.filter(p => p.nombre_completo.toLowerCase().includes(busquedaEspecialista.toLowerCase())).map(p => (
@@ -655,13 +655,13 @@ export default function DocumentosClinicosPage() {
           <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">Historial de Ficha</h4>
           <div className="space-y-3">
             {documentos.map(doc => (
-              <button key={doc.id} onClick={() => seleccionarDocumentoGuardado(doc)} className={`w-full text-left p-4 rounded-[1.5rem] border transition-all shadow-sm ${docSeleccionado?.id === doc.id ? 'bg-blue-600 border-blue-600 text-white shadow-xl shadow-blue-500/20' : 'bg-white/90 backdrop-blur-xl border-white/60 text-slate-800 hover:border-blue-200'}`}>
-                <p className="text-[10px] font-black uppercase italic leading-tight">{doc.titulo_documento}</p>
+              <button key={doc.id} onClick={() => seleccionarDocumentoGuardado(doc)} className={`w-full text-left p-4 rounded-2xl border transition-all shadow-sm ${docSeleccionado?.id === doc.id ? 'bg-blue-600 border-blue-600 text-white shadow-sm shadow-blue-500/20' : 'bg-white border-slate-200/80 text-slate-800 hover:border-blue-200'}`}>
+                <p className="text-[10px] font-black uppercase leading-tight">{doc.titulo_documento}</p>
                 <p className="text-[8px] font-bold opacity-60 mt-1">{new Date(doc.fecha_creacion).toLocaleDateString()}</p>
               </button>
             ))}
             {documentos.length === 0 && (
-              <div className="p-6 bg-white/50 backdrop-blur-md rounded-[1.5rem] text-center border border-white/40">
+              <div className="p-6 bg-white/50 backdrop-blur-md rounded-2xl text-center border border-white/40">
                 <p className="text-[9px] font-black uppercase text-slate-400">Sin documentos previos</p>
               </div>
             )}
@@ -673,15 +673,15 @@ export default function DocumentosClinicosPage() {
           <AnimatePresence mode="wait">
             {mostrandoCategorias ? (
               <motion.div initial={{opacity:0, y:20}} animate={{opacity:1, y:0}} className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-                <button onClick={() => seleccionarPlantilla({nombre: 'CERTIFICADO LIBRE', contenido: []})} className="bg-slate-900 text-white p-8 rounded-[2rem] text-left group hover:bg-black transition-all border-4 border-transparent shadow-xl flex justify-between items-start">
+                <button onClick={() => seleccionarPlantilla({nombre: 'CERTIFICADO LIBRE', contenido: []})} className="bg-slate-900 text-white p-8 rounded-[1.25rem] text-left group hover:bg-black transition-all border-4 border-transparent shadow-xl flex justify-between items-start">
                   <div>
-                    <span className="text-lg font-black uppercase italic block mb-1">En Blanco</span>
+                    <span className="text-lg font-black uppercase block mb-1">En Blanco</span>
                     <span className="text-[9px] text-blue-400 font-bold uppercase tracking-widest">Crear estructura libre</span>
                   </div>
                   <PenTool className="text-blue-500" size={24} />
                 </button>
                 {categorias.map(cat => (
-                  <button key={cat.id} onClick={() => seleccionarPlantilla(cat)} className="bg-white/90 backdrop-blur-xl p-8 rounded-[2rem] shadow-xl border border-white/60 hover:border-blue-500 transition-all font-black uppercase text-[11px] flex justify-between items-center group text-left text-slate-800">
+                  <button key={cat.id} onClick={() => seleccionarPlantilla(cat)} className="bg-white p-8 rounded-[1.25rem] shadow-sm border border-slate-200/80 hover:border-blue-500 transition-all font-black uppercase text-[11px] flex justify-between items-center group text-left text-slate-800">
                     {cat.nombre_display} 
                     <ChevronRight className="text-blue-600 group-hover:translate-x-2 transition-all" size={18} />
                   </button>
@@ -700,7 +700,7 @@ export default function DocumentosClinicosPage() {
                 <div className="flex-1 space-y-6">
                   
                   {/* BARRA RESPONSABLE */}
-                  <div className="bg-white/90 backdrop-blur-xl p-5 rounded-[1.5rem] flex items-center justify-between shadow-xl border border-white/60">
+                  <div className="bg-white p-5 rounded-2xl flex items-center justify-between shadow-sm border border-slate-200/80">
                       <div className="flex items-center gap-3 text-left">
                           <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center font-black text-[10px] text-white shadow-sm">{profesionalesFull.find(p => p.user_id === especialistaSeleccionadoId)?.iniciales}</div>
                           <div>
@@ -712,7 +712,7 @@ export default function DocumentosClinicosPage() {
                   </div>
 
                   {/* HOJA DE IMPRESIÓN / VISTA PREVIA */}
-                  <div className="bg-white shadow-2xl border border-slate-200/80 rounded-[2.5rem] overflow-hidden text-slate-900" id="hoja-impresion">
+                  <div className="bg-white shadow-2xl border border-slate-200/80 rounded-3xl overflow-hidden text-slate-900" id="hoja-impresion">
                     <div className="p-8 md:p-12 flex flex-col h-full text-left">
                         <header className="flex justify-between items-start border-b border-slate-900 pb-6 mb-8">
                             <img src="/logo.png" className="w-16 h-16 rounded-full" />
@@ -722,7 +722,7 @@ export default function DocumentosClinicosPage() {
                             </div>
                         </header>
 
-                        <input className="text-2xl font-black uppercase italic w-full border-none mb-8 focus:ring-0 placeholder:text-slate-200 text-left text-slate-900 bg-transparent" placeholder="TÍTULO..." value={tituloEdicion} onChange={(e) => setTituloEdicion(e.target.value.toUpperCase())} readOnly={!enEdicion} />
+                        <input className="text-2xl font-black uppercase w-full border-none mb-8 focus:ring-0 placeholder:text-slate-200 text-left text-slate-900 bg-transparent" placeholder="TÍTULO..." value={tituloEdicion} onChange={(e) => setTituloEdicion(e.target.value.toUpperCase())} readOnly={!enEdicion} />
                         
                         <div className="flex-1 space-y-6">
                             {bloquesEdicion.map((bloque, idx) => (
@@ -765,7 +765,7 @@ export default function DocumentosClinicosPage() {
                 </div>
               </div>
             ) : (
-              <motion.div initial={{opacity:0}} animate={{opacity:1}} className="h-[500px] flex flex-col items-center justify-center bg-white/60 backdrop-blur-md rounded-[2.5rem] border-2 border-dashed border-slate-200 shadow-sm">
+              <motion.div initial={{opacity:0}} animate={{opacity:1}} className="h-[500px] flex flex-col items-center justify-center bg-white/60 backdrop-blur-md rounded-3xl border-2 border-dashed border-slate-200 shadow-sm">
                 <FileText size={48} className="text-slate-300 mb-4" />
                 <p className="text-slate-400 font-black uppercase text-xs tracking-widest">Seleccione o cree un documento clínico</p>
               </motion.div>
@@ -780,7 +780,7 @@ export default function DocumentosClinicosPage() {
 function RenderDinamico({ bloque, isReadOnly, onUpdate }: any) {
   const inputStyle = "w-full p-4 bg-slate-50/80 rounded-2xl text-[11px] font-black border border-slate-200/60 outline-none focus:border-blue-500 focus:bg-white transition-all text-left text-slate-900 shadow-sm";
   switch (bloque.tipo) {
-    case 'titulo': return <input className="text-lg font-black uppercase italic w-full bg-transparent border-none focus:ring-0 text-left text-slate-800" placeholder="SUBTÍTULO..." value={bloque.contenido} onChange={(e) => onUpdate('contenido', e.target.value.toUpperCase())} readOnly={isReadOnly}/>
+    case 'titulo': return <input className="text-lg font-black uppercase w-full bg-transparent border-none focus:ring-0 text-left text-slate-800" placeholder="SUBTÍTULO..." value={bloque.contenido} onChange={(e) => onUpdate('contenido', e.target.value.toUpperCase())} readOnly={isReadOnly}/>
     case 'texto': return isReadOnly ? <div className="text-[11px] text-slate-700 w-full min-h-[100px] leading-relaxed text-left" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(bloque.contenido) }} /> : <textarea className="text-[11px] text-slate-700 w-full bg-slate-50/80 p-4 rounded-2xl border border-slate-200/60 focus:border-blue-500 focus:bg-white focus:ring-0 min-h-[100px] resize-none leading-relaxed text-left outline-none shadow-sm" placeholder="CONTENIDO..." value={bloque.contenido} onChange={(e) => onUpdate('contenido', e.target.value)} readOnly={isReadOnly} />
     case 'separador': return <hr className="border-slate-300 border-t my-4" />
     case 'input': return (<div className="space-y-1.5 text-left"><input className="text-[9px] font-black text-blue-600 uppercase bg-transparent border-none p-0 focus:ring-0 text-left" value={bloque.label} onChange={(e) => onUpdate('label', e.target.value.toUpperCase())} readOnly={isReadOnly} /><input className={inputStyle} value={bloque.valor_llenado} onChange={(e) => onUpdate('valor_llenado', e.target.value)} disabled={isReadOnly} /></div>)

@@ -99,14 +99,14 @@ export default function AntecedentesPage() {
     <div className="max-w-5xl mx-auto space-y-6 pt-4 md:pt-2 pb-20 px-4 md:px-0 text-left">
       
       {/* HEADER TIPO GLASSMORPHISM */}
-      <div className="bg-white/95 backdrop-blur-md p-6 md:p-10 rounded-[2rem] md:rounded-[2.5rem] shadow-sm border border-slate-100/50 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
+      <div className="bg-white/95 backdrop-blur-md p-6 md:p-10 rounded-[1.25rem] md:rounded-3xl shadow-sm border border-slate-100/50 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
         <div className="relative z-10 w-full">
           <div className="flex items-center gap-3 md:gap-4 mb-2">
              <div className="bg-blue-50/80 p-2.5 md:p-3 rounded-xl md:rounded-2xl text-blue-600 shadow-sm border border-blue-100/50 shrink-0">
                <Activity size={24} className="md:w-6 md:h-6 w-5 h-5" strokeWidth={2.5} />
              </div>
              <div>
-               <h3 className="text-xl md:text-2xl font-black tracking-tight text-slate-800 uppercase italic leading-none">Anamnesis Médica</h3>
+               <h3 className="text-xl md:text-2xl font-black tracking-tight text-slate-800 uppercase leading-none">Anamnesis Médica</h3>
                <p className="text-slate-400 text-[9px] md:text-[10px] font-bold uppercase tracking-widest md:tracking-[0.2em] mt-1">Ficha de control y riesgos sistémicos</p>
              </div>
           </div>
@@ -171,15 +171,15 @@ function SeccionDesplegable({ titulo, categoria, icon, color, opciones, seleccio
 
   return (
     // SOLUCIÓN Z-INDEX: Agregamos z-50 cuando está abierto para que sobreescriba los cuadros de abajo.
-    <div className={`bg-white/95 backdrop-blur-md p-5 md:p-7 lg:p-8 rounded-[2rem] md:rounded-[2.5rem] border border-slate-100/80 shadow-sm relative flex flex-col h-full text-left transition-shadow hover:shadow-md ${abierto ? 'z-50' : 'z-10'}`}>
+    <div className={`bg-white/95 backdrop-blur-md p-5 md:p-7 lg:p-8 rounded-[1.25rem] md:rounded-3xl border border-slate-100/80 shadow-sm relative flex flex-col h-full text-left transition-shadow hover:shadow-md ${abierto ? 'z-50' : 'z-10'}`}>
       
       {/* CABECERA DE LA TARJETA */}
       <div className="flex items-center justify-between mb-6 md:mb-8 text-left z-20">
         <div className="flex items-center gap-3 md:gap-4 text-left">
-          <div className={`w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-xl md:rounded-[1.2rem] border shadow-sm shrink-0 ${theme.light}`}>
+          <div className={`w-10 h-10 md:w-12 md:h-12 flex items-center justify-center rounded-xl md:rounded-xl border shadow-sm shrink-0 ${theme.light}`}>
             {icon}
           </div>
-          <h4 className="font-black text-slate-800 uppercase italic text-[13px] md:text-[15px] tracking-tight text-left leading-none">{titulo}</h4>
+          <h4 className="font-black text-slate-800 uppercase text-[13px] md:text-[15px] tracking-tight text-left leading-none">{titulo}</h4>
         </div>
         
         <button 
@@ -202,7 +202,7 @@ function SeccionDesplegable({ titulo, categoria, icon, color, opciones, seleccio
             initial={{ opacity: 0, y: -10, scale: 0.98 }} 
             animate={{ opacity: 1, y: 0, scale: 1 }} 
             exit={{ opacity: 0, y: -5, scale: 0.98, transition: { duration: 0.15 } }}
-            className="absolute top-[75px] md:top-[90px] left-2 right-2 md:left-4 md:right-4 bg-white rounded-2xl md:rounded-[2rem] p-5 md:p-7 z-30 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.2)] border border-slate-200/80 text-left"
+            className="absolute top-[75px] md:top-[90px] left-2 right-2 md:left-4 md:right-4 bg-white rounded-2xl md:rounded-[1.25rem] p-5 md:p-7 z-30 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.2)] border border-slate-200/80 text-left"
           >
             <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest md:tracking-[0.2em] mb-3 md:mb-4 text-left flex items-center gap-2">
               <CheckCircle2 size={12}/> Selección Rápida
@@ -264,7 +264,7 @@ function SeccionDesplegable({ titulo, categoria, icon, color, opciones, seleccio
       {/* ITEMS SELECCIONADOS (LISTA ACTUAL) */}
       <div className="space-y-2 md:space-y-2.5 text-left flex-1 relative z-10">
         {(seleccionados as any[]).length === 0 ? (
-          <div className="h-full min-h-[100px] md:min-h-[120px] flex flex-col items-center justify-center gap-2 md:gap-3 border-2 border-dashed border-slate-200/60 bg-slate-50/50 rounded-2xl md:rounded-[1.5rem]">
+          <div className="h-full min-h-[100px] md:min-h-[120px] flex flex-col items-center justify-center gap-2 md:gap-3 border-2 border-dashed border-slate-200/60 bg-slate-50/50 rounded-2xl md:rounded-2xl">
             <div className="text-slate-300 opacity-50 scale-75 md:scale-100">{icon}</div>
             <p className="text-[8px] md:text-[9px] text-slate-400 font-black uppercase tracking-widest md:tracking-[0.2em]">No registra {titulo.toLowerCase()}</p>
           </div>

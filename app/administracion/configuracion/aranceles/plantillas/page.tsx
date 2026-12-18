@@ -317,13 +317,13 @@ function PlantillasContenido() {
         </div>
 
         {/* CABECERA DINÁMICA */}
-        <header className="bg-white p-10 rounded-[3rem] shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6">
+        <header className="bg-white p-10 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6">
            <div className="flex items-center gap-6">
-             <div className="bg-slate-900 p-5 rounded-[2rem] text-white shadow-xl">
+             <div className="bg-slate-900 p-5 rounded-[1.25rem] text-white shadow-xl">
                {seccionActiva ? <FolderOpen size={32} /> : <Layers size={32} />}
              </div>
              <div>
-               <h1 className="text-3xl font-black text-slate-800 uppercase italic leading-none">
+               <h1 className="text-3xl font-black text-slate-800 uppercase leading-none">
                  {seccionActiva ? `Carpeta: ${seccionActiva}` : 'Carpetas de Plantillas'}
                </h1>
                <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em] mt-3">
@@ -347,7 +347,7 @@ function PlantillasContenido() {
         {!seccionActiva ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4">
             {secciones.length === 0 ? (
-               <div className="col-span-full py-20 text-center bg-white rounded-[3rem] border-2 border-dashed border-slate-200">
+               <div className="col-span-full py-20 text-center bg-white rounded-3xl border-2 border-dashed border-slate-200">
                   <FolderPlus size={48} className="mx-auto text-slate-300 mb-4"/>
                   <p className="text-xs font-black text-slate-400 uppercase mb-4">No has creado ninguna carpeta.</p>
                   <button onClick={() => setModalSeccionAbierto(true)} className="bg-white text-blue-600 border border-blue-200 px-6 py-3 rounded-2xl font-black text-xs uppercase shadow-sm hover:bg-blue-50 transition-all">
@@ -356,7 +356,7 @@ function PlantillasContenido() {
                </div>
             ) : (
               secciones.map((sec: any) => (
-                <motion.div key={sec.nombre} whileHover={{ y: -5 }} onClick={() => irASeccion(sec.nombre)} className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-xl transition-all cursor-pointer group flex items-center justify-between relative">
+                <motion.div key={sec.nombre} whileHover={{ y: -5 }} onClick={() => irASeccion(sec.nombre)} className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl transition-all cursor-pointer group flex items-center justify-between relative">
                   {sec.totalPacks === 0 && (
                       <button onClick={(e) => borrarSeccionVacia(sec.nombre, e)} className="absolute top-6 right-6 p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all z-10">
                         <Trash2 size={16}/>
@@ -365,7 +365,7 @@ function PlantillasContenido() {
                   <div className="flex items-center gap-5">
                     <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-all"><FolderOpen size={28}/></div>
                     <div>
-                        <h3 className="text-xl font-black text-slate-800 uppercase italic leading-tight pr-6">{sec.nombre}</h3>
+                        <h3 className="text-xl font-black text-slate-800 uppercase leading-tight pr-6">{sec.nombre}</h3>
                         {sec.totalPacks === 0 
                             ? <p className="text-[10px] font-black text-amber-500 uppercase mt-1">Carpeta Vacía</p>
                             : <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">{sec.totalPacks} Packs creados</p>
@@ -381,7 +381,7 @@ function PlantillasContenido() {
           /* VISTA 2: CONTENIDO DE LA CARPETA (PACKS) */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-in fade-in slide-in-from-bottom-4">
             {packsDeLaSeccion.length === 0 && (
-                <div className="col-span-full py-20 text-center bg-white rounded-[3rem] border-2 border-dashed border-slate-200">
+                <div className="col-span-full py-20 text-center bg-white rounded-3xl border-2 border-dashed border-slate-200">
                   <Package size={48} className="mx-auto text-slate-300 mb-4"/>
                   <p className="text-xs font-black text-slate-400 uppercase mb-4">La carpeta está lista pero vacía.</p>
                   <button onClick={abrirCrear} className="bg-emerald-50 text-emerald-600 border border-emerald-200 px-6 py-3 rounded-2xl font-black text-xs uppercase shadow-sm hover:bg-emerald-100 transition-all">
@@ -390,7 +390,7 @@ function PlantillasContenido() {
                </div>
             )}
             {packsDeLaSeccion.map((pack) => (
-              <div key={pack.id} className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-xl transition-all relative group flex flex-col justify-between min-h-[220px]">
+              <div key={pack.id} className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl transition-all relative group flex flex-col justify-between min-h-[220px]">
                 <div className="absolute top-6 right-6 flex gap-1 opacity-0 group-hover:opacity-100 transition-all">
                   <button onClick={() => abrirEditar(pack)} className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl"><Edit3 size={16}/></button>
                   <button onClick={() => eliminarPlantilla(pack.id)} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl"><Trash2 size={16}/></button>
@@ -424,9 +424,9 @@ function PlantillasContenido() {
       <AnimatePresence>
         {modalSeccionAbierto && (
           <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[99999] flex items-center justify-center p-4">
-            <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} className="bg-white w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden flex flex-col">
+            <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col">
               <div className="p-8 bg-blue-600 text-white flex justify-between items-center">
-                 <div className="flex items-center gap-3"><FolderPlus size={24} /><h2 className="text-xl font-black uppercase italic tracking-tighter">Nueva Sección</h2></div>
+                 <div className="flex items-center gap-3"><FolderPlus size={24} /><h2 className="text-xl font-black uppercase tracking-tighter">Nueva Sección</h2></div>
                  <button onClick={() => setModalSeccionAbierto(false)} className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center hover:bg-red-500 transition-all"><X size={16}/></button>
               </div>
               <div className="p-8 space-y-6">
@@ -439,7 +439,7 @@ function PlantillasContenido() {
                        className="w-full p-5 bg-slate-50 rounded-2xl font-black text-sm uppercase outline-none focus:ring-2 ring-blue-500/20 shadow-inner border border-slate-100" 
                     />
                  </div>
-                 <button onClick={crearSeccionNueva} className="w-full bg-slate-900 text-white py-5 rounded-[1.5rem] font-black text-xs uppercase shadow-xl hover:bg-blue-700 transition-all flex items-center justify-center gap-2">
+                 <button onClick={crearSeccionNueva} className="w-full bg-slate-900 text-white py-5 rounded-2xl font-black text-xs uppercase shadow-xl hover:bg-blue-700 transition-all flex items-center justify-center gap-2">
                     Crear Carpeta
                  </button>
               </div>
@@ -451,10 +451,10 @@ function PlantillasContenido() {
       <AnimatePresence>
         {modalAbierto && (
           <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[99999] flex items-center justify-center p-4">
-            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-6xl rounded-[3rem] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] mt-10">
+            <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-6xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] mt-10">
               <div className="p-8 bg-slate-900 text-white flex justify-between items-center shrink-0">
                  <div>
-                    <h2 className="text-2xl font-black uppercase italic tracking-tighter">{modo === 'crear' ? 'Diseñar Pack Clínico' : 'Editar Pack'}</h2>
+                    <h2 className="text-2xl font-black uppercase tracking-tighter">{modo === 'crear' ? 'Diseñar Pack Clínico' : 'Editar Pack'}</h2>
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-2">Guardando en sección: {seccionActiva}</p>
                  </div>
                  <button onClick={() => setModalAbierto(false)} className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-red-500 transition-all"><X size={20}/></button>
@@ -557,7 +557,7 @@ function PlantillasContenido() {
                        </div>
 
                        {seccionesPack.length === 0 && (
-                           <div className="py-10 text-center border-2 border-dashed border-slate-200 rounded-[2.5rem]">
+                           <div className="py-10 text-center border-2 border-dashed border-slate-200 rounded-3xl">
                                <Layers size={32} className="mx-auto text-slate-300 mb-3"/>
                                <p className="text-[10px] font-black text-slate-400 uppercase">No hay fases creadas.</p>
                            </div>
@@ -571,7 +571,7 @@ function PlantillasContenido() {
                                <div 
                                    key={sec.id} 
                                    onClick={() => setSeccionActivaId(sec.id)} 
-                                   className={`p-4 rounded-[1.5rem] border-2 transition-all mb-4 ${isActive ? 'border-blue-500 bg-blue-50 shadow-md' : 'border-slate-200 bg-white opacity-70 hover:opacity-100 cursor-pointer hover:border-blue-300'}`}
+                                   className={`p-4 rounded-2xl border-2 transition-all mb-4 ${isActive ? 'border-blue-500 bg-blue-50 shadow-md' : 'border-slate-200 bg-white opacity-70 hover:opacity-100 cursor-pointer hover:border-blue-300'}`}
                                >
                                    <div className="flex justify-between items-center mb-4 border-b border-slate-200/50 pb-3">
                                        <div className="flex items-center gap-3 flex-1">
@@ -667,9 +667,9 @@ function PlantillasContenido() {
       <AnimatePresence>
         {modalIcono.abierto && (
           <div className="fixed inset-0 z-[9999999] bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4">
-             <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} className="bg-white w-full max-w-lg rounded-[3rem] shadow-2xl overflow-hidden text-left flex flex-col max-h-[85vh]">
+             <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden text-left flex flex-col max-h-[85vh]">
                 <div className="p-6 bg-blue-600 text-white flex justify-between items-center shrink-0">
-                  <h3 className="text-lg font-black uppercase italic tracking-tighter">
+                  <h3 className="text-lg font-black uppercase tracking-tighter">
                      {modalIcono.esParaPack ? 'Icono del Pack' : 'Asignar Icono Permanente'}
                   </h3>
                   <button onClick={() => setModalIcono({abierto: false, prestacion: null, esParaPack: false})} className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center hover:bg-red-500 transition-all"><X size={16}/></button>

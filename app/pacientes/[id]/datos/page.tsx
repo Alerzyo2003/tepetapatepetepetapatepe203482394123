@@ -195,7 +195,7 @@ export default function DatosPersonalesPage() {
   if (cargando) return (
     <div className="h-[70vh] flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-blue-600" size={45} />
-      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest italic">Cargando Ficha Maestra...</p>
+      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Cargando Ficha Maestra...</p>
     </div>
   )
 
@@ -203,13 +203,13 @@ export default function DatosPersonalesPage() {
     <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} className="space-y-8 pb-24 text-left">
       
       {/* HEADER PRINCIPAL */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white/90 backdrop-blur-xl p-8 rounded-[2.5rem] shadow-xl border border-white/60">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white p-8 rounded-3xl shadow-sm border border-slate-200/80">
         <div className="flex items-center gap-5">
-          <div className="bg-gradient-to-br from-slate-900 to-slate-800 p-4 rounded-[1.5rem] text-white shadow-xl shadow-slate-900/20">
+          <div className="bg-gradient-to-br from-slate-900 to-slate-800 p-4 rounded-2xl text-white shadow-xl shadow-slate-900/20">
             <User size={28} strokeWidth={2.5} />
           </div>
           <div>
-            <h3 className="text-2xl font-black tracking-tight text-slate-800 uppercase italic leading-none">Información Personal</h3>
+            <h3 className="text-2xl font-black tracking-tight text-slate-800 uppercase leading-none">Información Personal</h3>
             <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-1">Edición y Control de Ficha Maestra</p>
           </div>
         </div>
@@ -224,7 +224,7 @@ export default function DatosPersonalesPage() {
       </div>
 
       {/* SECCIÓN DATOS REQUERIDOS */}
-      <section className="bg-white/90 backdrop-blur-xl p-8 md:p-10 rounded-[2.5rem] shadow-xl border border-white/60 relative overflow-hidden">
+      <section className="bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-slate-200/80 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-blue-400 to-blue-600"></div>
         
         <div className="flex items-center gap-3 mb-8 text-blue-600">
@@ -254,7 +254,7 @@ export default function DatosPersonalesPage() {
       </section>
 
       {/* SECCIÓN CAMPOS OPCIONALES */}
-      <section className="bg-white/90 backdrop-blur-xl p-8 md:p-10 rounded-[2.5rem] shadow-xl border border-white/60 relative overflow-hidden">
+      <section className="bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-slate-200/80 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-slate-400 to-slate-600"></div>
         
         <h4 className="text-slate-400 font-black text-[10px] uppercase tracking-[0.3em] mb-8">Campos Opcionales</h4>
@@ -288,7 +288,7 @@ export default function DatosPersonalesPage() {
         <div className="mt-8 space-y-1.5 group">
           <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 block group-focus-within:text-blue-600 transition-colors">Observaciones Internas</label>
           <textarea 
-            className="w-full p-5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-[2rem] font-medium text-slate-700 outline-none focus:ring-4 focus:ring-blue-500/10 border border-slate-200/60 focus:border-blue-500/50 transition-all shadow-sm resize-none placeholder:text-slate-300" 
+            className="w-full p-5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-[1.25rem] font-medium text-slate-700 outline-none focus:ring-4 focus:ring-blue-500/10 border border-slate-200/60 focus:border-blue-500/50 transition-all shadow-sm resize-none placeholder:text-slate-300" 
             rows={4}
             placeholder="Anotaciones médicas o detalles importantes..."
             value={datos.observaciones_personales || ''} 

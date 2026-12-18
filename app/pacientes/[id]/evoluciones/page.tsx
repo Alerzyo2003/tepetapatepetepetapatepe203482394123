@@ -373,13 +373,13 @@ export default function EvolucionesPage() {
     // [Se mantiene todo el código JSX original del componente sin alteraciones]
     <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8 sm:p-4 text-left min-h-screen pb-20">
       {/* HEADER PRINCIPAL */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 mb-6 sm:mb-12 bg-white/90 backdrop-blur-xl p-5 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-xl border border-white/60 relative overflow-hidden text-left">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 mb-6 sm:mb-12 bg-white p-5 sm:p-8 rounded-[1.25rem] sm:rounded-3xl shadow-sm border border-slate-200/80 relative overflow-hidden text-left">
         <div className="flex items-center gap-4 relative z-10 text-left">
-          <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-4 rounded-[1.5rem] text-white shadow-xl shadow-blue-600/20">
+          <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-4 rounded-2xl text-white shadow-xl shadow-blue-600/20">
             <Clipboard size={24} strokeWidth={2.5} />
           </div>
           <div className="text-left">
-            <h2 className="text-xl sm:text-2xl font-black text-slate-800 uppercase italic leading-none text-left">Ficha de Evoluciones</h2>
+            <h2 className="text-xl sm:text-2xl font-black text-slate-800 uppercase leading-none text-left">Ficha de Evoluciones</h2>
             <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-1 text-left">Historial y Procedimientos Clínicos</p>
           </div>
         </div>
@@ -415,9 +415,9 @@ export default function EvolucionesPage() {
               <p className="text-slate-400 font-black text-[10px] uppercase tracking-widest animate-pulse text-center">Cargando Evoluciones...</p>
             </div>
           ) : evolucionesFiltradas.length === 0 ? (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-20 text-center flex flex-col items-center gap-4 bg-white/90 backdrop-blur-xl rounded-[3rem] shadow-xl border border-white/60">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="py-20 text-center flex flex-col items-center gap-4 bg-white rounded-3xl shadow-sm border border-slate-200/80">
               <Clipboard className="text-slate-300" size={48} />
-              <p className="text-slate-400 font-black uppercase text-xs italic tracking-widest text-center">No hay registros de actividad todavía</p>
+              <p className="text-slate-400 font-black uppercase text-xs tracking-widest text-center">No hay registros de actividad todavía</p>
             </motion.div>
           ) : (
             evolucionesFiltradas.map((ev) => {
@@ -431,7 +431,7 @@ export default function EvolucionesPage() {
               return (
                 <motion.div 
                   layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} key={ev.id} 
-                  className={`bg-white/90 backdrop-blur-xl p-4 sm:p-7 rounded-[2rem] sm:rounded-[2.5rem] shadow-xl border border-white/60 hover:shadow-2xl transition-all group relative overflow-hidden text-left ${ev.estado === 'anulada' ? 'opacity-60 bg-slate-50' : ''}`}
+                  className={`bg-white p-4 sm:p-7 rounded-[1.25rem] sm:rounded-3xl shadow-sm border border-slate-200/80 hover:shadow-2xl transition-all group relative overflow-hidden text-left ${ev.estado === 'anulada' ? 'opacity-60 bg-slate-50' : ''}`}
                 >
                   {/* Franja de color: azul = doctor; ámbar/violeta/celeste = administración/recepción/asistente */}
                   <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${ev.estado === 'anulada' ? 'bg-slate-300' : estilo.borde}`} />
@@ -530,7 +530,7 @@ export default function EvolucionesPage() {
                 initial={{ scale: 0.95, y: 15, opacity: 0 }} 
                 animate={{ scale: 1, y: 0, opacity: 1 }} 
                 exit={{ scale: 0.95, y: 15, opacity: 0 }} 
-                className="bg-white/95 backdrop-blur-2xl w-full max-w-2xl rounded-[3rem] p-8 md:p-12 shadow-2xl relative z-[1000] border border-white/80 my-8 text-slate-900"
+                className="bg-white/95 backdrop-blur-2xl w-full max-w-2xl rounded-3xl p-8 md:p-12 shadow-2xl relative z-[1000] border border-white/80 my-8 text-slate-900"
               >
                 <button onClick={cerrarModal} className="absolute top-8 right-8 p-3 bg-slate-100 rounded-2xl text-slate-400 hover:text-red-500 transition-all shadow-sm"><X size={20}/></button>
                 
@@ -539,7 +539,7 @@ export default function EvolucionesPage() {
                     {editandoId ? <Edit3 size={28}/> : <Clipboard size={28}/>}
                   </div>
                   <div className="text-left">
-                    <h2 className="text-2xl font-black uppercase italic text-slate-800 leading-none">
+                    <h2 className="text-2xl font-black uppercase text-slate-800 leading-none">
                       {editandoId ? "Editar Registro" : "Nueva Evolución"}
                     </h2>
                     <p className="text-slate-400 text-[10px] font-black uppercase mt-2 tracking-[0.2em]">Ficha Clínica Digital</p>
@@ -551,7 +551,7 @@ export default function EvolucionesPage() {
                     <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-2 ml-1">Detalle del Procedimiento *</label>
                     
                     {/* CONTENEDOR DEL EDITOR ENRIQUECIDO */}
-                    <div className="border border-slate-200 rounded-[1.5rem] overflow-hidden bg-white shadow-sm flex flex-col focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10 transition-all">
+                    <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-sm flex flex-col focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10 transition-all">
                         
                         {/* Toolbar de herramientas */}
                         <div className="flex flex-wrap items-center gap-1.5 p-2.5 border-b border-slate-100 bg-slate-50">

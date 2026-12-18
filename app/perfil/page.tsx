@@ -136,7 +136,7 @@ export default function PerfilPage() {
   if (cargando) return (
     <div className="h-screen flex flex-col items-center justify-center gap-4 bg-slate-50">
       <Loader2 className="animate-spin text-blue-600" size={45} />
-      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 italic">Cargando perfil de usuario...</p>
+      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Cargando perfil de usuario...</p>
     </div>
   )
 
@@ -145,17 +145,17 @@ export default function PerfilPage() {
     : 'US'
 
   return (
-    <main className="min-h-screen p-6 md:p-10 pb-24 text-left font-sans" style={{ backgroundImage: "url('/fondo-pacientes.png')", backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed' }}>
+    <main className="min-h-screen p-6 md:p-10 pb-24 text-left font-sans">
       <div className="max-w-6xl mx-auto space-y-8">
 
         {/* HERO */}
-        <section className="bg-white/90 backdrop-blur-xl rounded-[2.5rem] shadow-xl border border-white/60 p-8 md:p-10 flex flex-col md:flex-row items-center md:items-stretch gap-8 relative overflow-hidden">
+        <section className="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-8 md:p-10 flex flex-col md:flex-row items-center md:items-stretch gap-8 relative overflow-hidden">
           <div className="flex items-center gap-6 z-10">
             <div className="w-24 h-24 rounded-full bg-slate-900 border-4 border-blue-100 flex items-center justify-center text-white shrink-0 shadow-xl">
               <span className="text-2xl font-black tracking-widest">{iniciales}</span>
             </div>
             <div className="text-left">
-              <h1 className="text-2xl md:text-3xl font-black text-slate-800 uppercase italic tracking-tight leading-none">{datos.nombre_completo || 'Usuario'}</h1>
+              <h1 className="text-2xl md:text-3xl font-black text-slate-800 uppercase tracking-tight leading-none">{datos.nombre_completo || 'Usuario'}</h1>
               <div className="mt-3 inline-flex items-center gap-2 bg-blue-50 text-blue-700 text-[10px] font-black uppercase tracking-widest px-4 py-2 rounded-full border border-blue-200 shadow-sm">
                 <ShieldCheck size={14} strokeWidth={2.5} /> {finalRole}
               </div>
@@ -171,7 +171,7 @@ export default function PerfilPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
 
           {/* MI SEGURIDAD */}
-          <section className="bg-white/90 backdrop-blur-xl p-8 md:p-10 rounded-[2.5rem] shadow-xl border border-white/60 space-y-6">
+          <section className="bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-slate-200/80 space-y-6">
             <div className="flex items-center gap-3">
               <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl border border-blue-100 shrink-0 shadow-sm"><Lock size={20} strokeWidth={2.5} /></div>
               <div>
@@ -213,7 +213,7 @@ export default function PerfilPage() {
           </section>
 
           {/* CONSEJOS DE SEGURIDAD */}
-          <section className="bg-white/90 backdrop-blur-xl p-8 md:p-10 rounded-[2.5rem] shadow-xl border border-white/60 flex items-center gap-8 relative overflow-hidden">
+          <section className="bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-slate-200/80 flex items-center gap-8 relative overflow-hidden">
             <div className="flex-1 space-y-5 z-10">
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl border border-blue-100 shrink-0 shadow-sm"><ShieldCheck size={20} strokeWidth={2.5} /></div>
@@ -235,7 +235,7 @@ export default function PerfilPage() {
               </ul>
             </div>
             <div className="hidden md:flex shrink-0 z-10">
-              <div className="w-28 h-28 rounded-[2rem] bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center shadow-xl shadow-blue-600/20">
+              <div className="w-28 h-28 rounded-[1.25rem] bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center shadow-xl shadow-blue-600/20">
                 <Lock size={40} className="text-white" strokeWidth={2} />
               </div>
             </div>
@@ -243,7 +243,7 @@ export default function PerfilPage() {
 
           {/* FIRMA DIGITAL (DENTISTAS) */}
           {puedeFirmar && (
-            <section className="bg-white/90 backdrop-blur-xl p-8 md:p-10 rounded-[2.5rem] shadow-xl border border-white/60 space-y-6 lg:col-span-2">
+            <section className="bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-slate-200/80 space-y-6 lg:col-span-2">
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-purple-50 text-purple-600 rounded-2xl border border-purple-100 shrink-0 shadow-sm"><Signature size={20} strokeWidth={2.5} /></div>
                 <div>
@@ -281,7 +281,7 @@ export default function PerfilPage() {
 
         {/* GESTIÓN DE STAFF (SOLO ADMIN) */}
         {esAdmin && (
-          <section className="bg-white/90 backdrop-blur-xl p-8 md:p-10 rounded-[2.5rem] shadow-xl border border-white/60 space-y-8">
+          <section className="bg-white p-8 md:p-10 rounded-3xl shadow-sm border border-slate-200/80 space-y-8">
             <div className="flex items-center justify-between flex-wrap gap-4">
               <div className="flex items-center gap-3">
                 <div className="p-3 bg-blue-50 text-blue-600 rounded-2xl border border-blue-100 shrink-0 shadow-sm"><Users size={20} strokeWidth={2.5} /></div>
@@ -366,7 +366,7 @@ export default function PerfilPage() {
         {/* MODAL PARA RESETEO DE CLAVE */}
         {usuarioAEditar && (
           <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-md z-[999] flex items-center justify-center p-4">
-            <div className="bg-white/95 backdrop-blur-2xl p-8 md:p-10 rounded-[3rem] shadow-2xl w-full max-w-md space-y-6 relative border border-white/80">
+            <div className="bg-white/95 backdrop-blur-2xl p-8 md:p-10 rounded-3xl shadow-2xl w-full max-w-md space-y-6 relative border border-white/80">
               <button onClick={() => setUsuarioAEditar(null)} className="absolute right-6 top-6 p-2.5 text-slate-400 hover:bg-red-50 hover:text-red-500 rounded-2xl transition-colors">
                 <X size={18}/>
               </button>
@@ -374,7 +374,7 @@ export default function PerfilPage() {
                 <div className="w-14 h-14 mx-auto bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center border border-blue-100 mb-4 shadow-sm">
                   <KeyRound size={22} strokeWidth={2.5} />
                 </div>
-                <h3 className="text-lg font-black text-slate-800 uppercase tracking-tight italic">Nueva Contraseña</h3>
+                <h3 className="text-lg font-black text-slate-800 uppercase tracking-tight">Nueva Contraseña</h3>
                 <p className="text-[10px] font-black text-blue-600 mt-1 uppercase tracking-widest">{usuarioAEditar.nombre}</p>
               </div>
               <div className="space-y-4">

@@ -409,17 +409,17 @@ export default function MiDetalleLiquidacionPage() {
 
   if (cargando) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#FBF8F2] gap-4 relative z-0">
-        <Loader2 className="animate-spin text-[#C9A24B]" size={40} />
-        <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest italic">Calculando liquidación...</p>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F4F6F9] gap-4 relative z-0">
+        <Loader2 className="animate-spin text-[#1290A5]" size={40} />
+        <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Calculando liquidación...</p>
       </div>
     )
   }
 
   if (errorSesion) {
     return (
-      <div className="min-h-screen bg-[#FBF8F2] flex items-center justify-center p-8 relative overflow-hidden z-0">
-        <div className="bg-white/90 backdrop-blur-md p-10 rounded-[2.5rem] border border-slate-100 shadow-xl text-center max-w-md relative z-10">
+      <div className="min-h-screen bg-[#F4F6F9] flex items-center justify-center p-8 relative overflow-hidden z-0">
+        <div className="bg-white/90 backdrop-blur-md p-10 rounded-3xl border border-slate-100 shadow-xl text-center max-w-md relative z-10">
           <p className="text-xs font-black text-red-500 uppercase tracking-widest">{errorSesion}</p>
         </div>
       </div>
@@ -427,32 +427,32 @@ export default function MiDetalleLiquidacionPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FBF8F2] font-sans relative overflow-hidden z-0 text-left">
+    <div className="min-h-screen bg-[#F4F6F9] font-sans relative overflow-hidden z-0 text-left">
 
       {/* ========================================================================= */}
       {/* VISTA WEB (OCULTA AL IMPRIMIR) */}
       {/* ========================================================================= */}
       <div className="max-w-7xl mx-auto space-y-8 p-6 md:p-8 pb-20 print:hidden relative z-10 text-left">
 
-        <Link href="/mi-menu/liquidacion" className="flex items-center gap-2 text-slate-500 hover:text-[#C9A24B] font-black text-[10px] uppercase tracking-widest transition-all w-fit bg-white/50 backdrop-blur-sm px-4 py-2 rounded-xl border border-slate-200 hover:border-[#C9A24B]/30 shadow-sm">
+        <Link href="/mi-menu/liquidacion" className="flex items-center gap-2 text-slate-500 hover:text-[#1290A5] font-black text-[10px] uppercase tracking-widest transition-all w-fit bg-white/50 backdrop-blur-sm px-4 py-2 rounded-xl border border-slate-200 hover:border-[#1290A5]/30 shadow-sm">
           <ChevronLeft size={14} /> Volver a mis liquidaciones
         </Link>
 
         {/* TARJETAS DE RESUMEN SUPERIOR */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white/95 backdrop-blur-sm p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col justify-center text-left transition-all hover:shadow-md">
-            <p className="text-[10px] font-black text-[#C9A24B] uppercase tracking-[0.2em] mb-2">Total Generado (Mes)</p>
-            <p className="text-3xl md:text-4xl font-black text-[#0A111F]">${Math.round(resumenMes.totalMes).toLocaleString('es-CL')}</p>
+          <div className="bg-white/95 backdrop-blur-sm p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-center text-left transition-all hover:shadow-md">
+            <p className="text-[10px] font-black text-[#1290A5] uppercase tracking-[0.2em] mb-2">Total Generado (Mes)</p>
+            <p className="text-3xl md:text-4xl font-black text-[#142340]">${Math.round(resumenMes.totalMes).toLocaleString('es-CL')}</p>
           </div>
-          <div className="bg-white/95 backdrop-blur-sm p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col justify-center text-left transition-all hover:shadow-md">
+          <div className="bg-white/95 backdrop-blur-sm p-8 rounded-3xl border border-slate-100 shadow-sm flex flex-col justify-center text-left transition-all hover:shadow-md">
             <p className="text-[10px] font-black text-emerald-600 uppercase tracking-[0.2em] mb-2">Ya Pagado</p>
             <p className="text-3xl md:text-4xl font-black text-emerald-700">${Math.round(resumenMes.totalPagado).toLocaleString('es-CL')}</p>
           </div>
-          <div className="bg-[#0A111F] p-8 rounded-[2.5rem] text-white shadow-2xl flex flex-col justify-center relative overflow-hidden transition-all hover:shadow-xl">
+          <div className="bg-[#142340] p-8 rounded-3xl text-white shadow-2xl flex flex-col justify-center relative overflow-hidden transition-all hover:shadow-xl">
             <div className="absolute right-[-20px] bottom-[-20px] opacity-10 pointer-events-none">
-              <DollarSign size={140} className="text-[#C9A24B]" />
+              <DollarSign size={140} className="text-[#1290A5]" />
             </div>
-            <p className="text-[10px] font-black uppercase text-[#C9A24B] tracking-[0.2em] relative z-10">Saldo Pendiente a Pagar</p>
+            <p className="text-[10px] font-black uppercase text-[#1290A5] tracking-[0.2em] relative z-10">Saldo Pendiente a Pagar</p>
             <p className="text-[9px] text-slate-400 uppercase tracking-widest mt-1 relative z-10">Producción nueva no liquidada</p>
             <p className={`text-4xl md:text-5xl font-black mt-4 flex items-center gap-2 relative z-10 ${resumenMes.saldoPendiente > 0 ? "text-white" : "text-slate-500"}`}>
               ${Math.round(resumenMes.saldoPendiente).toLocaleString('es-CL')}
@@ -460,25 +460,25 @@ export default function MiDetalleLiquidacionPage() {
           </div>
         </div>
 
-        <div className="bg-white/95 backdrop-blur-sm p-8 md:p-10 rounded-[3rem] shadow-sm border border-slate-100 text-left">
+        <div className="bg-white/95 backdrop-blur-sm p-8 md:p-10 rounded-3xl shadow-sm border border-slate-100 text-left">
 
           {/* HEADER DEL REPORTE */}
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 border-b border-slate-200 pb-8 mb-8 text-left">
             <div className="text-left">
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 bg-[#C9A24B]/10 rounded-xl flex items-center justify-center text-[#C9A24B] shrink-0">
+                <div className="w-10 h-10 bg-[#1290A5]/10 rounded-xl flex items-center justify-center text-[#1290A5] shrink-0">
                   <Wallet size={18} />
                 </div>
-                <p className="text-[10px] font-black text-[#C9A24B] uppercase tracking-[0.2em]">Desglose de Periodo</p>
+                <p className="text-[10px] font-black text-[#1290A5] uppercase tracking-[0.2em]">Desglose de Periodo</p>
               </div>
-              <h1 className="text-2xl md:text-3xl font-black text-[#0A111F] uppercase italic leading-none tracking-tight text-left">
+              <h1 className="text-2xl md:text-3xl font-black text-[#142340] uppercase leading-none tracking-tight text-left">
                 Detalle de Producción
               </h1>
               <div className="flex flex-wrap items-center gap-3 mt-5 text-left">
-                <div className="bg-[#0A111F] px-4 py-2.5 rounded-xl text-[10px] font-black text-[#C9A24B] uppercase tracking-widest shadow-sm">
+                <div className="bg-[#142340] px-4 py-2.5 rounded-xl text-[10px] font-black text-[#1290A5] uppercase tracking-widest shadow-sm">
                   Dr. {profesional?.nombre} {profesional?.apellido}
                 </div>
-                <div className="px-4 py-2.5 border border-[#C9A24B]/30 bg-[#C9A24B]/5 text-[#0A111F] rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm">
+                <div className="px-4 py-2.5 border border-[#1290A5]/30 bg-[#1290A5]/5 text-[#142340] rounded-xl text-[10px] font-black uppercase tracking-widest shadow-sm">
                   Contrato Vigente: {profesional?.porcentaje_comision ?? 40}%
                 </div>
                 <div className="px-4 py-2.5 border border-slate-200 bg-slate-50 rounded-xl text-[10px] font-black text-slate-500 uppercase tracking-widest shadow-sm">
@@ -490,7 +490,7 @@ export default function MiDetalleLiquidacionPage() {
               <button onClick={handleExportExcel} className="w-full md:w-auto bg-emerald-600 text-white px-6 py-4 rounded-2xl hover:bg-emerald-700 transition-all shadow-lg font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 active:scale-95">
                 <Download size={16} /> Excel (Por Secciones)
               </button>
-              <button onClick={handlePrint} className="w-full md:w-auto bg-[#0A111F] text-[#C9A24B] px-6 py-4 rounded-2xl hover:bg-[#1a2538] hover:text-white transition-all shadow-lg font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 active:scale-95">
+              <button onClick={handlePrint} className="w-full md:w-auto bg-[#142340] text-[#1290A5] px-6 py-4 rounded-2xl hover:bg-[#1F3356] hover:text-white transition-all shadow-lg font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-2 active:scale-95">
                 <Printer size={16} /> Imprimir Reporte
               </button>
             </div>
@@ -503,21 +503,21 @@ export default function MiDetalleLiquidacionPage() {
             {/* ========================================================= */}
             <div>
               <div className="flex items-center gap-4 mb-6">
-                <div className="w-12 h-12 flex items-center justify-center bg-[#C9A24B]/10 text-[#C9A24B] rounded-[1.2rem] shrink-0"><AlertCircle size={20} /></div>
+                <div className="w-12 h-12 flex items-center justify-center bg-[#1290A5]/10 text-[#1290A5] rounded-xl shrink-0"><AlertCircle size={20} /></div>
                 <div>
-                  <h2 className="text-xl font-black text-[#0A111F] uppercase tracking-tight">Estado de Tratamientos y Pagos</h2>
+                  <h2 className="text-xl font-black text-[#142340] uppercase tracking-tight">Estado de Tratamientos y Pagos</h2>
                   <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-1">Tratamientos evolucionados pendientes de liquidación y sus deudas</p>
                 </div>
               </div>
 
               {itemsPendientes.length === 0 ? (
-                <div className="p-12 border border-dashed border-slate-300 rounded-[2.5rem] text-center bg-slate-50/50 flex flex-col items-center">
+                <div className="p-12 border border-dashed border-slate-300 rounded-3xl text-center bg-slate-50/50 flex flex-col items-center">
                   <CheckCircle2 size={40} className="text-emerald-500 mb-4 opacity-80" />
-                  <p className="text-xs font-black text-[#0A111F] uppercase tracking-widest">No hay producción pendiente</p>
+                  <p className="text-xs font-black text-[#142340] uppercase tracking-widest">No hay producción pendiente</p>
                   <p className="text-[10px] font-bold text-slate-400 mt-2 uppercase tracking-wide">Todo está liquidado y al día.</p>
                 </div>
               ) : (
-                <div className="overflow-hidden rounded-[2rem] border border-slate-200 shadow-sm text-left">
+                <div className="overflow-hidden rounded-[1.25rem] border border-slate-200 shadow-sm text-left">
                   <div className="overflow-x-auto text-left">
                     <table className="w-full text-left border-collapse min-w-[900px]">
                       <thead className="bg-slate-50 border-b border-slate-200">
@@ -530,7 +530,7 @@ export default function MiDetalleLiquidacionPage() {
                           <th className="px-5 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest text-right">% Pagado</th>
                           <th className="px-5 py-4 text-[9px] font-black text-slate-500 uppercase text-right tracking-widest">Total Prest.</th>
                           <th className="px-5 py-4 text-[9px] font-black text-slate-500 uppercase text-right tracking-widest">Total Pagado</th>
-                          <th className="px-5 py-4 text-[10px] font-black text-[#0A111F] uppercase text-right tracking-widest bg-[#C9A24B]/10 w-32">Honorario</th>
+                          <th className="px-5 py-4 text-[10px] font-black text-[#142340] uppercase text-right tracking-widest bg-[#1290A5]/10 w-32">Honorario</th>
                           <th className="px-5 py-4 text-[9px] font-black text-slate-500 uppercase text-center tracking-widest w-20">Detalle</th>
                         </tr>
                       </thead>
@@ -556,27 +556,27 @@ export default function MiDetalleLiquidacionPage() {
                               )}
                             </td>
                             <td className="px-5 py-4 text-slate-400">{item.fecha ? new Date(item.fecha.replace(' ', 'T')).toLocaleDateString('es-CL') : 'S/F'}</td>
-                            <td className="px-5 py-4 uppercase text-[#0A111F]">{item.paciente}</td>
+                            <td className="px-5 py-4 uppercase text-[#142340]">{item.paciente}</td>
                             <td className="px-5 py-4 uppercase text-slate-500 max-w-[200px] truncate" title={item.prestacion}>{item.prestacion}</td>
                             <td className="px-5 py-4 text-[10px] uppercase text-slate-500 max-w-[140px] truncate" title={textoConvenio(item)}>{textoConvenio(item)}</td>
                             <td className={`px-5 py-4 text-right font-black ${porcentajePagado(item) >= 0.999 ? 'text-emerald-600' : porcentajePagado(item) > 0 ? 'text-amber-600' : 'text-red-500'}`}>{Math.round(porcentajePagado(item) * 100)}%</td>
                             <td className="px-5 py-4 text-right text-slate-800">${(item.costoTotalPrestacion || 0).toLocaleString('es-CL')}</td>
                             <td className="px-5 py-4 text-right text-slate-500">${(item.pagadoTotalPrestacion || 0).toLocaleString('es-CL')}</td>
-                            <td className="px-5 py-4 text-right font-black text-[#0A111F] bg-[#C9A24B]/5 text-[13px]">
+                            <td className="px-5 py-4 text-right font-black text-[#142340] bg-[#1290A5]/5 text-[13px]">
                               ${Math.round(item.honorario).toLocaleString('es-CL')}
                             </td>
                             <td className="px-5 py-4 text-center">
-                              <button onClick={() => setDetalleItem(item)} className="p-2.5 bg-white border border-slate-200 rounded-xl text-slate-400 hover:bg-[#0A111F] hover:text-[#C9A24B] hover:border-[#0A111F] transition-all shadow-sm">
+                              <button onClick={() => setDetalleItem(item)} className="p-2.5 bg-white border border-slate-200 rounded-xl text-slate-400 hover:bg-[#142340] hover:text-[#1290A5] hover:border-[#142340] transition-all shadow-sm">
                                 <Eye size={14} />
                               </button>
                             </td>
                           </tr>
                         ))}
                       </tbody>
-                      <tfoot className="bg-[#0A111F] border-t-2 border-[#C9A24B]">
+                      <tfoot className="bg-[#142340] border-t-2 border-[#1290A5]">
                         <tr>
                           <td colSpan={8} className="px-5 py-4 text-right font-black text-slate-300 uppercase text-[10px] tracking-widest">Total Honorario A Pagar:</td>
-                          <td className="px-5 py-4 text-right font-black text-[#C9A24B] text-base">
+                          <td className="px-5 py-4 text-right font-black text-[#1290A5] text-base">
                             ${Math.round(resumenMes.saldoPendiente).toLocaleString('es-CL')}
                           </td>
                           <td></td>
@@ -594,25 +594,25 @@ export default function MiDetalleLiquidacionPage() {
             {cierresCompletados.length > 0 && (
               <div className="pt-10 border-t border-slate-200">
                 <div className="flex items-center gap-4 mb-6">
-                  <div className="w-12 h-12 flex items-center justify-center bg-emerald-50 text-emerald-600 rounded-[1.2rem] border border-emerald-100 shrink-0"><History size={20} /></div>
+                  <div className="w-12 h-12 flex items-center justify-center bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100 shrink-0"><History size={20} /></div>
                   <div>
-                    <h2 className="text-xl font-black text-[#0A111F] uppercase tracking-tight">Historial de Liquidaciones</h2>
+                    <h2 className="text-xl font-black text-[#142340] uppercase tracking-tight">Historial de Liquidaciones</h2>
                     <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-1">Cierres completados y pagados en este mes</p>
                   </div>
                 </div>
 
                 <div className="space-y-8">
                   {cierresCompletados.map((cierre) => (
-                    <div key={cierre.id} className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm text-left">
+                    <div key={cierre.id} className="overflow-hidden rounded-[1.25rem] border border-slate-200 bg-white shadow-sm text-left">
                       <div className="p-6 md:p-8 flex flex-col sm:flex-row justify-between sm:items-center gap-5 bg-slate-50 border-b border-slate-200">
                         <div className="flex items-center gap-4">
                           <div className="p-3 rounded-xl bg-emerald-100 text-emerald-600 shadow-sm"><CheckCircle2 size={20} /></div>
                           <div>
-                            <h3 className="font-black uppercase tracking-tight text-sm md:text-base text-[#0A111F]">{cierre.titulo}</h3>
+                            <h3 className="font-black uppercase tracking-tight text-sm md:text-base text-[#142340]">{cierre.titulo}</h3>
                             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Cierre bloqueado e inmodificable</p>
                           </div>
                         </div>
-                        <div className="px-5 py-3.5 rounded-xl text-[11px] font-black tracking-widest uppercase flex items-center gap-2 bg-[#0A111F] text-emerald-400 shadow-md">
+                        <div className="px-5 py-3.5 rounded-xl text-[11px] font-black tracking-widest uppercase flex items-center gap-2 bg-[#142340] text-emerald-400 shadow-md">
                           Pagado: ${(cierre.montoTotal || 0).toLocaleString('es-CL')}
                         </div>
                       </div>
@@ -629,7 +629,7 @@ export default function MiDetalleLiquidacionPage() {
                               <th className="px-5 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-right">% Pagado</th>
                               <th className="px-5 py-4 text-[9px] font-black text-slate-400 uppercase text-right tracking-widest">Total Prest.</th>
                               <th className="px-5 py-4 text-[9px] font-black text-slate-400 uppercase text-right tracking-widest">Total Pagado</th>
-                              <th className="px-5 py-4 text-[10px] font-black text-[#0A111F] uppercase text-right tracking-widest bg-emerald-50">Honorario Pagado</th>
+                              <th className="px-5 py-4 text-[10px] font-black text-[#142340] uppercase text-right tracking-widest bg-emerald-50">Honorario Pagado</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-50">
@@ -660,7 +660,7 @@ export default function MiDetalleLiquidacionPage() {
                                 <td className={`px-5 py-4 text-right font-black ${porcentajePagado(item) >= 0.999 ? 'text-emerald-600' : porcentajePagado(item) > 0 ? 'text-amber-600' : 'text-red-500'}`}>{Math.round(porcentajePagado(item) * 100)}%</td>
                                 <td className="px-5 py-4 text-right">${(item.costoTotalPrestacion || 0).toLocaleString('es-CL')}</td>
                                 <td className="px-5 py-4 text-right">${(item.pagadoTotalPrestacion || 0).toLocaleString('es-CL')}</td>
-                                <td className="px-5 py-4 text-right font-black text-[#0A111F] bg-emerald-50/50">
+                                <td className="px-5 py-4 text-right font-black text-[#142340] bg-emerald-50/50">
                                   ${Math.round(item.honorario).toLocaleString('es-CL')}
                                 </td>
                               </tr>
@@ -686,12 +686,12 @@ export default function MiDetalleLiquidacionPage() {
         {/* Cabecera del Documento */}
         <div className="flex justify-between items-start border-b-2 border-slate-800 pb-6 mb-6">
           <div>
-            <h1 className="text-2xl font-black uppercase tracking-tighter text-[#0A111F]">Centro Médico y Dental Dignidad SpA</h1>
+            <h1 className="text-2xl font-black uppercase tracking-tighter text-[#142340]">Centro Médico y Dental Dignidad SpA</h1>
             <p className="text-xs text-slate-500 mt-1">Av. Venancia Leiva 1871, Región Metropolitana, La Pintana</p>
             <p className="text-xs text-slate-500">+56 9 6646 7641 / +56 9 9446 4662</p>
           </div>
           <div className="text-right">
-            <h2 className="text-xl font-bold uppercase text-[#C9A24B]">Liquidación de Honorarios</h2>
+            <h2 className="text-xl font-bold uppercase text-[#1290A5]">Liquidación de Honorarios</h2>
             <p className="text-sm font-bold mt-1">Periodo: <span className="font-normal">{mesSeleccionado}</span></p>
             <p className="text-xs text-slate-500">Impreso: {fechaEmision || new Date().toLocaleDateString('es-CL')}</p>
           </div>
@@ -705,11 +705,11 @@ export default function MiDetalleLiquidacionPage() {
             <p className="text-xs text-slate-600 mt-1">RUT: {profesional?.rut || 'No Registrado'}</p>
             <p className="text-xs text-slate-600">Porcentaje Convenio: {profesional?.porcentaje_comision ?? 40}%</p>
           </div>
-          <div className="flex-1 border border-[#C9A24B] bg-[#C9A24B]/5 p-4 rounded-xl">
-            <h3 className="text-[10px] font-black uppercase text-[#C9A24B] tracking-widest mb-2 border-b border-[#C9A24B]/20 pb-1">Resumen Monetario del Periodo</h3>
+          <div className="flex-1 border border-[#1290A5] bg-[#1290A5]/5 p-4 rounded-xl">
+            <h3 className="text-[10px] font-black uppercase text-[#1290A5] tracking-widest mb-2 border-b border-[#1290A5]/20 pb-1">Resumen Monetario del Periodo</h3>
             <div className="flex justify-between text-xs mb-1 text-slate-700"><span>Producción Total (Mes):</span> <span className="font-bold">${Math.round(resumenMes.totalMes).toLocaleString('es-CL')}</span></div>
             <div className="flex justify-between text-xs mb-1 text-slate-700"><span>Anticipos/Cierres Previos:</span> <span className="font-bold">${Math.round(resumenMes.totalPagado).toLocaleString('es-CL')}</span></div>
-            <div className="flex justify-between text-sm font-black text-[#0A111F] mt-2 pt-2 border-t border-[#C9A24B]/30"><span>TOTAL A TRANSFERIR:</span> <span>${Math.round(resumenMes.saldoPendiente).toLocaleString('es-CL')}</span></div>
+            <div className="flex justify-between text-sm font-black text-[#142340] mt-2 pt-2 border-t border-[#1290A5]/30"><span>TOTAL A TRANSFERIR:</span> <span>${Math.round(resumenMes.saldoPendiente).toLocaleString('es-CL')}</span></div>
           </div>
         </div>
 
@@ -847,17 +847,17 @@ export default function MiDetalleLiquidacionPage() {
       {isMounted && typeof document !== 'undefined' ? createPortal(
         <AnimatePresence>
           {detalleItem && (
-            <div className="fixed inset-0 bg-[#0A111F]/70 backdrop-blur-sm z-[999999] flex items-center justify-center p-4 text-left" onClick={() => setDetalleItem(null)}>
+            <div className="fixed inset-0 bg-[#142340]/70 backdrop-blur-sm z-[999999] flex items-center justify-center p-4 text-left" onClick={() => setDetalleItem(null)}>
               <motion.div
                 initial={{ opacity: 0, y: 15, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 15, scale: 0.95 }}
-                className="bg-white rounded-[2rem] p-8 md:p-10 w-full max-w-md shadow-2xl text-left border border-slate-100 max-h-[90vh] overflow-y-auto"
+                className="bg-white rounded-[1.25rem] p-8 md:p-10 w-full max-w-md shadow-2xl text-left border border-slate-100 max-h-[90vh] overflow-y-auto"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex justify-between items-start mb-6 text-left">
                   <div>
-                    <h3 className="text-xl font-black text-[#0A111F] uppercase italic tracking-tight">Detalle del Movimiento</h3>
+                    <h3 className="text-xl font-black text-[#142340] uppercase tracking-tight">Detalle del Movimiento</h3>
                     <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mt-1.5">{detalleItem.paciente}</p>
                   </div>
                   <button onClick={() => setDetalleItem(null)} className="p-2 bg-slate-50 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors">
@@ -878,13 +878,13 @@ export default function MiDetalleLiquidacionPage() {
                 <div className="space-y-4 text-left">
                   <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
                     <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Prestación</p>
-                    <p className="text-[13px] font-bold text-[#0A111F]">{detalleItem.prestacion}</p>
+                    <p className="text-[13px] font-bold text-[#142340]">{detalleItem.prestacion}</p>
                   </div>
                   
                   {(detalleItem.diente || detalleItem.cara) && (
                     <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
                       <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Ubicación Clínica</p>
-                      <p className="text-[13px] font-bold text-[#0A111F]">
+                      <p className="text-[13px] font-bold text-[#142340]">
                         {detalleItem.diente ? `Diente: ${detalleItem.diente} ` : ''} 
                         {detalleItem.cara ? `- Cara: ${detalleItem.cara}` : ''}
                       </p>
@@ -901,11 +901,11 @@ export default function MiDetalleLiquidacionPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
                       <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Costo</p>
-                      <p className="text-[13px] font-bold text-[#0A111F]">${(detalleItem.costoTotalPrestacion || 0).toLocaleString('es-CL')}</p>
+                      <p className="text-[13px] font-bold text-[#142340]">${(detalleItem.costoTotalPrestacion || 0).toLocaleString('es-CL')}</p>
                     </div>
                     <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
                       <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Pagado</p>
-                      <p className="text-[13px] font-bold text-[#0A111F]">${(detalleItem.pagadoTotalPrestacion || 0).toLocaleString('es-CL')}</p>
+                      <p className="text-[13px] font-bold text-[#142340]">${(detalleItem.pagadoTotalPrestacion || 0).toLocaleString('es-CL')}</p>
                     </div>
                   </div>
                   
@@ -919,7 +919,7 @@ export default function MiDetalleLiquidacionPage() {
                   </div>
                   
                   {detalleItem.presupuesto_id && detalleItem.paciente_id && (
-                    <Link href={`/pacientes/${detalleItem.paciente_id}/tratamientos/${detalleItem.presupuesto_id}`} className="flex w-full justify-center items-center gap-2 bg-[#0A111F] text-[#C9A24B] py-4 rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-lg hover:bg-[#1a2538] transition-all mt-8 active:scale-95">
+                    <Link href={`/pacientes/${detalleItem.paciente_id}/tratamientos/${detalleItem.presupuesto_id}`} className="flex w-full justify-center items-center gap-2 bg-[#142340] text-[#1290A5] py-4 rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-lg hover:bg-[#1F3356] transition-all mt-8 active:scale-95">
                       Ir al Plan de Tratamiento
                     </Link>
                   )}

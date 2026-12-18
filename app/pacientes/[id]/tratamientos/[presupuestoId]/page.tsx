@@ -1707,7 +1707,7 @@ export default function DetalleTratamientoPage() {
 
       {/* PANEL LATERAL (Info) */}
       <aside className={`ocultar-en-impresion shrink-0 flex flex-col gap-4 transition-all duration-300 ease-in-out ${panelColapsado ? 'w-0 opacity-0 overflow-hidden hidden lg:flex' : 'lg:w-[280px] opacity-100'}`}>
-        <div className="w-full lg:w-[280px] bg-white border border-slate-200 rounded-[1.5rem] shadow-sm overflow-hidden flex flex-col">
+        <div className="w-full lg:w-[280px] bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
            <div className="bg-[#e0f2fe] border-b border-[#bae6fd] p-5 flex justify-between items-start">
               <div className="flex items-center gap-2">
                  <FileText className="text-blue-600" size={16}/>
@@ -1977,7 +1977,7 @@ export default function DetalleTratamientoPage() {
             <button onClick={handleImprimirPresupuesto} className="px-4 sm:px-5 py-3 bg-white text-slate-900 border border-slate-200 rounded-xl text-[10px] font-black uppercase hover:bg-slate-50 transition-all flex items-center justify-center gap-2 shadow-sm">
               <Printer size={16}/> Imprimir / PDF
             </button>
-            <button onClick={() => setCorreoAbierto(true)} className="px-4 sm:px-5 py-3 bg-[#0A111F] text-white rounded-xl text-[10px] font-black uppercase hover:bg-slate-800 transition-all flex items-center justify-center gap-2 shadow-sm">
+            <button onClick={() => setCorreoAbierto(true)} className="px-4 sm:px-5 py-3 bg-[#142340] text-white rounded-xl text-[10px] font-black uppercase hover:bg-slate-800 transition-all flex items-center justify-center gap-2 shadow-sm">
               <Mail size={16}/> Enviar por correo
             </button>
           </div>
@@ -2005,7 +2005,7 @@ export default function DetalleTratamientoPage() {
         {/* ========================================================
             SECCIÓN ODONTOGRAMA (SOLO PANTALLA)
             ======================================================== */}
-        <section id="seccion-odontograma" data-html2canvas-ignore={!exportarOpciones.odontograma ? "true" : undefined} className="ocultar-en-impresion bg-white p-3 sm:p-5 md:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-sm border border-slate-200 relative overflow-visible flex flex-col items-center">
+        <section id="seccion-odontograma" data-html2canvas-ignore={!exportarOpciones.odontograma ? "true" : undefined} className="ocultar-en-impresion bg-white p-3 sm:p-5 md:p-8 rounded-[1.25rem] sm:rounded-3xl shadow-sm border border-slate-200 relative overflow-visible flex flex-col items-center">
           
           <div className="w-full flex justify-between items-center mb-4 sm:mb-8 px-1 sm:px-4 ocultar-en-impresion" data-html2canvas-ignore="true">
               <button onClick={handleDeshacer} className="p-3 bg-slate-50 border border-slate-200 text-slate-500 rounded-xl hover:bg-slate-100 hover:text-slate-800 transition-all shadow-sm flex items-center gap-2" title="Deshacer (Ctrl + Z)">
@@ -2094,10 +2094,10 @@ export default function DetalleTratamientoPage() {
           </div>
 
           <div className="flex justify-center gap-4 w-full max-w-2xl ocultar-en-impresion" data-html2canvas-ignore="true">
-             <button onClick={() => setModalNuevaSeccion(true)} className="flex-1 bg-white border-2 border-slate-200 text-slate-600 px-6 py-4 rounded-[1.2rem] font-black text-[11px] uppercase shadow-sm hover:border-blue-500 hover:text-blue-600 transition-all flex items-center justify-center gap-2">
+             <button onClick={() => setModalNuevaSeccion(true)} className="flex-1 bg-white border-2 border-slate-200 text-slate-600 px-6 py-4 rounded-xl font-black text-[11px] uppercase shadow-sm hover:border-blue-500 hover:text-blue-600 transition-all flex items-center justify-center gap-2">
                <Layers size={16}/> Crear Fase Clínica
              </button>
-             <button onClick={() => abrirPanelAgregar(null)} className="flex-1 bg-white border-2 border-slate-900 text-slate-900 px-6 py-4 rounded-[1.2rem] font-black text-[11px] uppercase shadow-md hover:bg-slate-900 hover:text-white transition-all flex items-center justify-center gap-2">
+             <button onClick={() => abrirPanelAgregar(null)} className="flex-1 bg-white border-2 border-slate-900 text-slate-900 px-6 py-4 rounded-xl font-black text-[11px] uppercase shadow-md hover:bg-slate-900 hover:text-white transition-all flex items-center justify-center gap-2">
                <Plus size={16}/> Tto. General / Receta
              </button>
           </div>
@@ -2106,10 +2106,10 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {menuContextual && (
               <div style={{ position: 'absolute', top: menuContextual.y + 10, left: menuContextual.lado === 'derecha' ? menuContextual.x + 20 : menuContextual.x - 220, zIndex: 100 }}>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="bg-white border shadow-2xl rounded-[2rem] p-2 w-[220px]" onClick={(e) => e.stopPropagation()}>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="bg-white border shadow-2xl rounded-[1.25rem] p-2 w-[220px]" onClick={(e) => e.stopPropagation()}>
                   {vistaMenu === 'principal' ? (
                       <div className="w-[220px] shrink-0 p-3 space-y-1 text-left">
-                        <p className="px-3 py-2 text-[10px] font-black uppercase text-blue-600 border-b border-slate-100 mb-2 italic text-center">
+                        <p className="px-3 py-2 text-[10px] font-black uppercase text-blue-600 border-b border-slate-100 mb-2 text-center">
                           {menuContextual.zona || (menuContextual.cara ? `Pieza ${menuContextual.diente} (${menuContextual.cara})` : `Pieza ${menuContextual.diente}`)}
                         </p>
                         <button onClick={() => setVistaMenu('preexistencias')} className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all group hover:bg-blue-50 text-left font-black uppercase text-[9px] text-slate-700">
@@ -2137,7 +2137,7 @@ export default function DetalleTratamientoPage() {
                   ) : (
                       <div className="p-2 flex flex-col">
                         <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2 px-2 pt-2">
-                          <p className="text-[9px] font-black uppercase text-slate-400 italic">{vistaMenu}</p>
+                          <p className="text-[9px] font-black uppercase text-slate-400">{vistaMenu}</p>
                           <button onClick={() => setVistaMenu('principal')} className="bg-slate-100 text-slate-600 text-[8px] px-3 py-1 rounded-full font-black uppercase hover:bg-slate-200">Volver</button>
                         </div>
                         <div className="grid grid-cols-1 gap-1 max-h-[300px] overflow-y-auto custom-scrollbar p-1">
@@ -2162,7 +2162,7 @@ export default function DetalleTratamientoPage() {
 
         {/* BOTÓN APROBACIÓN (SOLO PANTALLA) */}
         {!presupuestoData?.isAprobado && puedeVerFinanzas && (
-          <div className="bg-slate-50 border border-slate-200 rounded-[2rem] p-4 flex justify-center mt-6 ocultar-en-impresion" data-html2canvas-ignore="true">
+          <div className="bg-slate-50 border border-slate-200 rounded-[1.25rem] p-4 flex justify-center mt-6 ocultar-en-impresion" data-html2canvas-ignore="true">
             <button onClick={aprobarPlanManualmente} className="text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-emerald-600 transition-colors flex items-center gap-2">
               <CheckCircle2 size={16}/> Forzar Aprobación Manual (Sin Pago)
             </button>
@@ -2172,7 +2172,7 @@ export default function DetalleTratamientoPage() {
         {/* ========================================================
             LISTADO DE TRATAMIENTOS INTERACTIVO (SOLO PANTALLA)
             ======================================================== */}
-        <div className="bg-white border border-slate-200 shadow-sm rounded-[2rem] sm:rounded-[3.5rem] overflow-hidden ocultar-en-impresion mt-6">
+        <div className="bg-white border border-slate-200 shadow-sm rounded-[1.25rem] sm:rounded-3xl overflow-hidden ocultar-en-impresion mt-6">
           {seccionesVisibles.length === 0 ? (
             <div className="py-20 text-center">
               <Layers className="mx-auto text-slate-200 mb-4" size={48}/>
@@ -2227,7 +2227,7 @@ export default function DetalleTratamientoPage() {
                 
                 {itemsSeccion.length === 0 ? (
                   <div className="px-8 py-6 border-2 border-dashed border-slate-100 rounded-3xl text-center pointer-events-none">
-                     <p className="text-[10px] font-black text-slate-300 uppercase italic">Arrastra tratamientos aquí</p>
+                     <p className="text-[10px] font-black text-slate-300 uppercase">Arrastra tratamientos aquí</p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto bg-white rounded-3xl border border-slate-100 shadow-sm">
@@ -2256,20 +2256,20 @@ export default function DetalleTratamientoPage() {
                                 }}
                               />
                             </th>
-                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic w-24 text-center">Pieza</th>
-                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic min-w-[240px]">Prestación</th>
-                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic text-center w-32">Avance</th>
+                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 w-24 text-center">Pieza</th>
+                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 min-w-[240px]">Prestación</th>
+                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 text-center w-32">Avance</th>
                           
                           {puedeVerFinanzas && (
                               <>
-                                  <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic text-right">Pactado</th>
-                                  <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic text-right">Abonado</th>
-                                  <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic text-right">Saldo</th>
+                                  <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 text-right">Pactado</th>
+                                  <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 text-right">Abonado</th>
+                                  <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 text-right">Saldo</th>
                               </>
                           )}
                           
-                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic text-center">Estado</th>
-                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic text-center w-20">Acciones</th>
+                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 text-center">Estado</th>
+                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 text-center w-20">Acciones</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-50">
@@ -2412,11 +2412,11 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {modalExportar.abierto && (
               <div className="fixed inset-0 z-[1100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left flex flex-col">
+                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left flex flex-col">
                     <div className="p-8 bg-slate-900 text-white flex justify-between items-center shrink-0">
                       <div className="flex items-center gap-3">
                         <Printer size={20}/>
-                        <h3 className="text-xl font-black uppercase italic tracking-tighter">Exportar Presupuesto</h3>
+                        <h3 className="text-xl font-black uppercase tracking-tighter">Exportar Presupuesto</h3>
                       </div>
                       <button onClick={() => setModalExportar({abierto: false, tipo: null})} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
@@ -2464,7 +2464,7 @@ export default function DetalleTratamientoPage() {
 
           <AnimatePresence>
             {itemsAEvolucionar.length > 0 && (
-              <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 50, opacity: 0 }} className="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 p-3 rounded-[2rem] shadow-2xl z-[900] flex items-center gap-4" data-html2canvas-ignore="true">
+              <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 50, opacity: 0 }} className="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 p-3 rounded-[1.25rem] shadow-2xl z-[900] flex items-center gap-4" data-html2canvas-ignore="true">
                   <div className="px-5 text-white border-r border-white/10 pr-6 text-left">
                       <p className="text-[10px] font-black uppercase tracking-widest text-blue-400">Seleccionados</p>
                       <p className="font-bold">{itemsAEvolucionar.length} tratamientos</p>
@@ -2491,9 +2491,9 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {modalEditarItem.abierto && (
               <div className="fixed inset-0 z-[1000] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left flex flex-col">
+                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left flex flex-col">
                     <div className="p-8 bg-slate-900 text-white flex justify-between items-center shrink-0">
-                      <h3 className="text-xl font-black uppercase italic tracking-tighter">Ajustes Clínicos</h3>
+                      <h3 className="text-xl font-black uppercase tracking-tighter">Ajustes Clínicos</h3>
                       <button onClick={() => setModalEditarItem({abierto: false, item: null})} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
                     
@@ -2580,9 +2580,9 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {modalAjustesMulti && (
               <div className="fixed inset-0 z-[1000] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left flex flex-col">
+                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left flex flex-col">
                     <div className="p-8 bg-slate-900 text-white flex justify-between items-center shrink-0">
-                      <h3 className="text-xl font-black uppercase italic tracking-tighter">Ajustes en Lote</h3>
+                      <h3 className="text-xl font-black uppercase tracking-tighter">Ajustes en Lote</h3>
                       <button onClick={() => setModalAjustesMulti(false)} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
                     
@@ -2869,11 +2869,11 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {modalConfirmarPrestacion.abierto && (
               <div className="fixed inset-0 z-[1010] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-lg rounded-[3rem] shadow-2xl overflow-hidden text-left flex flex-col">
+                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden text-left flex flex-col">
                     <div className="p-8 bg-slate-900 text-white flex justify-between items-center shrink-0">
                       <div className="flex items-center gap-3">
                         <Plus size={20}/>
-                        <h3 className="text-xl font-black uppercase italic tracking-tighter">Confirmar Prestación</h3>
+                        <h3 className="text-xl font-black uppercase tracking-tighter">Confirmar Prestación</h3>
                       </div>
                       <button onClick={() => setModalConfirmarPrestacion({abierto: false, prestacion: null})} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
@@ -2922,7 +2922,7 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
              {modalPack.abierto && modalPack.pack && (
                 <div className="fixed inset-0 z-[1010] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
-                   <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} className="bg-white w-full max-w-5xl rounded-[3rem] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                   <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} className="bg-white w-full max-w-5xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
                       <div className="p-8 bg-emerald-600 text-white flex justify-between items-center shrink-0">
                          <div className="flex items-center gap-4">
                             <div className="bg-white/20 p-3 rounded-xl">
@@ -2937,7 +2937,7 @@ export default function DetalleTratamientoPage() {
                                )}
                             </div>
                             <div>
-                               <h2 className="text-2xl font-black uppercase italic tracking-tighter leading-none">{modalPack.pack.nombre}</h2>
+                               <h2 className="text-2xl font-black uppercase tracking-tighter leading-none">{modalPack.pack.nombre}</h2>
                                <p className="text-[10px] font-bold text-emerald-200 uppercase tracking-widest mt-1">Configurar e Insertar Pack</p>
                             </div>
                          </div>
@@ -2949,7 +2949,7 @@ export default function DetalleTratamientoPage() {
                              {modalPack.pack.items?.map((pi: any, idx: number) => {
                                  const config = modalPack.configuraciones[pi.prestacion.id] || { cantidad: pi.cantidad, descuento: 0, costoLab: 0, labsDisponibles: [] };
                                  return (
-                                    <div key={idx} className="bg-white p-5 rounded-[2rem] border border-slate-200 shadow-sm flex flex-col gap-4 group">
+                                    <div key={idx} className="bg-white p-5 rounded-[1.25rem] border border-slate-200 shadow-sm flex flex-col gap-4 group">
                                        <div className="flex justify-between items-start">
                                           <div className="flex-1">
                                              <span className="text-[8px] font-black uppercase text-slate-400 block mb-1">{pi.prestacion?.["Nombre Categoria"]}</span>
@@ -3013,7 +3013,7 @@ export default function DetalleTratamientoPage() {
                                 }, 0).toLocaleString('es-CL')}
                             </span>
                          </div>
-                         <button onClick={handleAgregarPackCompletos} className="w-full md:w-auto bg-emerald-600 text-white px-10 py-5 rounded-[1.5rem] font-black text-xs uppercase shadow-xl hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 active:scale-95">
+                         <button onClick={handleAgregarPackCompletos} className="w-full md:w-auto bg-emerald-600 text-white px-10 py-5 rounded-2xl font-black text-xs uppercase shadow-xl hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 active:scale-95">
                             <Plus size={18}/> Insertar Pack en Paciente
                          </button>
                       </div>
@@ -3025,12 +3025,12 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {modalEvolucionAbierto && (
               <div className="fixed inset-0 z-[1000] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-4xl rounded-[3rem] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
                    <div className="bg-slate-900 p-8 text-white flex justify-between items-center shrink-0">
                       <div className="flex items-center gap-4">
                         <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center"><FileSignature size={24}/></div>
                         <div>
-                          <h2 className="text-2xl font-black uppercase italic tracking-tighter leading-none">Evolución Clínica</h2>
+                          <h2 className="text-2xl font-black uppercase tracking-tighter leading-none">Evolución Clínica</h2>
                         </div>
                       </div>
                       <button onClick={() => setModalEvolucionAbierto(false)} className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-red-500 transition-all"><X size={20}/></button>
@@ -3127,11 +3127,11 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {modalNuevaSeccion && (
               <div className="fixed inset-0 z-[1010] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left flex flex-col">
+                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left flex flex-col">
                     <div className="p-8 bg-slate-900 text-white flex justify-between items-center shrink-0">
                       <div className="flex items-center gap-3">
                         <Layers size={20}/>
-                        <h3 className="text-xl font-black uppercase italic tracking-tighter">Nueva Fase Clínica</h3>
+                        <h3 className="text-xl font-black uppercase tracking-tighter">Nueva Fase Clínica</h3>
                       </div>
                       <button onClick={() => setModalNuevaSeccion(false)} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
@@ -3161,7 +3161,7 @@ export default function DetalleTratamientoPage() {
             {verInfoElemento && (
               <motion.aside initial={{ x: 450, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 450, opacity: 0 }} className="fixed top-0 right-0 h-screen w-[380px] bg-white shadow-2xl z-[1000] border-l border-slate-100 flex flex-col overflow-hidden">
                 <div className="p-6 bg-slate-900 text-white flex justify-between items-center">
-                  <h3 className="font-black text-lg uppercase italic tracking-tighter">Detalles Pieza {verInfoElemento}</h3>
+                  <h3 className="font-black text-lg uppercase tracking-tighter">Detalles Pieza {verInfoElemento}</h3>
                   <button onClick={() => setVerInfoElemento(null)} className="p-2 hover:bg-white/10 rounded-full"><X size={20}/></button>
                 </div>
                 <div className="flex-1 overflow-y-auto p-8 space-y-8 text-left text-slate-800">
@@ -3223,7 +3223,7 @@ export default function DetalleTratamientoPage() {
 
                         return itemsPanel.length > 0 ? (
                           itemsPanel.map((item, i) => (
-                            <div key={i} className="p-5 bg-white rounded-[1.5rem] border border-slate-200 shadow-sm relative group transition-all hover:border-blue-300 hover:shadow-md">
+                            <div key={i} className="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm relative group transition-all hover:border-blue-300 hover:shadow-md">
                               
                               <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 flex items-center gap-1 transition-all">
                                 <button 
@@ -3285,7 +3285,7 @@ export default function DetalleTratamientoPage() {
                               </div>
                             </div>
                           ))
-                        ) : <p className="text-[10px] font-bold text-slate-300 uppercase italic px-2">No hay tratamientos asignados</p>
+                        ) : <p className="text-[10px] font-bold text-slate-300 uppercase px-2">No hay tratamientos asignados</p>
                      })()}
                    </div>
                 </div>
@@ -3296,9 +3296,9 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {modalIcono.abierto && (
               <div className="fixed inset-0 z-[1020] bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4 pt-32">
-                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-lg rounded-[3rem] shadow-2xl overflow-hidden text-left flex flex-col max-h-[70vh]">
+                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden text-left flex flex-col max-h-[70vh]">
                     <div className="p-6 bg-slate-900 text-white flex justify-between items-center shrink-0">
-                      <h3 className="text-lg font-black uppercase italic tracking-tighter">Asignar Logo a Prestación</h3>
+                      <h3 className="text-lg font-black uppercase tracking-tighter">Asignar Logo a Prestación</h3>
                       <button onClick={() => setModalIcono({abierto: false, prestacion: null, autoAdd: false})} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
                     <div className="p-6 bg-slate-50 border-b border-slate-100 shrink-0">
@@ -3338,11 +3338,11 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {mostrarLeyenda && (
               <div className="fixed inset-0 z-[1050] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-3xl rounded-[3rem] shadow-2xl overflow-hidden text-left flex flex-col max-h-[85vh]">
+                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-3xl rounded-3xl shadow-2xl overflow-hidden text-left flex flex-col max-h-[85vh]">
                     <div className="p-6 bg-slate-900 text-white flex justify-between items-center shrink-0">
                       <div className="flex items-center gap-3">
                         <HelpCircle className="text-blue-400" size={20}/>
-                        <h3 className="text-xl font-black uppercase italic tracking-tighter">Simbología del Odontograma</h3>
+                        <h3 className="text-xl font-black uppercase tracking-tighter">Simbología del Odontograma</h3>
                       </div>
                       <button onClick={() => setMostrarLeyenda(false)} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>

@@ -154,8 +154,8 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
   )
 
   if (paciente && paciente.activo === false) return (
-    <div className="h-screen flex items-center justify-center bg-[#FDFDFD] p-6 selection:bg-red-100">
-      <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-white max-w-lg w-full p-10 rounded-[3.5rem] shadow-2xl border border-red-50 text-center flex flex-col items-center">
+    <div className="h-screen flex items-center justify-center bg-[#F4F6F9] p-6 selection:bg-red-100">
+      <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-white max-w-lg w-full p-10 rounded-3xl shadow-2xl border border-red-50 text-center flex flex-col items-center">
         <Lock size={48} strokeWidth={2.5} className="text-red-500 mb-4" />
         <h1 className="text-3xl font-black text-slate-900 uppercase tracking-tighter mb-3">Ficha Bloqueada</h1>
         <p className="text-sm font-bold text-slate-500 mb-8">Este paciente ha sido marcado como inactivo.</p>
@@ -168,23 +168,6 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
 
   const esFicha = pathname.startsWith(`/pacientes/${id}`) && !pathname.includes('/datos') && !pathname.includes('/tratamientos') && !pathname.includes('/periodontograma') && !pathname.includes('/odontograma') && !pathname.includes('/archivos') && !pathname.includes('/pagos');
   const esTratamientos = pathname.includes('/tratamientos');
-  // Secciones que llevan la imagen de fondo de pacientes. Se pone aquí (ancho completo, bajo el header)
-  // y no dentro de cada página, porque dentro del contenedor centrado la imagen quedaba encajonada
-  // y se veían sus bordes blancos. Tratamientos maneja su propio fondo.
-  // Pestañas con imagen propia; el resto de la ficha usa fondo-pacientes.png
-  const fondosPorSeccion: Record<string, string> = {
-    '/pagos': '/fondo-pagos.png',
-    '/archivos': '/fondo-archivos.png',
-  };
-  const seccionConFondoPropio = Object.keys(fondosPorSeccion).find(seccion => pathname.includes(seccion));
-  const usaFondoPacientes = pathname === `/pacientes/${id}` || // Resumen
-    ['/evoluciones', '/antecedentes', '/consentimientos', '/periodontograma', '/odontograma', '/rx-documentos', '/recetas', '/documentos']
-      .some(seccion => pathname.includes(seccion));
-  const imagenFondo = esTratamientos ? null
-    : seccionConFondoPropio ? fondosPorSeccion[seccionConFondoPropio]
-    : usaFondoPacientes ? '/fondo-pacientes.png'
-    : null;
-  const conFondo = !!imagenFondo;
   const alertas = antecedentes.filter(a => a.categoria === 'alerta');
   const enfermedades = antecedentes.filter(a => a.categoria === 'enfermedad');
   const medicamentos = antecedentes.filter(a => a.categoria === 'medicamento');
@@ -282,12 +265,12 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
              </div>
               
              {puedeMarcarRx && (
-               <button onClick={() => setModalRxAbierto(true)} title="Marcar radiografías tomadas hoy para que queden por cobrar" className="bg-white border border-[#C9A24B]/60 flex items-center justify-center gap-1 text-[#8A6D2F] px-2.5 py-1.5 rounded-md text-[8px] font-black uppercase tracking-wide hover:bg-[#C9A24B]/10 shadow-sm transition-colors">
+               <button onClick={() => setModalRxAbierto(true)} title="Marcar radiografías tomadas hoy para que queden por cobrar" className="bg-white border border-[#1290A5]/60 flex items-center justify-center gap-1 text-[#0B7181] px-2.5 py-1.5 rounded-md text-[8px] font-black uppercase tracking-wide hover:bg-[#1290A5]/10 shadow-sm transition-colors">
                  <ScanLine size={10} /> <span className="whitespace-nowrap">Rx tomada</span>
                </button>
              )}
 
-             <button onClick={() => setModalAgendarAbierto(true)} className="bg-[#C9A24B] flex items-center justify-center gap-1 text-white px-2.5 py-1.5 rounded-md text-[8px] font-black uppercase tracking-wide hover:bg-[#B38D3A] shadow-sm transition-colors sm:flex-none sm:max-w-[120px]">
+             <button onClick={() => setModalAgendarAbierto(true)} className="bg-[#1290A5] flex items-center justify-center gap-1 text-white px-2.5 py-1.5 rounded-md text-[8px] font-black uppercase tracking-wide hover:bg-[#0E7A8C] shadow-sm transition-colors sm:flex-none sm:max-w-[120px]">
                 <CalendarClock size={10} /> <span className="whitespace-nowrap">Agendar Cita</span>
              </button>
               
@@ -308,8 +291,7 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
       )}
 
       <div
-        className={`flex-1 flex flex-col w-full ${conFondo ? 'bg-cover bg-center bg-no-repeat lg:bg-fixed print:bg-none print:bg-white' : ''}`}
-        style={imagenFondo ? { backgroundImage: `url('${imagenFondo}')` } : undefined}
+        className="flex-1 flex flex-col w-full print:bg-white"
       >
       <main className={`w-full mx-auto flex-1 overflow-hidden ${esTratamientos ? '' : 'p-4 lg:p-6 max-w-6xl'}`}>
         {esFicha && (

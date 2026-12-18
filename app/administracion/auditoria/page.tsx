@@ -82,7 +82,7 @@ export default function AuditoriaGlobalPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FDFDFD] p-6 md:p-12 font-sans text-slate-900 text-left relative">
+    <div className="min-h-screen bg-[#F4F6F9] p-6 md:p-12 font-sans text-slate-900 text-left relative">
       <div className="max-w-7xl mx-auto space-y-8">
         
         <Link href="/administracion" className="flex items-center gap-2 text-slate-400 hover:text-blue-600 font-black text-[10px] uppercase tracking-widest transition-all">
@@ -90,13 +90,13 @@ export default function AuditoriaGlobalPage() {
         </Link>
 
         {/* HEADER DE AUDITORÍA */}
-        <header className="bg-slate-900 p-10 md:p-12 rounded-[3.5rem] shadow-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-8 relative overflow-hidden">
+        <header className="bg-slate-900 p-10 md:p-12 rounded-3xl shadow-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-8 relative overflow-hidden">
           <div className="flex items-center gap-6 relative z-10">
-            <div className="bg-blue-500/20 border border-blue-500/30 p-5 rounded-[2.5rem] text-blue-400 shadow-inner">
+            <div className="bg-blue-500/20 border border-blue-500/30 p-5 rounded-3xl text-blue-400 shadow-inner">
               <ShieldCheck size={35} strokeWidth={2} />
             </div>
             <div>
-              <h1 className="text-3xl md:text-4xl font-black text-white tracking-tighter uppercase italic leading-none">Auditoría Global</h1>
+              <h1 className="text-3xl md:text-4xl font-black text-white tracking-tighter uppercase leading-none">Auditoría Global</h1>
               <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.4em] mt-3 flex items-center gap-2">
                 <Database size={12} className="text-blue-400"/> Registro de Eventos del Sistema
               </p>
@@ -130,7 +130,7 @@ export default function AuditoriaGlobalPage() {
         </header>
 
         {/* TABLA DE EVENTOS */}
-        <div className="bg-white rounded-[3.5rem] shadow-xl border border-slate-100 overflow-hidden">
+        <div className="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-separate border-spacing-0">
               <thead>

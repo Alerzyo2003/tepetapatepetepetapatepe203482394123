@@ -310,7 +310,7 @@ export default function RecetasPage() {
   if (cargando) return (
     <div className="h-screen flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-blue-600" size={45} />
-      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 italic">Generando Recetario...</p>
+      <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Generando Recetario...</p>
     </div>
   )
 
@@ -318,13 +318,13 @@ export default function RecetasPage() {
     <div className="min-h-screen p-4 sm:p-6 md:p-10 font-sans text-left pb-24 print:bg-white print:p-0 print:m-0 print:block">
       
       {/* HEADER PRINCIPAL */}
-      <header className="bg-white/90 backdrop-blur-xl p-5 md:p-8 rounded-[2rem] md:rounded-[2.5rem] shadow-xl border border-white/60 flex flex-col md:flex-row justify-between items-start md:items-center text-left print:hidden mb-6 md:mb-8 gap-5 md:gap-0">
+      <header className="bg-white p-5 md:p-8 rounded-[1.25rem] md:rounded-3xl shadow-sm border border-slate-200/80 flex flex-col md:flex-row justify-between items-start md:items-center text-left print:hidden mb-6 md:mb-8 gap-5 md:gap-0">
         <div className="flex items-center gap-3 md:gap-4 text-left w-full md:w-auto">
-          <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-3 md:p-4 rounded-[1rem] md:rounded-[1.5rem] text-white shadow-xl shadow-blue-600/20">
+          <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-3 md:p-4 rounded-[1rem] md:rounded-2xl text-white shadow-xl shadow-blue-600/20">
             <Pill size={20} className="md:w-6 md:h-6" strokeWidth={2.5} />
           </div>
           <div className="text-left flex-1">
-            <h3 className="text-xl md:text-2xl font-black text-slate-800 uppercase italic tracking-tight leading-none text-left">Recetario Maestro</h3>
+            <h3 className="text-xl md:text-2xl font-black text-slate-800 uppercase tracking-tight leading-none text-left">Recetario Maestro</h3>
             <p className="text-[9px] md:text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1 text-left line-clamp-1">
               Paciente: {paciente?.nombre} {paciente?.apellido}
             </p>
@@ -338,7 +338,7 @@ export default function RecetasPage() {
               <button onClick={handlePrint} className="bg-white border border-slate-200 text-slate-700 px-4 py-3 md:px-5 md:py-3.5 rounded-[1rem] md:rounded-2xl font-black text-[9px] md:text-[10px] uppercase shadow-sm flex items-center gap-2 hover:bg-slate-50 transition-all flex-1 md:flex-none justify-center">
                 <Printer size={14}/> <span className="hidden sm:inline">Imprimir</span>
               </button>
-              <button onClick={() => setCorreoAbierto(true)} className="bg-[#0A111F] text-white px-4 py-3 md:px-5 md:py-3.5 rounded-[1rem] md:rounded-2xl font-black text-[9px] md:text-[10px] uppercase shadow-sm flex items-center gap-2 hover:bg-slate-800 transition-all flex-1 md:flex-none justify-center">
+              <button onClick={() => setCorreoAbierto(true)} className="bg-[#142340] text-white px-4 py-3 md:px-5 md:py-3.5 rounded-[1rem] md:rounded-2xl font-black text-[9px] md:text-[10px] uppercase shadow-sm flex items-center gap-2 hover:bg-slate-800 transition-all flex-1 md:flex-none justify-center">
                 <Mail size={14}/> <span className="hidden sm:inline">Enviar por correo</span>
               </button>
               <EnviarCorreoModal
@@ -390,11 +390,11 @@ export default function RecetasPage() {
         
         {/* HISTORIAL LATERAL */}
         <aside className={`lg:col-span-1 space-y-4 text-left print:hidden ${ (showForm || recetaSeleccionada) ? 'hidden lg:block' : 'block' }`}>
-          <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4 italic text-left">Historial de Recetas</h4>
+          <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4 text-left">Historial de Recetas</h4>
           <div className="space-y-3 max-h-[60vh] lg:max-h-[70vh] overflow-y-auto pr-2 custom-scrollbar text-left">
             {recetas.map(r => (
               <div key={r.id} onClick={() => { setRecetaSeleccionada(r); setShowForm(false); }}
-                className={`p-4 md:p-5 rounded-2xl md:rounded-[2rem] border cursor-pointer transition-all text-left shadow-sm ${recetaSeleccionada?.id === r.id ? 'bg-blue-600 border-blue-600 text-white shadow-xl lg:scale-[1.02]' : 'bg-white/90 backdrop-blur-xl border-white/60 text-slate-700 hover:border-blue-200'}`}
+                className={`p-4 md:p-5 rounded-2xl md:rounded-[1.25rem] border cursor-pointer transition-all text-left shadow-sm ${recetaSeleccionada?.id === r.id ? 'bg-blue-600 border-blue-600 text-white shadow-sm lg:scale-[1.02]' : 'bg-white border-slate-200/80 text-slate-700 hover:border-blue-200'}`}
               >
                 <div className="flex justify-between items-center mb-1 text-left">
                     <span className="text-[9px] font-black uppercase opacity-75 text-left">
@@ -405,7 +405,7 @@ export default function RecetasPage() {
               </div>
             ))}
             {recetas.length === 0 && (
-              <div className="p-5 md:p-6 bg-white/50 backdrop-blur-md rounded-2xl md:rounded-[1.5rem] text-center border border-white/40">
+              <div className="p-5 md:p-6 bg-white/50 backdrop-blur-md rounded-2xl md:rounded-2xl text-center border border-white/40">
                 <p className="text-[9px] font-black uppercase text-slate-400">Sin recetas previas</p>
               </div>
             )}
@@ -416,8 +416,8 @@ export default function RecetasPage() {
         <main className="lg:col-span-3 text-left print:block print:w-full print:m-0">
           <AnimatePresence mode="wait">
             {showForm ? (
-              <motion.div key="form" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="bg-white/90 backdrop-blur-xl p-6 md:p-12 rounded-[2rem] md:rounded-[2.5rem] shadow-xl border border-white/60 text-left print:hidden">
-                <h4 className="text-xl md:text-2xl font-black text-slate-800 uppercase italic mb-6 md:mb-8 text-left">
+              <motion.div key="form" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="bg-white p-6 md:p-12 rounded-[1.25rem] md:rounded-3xl shadow-sm border border-slate-200/80 text-left print:hidden">
+                <h4 className="text-xl md:text-2xl font-black text-slate-800 uppercase mb-6 md:mb-8 text-left">
                   {formData.id ? 'Editar Prescripción' : 'Nueva Prescripción'}
                 </h4>
                 <div className="space-y-5 md:space-y-6 text-left">
@@ -439,8 +439,8 @@ export default function RecetasPage() {
                     </select>
                   </div>
                   <div className="space-y-1.5 text-left">
-                    <label className="text-[9px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 block italic text-left">Rp. Indicaciones</label>
-                    <textarea rows={8} className="w-full bg-slate-50/80 hover:bg-white focus:bg-white p-5 md:p-6 rounded-[1.5rem] md:rounded-[2rem] text-xs md:text-sm font-medium border border-slate-200/60 shadow-inner text-slate-800 outline-none focus:ring-4 ring-blue-500/10 leading-relaxed resize-none placeholder:text-slate-300" value={formData.indicaciones} onChange={(e) => setFormData({...formData, indicaciones: e.target.value})} placeholder="Rp. &#10;Medicamento..."/>
+                    <label className="text-[9px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 block text-left">Rp. Indicaciones</label>
+                    <textarea rows={8} className="w-full bg-slate-50/80 hover:bg-white focus:bg-white p-5 md:p-6 rounded-2xl md:rounded-[1.25rem] text-xs md:text-sm font-medium border border-slate-200/60 shadow-inner text-slate-800 outline-none focus:ring-4 ring-blue-500/10 leading-relaxed resize-none placeholder:text-slate-300" value={formData.indicaciones} onChange={(e) => setFormData({...formData, indicaciones: e.target.value})} placeholder="Rp. &#10;Medicamento..."/>
                   </div>
                   <button onClick={guardarReceta} disabled={guardando} className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-4 md:py-5 rounded-[1rem] md:rounded-2xl font-black text-[10px] md:text-xs uppercase tracking-[0.1em] md:tracking-[0.2em] shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 transition-all border border-blue-500 flex items-center justify-center gap-2">
                     {guardando ? <Loader2 className="animate-spin" size={16}/> : <Save size={16}/>} 
@@ -454,7 +454,7 @@ export default function RecetasPage() {
                 {/* CONTENEDOR MAESTRO DE LA HOJA */}
                 <div 
                   id="hoja-impresion"
-                  className="bg-white shadow-xl md:shadow-2xl relative w-full max-w-[210mm] mx-auto flex flex-col justify-between p-6 sm:p-8 md:p-12 min-h-auto md:min-h-[280mm] rounded-[1.5rem] md:rounded-[2.5rem] border border-slate-100 md:border-white/80 print:rounded-none print:border-none print:p-[1.5cm]"
+                  className="bg-white shadow-xl md:shadow-2xl relative w-full max-w-[210mm] mx-auto flex flex-col justify-between p-6 sm:p-8 md:p-12 min-h-auto md:min-h-[280mm] rounded-2xl md:rounded-3xl border border-slate-100 md:border-white/80 print:rounded-none print:border-none print:p-[1.5cm]"
                 >
                   
                   <div>
@@ -476,7 +476,7 @@ export default function RecetasPage() {
                       </div>
                     </div>
 
-                    <h2 className="text-lg md:text-xl font-black uppercase italic text-center border-y border-slate-100 py-2.5 mb-5 md:mb-6 text-slate-800">Receta Médica</h2>
+                    <h2 className="text-lg md:text-xl font-black uppercase text-center border-y border-slate-100 py-2.5 mb-5 md:mb-6 text-slate-800">Receta Médica</h2>
 
                     {/* DATOS DEL PACIENTE */}
                     <div className="bg-slate-50 p-4 md:p-5 rounded-2xl mb-5 md:mb-6 border border-slate-100 text-left print:bg-white print:border-slate-200">
@@ -510,7 +510,7 @@ export default function RecetasPage() {
                               className="max-h-16 md:max-h-20 w-auto object-contain mix-blend-multiply"
                             />
                           ) : (
-                            <div className="text-[8px] text-slate-300 uppercase font-black mb-4 italic">Firma no registrada</div>
+                            <div className="text-[8px] text-slate-300 uppercase font-black mb-4">Firma no registrada</div>
                           )}
                         </div>
                         <div className="h-px bg-slate-900 w-full mb-2"/>
@@ -518,7 +518,7 @@ export default function RecetasPage() {
                           Dr/a. {recetaSeleccionada.profesional_data?.nombre} {recetaSeleccionada.profesional_data?.apellido}
                         </p>
                         <p className="text-[9px] md:text-[10px] font-bold uppercase text-slate-500">{recetaSeleccionada.profesional_data?.especialidad_nombre}</p>
-                        <p className="text-[8px] md:text-[9px] font-bold text-slate-400 uppercase mt-1 italic">RUT: {recetaSeleccionada.profesional_data?.rut}</p>
+                        <p className="text-[8px] md:text-[9px] font-bold text-slate-400 uppercase mt-1">RUT: {recetaSeleccionada.profesional_data?.rut}</p>
                       </div>
                     </div>
                     
@@ -529,9 +529,9 @@ export default function RecetasPage() {
                 </div>
               </div>
             ) : (
-              <div className="h-[400px] md:h-[600px] flex flex-col items-center justify-center bg-white/90 backdrop-blur-xl rounded-[2rem] md:rounded-[2.5rem] border border-white/60 shadow-xl text-center print:hidden">
+              <div className="h-[400px] md:h-[600px] flex flex-col items-center justify-center bg-white rounded-[1.25rem] md:rounded-3xl border border-slate-200/80 shadow-sm text-center print:hidden">
                 <ClipboardList size={40} className="text-slate-300 mb-4 md:w-12 md:h-12" />
-                <p className="text-slate-400 font-black uppercase text-[10px] md:text-xs tracking-widest italic text-center">Seleccione una receta</p>
+                <p className="text-slate-400 font-black uppercase text-[10px] md:text-xs tracking-widest text-center">Seleccione una receta</p>
               </div>
             )}
           </AnimatePresence>
