@@ -35,6 +35,11 @@ interface Props {
   onCalendario?: () => void;      // modo reprogramar: abrir el calendario semanal para elegir a mano
 }
 
+// "Radiografías dentales" figura como profesional, pero no es un doctor con horas para ofrecer:
+// no se muestra en el buscador (salvo que se esté reprogramando una cita suya).
+const esRadiografias = (p: Profesional) =>
+  `${p.nombre || ''} ${p.apellido || ''}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes('radiograf');
+
 export default function ModalBuscarHora({ abierto, onClose, onElegir, profesionales, usuarioLogueado, puedeVerAgendaCompleta, especialistaInicial, cita, onCalendario }: Props) {
   const hoyISO = getLocalDateISO(new Date());
   const modoTodas = !!cita;
@@ -64,6 +69,7 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
       const hastaISO = f.hasta && f.hasta >= desdeISO ? f.hasta : null; // null = sin límite
       let pros = profesionales.filter(p => p.user_id && (puedeVerAgendaCompleta || p.user_id === usuarioLogueado));
       if (f.profesional !== 'Todos') pros = pros.filter(p => p.user_id === f.profesional);
+      else pros = pros.filter(p => !esRadiografias(p));
       if (pros.length === 0) { setHuecos([]); setAgotada(true); return; }
       const userIds = pros.map(p => p.user_id);
       const proIds = pros.map(p => p.id);
@@ -210,7 +216,7 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
           <label className={labelCls}>Especialista</label>
           <select className={selectCls} value={filtro.profesional} disabled={!puedeVerAgendaCompleta || buscando} onChange={e => cambiarFiltro({ profesional: e.target.value })}>
             {puedeVerAgendaCompleta && <option value="Todos">Cualquiera</option>}
-            {profesionales.filter(p => puedeVerAgendaCompleta || p.user_id === usuarioLogueado).map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
+            {profesionales.filter(p => (puedeVerAgendaCompleta || p.user_id === usuarioLogueado) && (!esRadiografias(p) || p.user_id === filtro.profesional)).map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
           </select>
         </div>
         <div className="space-y-1">

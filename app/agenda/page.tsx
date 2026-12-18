@@ -420,9 +420,9 @@ export default function AgendaPage() {
         </h1>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <button onClick={() => { setCitaReprogramar(null); setModal('buscarHora'); }} className={`${botonCabecera} border-[#0596AF]/50 text-[#047C91] hover:bg-[#E6F6F9]`}>
-            <Search size={15} /> <span className="hidden sm:inline">Buscar hora</span>
-          </button>
+          <Link prefetch={false} href="/diaria" className={`${botonCabecera} border-[#0596AF]/50 text-[#047C91] hover:bg-[#E6F6F9]`} title="Vista diaria: todos los doctores del día lado a lado">
+            <CalendarDays size={15} /> <span className="hidden sm:inline">Vista diaria</span>
+          </Link>
           {puedeVerFinanzas && (
             <button onClick={() => setModal('bloqueo')} className={`${botonCabecera} border-slate-200 text-slate-600 hover:bg-slate-50`}>
               <Lock size={15} /> <span className="hidden sm:inline">Bloquear</span>
@@ -440,7 +440,9 @@ export default function AgendaPage() {
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setMasAbierto(false)} />
                 <div className="fixed inset-x-4 top-[10.5rem] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-72 max-h-[70vh] overflow-y-auto bg-white border border-[#E3E8EF] rounded-xl shadow-xl z-50 p-1.5 text-sm">
-                  <p className="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Por revisar</p>
+                  {itemMas(() => { setCitaReprogramar(null); setModal('buscarHora'); }, <Search size={16} className="text-[#0596AF]" />, 'Buscar hora libre', 0, '')}
+                  <div className="my-1 border-t border-slate-100" />
+                  <p className="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Por revisar</p>
                   {itemMas(() => setModal('web'), <Globe size={16} className="text-[#0596AF]" />, 'Validar citas web', citasOnlinePendientes.length, 'bg-[#B01B48]')}
                   {puedeVerAgendaCompleta && itemMas(() => setModal('inasistencias'), <CalendarX size={16} className="text-[#B01B48]" />, 'No asistieron', inasistenciasPorReagendar, 'bg-[#B01B48]')}
                   {puedeVerAgendaCompleta && itemMas(() => setModal('sinHora'), <CalendarPlus size={16} className="text-[#B7790A]" />, 'Sin próxima hora', citasSinProximaHora.length, 'bg-[#FCB62C] !text-[#071B39]')}
@@ -457,12 +459,6 @@ export default function AgendaPage() {
                   <div className="my-1 border-t border-slate-100" />
                   <p className="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Ver</p>
                   {itemMas(() => setModal('hojaRuta'), <ClipboardList size={16} className="text-[#0596AF]" />, 'Hoja de ruta', 0, '')}
-                  <Link prefetch={false} href="/diaria" onClick={() => setMasAbierto(false)} className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 font-semibold hover:bg-[#F4F6F9]">
-                    <CalendarDays size={16} className="text-[#0596AF]" /> <span className="flex-1">Vista diaria</span>
-                  </Link>
-                  <Link prefetch={false} href="/agenda/mapa" onClick={() => setMasAbierto(false)} className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-slate-700 font-semibold hover:bg-[#F4F6F9]" title="Plano de la clínica: qué doctor está en cada box">
-                    <MapPin size={16} className="text-[#0596AF]" /> <span className="flex-1">Mapa de box</span>
-                  </Link>
                 </div>
               </>
             )}
@@ -557,19 +553,16 @@ export default function AgendaPage() {
 
       {/* VISTA DÍA */}
       {vistaAgenda === 'dia' && (
-        <div className="relative pl-0 md:pl-[140px] pt-4 pb-20 mt-4 md:mt-0">
-          {citasFiltradas.length > 0 && !cambiandoFecha && (
-            <motion.div initial={{ height: 0 }} animate={{ height: '100%' }} transition={{ duration: 0.8, ease: 'easeOut' }} className="absolute left-[70px] md:left-[100px] top-8 bottom-0 w-[2px] bg-gradient-to-b from-[#0596AF]/60 to-[#0596AF]/10 z-0 hidden md:block origin-top" />
-          )}
+        <div className="relative pb-20 max-w-5xl">
 
           {cambiandoFecha ? (
-            <div className="flex flex-col items-center justify-center py-24 text-slate-400 gap-3 md:-ml-[140px]">
+            <div className="flex flex-col items-center justify-center py-24 text-slate-400 gap-3">
               <Loader2 className="animate-spin text-[#0596AF]" size={32} />
               <p className="text-[11px] font-bold tracking-wide">Cargando citas...</p>
             </div>
           ) : (
             <AnimatePresence mode="wait">
-              <motion.div key={selectedDate.toISOString() + filtroEspecialista} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+              <motion.div key={selectedDate.toISOString() + filtroEspecialista} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="flex flex-col gap-2.5">
                 {citasFiltradas.length > 0 ? citasFiltradas.map((c, i) => (
                   <TarjetaCitaDia
                     key={c.id}
@@ -583,7 +576,7 @@ export default function AgendaPage() {
                     usuariosMap={usuariosMap}
                   />
                 )) : (
-                  <div className="flex flex-col items-center justify-center opacity-40 py-24 text-center text-slate-500 rounded-3xl border-2 border-dashed border-slate-200 md:-ml-[140px]">
+                  <div className="flex flex-col items-center justify-center opacity-60 py-20 text-center text-slate-500 rounded-2xl border-2 border-dashed border-slate-200">
                     <CalendarIcon size={48} className="mb-3 text-slate-300" />
                     <h3 className="font-bold uppercase text-base tracking-wide text-slate-700">{busquedaAgenda ? 'Sin resultados' : 'Agenda Libre'}</h3>
                     <p className="mt-1 font-bold text-xs tracking-wide">{busquedaAgenda ? 'Ningún paciente coincide con la búsqueda.' : 'No hay citas programadas para este día.'}</p>

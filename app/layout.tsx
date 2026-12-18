@@ -11,7 +11,7 @@ import {
   DoorOpen, BadgeDollarSign, Library, FileSignature, Ban,
   FileText, TrendingUp, FileSpreadsheet, ChevronRight,
   Loader2, User, UserCheck, Building2, Menu, X, ChevronDown, Circle, Target,
-  Home, ArrowLeft, UserPlus,
+  ArrowLeft, UserPlus,
   PanelLeftClose, PanelLeftOpen,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -183,7 +183,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   }
 
   const modulosBasicos = [
-    { href: '/', label: 'Inicio', icon: <Home size={20}/>, roles: ['ADMIN', 'RECEPCIONISTA', 'DENTISTA', 'ASISTENTE'] },
     { href: '/agenda', label: 'Agenda', icon: <Calendar size={20}/>, roles: ['ADMIN', 'RECEPCIONISTA', 'DENTISTA', 'ASISTENTE'] },
     { href: '/pacientes', label: 'Pacientes', icon: <Users size={20}/>, roles: ['ADMIN', 'RECEPCIONISTA', 'DENTISTA', 'ASISTENTE'] },
     { href: '/cajas', label: 'Cajas', icon: <Briefcase size={20}/>, roles: ['ADMIN', 'RECEPCIONISTA'] },
