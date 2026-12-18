@@ -75,7 +75,7 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
       transition={{ delay: Math.min(index, 10) * 0.03, duration: 0.25, ease: 'easeOut' }}
       className="scroll-mt-28"
     >
-      <div className={`flex flex-col sm:flex-row gap-3 p-2 rounded-2xl border border-l-4 shadow-sm hover:shadow-md transition-shadow ${noAsistio ? 'opacity-90 hover:opacity-100' : ''} ${tinte.fondo} ${estado.barra} ${esSobrecupo ? 'border-red-300' : tinte.borde} ${noAsistio ? '' : claseFondoSemaforo(nivel)}`}>
+      <div className={`flex flex-col sm:flex-row gap-3 p-2 rounded-2xl border border-l-4 shadow-sm hover:shadow-md transition-shadow ${noAsistio ? 'opacity-90 hover:opacity-100' : ''} ${tinte.fondo} ${estado.barra} ${esSobrecupo ? 'border-red-400 ring-2 ring-red-300' : tinte.borde} ${noAsistio ? '' : claseFondoSemaforo(nivel)}`}>
 
         {/* Hora, con el color del estado */}
         <div className={`sm:w-[112px] shrink-0 rounded-xl ${estado.bg} ${estado.text} flex sm:flex-col items-center justify-between sm:justify-center gap-1 px-4 sm:px-2 py-2.5 sm:py-3 shadow-sm`}>
@@ -90,6 +90,20 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
           <div className="min-w-0 flex-1 flex flex-col gap-1.5">
             {noAsistio && (
               <p className="text-[11px] font-bold text-[#B01B48] flex items-center gap-1.5"><Ban size={12} /> No asistió · la hora quedó libre para otro paciente</p>
+            )}
+            {(esSobrecupo || (puedeVerFinanzas && c.requiereCobroInmediato)) && (
+              <div className="flex flex-wrap gap-2">
+                {esSobrecupo && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold uppercase tracking-wide shadow-md shadow-red-600/30">
+                    <AlertTriangle size={15} strokeWidth={2.5} /> Sobrecupo
+                  </span>
+                )}
+                {puedeVerFinanzas && c.requiereCobroInmediato && (
+                  <button onClick={() => acciones.onCaja(c)} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#B01B48] hover:bg-[#8F163B] text-white text-xs font-extrabold uppercase tracking-wide shadow-md shadow-[#B01B48]/30 ring-2 ring-[#B01B48]/25 animate-pulse" title="Ir a caja para cobrar">
+                    <Coins size={15} strokeWidth={2.5} /> Por cobrar ${c.finanzas?.deuda_realizada.toLocaleString('es-CL')}
+                  </button>
+                )}
+              </div>
             )}
             <Link prefetch={false} href={`/pacientes/${c.paciente_id}`} className="text-base md:text-lg font-extrabold text-[#071B39] leading-tight uppercase tracking-tight hover:text-[#047C91] break-words">{pNombre} {pApellido}</Link>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[13px] text-slate-600">
@@ -114,9 +128,6 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
                   <Timer size={12} /> Esperando {minEspera} min
                 </span>
               )}
-              {esSobrecupo && (
-                <span className={`${chip} bg-red-500 text-white border-red-500 animate-pulse`}><AlertTriangle size={12} /> Sobrecupo</span>
-              )}
               {c.inasistencias > 0 && (
                 <span className={`${chip} ${estiloInasistencias(c.inasistencias)}`} title={`Citas marcadas "No asistió" en los últimos ${MESES_INASISTENCIAS} meses`}>
                   <Ban size={12} /> {c.inasistencias} inasistencia{c.inasistencias === 1 ? '' : 's'}
@@ -134,11 +145,7 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
               {c.estado_confirmacion === 'confirmado' && (
                 <span className={`${chip} bg-[#66932D]/10 text-[#557A25] border-[#66932D]/30`}><CheckCircle2 size={12} /> Confirmó por link</span>
               )}
-              {puedeVerFinanzas && (c.requiereCobroInmediato ? (
-                <button onClick={() => acciones.onCaja(c)} className={`${chip} bg-[#B01B48] text-white border-[#B01B48] animate-pulse`}>
-                  <Coins size={12} /> Por cobrar ${c.finanzas?.deuda_realizada.toLocaleString('es-CL')}
-                </button>
-              ) : c.estadoFinanciero === 'deuda' ? (
+              {puedeVerFinanzas && (c.requiereCobroInmediato ? null : c.estadoFinanciero === 'deuda' ? (
                 <span className={`${chip} bg-[#B01B48]/10 text-[#B01B48] border-[#B01B48]/20`}><Coins size={12} /> Deuda ${c.finanzas?.deuda.toLocaleString('es-CL')}</span>
               ) : c.estadoFinanciero === 'saldado' ? (
                 <span className={`${chip} bg-[#66932D]/10 text-[#557A25] border-[#66932D]/25`}><Coins size={12} /> Al día</span>
@@ -172,7 +179,7 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
         </div>
 
         {/* Estado, acciones y accesos */}
-        <div className="flex flex-wrap lg:flex-nowrap items-center gap-3 px-1 pb-1 sm:p-2 sm:pl-4 border-t sm:border-t-0 sm:border-l border-black/[0.06] pt-2.5 sm:pt-2">
+        <div className="sm:w-[300px] xl:w-[560px] shrink-0 flex flex-wrap xl:flex-nowrap items-center content-center gap-3 px-1 pb-1 sm:p-2 sm:pl-4 border-t sm:border-t-0 sm:border-l border-black/[0.06] pt-2.5 sm:pt-2">
           <div className="flex flex-col items-start gap-2">
             <div className={`relative ${estado.bg} border ${estado.border} pl-3 pr-1 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-bold ${estado.text} shadow-sm`}>
               <span className="shrink-0 [&_svg]:w-3.5 [&_svg]:h-3.5">{estado.icon}</span>
@@ -195,7 +202,7 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
               <button onClick={() => acciones.onEliminar(c)} className={`${cuadrado} hover:text-[#B01B48] hover:border-[#B01B48]/30`} title="Eliminar"><Trash2 size={16} /></button>
             </div>
           </div>
-          <div className="flex items-center gap-2 ml-auto">
+          <div className="flex items-center gap-2 sm:ml-0 xl:ml-auto">
             <Link prefetch={false} href={`/pacientes/${c.paciente_id}`} className="h-10 px-4 rounded-full text-sm font-bold text-[#071B39] bg-white border border-[#E3E8EF] shadow-sm hover:bg-[#F4F6F9] flex items-center gap-1.5">
               <ClipboardList size={15} /> Ficha
             </Link>
