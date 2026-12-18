@@ -65,6 +65,8 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
   const botonContexto = "px-2.5 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 border transition-colors";
 
   const tinte = TINTE_ESTADO[c.estado] || TINTE_ESTADO.programada;
+  const porCobrar = !!(puedeVerFinanzas && c.requiereCobroInmediato);
+  const montoPorCobrar = Number(c.finanzas?.deuda_realizada) || 0;
   const cuadrado = "w-9 h-9 md:w-8 md:h-8 flex items-center justify-center rounded-lg border border-[#E3E8EF] bg-white text-slate-500 shadow-sm transition-colors";
 
   return (
@@ -75,7 +77,20 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
       transition={{ delay: Math.min(index, 10) * 0.03, duration: 0.25, ease: 'easeOut' }}
       className="scroll-mt-28"
     >
-      <div className={`flex flex-col sm:flex-row gap-3 p-2 rounded-2xl border border-l-4 shadow-sm hover:shadow-md transition-shadow ${noAsistio ? 'opacity-90 hover:opacity-100' : ''} ${tinte.fondo} ${estado.barra} ${esSobrecupo ? 'border-red-400 ring-2 ring-red-300' : tinte.borde} ${noAsistio ? '' : claseFondoSemaforo(nivel)}`}>
+      <div className={`rounded-2xl border border-l-4 shadow-sm hover:shadow-md transition-shadow overflow-hidden ${noAsistio ? 'opacity-90 hover:opacity-100' : ''} ${tinte.fondo} ${estado.barra} ${porCobrar ? 'border-red-600 ring-4 ring-red-500/25' : esSobrecupo ? 'border-red-400 ring-2 ring-red-300' : tinte.borde} ${noAsistio ? '' : claseFondoSemaforo(nivel)}`}>
+        {porCobrar && (
+          <button onClick={() => acciones.onCaja(c)} className="w-full flex items-center justify-between gap-3 px-4 py-2 bg-red-600 hover:bg-red-700 text-white transition-colors text-left" title="Ir a caja para cobrar">
+            <span className="flex items-center gap-2 font-extrabold uppercase tracking-wide text-sm">
+              <span className="relative flex w-7 h-7 items-center justify-center rounded-full bg-white text-red-600 shrink-0">
+                <span className="absolute inset-0 rounded-full bg-white animate-ping opacity-60" />
+                <Coins size={16} strokeWidth={2.75} className="relative" />
+              </span>
+              Por cobrar{montoPorCobrar > 0 && <span className="text-base sm:text-lg tabular-nums">${montoPorCobrar.toLocaleString('es-CL')}</span>}
+            </span>
+            <span className="shrink-0 px-3 py-1 rounded-lg bg-white text-red-700 text-xs font-extrabold uppercase shadow-sm">Cobrar ahora</span>
+          </button>
+        )}
+      <div className="flex flex-col sm:flex-row gap-3 p-2">
 
         {/* Hora, con el color del estado */}
         <div className={`sm:w-[112px] shrink-0 rounded-xl ${estado.bg} ${estado.text} flex sm:flex-col items-center justify-between sm:justify-center gap-1 px-4 sm:px-2 py-2.5 sm:py-3 shadow-sm`}>
@@ -91,18 +106,11 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
             {noAsistio && (
               <p className="text-[11px] font-bold text-[#B01B48] flex items-center gap-1.5"><Ban size={12} /> No asistió · la hora quedó libre para otro paciente</p>
             )}
-            {(esSobrecupo || (puedeVerFinanzas && c.requiereCobroInmediato)) && (
+            {esSobrecupo && (
               <div className="flex flex-wrap gap-2">
-                {esSobrecupo && (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold uppercase tracking-wide shadow-md shadow-red-600/30">
-                    <AlertTriangle size={15} strokeWidth={2.5} /> Sobrecupo
-                  </span>
-                )}
-                {puedeVerFinanzas && c.requiereCobroInmediato && (
-                  <button onClick={() => acciones.onCaja(c)} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#B01B48] hover:bg-[#8F163B] text-white text-xs font-extrabold uppercase tracking-wide shadow-md shadow-[#B01B48]/30 ring-2 ring-[#B01B48]/25 animate-pulse" title="Ir a caja para cobrar">
-                    <Coins size={15} strokeWidth={2.5} /> Por cobrar ${c.finanzas?.deuda_realizada.toLocaleString('es-CL')}
-                  </button>
-                )}
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-extrabold uppercase tracking-wide shadow-md shadow-red-600/30">
+                  <AlertTriangle size={15} strokeWidth={2.5} /> Sobrecupo
+                </span>
               </div>
             )}
             <Link prefetch={false} href={`/pacientes/${c.paciente_id}`} className="text-base md:text-lg font-extrabold text-[#071B39] leading-tight uppercase tracking-tight hover:text-[#047C91] break-words">{pNombre} {pApellido}</Link>
@@ -212,6 +220,7 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
           </div>
         </div>
       </div>
+      </div>
     </motion.div>
   );
 }
@@ -252,6 +261,9 @@ export function TarjetaCitaSemana({ cita: c, delay, esSobrecupo, ahoraMs, puedeV
             <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide inline-flex items-center gap-1 border ${estiloInasistencias(c.inasistencias)}`} title={`${c.inasistencias} inasistencias en ${MESES_INASISTENCIAS} meses`}><Ban size={8} /> {c.inasistencias}</span>
           )}
           {esSobrecupo && <span className="text-[9px] font-bold bg-red-500 text-white px-1.5 py-0.5 rounded tracking-wide animate-pulse inline-flex items-center">Sobrecupo</span>}
+          {puedeVerFinanzas && c.requiereCobroInmediato && (
+            <button onClick={() => acciones.onCaja(c)} className="text-[9px] font-extrabold bg-red-600 hover:bg-red-700 text-white px-1.5 py-0.5 rounded uppercase tracking-wide inline-flex items-center gap-1 shadow-sm ring-2 ring-red-500/30" title="Ir a caja para cobrar"><Coins size={9} /> Por cobrar</button>
+          )}
           {c.sinProximaHora && (
             <span className="text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-300 px-1.5 py-0.5 rounded tracking-wide inline-flex items-center gap-1" title={c.sinProximaHora.texto}><CalendarPlus size={8} /> Sin próx. hora</span>
           )}
