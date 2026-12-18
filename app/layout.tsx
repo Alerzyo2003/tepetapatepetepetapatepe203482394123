@@ -63,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         toast.info("¡PACIENTE EN ESPERA!", {
           description: `El paciente ${payload.payload.nombre} acaba de llegar.`,
           duration: 10000,
-          icon: <UserCheck className="text-[#1290A5]" />,
+          icon: <UserCheck className="text-[#0596AF]" />,
         });
         new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3').play().catch(() => {});
       })
@@ -198,7 +198,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <>
             {/* --- SIDEBAR OSCURO --- */}
             <aside 
-              className={`fixed md:relative inset-y-0 left-0 z-50 md:z-0 w-[268px] min-w-[268px] bg-[#142340] flex flex-col justify-between shrink-0 h-full transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none border-r border-white/5 ${
+              className={`fixed md:relative inset-y-0 left-0 z-50 md:z-0 w-[268px] min-w-[268px] bg-[#071B39] flex flex-col justify-between shrink-0 h-full transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none border-r border-white/5 ${
                 mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
               }`}
             >
@@ -207,21 +207,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 {/* Logo Area */}
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }} className="px-5 py-6 flex items-center justify-between md:justify-start gap-3 text-white shrink-0">
                   <Link href="/" className="flex items-center gap-4 group transition-all" onClick={() => setMobileMenuOpen(false)}>
-                    <div className="relative shrink-0 w-11 h-11 rounded-xl overflow-hidden bg-white ring-1 ring-white/10 shadow-lg group-hover:scale-105 transition-transform duration-300">
-                      <img 
-                        src="/logo.png" 
-                        alt="Logo" 
-                        referrerPolicy="no-referrer" 
-                        className="w-full h-full object-cover" 
-                      />
-                    </div>
+                    <img src="/marca/simbolo.png" alt="Clínica Dignidad" className="shrink-0 w-12 h-12 object-contain group-hover:scale-105 transition-transform duration-300" />
                     <div className="flex flex-col">
-                      <span className="text-lg font-bold tracking-tight leading-none text-white">Dignidad</span>
-                      <span className="text-[11px] font-medium text-[#8A96A8] leading-none mt-1">Centro médico y dental</span>
+                      <span className="text-xl font-extrabold tracking-wide leading-none text-white">DIGNIDAD</span>
+                      <span className="text-[10.5px] font-medium tracking-[0.12em] text-white/60 leading-none mt-1.5">CLÍNICA ODONTOLÓGICA</span>
                     </div>
                   </Link>
                   <button className="md:hidden text-white/60 hover:text-white transition-colors p-1" onClick={() => setMobileMenuOpen(false)}><X size={24}/></button>
                 </motion.div>
+
+                <div className="mx-5 mb-4 flex h-1 rounded-full overflow-hidden" aria-hidden="true">
+                  <span className="flex-1 bg-[#0596AF]" /><span className="flex-1 bg-[#FCB62C]" /><span className="flex-1 bg-[#66932D]" /><span className="flex-1 bg-[#B01B48]" />
+                </div>
 
                 {/* Enlaces y Acordeones */}
                 <nav className="flex-1 px-3 space-y-1 pb-8">
@@ -238,11 +235,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                             onClick={() => setMobileMenuOpen(false)}
                             className={`flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all relative group ${
                               isActive 
-                                ? 'bg-[#1290A5] text-white shadow-md shadow-black/20' 
+                                ? 'bg-[#0596AF] text-white shadow-md shadow-black/20' 
                                 : 'text-[#A3AEBF] hover:text-white hover:bg-white/[0.06]'
                             }`}
                         >
-                          <div className={`transition-transform duration-300 ${isActive ? 'text-white' : 'group-hover:text-[#5CC6D6]'}`}>
+                          <div className={`transition-transform duration-300 ${isActive ? 'text-white' : 'group-hover:text-[#FCB62C]'}`}>
                               {m.icon}
                           </div>
                           <span className={`text-[14px] ${isActive ? 'font-semibold' : 'font-medium'}`}>{m.label}</span>
@@ -259,11 +256,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="flex flex-col">
                       <button onClick={() => setShowMiMenu(!showMiMenu)} className={`flex items-center justify-between px-4 py-3 rounded-xl transition-all group ${showMiMenu ? 'text-white bg-white/[0.06]' : 'text-[#A3AEBF] hover:text-white hover:bg-white/[0.06]'}`}>
                         <div className="flex items-center gap-3.5">
-                          <span className={`transition-transform duration-300 ${showMiMenu ? 'text-[#5CC6D6]' : 'group-hover:text-[#5CC6D6]'}`}><Stethoscope size={20}/></span>
+                          <span className={`transition-transform duration-300 ${showMiMenu ? 'text-[#FCB62C]' : 'group-hover:text-[#FCB62C]'}`}><Stethoscope size={20}/></span>
                           <span className={`text-[14px] ${showMiMenu ? 'font-semibold' : 'font-medium'}`}>Mi menú</span>
-                          {solPend.total > 0 && <span className="rounded-full bg-[#1290A5] px-1.5 py-0.5 text-center text-[11px] font-bold leading-none text-white">{solPend.total}</span>}
+                          {solPend.total > 0 && <span className="rounded-full bg-[#0596AF] px-1.5 py-0.5 text-center text-[11px] font-bold leading-none text-white">{solPend.total}</span>}
                         </div>
-                        <ChevronDown size={16} className={`transition-transform duration-300 ${showMiMenu ? 'rotate-180 text-[#1290A5]' : ''}`} />
+                        <ChevronDown size={16} className={`transition-transform duration-300 ${showMiMenu ? 'rotate-180 text-[#0596AF]' : ''}`} />
                       </button>
                       <AnimatePresence>
                         {showMiMenu && (
@@ -313,10 +310,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="flex flex-col">
                       <button onClick={() => setShowReportMenu(!showReportMenu)} className={`flex items-center justify-between px-4 py-3 rounded-xl transition-all group ${showReportMenu ? 'text-white bg-white/[0.06]' : 'text-[#A3AEBF] hover:text-white hover:bg-white/[0.06]'}`}>
                         <div className="flex items-center gap-3.5">
-                          <span className={`transition-transform duration-300 ${showReportMenu ? 'text-[#5CC6D6]' : 'group-hover:text-[#5CC6D6]'}`}><BarChart3 size={20}/></span>
+                          <span className={`transition-transform duration-300 ${showReportMenu ? 'text-[#FCB62C]' : 'group-hover:text-[#FCB62C]'}`}><BarChart3 size={20}/></span>
                           <span className={`text-[14px] tracking-wide ${showReportMenu ? 'font-bold' : 'font-semibold'}`}>Reportes</span>
                         </div>
-                        <ChevronDown size={16} className={`transition-transform duration-300 ${showReportMenu ? 'rotate-180 text-[#1290A5]' : ''}`} />
+                        <ChevronDown size={16} className={`transition-transform duration-300 ${showReportMenu ? 'rotate-180 text-[#0596AF]' : ''}`} />
                       </button>
                       <AnimatePresence>
                         {showReportMenu && (
@@ -337,10 +334,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="flex flex-col">
                       <button onClick={() => setShowAdminMenu(!showAdminMenu)} className={`flex items-center justify-between px-4 py-3 rounded-xl transition-all group ${showAdminMenu ? 'text-white bg-white/[0.06]' : 'text-[#A3AEBF] hover:text-white hover:bg-white/[0.06]'}`}>
                         <div className="flex items-center gap-3.5">
-                          <span className={`transition-transform duration-300 ${showAdminMenu ? 'text-[#5CC6D6]' : 'group-hover:text-[#5CC6D6]'}`}><LayoutGrid size={20}/></span>
+                          <span className={`transition-transform duration-300 ${showAdminMenu ? 'text-[#FCB62C]' : 'group-hover:text-[#FCB62C]'}`}><LayoutGrid size={20}/></span>
                           <span className={`text-[14px] tracking-wide ${showAdminMenu ? 'font-bold' : 'font-semibold'}`}>Administración</span>
                         </div>
-                        <ChevronDown size={16} className={`transition-transform duration-300 ${showAdminMenu ? 'rotate-180 text-[#1290A5]' : ''}`} />
+                        <ChevronDown size={16} className={`transition-transform duration-300 ${showAdminMenu ? 'rotate-180 text-[#0596AF]' : ''}`} />
                       </button>
                       <AnimatePresence>
                         {showAdminMenu && (
@@ -386,7 +383,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {/* Backdrop Móvil */}
             <AnimatePresence>
               {mobileMenuOpen && (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-[#142340]/80 backdrop-blur-sm z-40 md:hidden" onClick={() => setMobileMenuOpen(false)} />
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 bg-[#071B39]/80 backdrop-blur-sm z-40 md:hidden" onClick={() => setMobileMenuOpen(false)} />
               )}
             </AnimatePresence>
             
@@ -406,7 +403,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     return (
                       <div className="hidden lg:flex items-center gap-2 min-w-0 shrink-0 max-w-[280px] xl:max-w-[340px]">
                         {ub.atras && (
-                          <button type="button" onClick={() => router.back()} title="Volver" className="shrink-0 w-9 h-9 rounded-xl border border-[#E3E8EF] text-slate-500 hover:text-[#0B7181] hover:border-[#1290A5]/50 hover:bg-[#E7F5F7] flex items-center justify-center transition-colors">
+                          <button type="button" onClick={() => router.back()} title="Volver" className="shrink-0 w-9 h-9 rounded-xl border border-[#E3E8EF] text-slate-500 hover:text-[#047C91] hover:border-[#0596AF]/50 hover:bg-[#E6F6F9] flex items-center justify-center transition-colors">
                             <ArrowLeft size={18} />
                           </button>
                         )}
@@ -421,7 +418,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   {/* Buscador Superior (también en celular) */}
                   <div ref={searchRef} className="relative flex-1 min-w-0 md:flex-none md:w-full max-w-[420px] z-50 lg:ml-4">
                     <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">
-                        {buscando ? <Loader2 size={16} className="animate-spin text-[#1290A5]" /> : <Search size={16} className="transition-colors group-focus-within:text-[#1290A5]" />}
+                        {buscando ? <Loader2 size={16} className="animate-spin text-[#0596AF]" /> : <Search size={16} className="transition-colors group-focus-within:text-[#0596AF]" />}
                     </div>
                     <input
                         ref={inputBusquedaRef}
@@ -430,7 +427,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                         autoComplete="off"
                         placeholder="Buscar paciente (nombre o RUT)"
                         onKeyDown={(e) => { if (e.key === 'Enter' && resultados[0]) { router.push(`/pacientes/${resultados[0].id}`); setBusqueda(''); setMostrarResultados(false); (e.target as HTMLInputElement).blur(); } }}
-                        className="w-full bg-slate-50 border border-slate-200 h-[42px] pl-11 pr-4 md:pr-16 rounded-xl text-sm text-slate-800 outline-none focus:border-[#1290A5] focus:ring-4 focus:ring-[#1290A5]/10 focus:bg-white placeholder:text-slate-400 transition-all group"
+                        className="w-full bg-slate-50 border border-slate-200 h-[42px] pl-11 pr-4 md:pr-16 rounded-xl text-sm text-slate-800 outline-none focus:border-[#0596AF] focus:ring-4 focus:ring-[#0596AF]/10 focus:bg-white placeholder:text-slate-400 transition-all group"
                         value={busqueda}
                         onChange={(e) => setBusqueda(e.target.value)}
                         onFocus={() => busqueda.length > 2 && setMostrarResultados(true)}
@@ -442,12 +439,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                                 {resultados.length > 0 ? (
                                     resultados.map(p => (
                                         <Link key={p.id} href={`/pacientes/${p.id}`} onClick={() => { setBusqueda(''); setMostrarResultados(false); }} className="flex items-center gap-4 p-4 hover:bg-[#F4F6F9] transition-colors border-b border-slate-50 last:border-b-0 group">
-                                            <div className="w-10 h-10 shrink-0 bg-[#1290A5]/10 text-[#1290A5] group-hover:bg-[#1290A5] group-hover:text-white transition-colors rounded-full flex items-center justify-center font-bold text-sm">{p.nombre?.[0]}{p.apellido?.[0]}</div>
+                                            <div className="w-10 h-10 shrink-0 bg-[#0596AF]/10 text-[#0596AF] group-hover:bg-[#0596AF] group-hover:text-white transition-colors rounded-full flex items-center justify-center font-bold text-sm">{p.nombre?.[0]}{p.apellido?.[0]}</div>
                                             <div className="min-w-0">
-                                                <p className="font-bold text-[15px] text-slate-800 leading-tight group-hover:text-[#0B7181] transition-colors truncate">{p.nombre} {p.apellido}</p>
+                                                <p className="font-bold text-[15px] text-slate-800 leading-tight group-hover:text-[#047C91] transition-colors truncate">{p.nombre} {p.apellido}</p>
                                                 <p className="text-[11px] font-semibold text-slate-500 mt-0.5">{p.rut}</p>
                                             </div>
-                                            <ChevronRight className="ml-auto text-slate-300 group-hover:text-[#1290A5] transition-colors group-hover:translate-x-1" size={16} />
+                                            <ChevronRight className="ml-auto text-slate-300 group-hover:text-[#0596AF] transition-colors group-hover:translate-x-1" size={16} />
                                         </Link>
                                     ))
                                 ) : (
@@ -460,7 +457,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </div>
 
                 {['ADMIN', 'RECEPCIONISTA'].includes(perfil?.rol) && (
-                  <Link href="/pacientes/nuevo" className="hidden xl:flex shrink-0 items-center gap-2 h-[42px] px-4 rounded-xl bg-[#1290A5] hover:bg-[#0E7A8C] text-white text-sm font-semibold shadow-sm shadow-[#1290A5]/25 transition-colors">
+                  <Link href="/pacientes/nuevo" className="hidden xl:flex shrink-0 items-center gap-2 h-[42px] px-4 rounded-xl bg-[#FCB62C] hover:bg-[#F2A817] text-[#071B39] text-sm font-semibold shadow-sm shadow-[#FCB62C]/25 transition-colors">
                     <UserPlus size={17} /> Nuevo paciente
                   </Link>
                 )}
@@ -474,7 +471,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     aria-haspopup="menu"
                     aria-expanded={menuPerfil}
                   >
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#1290A5] to-[#0B7181] flex items-center justify-center font-bold text-white text-base relative shadow-sm">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0596AF] to-[#047C91] flex items-center justify-center font-bold text-white text-base relative shadow-sm">
                       {perfil?.nombre_completo?.[0] || 'U'}
                       <span className="absolute -bottom-0.5 -right-0.5 bg-emerald-500 w-3 h-3 rounded-full border-2 border-white" />
                     </div>
@@ -604,11 +601,11 @@ function SidebarSubLink({ href, label, onClick, badge = 0 }: { href: string, lab
           : 'text-[#A3AEBF] hover:text-white hover:bg-white/[0.05]'
       }`}
     >
-      <div className={`absolute -left-[5px] w-2 h-2 rounded-full border-2 border-[#142340] transition-colors ${isActive ? 'bg-[#1290A5]' : 'bg-transparent border-transparent'}`} />
+      <div className={`absolute -left-[5px] w-2 h-2 rounded-full border-2 border-[#071B39] transition-colors ${isActive ? 'bg-[#0596AF]' : 'bg-transparent border-transparent'}`} />
       
       {!isActive && <Circle size={4} className="text-white/20 ml-1" />}
       <span className={isActive ? 'font-bold ml-1' : ''}>{label}</span>
-      {badge > 0 && <span className="ml-auto min-w-[18px] rounded-full bg-[#1290A5] px-1.5 py-0.5 text-center text-[11px] font-bold leading-none text-white">{badge}</span>}
+      {badge > 0 && <span className="ml-auto min-w-[18px] rounded-full bg-[#0596AF] px-1.5 py-0.5 text-center text-[11px] font-bold leading-none text-white">{badge}</span>}
     </Link>
   )
 }

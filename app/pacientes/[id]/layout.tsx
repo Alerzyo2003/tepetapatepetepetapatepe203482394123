@@ -148,7 +148,7 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
 
   if (!paciente) return (
     <div className="h-screen w-full flex flex-col items-center justify-center bg-slate-50">
-      <Loader2 size={32} className="animate-spin text-[#1290A5] mb-4" />
+      <Loader2 size={32} className="animate-spin text-[#0596AF] mb-4" />
       <h3 className="text-base font-semibold text-slate-500">Cargando ficha…</h3>
     </div>
   )
@@ -181,7 +181,7 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
           
          {/* Información del Paciente */}
           <div className="flex items-center gap-3 min-w-0 w-full xl:w-auto">
-            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#1290A5] to-[#0B7181] text-white shrink-0 flex items-center justify-center font-bold text-base">
+            <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#0596AF] to-[#047C91] text-white shrink-0 flex items-center justify-center font-bold text-base">
               {(paciente.nombre?.[0] || '') + (paciente.apellido?.[0] || '') || <User size={18} />}
             </div>
             <div className="min-w-0 flex-1">
@@ -221,7 +221,7 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
           
           {/* IZQUIERDA: Menú de Navegación */}
           <div className="flex flex-wrap xl:flex-nowrap items-center gap-1 w-full xl:w-auto xl:overflow-x-auto scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-            <a href="/agenda" className="flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 text-slate-500 rounded-xl text-[13px] font-semibold hover:text-[#0B7181] hover:border-[#1290A5]/50 transition-all shadow-sm mr-2 shrink-0" title="Volver a la Agenda">
+            <a href="/agenda" className="flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 text-slate-500 rounded-xl text-[13px] font-semibold hover:text-[#047C91] hover:border-[#0596AF]/50 transition-all shadow-sm mr-2 shrink-0" title="Volver a la Agenda">
                <ArrowLeft size={16} strokeWidth={2.25}/> <span className="hidden sm:inline">Agenda</span>
             </a>
             <TabLink href={`/pacientes/${id}`} active={esFicha} icon={<ClipboardList size={16}/>} label="Ficha" />
@@ -265,12 +265,12 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
              </div>
               
              {puedeMarcarRx && (
-               <button onClick={() => setModalRxAbierto(true)} title="Marcar radiografías tomadas hoy para que queden por cobrar" className="bg-white border border-[#1290A5]/60 flex items-center justify-center gap-1 text-[#0B7181] px-3.5 py-2 rounded-xl text-[13px] font-semibold hover:bg-[#1290A5]/10 shadow-sm transition-colors">
+               <button onClick={() => setModalRxAbierto(true)} title="Marcar radiografías tomadas hoy para que queden por cobrar" className="bg-white border border-[#0596AF]/60 flex items-center justify-center gap-1 text-[#047C91] px-3.5 py-2 rounded-xl text-[13px] font-semibold hover:bg-[#0596AF]/10 shadow-sm transition-colors">
                  <ScanLine size={16} /> <span className="whitespace-nowrap">Rx tomada</span>
                </button>
              )}
 
-             <button onClick={() => setModalAgendarAbierto(true)} className="bg-[#1290A5] flex items-center justify-center gap-1 text-white px-3.5 py-2 rounded-xl text-[13px] font-semibold hover:bg-[#0E7A8C] shadow-sm transition-colors sm:flex-none">
+             <button onClick={() => setModalAgendarAbierto(true)} className="bg-[#0596AF] flex items-center justify-center gap-1 text-white px-3.5 py-2 rounded-xl text-[13px] font-semibold hover:bg-[#04869D] shadow-sm transition-colors sm:flex-none">
                 <CalendarClock size={16} /> <span className="whitespace-nowrap">Agendar Cita</span>
              </button>
               
@@ -360,7 +360,7 @@ function TabLink({ href, active, icon, label }: any) {
     <Link
       href={href}
       prefetch={false}
-      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl font-semibold text-[13px] transition-all shrink-0 ${active ? 'bg-white text-[#0B7181] shadow-sm ring-1 ring-[#1290A5]/30' : 'text-slate-500 hover:text-slate-800 hover:bg-white/70'}`}
+      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl font-semibold text-[13px] transition-all shrink-0 ${active ? 'bg-white text-[#047C91] shadow-sm ring-1 ring-[#0596AF]/30' : 'text-slate-500 hover:text-slate-800 hover:bg-white/70'}`}
     >
       {icon} <span className="whitespace-nowrap">{label}</span>
     </Link>
@@ -372,7 +372,7 @@ function SubTabLink({ href, active, label }: any) {
     <Link
       href={href}
       prefetch={false}
-      className={`px-3.5 py-2 rounded-lg font-semibold text-[13px] transition-all whitespace-nowrap shrink-0 ${active ? 'bg-[#142340] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'}`}
+      className={`px-3.5 py-2 rounded-lg font-semibold text-[13px] transition-all whitespace-nowrap shrink-0 ${active ? 'bg-[#071B39] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'}`}
     >
       {label}
     </Link>

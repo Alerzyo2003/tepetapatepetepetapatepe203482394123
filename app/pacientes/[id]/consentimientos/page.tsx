@@ -258,7 +258,7 @@ export default function ConsentimientosPacientePage() {
 
   if (cargando) return (
     <div className="h-[60vh] flex flex-col items-center justify-center gap-4">
-        <Loader2 className="animate-spin text-[#0B7181]" size={40} />
+        <Loader2 className="animate-spin text-[#047C91]" size={40} />
         <p className="text-[11px] font-bold text-slate-400 tracking-wide">AureoDent está cargando...</p>
     </div>
   )

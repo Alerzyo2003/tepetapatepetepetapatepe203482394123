@@ -4,8 +4,8 @@
 :root {
   --background: #F4F6F9;
   --foreground: #1E293B;
-  --brand-navy: #142340;
-  --brand-teal: #1290A5;
+  --brand-navy: #071B39;
+  --brand-teal: #0596AF;
 }
 
 @theme inline {
@@ -13,9 +13,12 @@
   --color-foreground: var(--foreground);
   --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --color-brand: #1290A5;
-  --color-brand-dark: #0B7181;
-  --color-navy: #142340;
+  --color-brand: #0596AF;
+  --color-brand-dark: #047C91;
+  --color-navy: #071B39;
+  --color-brand-yellow: #FCB62C;
+  --color-brand-green: #66932D;
+  --color-brand-magenta: #B01B48;
 }
 
 /* La app es solo en modo claro: si el equipo tiene modo oscuro, no se cambian los colores
@@ -38,13 +41,13 @@ body {
 }
 
 ::selection {
-  background: rgb(18 144 165 / 0.18);
+  background: rgb(5 150 175 / 0.18);
   color: #0B2A33;
 }
 
 /* Foco visible y consistente al navegar con teclado */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid rgb(18 144 165 / 0.55);
+  outline: 2px solid rgb(5 150 175 / 0.55);
   outline-offset: 2px;
 }
 

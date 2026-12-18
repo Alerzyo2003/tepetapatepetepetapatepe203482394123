@@ -177,7 +177,7 @@ export default function ModalResenas({ abierto, onClose, profesionales, usuarioL
         <div className="flex flex-wrap gap-2">
           {PERIODOS.map(p => (
             <button key={p.id} type="button" onClick={() => cambiarPeriodo(p.id)}
-              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide border transition-colors ${periodo === p.id ? 'bg-[#142340] border-[#142340] text-white' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}`}>
+              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wide border transition-colors ${periodo === p.id ? 'bg-[#071B39] border-[#071B39] text-white' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}`}>
               {p.texto}
             </button>
           ))}
@@ -223,7 +223,7 @@ export default function ModalResenas({ abierto, onClose, profesionales, usuarioL
           return (
             <div key={g.key} className={`bg-white p-4 rounded-2xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all ${esEnCurso ? 'border-violet-400 ring-2 ring-violet-100' : esSiguiente ? 'border-amber-400 ring-2 ring-amber-100' : g.estado === 'fallido' ? 'border-rose-200' : 'border-slate-200'} ${g.estado === 'enviado' || g.estado === 'ya_pedida' ? 'opacity-60' : ''}`}>
               <div className="flex items-center gap-4 min-w-0">
-                <div className="flex flex-col items-center shrink-0 text-[11px] font-bold text-[#0B7181] bg-[#1290A5]/10 px-2 py-1 rounded-md leading-tight">
+                <div className="flex flex-col items-center shrink-0 text-[11px] font-bold text-[#047C91] bg-[#0596AF]/10 px-2 py-1 rounded-md leading-tight">
                   <span>{fechaCorta(g.cita.inicio)}</span>
                   <span className="text-[10px] font-bold opacity-80">{horaDeStr(g.cita.inicio)}</span>
                 </div>

@@ -62,7 +62,7 @@ export default function ModalAgendar(props: Props) {
         onClose={onClose}
         cerrarConEscape={!ticket}
         ancho="max-w-6xl"
-        icono={<CalendarIcon size={20} className="text-[#1290A5]" />}
+        icono={<CalendarIcon size={20} className="text-[#0596AF]" />}
         colorIcono={{ bg: 'rgba(255,255,255,0.1)', border: 'rgba(255,255,255,0.2)' }}
         titulo={esReprogramacion ? 'Reprogramar cita' : 'Agendar cita'}
         subtitulo={
@@ -422,7 +422,7 @@ function FormularioAgendar({
 
   const profesionalesVisibles = profesionales.filter(p => puedeVerAgendaCompleta || p.user_id === usuarioLogueado);
   const MOTIVOS_RAPIDOS = ['Evaluación', 'Control', 'Limpieza', 'Urgencia'];
-  const campo = "w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:border-[#1290A5] focus:ring-2 focus:ring-[#1290A5]/15 transition";
+  const campo = "w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:border-[#0596AF] focus:ring-2 focus:ring-[#0596AF]/15 transition";
   const etiqueta = "block text-xs font-semibold text-slate-500 mb-1";
   const horasOrdenadas = [...horasSeleccionadas].sort((a, b) => `${a.fecha}${a.hora}`.localeCompare(`${b.fecha}${b.hora}`));
 
@@ -435,11 +435,11 @@ function FormularioAgendar({
           <div className="flex flex-col gap-4">
             <section className="bg-white p-4 rounded-xl border border-slate-200">
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2"><User size={16} className="text-[#1290A5]" /> Paciente</h3>
+                <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2"><User size={16} className="text-[#0596AF]" /> Paciente</h3>
                 {!citaEnReprogramacion && !pacienteSeleccionado && (
                   modoNuevoPaciente
                     ? <button onClick={() => setModoNuevoPaciente(false)} className="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1"><Search size={13} /> Buscar existente</button>
-                    : <button onClick={() => setModoNuevoPaciente(true)} className="text-xs font-semibold text-[#1290A5] hover:text-[#0B7181] flex items-center gap-1"><Plus size={14} /> Paciente nuevo</button>
+                    : <button onClick={() => setModoNuevoPaciente(true)} className="text-xs font-semibold text-[#0596AF] hover:text-[#047C91] flex items-center gap-1"><Plus size={14} /> Paciente nuevo</button>
                 )}
               </div>
 
@@ -459,7 +459,7 @@ function FormularioAgendar({
                       {pacientesEncontrados.length > 0 && (
                         <div className="absolute z-20 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-xl max-h-64 overflow-y-auto">
                           {pacientesEncontrados.map((p, i) => (
-                            <button key={p.id} onClick={() => seleccionarPacienteExistente(p)} className={`w-full text-left px-3 py-2 border-b border-slate-100 last:border-0 hover:bg-[#E7F5F7] transition-colors ${i === 0 ? 'bg-slate-50' : ''} ${p.activo === false ? 'opacity-50' : ''}`}>
+                            <button key={p.id} onClick={() => seleccionarPacienteExistente(p)} className={`w-full text-left px-3 py-2 border-b border-slate-100 last:border-0 hover:bg-[#E6F6F9] transition-colors ${i === 0 ? 'bg-slate-50' : ''} ${p.activo === false ? 'opacity-50' : ''}`}>
                               <p className="text-sm font-semibold text-slate-800">{p.nombre} {p.apellido} {p.activo === false && <span className="ml-1 text-[11px] font-semibold text-red-500">Inhabilitado</span>}</p>
                               <p className="text-xs text-slate-500">RUT {p.rut}{p.telefono ? ` · ${p.telefono}` : ''}</p>
                             </button>
@@ -473,8 +473,8 @@ function FormularioAgendar({
                   )}
 
                   {pacienteSeleccionado && (
-                    <div className="p-2.5 bg-[#E7F5F7] border border-[#1290A5]/20 rounded-lg flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-[#1290A5] text-white flex items-center justify-center text-sm font-bold shrink-0">{getInitials(pacienteSeleccionado.nombre, pacienteSeleccionado.apellido)}</div>
+                    <div className="p-2.5 bg-[#E6F6F9] border border-[#0596AF]/20 rounded-lg flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-full bg-[#0596AF] text-white flex items-center justify-center text-sm font-bold shrink-0">{getInitials(pacienteSeleccionado.nombre, pacienteSeleccionado.apellido)}</div>
                       <div className="min-w-0">
                         <p className="font-semibold text-slate-800 text-sm truncate">{pacienteSeleccionado.nombre} {pacienteSeleccionado.apellido}</p>
                         <p className="text-xs text-slate-500">RUT {pacienteSeleccionado.rut}{!pacienteSeleccionado.telefono && <span className="ml-1 text-amber-600">· Sin teléfono</span>}</p>
@@ -510,14 +510,14 @@ function FormularioAgendar({
                   </div>
                   <AvisoRutRepetido rut={nuevoPaciente.rut} esOtroDocumento={esOtroDocumento} onUsarPaciente={usarPacienteDelRut} />
                   <label className="flex items-center gap-2 text-xs font-medium text-slate-500 cursor-pointer w-fit">
-                    <input type="checkbox" checked={esOtroDocumento} onChange={e => setEsOtroDocumento(e.target.checked)} className="accent-[#1290A5] w-4 h-4" /> Extranjero / otro documento
+                    <input type="checkbox" checked={esOtroDocumento} onChange={e => setEsOtroDocumento(e.target.checked)} className="accent-[#0596AF] w-4 h-4" /> Extranjero / otro documento
                   </label>
                 </div>
               )}
             </section>
 
             <section className="bg-white p-4 rounded-xl border border-slate-200">
-              <h3 className="text-sm font-semibold text-slate-800 mb-2 flex items-center gap-2"><ClipboardList size={16} className="text-[#1290A5]" /> Motivo</h3>
+              <h3 className="text-sm font-semibold text-slate-800 mb-2 flex items-center gap-2"><ClipboardList size={16} className="text-[#0596AF]" /> Motivo</h3>
               {tratamientosPaciente.length > 0 && (
                 <div className="mb-2">
                   <p className={etiqueta}>Tratamientos en curso</p>
@@ -531,7 +531,7 @@ function FormularioAgendar({
                             setTratamientoSeleccionadoId(t.id);
                             if (!motivo.trim()) setMotivo(t.nombre_tratamiento || '');
                           }}
-                          className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${activo ? 'bg-[#1290A5] text-white border-[#1290A5]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#1290A5] hover:text-[#1290A5]'}`}>
+                          className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${activo ? 'bg-[#0596AF] text-white border-[#0596AF]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#0596AF] hover:text-[#0596AF]'}`}>
                           {t.nombre_tratamiento || 'Tratamiento sin nombre'}
                         </button>
                       );
@@ -543,7 +543,7 @@ function FormularioAgendar({
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {MOTIVOS_RAPIDOS.map(m => (
                   <button key={m} type="button" onClick={() => setMotivo(m)}
-                    className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${motivo.trim().toLowerCase() === m.toLowerCase() ? 'bg-[#142340] text-white border-[#142340]' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-400'}`}>
+                    className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${motivo.trim().toLowerCase() === m.toLowerCase() ? 'bg-[#071B39] text-white border-[#071B39]' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-400'}`}>
                     {m}
                   </button>
                 ))}
@@ -575,7 +575,7 @@ function FormularioAgendar({
           {/* ── Columna derecha: elegir la hora ── */}
           <section className="bg-white p-4 rounded-xl border border-slate-200 flex flex-col min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2"><Clock size={16} className="text-[#1290A5]" /> Elige la hora</h3>
+              <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2"><Clock size={16} className="text-[#0596AF]" /> Elige la hora</h3>
               <div className="flex items-center gap-1 bg-slate-50 rounded-lg border border-slate-200 p-0.5">
                 <button onClick={() => navegarSemana(-7)} className="p-1.5 hover:bg-white rounded-md text-slate-500 transition-colors" aria-label="Semana anterior"><ChevronLeft size={16} /></button>
                 <span className="text-xs font-semibold text-slate-700 px-2 min-w-[120px] text-center">Semana del {getDiasLunesSabado(semanaInicio)[0].toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })}</span>
@@ -586,7 +586,7 @@ function FormularioAgendar({
             <div className="flex items-center gap-3 mb-2 text-[11px] font-medium text-slate-500">
               <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-white border border-slate-300"></span> Libre</span>
               <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-red-50 border border-red-200"></span> Ocupado</span>
-              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-[#1290A5]"></span> Elegido</span>
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-[#0596AF]"></span> Elegido</span>
             </div>
 
             {!filtro.profesional_id ? (
@@ -601,10 +601,10 @@ function FormularioAgendar({
                     const slotsDia = SLOTS_HORARIOS.filter(hora => esHorarioLaboral(diaStr, hora, filtro.duracionDefault));
                     return (
                       <div key={dIdx} className={`text-center rounded-lg ${esPasado ? 'opacity-40' : ''} ${sugerido ? 'bg-emerald-50 ring-2 ring-emerald-300 p-1' : ''}`}>
-                        <div className={`mb-1.5 py-1 rounded-md ${diaStr === hoyISO ? 'bg-[#E7F5F7]' : ''}`}>
+                        <div className={`mb-1.5 py-1 rounded-md ${diaStr === hoyISO ? 'bg-[#E6F6F9]' : ''}`}>
                           {sugerido && <p className="text-[10px] font-semibold text-emerald-600">Sugerido</p>}
                           <p className="text-[11px] font-medium text-slate-400 capitalize">{dia.toLocaleDateString('es-CL', { weekday: 'short' })}</p>
-                          <p className={`text-sm font-bold leading-tight ${diaStr === hoyISO ? 'text-[#1290A5]' : 'text-slate-800'}`}>{dia.getDate()}</p>
+                          <p className={`text-sm font-bold leading-tight ${diaStr === hoyISO ? 'text-[#0596AF]' : 'text-slate-800'}`}>{dia.getDate()}</p>
                         </div>
                         <div className="flex flex-col gap-1 max-h-[46vh] overflow-y-auto custom-scrollbar pr-0.5">
                           {slotsDia.length === 0 && <span className="text-[11px] text-slate-300 py-4">Sin horario</span>}
@@ -613,10 +613,10 @@ function FormularioAgendar({
                             const bloqueado = esHorarioBloqueado(diaStr, hora, filtro.duracionDefault);
                             const seleccionado = horasSeleccionadas.some(s => s.fecha === diaStr && s.hora === hora);
                             const clase = seleccionado
-                              ? 'bg-[#1290A5] text-white border-[#1290A5] shadow-sm'
+                              ? 'bg-[#0596AF] text-white border-[#0596AF] shadow-sm'
                               : ocupado || bloqueado
                                 ? 'bg-red-50 text-red-400 border-red-100'
-                                : 'bg-white text-slate-600 border-slate-200 hover:border-[#1290A5] hover:text-[#1290A5] hover:bg-[#E7F5F7]';
+                                : 'bg-white text-slate-600 border-slate-200 hover:border-[#0596AF] hover:text-[#0596AF] hover:bg-[#E6F6F9]';
                             return (
                               <button key={hora} onClick={() => handleSlotClick(diaStr, hora)} className={`py-1.5 text-xs font-semibold rounded-md border transition ${clase}`} title={bloqueado ? 'Bloqueado' : ocupado ? 'Ocupado (sobrecupo)' : 'Disponible'}>
                                 {hora}
@@ -639,9 +639,9 @@ function FormularioAgendar({
         <div className="text-sm text-slate-500 w-full md:w-auto min-w-0">
           {horasOrdenadas.length > 0 ? (
             <div className="flex flex-wrap items-center gap-1.5">
-              <CheckCircle2 size={16} className="text-[#1290A5] shrink-0" />
+              <CheckCircle2 size={16} className="text-[#0596AF] shrink-0" />
               {horasOrdenadas.map(s => (
-                <span key={`${s.fecha}-${s.hora}`} className="inline-flex items-center gap-1 bg-[#E7F5F7] text-[#0B7181] border border-[#1290A5]/20 rounded-md px-2 py-1 text-xs font-medium">
+                <span key={`${s.fecha}-${s.hora}`} className="inline-flex items-center gap-1 bg-[#E6F6F9] text-[#047C91] border border-[#0596AF]/20 rounded-md px-2 py-1 text-xs font-medium">
                   {fechaLarga(s.fecha, { weekday: 'short', day: 'numeric', month: 'short' })} · {s.hora} ({s.duracion} min)
                   <button onClick={() => toggleHora(s.fecha, s.hora)} className="hover:text-red-500" aria-label="Quitar horario"><X size={12} /></button>
                 </span>
@@ -652,7 +652,7 @@ function FormularioAgendar({
         <button
           onClick={handleGuardar}
           disabled={cargandoAccion || horasSeleccionadas.length === 0 || (!pacienteSeleccionado && !modoNuevoPaciente)}
-          className="w-full md:w-auto px-6 py-2.5 bg-[#1290A5] text-white rounded-lg font-semibold text-sm hover:bg-[#0E7A8C] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition shadow-sm shrink-0"
+          className="w-full md:w-auto px-6 py-2.5 bg-[#FCB62C] hover:bg-[#F2A817] text-[#071B39] rounded-lg font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition shadow-sm shrink-0"
         >
           {cargandoAccion ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
           {citaEnReprogramacion ? 'Confirmar reprogramación' : (horasSeleccionadas.length > 1 ? `Agendar ${horasSeleccionadas.length} citas` : 'Agendar cita')}

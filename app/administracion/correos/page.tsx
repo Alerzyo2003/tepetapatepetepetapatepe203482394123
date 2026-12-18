@@ -14,7 +14,7 @@ const TIPOS: Record<string, string> = {
 const PREVIAS_EXTRA: Record<string, string> = {
   indicaciones_endodoncia: 'Indicaciones · endodoncia', indicaciones_ortodoncia: 'Indicaciones · brackets', indicaciones_otras: 'Indicaciones · prótesis, encías y blanqueamiento', presupuesto_recordatorio_2: 'Recordatorio de presupuesto (30 días)',
 }
-const inputCls = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-[#1290A5]'
+const inputCls = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-[#0596AF]'
 
 export default function CorreosPage() {
   const [estado, setEstado] = useState<{ configurado: boolean; casilla: string | null; automaticos: boolean; soloA: string[]; cobranza?: boolean; indicaciones?: boolean; presupuestos?: boolean } | null>(null)
@@ -137,8 +137,8 @@ export default function CorreosPage() {
 
   return (
     <div className="mx-auto max-w-5xl p-4 md:p-6">
-      <p className="text-[11px] font-bold tracking-wide text-[#1290A5]">Administración</p>
-      <h1 className="text-2xl md:text-3xl font-bold text-[#142340]">Correos automáticos</h1>
+      <p className="text-[11px] font-bold tracking-wide text-[#0596AF]">Administración</p>
+      <h1 className="text-2xl md:text-3xl font-bold text-[#071B39]">Correos automáticos</h1>
       <p className="mt-1 max-w-2xl text-[12px] font-semibold text-slate-500">
         Se envían desde la casilla de la clínica: recordatorio de cita (todos los días desde las 10:00 para las citas de mañana, de a poco), confirmación al agendar, enlace para elegir otra hora cuando se rechaza una solicitud web, saludo de cumpleaños (cada mañana), indicaciones después de la atención, recordatorio de presupuestos sin comenzar, y presupuestos, recetas y comprobantes cuando se apreta “Enviar por correo”. Todos quedan en el historial de abajo.
         Solo llegan a pacientes con correo en su ficha.
@@ -166,7 +166,7 @@ export default function CorreosPage() {
           <p className="text-[11px] font-bold tracking-wide text-slate-400">Enviar correo de prueba</p>
           <div className="mt-2 flex gap-2">
             <input value={para} onChange={e => setPara(e.target.value)} placeholder="tu@correo.com" className={inputCls} />
-            <button onClick={probar} disabled={probando || !para.trim() || !estado?.configurado} className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#142340] px-4 text-[11px] font-bold uppercase tracking-wide text-white disabled:opacity-40">
+            <button onClick={probar} disabled={probando || !para.trim() || !estado?.configurado} className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#071B39] px-4 text-[11px] font-bold uppercase tracking-wide text-white disabled:opacity-40">
               {probando ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Probar
             </button>
           </div>
@@ -178,7 +178,7 @@ export default function CorreosPage() {
         <p className="mt-1 text-[11px] font-semibold text-slate-400">Envía ahora el recordatorio de las citas del día elegido, hasta 8 por vez. El envío automático sale de a poco en 3 tandas (10:00, 11:00 y 12:00). En modo prueba solo le llega a los correos de prueba.</p>
         <div className="mt-2 flex flex-wrap gap-2">
           <input type="date" value={fechaRec} onChange={e => setFechaRec(e.target.value)} className={`${inputCls} w-auto`} />
-          <button onClick={ejecutar} disabled={ejecutando || !estado?.configurado} className="inline-flex items-center gap-2 rounded-xl bg-[#142340] px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-white disabled:opacity-40">
+          <button onClick={ejecutar} disabled={ejecutando || !estado?.configurado} className="inline-flex items-center gap-2 rounded-xl bg-[#071B39] px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-white disabled:opacity-40">
             {ejecutando ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Enviar recordatorios de ese día
           </button>
         </div>
@@ -190,7 +190,7 @@ export default function CorreosPage() {
           <p className="text-[11px] font-bold tracking-wide text-slate-400">¿Confirman con el recordatorio por correo? (últimos 14 días)</p>
           <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-5">
             {[
-              ['Citas avisadas', resumenConf.total, 'text-[#142340]'],
+              ['Citas avisadas', resumenConf.total, 'text-[#071B39]'],
               ['Confirmaron desde el correo', resumenConf.correo, 'text-emerald-600'],
               ['Confirmaron desde WhatsApp', resumenConf.whatsapp, 'text-teal-600'],
               ['Confirmadas por otro medio', resumenConf.otro, 'text-slate-500'],
@@ -214,7 +214,7 @@ export default function CorreosPage() {
             <p className={`mt-1 text-[11px] font-bold ${estado?.cobranza ? 'text-emerald-600' : 'text-amber-600'}`}>Envío automático: {estado?.cobranza ? 'ACTIVADO (martes 12:30)' : 'APAGADO'}</p>
             <p className="mt-1 max-w-2xl text-[11px] font-semibold text-slate-400">Se envía a pacientes con deuda de tratamientos ya iniciados de $5.000 o más, sin pagos en 30 días, sin otro aviso en 30 días y sin cita en los próximos 7 días (a esos se les cobra en persona). Convenios en cuotas no se incluyen.</p>
           </div>
-          <button onClick={cobrar} disabled={cobrando || !estado?.configurado || !deudores?.length} className="inline-flex items-center gap-2 rounded-xl bg-[#142340] px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-white disabled:opacity-40">
+          <button onClick={cobrar} disabled={cobrando || !estado?.configurado || !deudores?.length} className="inline-flex items-center gap-2 rounded-xl bg-[#071B39] px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-white disabled:opacity-40">
             {cobrando ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Enviar avisos ahora
           </button>
         </div>
@@ -222,12 +222,12 @@ export default function CorreosPage() {
           <p className="mt-3 text-[12px] font-semibold text-slate-400">Hoy no hay pacientes a los que corresponda enviar aviso.</p>
         ) : (
           <div className="mt-3 overflow-x-auto">
-            <p className="text-[11px] font-bold text-[#142340]">{deudores.length} paciente(s) recibirían el aviso · total {`$${Math.round(deudores.reduce((a, d) => a + Number(d.deuda), 0)).toLocaleString('es-CL')}`}</p>
+            <p className="text-[11px] font-bold text-[#071B39]">{deudores.length} paciente(s) recibirían el aviso · total {`$${Math.round(deudores.reduce((a, d) => a + Number(d.deuda), 0)).toLocaleString('es-CL')}`}</p>
             <table className="mt-2 w-full min-w-[560px] text-left">
               <thead><tr className="border-b border-slate-100 text-[11px] font-bold uppercase tracking-wide text-slate-400"><th className="py-2">Paciente</th><th>Correo</th><th className="text-right">Deuda</th><th className="text-right">Último pago</th></tr></thead>
               <tbody>{deudores.map(d => (
                 <tr key={d.paciente_id} className="border-b border-slate-50 text-[12px] font-semibold text-slate-600">
-                  <td className="py-2 font-bold uppercase text-[#142340]">{d.nombre} {d.apellido}</td>
+                  <td className="py-2 font-bold uppercase text-[#071B39]">{d.nombre} {d.apellido}</td>
                   <td className="max-w-[200px] truncate">{d.email}</td>
                   <td className="text-right font-bold tabular-nums">{`$${Math.round(Number(d.deuda)).toLocaleString('es-CL')}`}</td>
                   <td className="text-right">{d.ultimo_pago ? new Date(d.ultimo_pago).toLocaleDateString('es-CL') : '—'}</td>
@@ -245,7 +245,7 @@ export default function CorreosPage() {
             <p className={`mt-1 text-[11px] font-bold ${estado?.indicaciones ? 'text-emerald-600' : 'text-amber-600'}`}>Envío automático: {estado?.indicaciones ? 'ACTIVADO (16:00, 19:00 y 21:30)' : 'APAGADO (se activa con CORREOS_INDICACIONES=1 en Vercel)'}</p>
             <p className="mt-1 max-w-2xl text-[11px] font-semibold text-slate-400">El mismo día que se evoluciona una extracción o cirugía, endodoncia, instalación de brackets o disyuntor, tratamiento de encías, blanqueamiento o entrega de prótesis, le llegan al paciente los cuidados que corresponden (un solo correo por día). Revisa los textos en la vista previa de abajo.</p>
           </div>
-          <button onClick={enviarIndicaciones} disabled={enviandoInd || !estado?.configurado} className="inline-flex items-center gap-2 rounded-xl bg-[#142340] px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-white disabled:opacity-40">
+          <button onClick={enviarIndicaciones} disabled={enviandoInd || !estado?.configurado} className="inline-flex items-center gap-2 rounded-xl bg-[#071B39] px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-white disabled:opacity-40">
             {enviandoInd ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Enviar las de hoy
           </button>
         </div>
@@ -259,7 +259,7 @@ export default function CorreosPage() {
             <p className={`mt-1 text-[11px] font-bold ${estado?.presupuestos ? 'text-emerald-600' : 'text-amber-600'}`}>Envío automático: {estado?.presupuestos ? 'ACTIVADO (todos los días 14:00)' : 'APAGADO (se activa con CORREOS_PRESUPUESTOS=1 en Vercel)'}</p>
             <p className="mt-1 max-w-2xl text-[11px] font-semibold text-slate-400">A los 7 y a los 30 días de entregado un presupuesto de $50.000 o más que no se aprobó ni comenzó. No se envía si el paciente ya tiene hora, si comenzó otro tratamiento después o si recibió otro recordatorio en los últimos 6 días. Solo presupuestos hechos en esta app.</p>
           </div>
-          <button onClick={enviarPresupuestos} disabled={enviandoPres || !estado?.configurado || !candPres?.length} className="inline-flex items-center gap-2 rounded-xl bg-[#142340] px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-white disabled:opacity-40">
+          <button onClick={enviarPresupuestos} disabled={enviandoPres || !estado?.configurado || !candPres?.length} className="inline-flex items-center gap-2 rounded-xl bg-[#071B39] px-4 py-2.5 text-[11px] font-bold uppercase tracking-wide text-white disabled:opacity-40">
             {enviandoPres ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />} Enviar ahora
           </button>
         </div>
@@ -267,12 +267,12 @@ export default function CorreosPage() {
           <p className="mt-3 text-[12px] font-semibold text-slate-400">Hoy no hay presupuestos a los que corresponda enviar recordatorio.</p>
         ) : (
           <div className="mt-3 overflow-x-auto">
-            <p className="text-[11px] font-bold text-[#142340]">{candPres.length} paciente(s) recibirían hoy el recordatorio</p>
+            <p className="text-[11px] font-bold text-[#071B39]">{candPres.length} paciente(s) recibirían hoy el recordatorio</p>
             <table className="mt-2 w-full min-w-[560px] text-left">
               <thead><tr className="border-b border-slate-100 text-[11px] font-bold uppercase tracking-wide text-slate-400"><th className="py-2">Paciente</th><th>Presupuesto</th><th className="text-right">Total</th><th className="text-right">Días</th></tr></thead>
               <tbody>{candPres.flatMap((c: any) => c.presupuestos.map((p: any, k: number) => (
                 <tr key={p.id} className="border-b border-slate-50 text-[12px] font-semibold text-slate-600">
-                  <td className="py-2 font-bold uppercase text-[#142340]">{k === 0 ? `${c.nombre} ${c.apellido}` : ''}</td>
+                  <td className="py-2 font-bold uppercase text-[#071B39]">{k === 0 ? `${c.nombre} ${c.apellido}` : ''}</td>
                   <td className="max-w-[260px] truncate">{p.titulo}</td>
                   <td className="text-right font-bold tabular-nums">{`$${Math.round(p.total).toLocaleString('es-CL')}`}</td>
                   <td className="text-right">{p.dias} {p.etapa === 2 ? '(2º aviso)' : '(1er aviso)'}</td>
@@ -291,7 +291,7 @@ export default function CorreosPage() {
         </select>
         {previa && (
           <div className="mt-3">
-            <p className="text-[12px] font-bold text-slate-500">Asunto: <span className="text-[#142340]">{previa.asunto}</span></p>
+            <p className="text-[12px] font-bold text-slate-500">Asunto: <span className="text-[#071B39]">{previa.asunto}</span></p>
             <iframe title="Vista previa del correo" srcDoc={previa.html} sandbox="" className="mt-2 h-[640px] w-full rounded-xl border border-slate-200 bg-white" />
           </div>
         )}
@@ -303,7 +303,7 @@ export default function CorreosPage() {
           {Object.entries(TIPOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
         <input value={filtroTexto} onChange={e => setFiltroTexto(e.target.value)} placeholder="Buscar paciente o correo…" className={`${inputCls} w-auto min-w-[220px]`} />
-        <button onClick={cargar} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[11px] font-bold tracking-wide text-slate-500 hover:border-[#1290A5]"><RefreshCcw size={13} /> Actualizar</button>
+        <button onClick={cargar} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[11px] font-bold tracking-wide text-slate-500 hover:border-[#0596AF]"><RefreshCcw size={13} /> Actualizar</button>
       </div>
 
       <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-100 bg-white">

@@ -238,15 +238,15 @@ export default function ModalHorarioEspecial({ abierto, onClose, profesional, di
   const marcadasRep = new Set(repeticion.abiertas)
 
   return createPortal(
-    <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-[#142340]/60 backdrop-blur-sm p-2 sm:p-4" onClick={() => !guardando && onClose()}>
+    <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-[#071B39]/60 backdrop-blur-sm p-2 sm:p-4" onClick={() => !guardando && onClose()}>
       <div className="bg-[#F4F6F9] w-full max-w-6xl max-h-[94vh] flex flex-col rounded-[1.25rem] sm:rounded-3xl shadow-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
         {/* Encabezado */}
-        <div className="bg-[#142340] px-6 sm:px-8 py-5 flex items-center justify-between gap-4 shrink-0">
+        <div className="bg-[#071B39] px-6 sm:px-8 py-5 flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-4 text-white min-w-0">
-            <div className="bg-[#1290A5]/15 border border-[#1290A5]/50 p-3 rounded-2xl shrink-0"><CalendarDays size={24} className="text-[#1290A5]" /></div>
+            <div className="bg-[#0596AF]/15 border border-[#0596AF]/50 p-3 rounded-2xl shrink-0"><CalendarDays size={24} className="text-[#0596AF]" /></div>
             <div className="min-w-0">
               <h2 className="text-lg sm:text-xl font-bold uppercase leading-none tracking-tight">Horario especial</h2>
-              <p className="text-[#8ED8E3] text-[11px] font-bold tracking-wide mt-1.5 truncate">
+              <p className="text-[#FCB62C] text-[11px] font-bold tracking-wide mt-1.5 truncate">
                 Dr. {profesional?.nombre} {profesional?.apellido} · elige uno o varios días
               </p>
             </div>
@@ -259,7 +259,7 @@ export default function ModalHorarioEspecial({ abierto, onClose, profesional, di
           <div className="space-y-5">
             {/* Repetición cada N semanas */}
             <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
-              <p className="text-[11px] font-bold text-slate-500 tracking-wide flex items-center gap-2"><Repeat size={13} className="text-[#1290A5]" /> Repetir (opcional)</p>
+              <p className="text-[11px] font-bold text-slate-500 tracking-wide flex items-center gap-2"><Repeat size={13} className="text-[#0596AF]" /> Repetir (opcional)</p>
               <div>
                 <span className="text-[11px] font-bold text-slate-400 tracking-wide">Días</span>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -267,7 +267,7 @@ export default function ModalHorarioEspecial({ abierto, onClose, profesional, di
                     const activo = diasRep.includes(d.id)
                     return (
                       <button key={d.id} type="button" onClick={() => setDiasRep(prev => (activo ? prev.filter(x => x !== d.id) : [...prev, d.id]))}
-                        className={`w-10 h-10 rounded-xl text-[11px] font-bold border transition-all ${activo ? 'bg-[#142340] text-[#1290A5] border-[#142340]' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-white'}`}>
+                        className={`w-10 h-10 rounded-xl text-[11px] font-bold border transition-all ${activo ? 'bg-[#071B39] text-[#0596AF] border-[#071B39]' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-white'}`}>
                         {d.corto}
                       </button>
                     )
@@ -277,11 +277,11 @@ export default function ModalHorarioEspecial({ abierto, onClose, profesional, di
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <label className="block">
                   <span className="text-[11px] font-bold text-slate-400 tracking-wide">Desde</span>
-                  <input type="date" min={hoy} value={desde} onChange={e => setDesde(e.target.value)} className="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5]" />
+                  <input type="date" min={hoy} value={desde} onChange={e => setDesde(e.target.value)} className="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#0596AF]" />
                 </label>
                 <label className="block">
                   <span className="text-[11px] font-bold text-slate-400 tracking-wide">Frecuencia</span>
-                  <select value={cada} onChange={e => setCada(Number(e.target.value))} className="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5]">
+                  <select value={cada} onChange={e => setCada(Number(e.target.value))} className="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#0596AF]">
                     <option value={1}>Todas las semanas</option>
                     <option value={2}>Semana por medio</option>
                     <option value={3}>Cada 3 semanas</option>
@@ -291,7 +291,7 @@ export default function ModalHorarioEspecial({ abierto, onClose, profesional, di
                 <label className="block">
                   <span className="text-[11px] font-bold text-slate-400 tracking-wide">Durante</span>
                   <div className="mt-1 flex items-center gap-2">
-                    <input type="number" min={1} max={104} value={semanas} onChange={e => setSemanas(Math.max(1, Math.min(104, Number(e.target.value) || 1)))} className="w-20 p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5]" />
+                    <input type="number" min={1} max={104} value={semanas} onChange={e => setSemanas(Math.max(1, Math.min(104, Number(e.target.value) || 1)))} className="w-20 p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#0596AF]" />
                     <span className="text-xs font-bold text-slate-500">semanas</span>
                   </div>
                 </label>
@@ -308,13 +308,13 @@ export default function ModalHorarioEspecial({ abierto, onClose, profesional, di
                     <span>El doctor ya atiende los {diasConSemanal.map(d => DIAS_CORTOS.find(x => x.id === d)?.largo).join(' y ')} todas las semanas (horario semanal). Las semanas intermedias quedarían abiertas igual.</span>
                   </p>
                   <label className="flex items-center gap-2 font-bold cursor-pointer">
-                    <input type="checkbox" checked={cerrarIntermedias} onChange={e => setCerrarIntermedias(e.target.checked)} className="w-4 h-4 accent-[#142340]" />
+                    <input type="checkbox" checked={cerrarIntermedias} onChange={e => setCerrarIntermedias(e.target.checked)} className="w-4 h-4 accent-[#071B39]" />
                     Cerrar los días intermedios (se bloquean los que no tienen pacientes)
                   </label>
                 </div>
               )}
               <button type="button" onClick={marcarRepeticion} disabled={!diasRep.length}
-                className="w-full py-3 rounded-xl bg-[#1290A5] text-[#142340] text-[11px] font-bold tracking-wide hover:bg-[#0E7A8C] disabled:opacity-40 flex items-center justify-center gap-2">
+                className="w-full py-3 rounded-xl bg-[#0596AF] text-[#071B39] text-[11px] font-bold tracking-wide hover:bg-[#04869D] disabled:opacity-40 flex items-center justify-center gap-2">
                 <Repeat size={14} /> Marcar en el calendario
               </button>
             </div>
@@ -323,7 +323,7 @@ export default function ModalHorarioEspecial({ abierto, onClose, profesional, di
             <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <button type="button" onClick={() => setMes(new Date(mes.getFullYear(), mes.getMonth() - 1, 1))} className="p-2 rounded-xl hover:bg-slate-100 text-slate-500" aria-label="Mes anterior"><ChevronLeft size={18} /></button>
-                <p className="text-sm font-bold uppercase tracking-wide text-[#142340]">{MESES[mes.getMonth()]} {mes.getFullYear()}</p>
+                <p className="text-sm font-bold uppercase tracking-wide text-[#071B39]">{MESES[mes.getMonth()]} {mes.getFullYear()}</p>
                 <button type="button" onClick={() => setMes(new Date(mes.getFullYear(), mes.getMonth() + 1, 1))} className="p-2 rounded-xl hover:bg-slate-100 text-slate-500" aria-label="Mes siguiente"><ChevronRight size={18} /></button>
               </div>
               <div className="grid grid-cols-7 gap-1.5 text-center">
@@ -342,13 +342,13 @@ export default function ModalHorarioEspecial({ abierto, onClose, profesional, di
                       className={`relative h-11 sm:h-12 rounded-xl text-xs font-bold transition-all border
                         ${!delMes ? 'opacity-35' : ''}
                         ${pasado ? 'text-slate-300 border-transparent cursor-not-allowed' :
-                          elegido ? 'bg-[#142340] text-white border-[#142340] shadow-md' :
-                          marcadasRep.has(f) ? 'bg-[#1290A5]/10 border-[#1290A5]/40 text-[#0B7181]' :
-                          atiende ? 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#1290A5]' : 'bg-white border-slate-100 text-slate-500 hover:border-[#1290A5]'}
+                          elegido ? 'bg-[#071B39] text-white border-[#071B39] shadow-md' :
+                          marcadasRep.has(f) ? 'bg-[#0596AF]/10 border-[#0596AF]/40 text-[#047C91]' :
+                          atiende ? 'bg-slate-50 border-slate-200 text-slate-700 hover:border-[#0596AF]' : 'bg-white border-slate-100 text-slate-500 hover:border-[#0596AF]'}
                         ${bloqueado && !elegido ? 'line-through decoration-red-400' : ''}`}>
                       {d.getDate()}
                       <span className="absolute bottom-1 left-1/2 -translate-x-1/2 flex gap-0.5">
-                        {yaEspecial && <span className="w-1.5 h-1.5 rounded-full bg-[#1290A5]" />}
+                        {yaEspecial && <span className="w-1.5 h-1.5 rounded-full bg-[#0596AF]" />}
                         {bloqueado && <span className="w-1.5 h-1.5 rounded-full bg-red-500" />}
                       </span>
                     </button>
@@ -356,9 +356,9 @@ export default function ModalHorarioEspecial({ abierto, onClose, profesional, di
                 })}
               </div>
               <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] font-bold text-slate-500">
-                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-[#142340]" /> Elegido</span>
+                <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-[#071B39]" /> Elegido</span>
                 <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-slate-50 border border-slate-300" /> Atiende normalmente</span>
-                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#1290A5]" /> Ya tiene horario especial</span>
+                <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#0596AF]" /> Ya tiene horario especial</span>
                 <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-red-500" /> Bloqueado</span>
               </div>
             </div>
@@ -371,26 +371,26 @@ export default function ModalHorarioEspecial({ abierto, onClose, profesional, di
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
                   <span className="text-[11px] font-bold text-slate-400 tracking-wide">Desde</span>
-                  <input type="time" value={inicio} onChange={e => setInicio(e.target.value)} className="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5]" />
+                  <input type="time" value={inicio} onChange={e => setInicio(e.target.value)} className="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#0596AF]" />
                 </label>
                 <label className="block">
                   <span className="text-[11px] font-bold text-slate-400 tracking-wide">Hasta</span>
-                  <input type="time" value={fin} onChange={e => setFin(e.target.value)} className="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5]" />
+                  <input type="time" value={fin} onChange={e => setFin(e.target.value)} className="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#0596AF]" />
                 </label>
               </div>
               <label className="flex items-center gap-2 text-[11px] font-bold text-slate-600 cursor-pointer">
-                <input type="checkbox" checked={conSegundo} onChange={e => setConSegundo(e.target.checked)} className="w-4 h-4 accent-[#142340]" />
+                <input type="checkbox" checked={conSegundo} onChange={e => setConSegundo(e.target.checked)} className="w-4 h-4 accent-[#071B39]" />
                 Con colación (segundo tramo después)
               </label>
               {conSegundo && (
                 <div className="grid grid-cols-2 gap-3">
                   <label className="block">
                     <span className="text-[11px] font-bold text-slate-400 tracking-wide">Vuelve a las</span>
-                    <input type="time" value={inicio2} onChange={e => setInicio2(e.target.value)} className="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5]" />
+                    <input type="time" value={inicio2} onChange={e => setInicio2(e.target.value)} className="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#0596AF]" />
                   </label>
                   <label className="block">
                     <span className="text-[11px] font-bold text-slate-400 tracking-wide">Hasta</span>
-                    <input type="time" value={fin2} onChange={e => setFin2(e.target.value)} className="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5]" />
+                    <input type="time" value={fin2} onChange={e => setFin2(e.target.value)} className="mt-1 w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#0596AF]" />
                   </label>
                 </div>
               )}
@@ -398,7 +398,7 @@ export default function ModalHorarioEspecial({ abierto, onClose, profesional, di
                 <span className="text-[11px] font-bold text-slate-400 tracking-wide">Box</span>
                 <div className="mt-1 grid grid-cols-3 gap-2">
                   {[1, 2, 3].map(n => (
-                    <button type="button" key={n} onClick={() => setBox(n)} className={`py-2.5 rounded-xl text-[11px] font-bold tracking-wide border ${box === n ? 'bg-[#142340] text-[#1290A5] border-[#142340]' : 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-white'}`}>BOX {n}</button>
+                    <button type="button" key={n} onClick={() => setBox(n)} className={`py-2.5 rounded-xl text-[11px] font-bold tracking-wide border ${box === n ? 'bg-[#071B39] text-[#0596AF] border-[#071B39]' : 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-white'}`}>BOX {n}</button>
                   ))}
                 </div>
               </div>
@@ -434,13 +434,13 @@ export default function ModalHorarioEspecial({ abierto, onClose, profesional, di
                           <div className="flex-1 min-w-0 space-y-1.5">
                             {tramos.map((t, i) => (
                               <div key={i} className="flex items-center gap-2">
-                                <input type="time" value={t.inicio} onChange={e => cambiarHora(f, i, 'inicio', e.target.value)} className="flex-1 min-w-0 p-2 bg-white border border-slate-200 rounded-lg font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5]" aria-label="Desde" />
+                                <input type="time" value={t.inicio} onChange={e => cambiarHora(f, i, 'inicio', e.target.value)} className="flex-1 min-w-0 p-2 bg-white border border-slate-200 rounded-lg font-bold text-xs text-slate-900 outline-none focus:border-[#0596AF]" aria-label="Desde" />
                                 <span className="text-slate-400 text-xs">a</span>
-                                <input type="time" value={t.fin} onChange={e => cambiarHora(f, i, 'fin', e.target.value)} className="flex-1 min-w-0 p-2 bg-white border border-slate-200 rounded-lg font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5]" aria-label="Hasta" />
+                                <input type="time" value={t.fin} onChange={e => cambiarHora(f, i, 'fin', e.target.value)} className="flex-1 min-w-0 p-2 bg-white border border-slate-200 rounded-lg font-bold text-xs text-slate-900 outline-none focus:border-[#0596AF]" aria-label="Hasta" />
                                 <button type="button" onClick={() => quitarTramo(f, i)} className="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50" aria-label={tramos.length > 1 ? 'Quitar tramo' : 'Quitar día'}><Trash2 size={14} /></button>
                               </div>
                             ))}
-                            <button type="button" onClick={() => agregarTramo(f)} className="inline-flex items-center gap-1 text-[11px] font-bold tracking-wide text-[#0B7181] hover:underline"><Plus size={12} /> Agregar tramo (colación)</button>
+                            <button type="button" onClick={() => agregarTramo(f)} className="inline-flex items-center gap-1 text-[11px] font-bold tracking-wide text-[#047C91] hover:underline"><Plus size={12} /> Agregar tramo (colación)</button>
                           </div>
                         </div>
                         {avisos.length > 0 && <p className="mt-1.5 text-[11px] font-semibold text-amber-700">{avisos.join(' · ')}</p>}
@@ -457,13 +457,13 @@ export default function ModalHorarioEspecial({ abierto, onClose, profesional, di
         {/* Pie */}
         <div className="px-4 sm:px-8 py-4 border-t border-slate-200 bg-white flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0">
           <p className="text-[11px] font-semibold text-slate-500 flex items-start gap-2">
-            <CheckCircle2 size={14} className="shrink-0 mt-0.5 text-[#1290A5]" />
+            <CheckCircle2 size={14} className="shrink-0 mt-0.5 text-[#0596AF]" />
             Un horario especial reemplaza el horario semanal de ese día. Cada día puede tener varios tramos (ej. 09:00–13:00 y 14:00–18:00 con colación en medio): usa “Con colación” o “Agregar tramo”.
           </p>
           <div className="flex gap-2 shrink-0">
             <button type="button" onClick={onClose} disabled={guardando} className="px-5 py-3.5 rounded-2xl border border-slate-200 text-slate-600 text-[11px] font-bold tracking-wide hover:bg-slate-50">Cancelar</button>
             <button type="button" onClick={guardar} disabled={guardando || !fechas.length}
-              className="px-6 py-3.5 rounded-2xl bg-[#142340] text-white text-[11px] font-bold uppercase tracking-wide hover:bg-[#1F3356] disabled:opacity-40 flex items-center justify-center gap-2">
+              className="px-6 py-3.5 rounded-2xl bg-[#071B39] text-white text-[11px] font-bold uppercase tracking-wide hover:bg-[#12294F] disabled:opacity-40 flex items-center justify-center gap-2">
               {guardando ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
               Guardar {fechas.length || ''} día{fechas.length === 1 ? '' : 's'}{intermediasACerrar.length ? ` y cerrar ${intermediasACerrar.length}` : ''}
             </button>

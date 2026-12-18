@@ -186,7 +186,7 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
 
   if (!isOpen) return null;
 
-  const campo = "w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:border-[#1290A5] focus:ring-2 focus:ring-[#1290A5]/15 transition";
+  const campo = "w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:border-[#0596AF] focus:ring-2 focus:ring-[#0596AF]/15 transition";
   const etiqueta = "block text-xs font-semibold text-slate-500 mb-1";
   const MOTIVOS_RAPIDOS = ['Evaluación', 'Control', 'Limpieza', 'Urgencia'];
 
@@ -195,12 +195,12 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
       <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} className="bg-white w-full max-w-6xl max-h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-left">
 
          {/* CABECERA */}
-         <div className="px-4 py-3 md:px-5 md:py-4 border-b border-slate-100 flex justify-between items-center gap-3 shrink-0" style={{ background: `linear-gradient(135deg, #142340, #0B1A30)` }}>
+         <div className="px-4 py-3 md:px-5 md:py-4 border-b border-slate-100 flex justify-between items-center gap-3 shrink-0" style={{ background: `linear-gradient(135deg, #071B39, #0B1A30)` }}>
             <div className="flex items-center gap-3 min-w-0">
-               <div className="p-2 rounded-xl bg-white/10 border border-white/20 shrink-0"><CalendarIcon size={20} className="text-[#8ED8E3]"/></div>
+               <div className="p-2 rounded-xl bg-white/10 border border-white/20 shrink-0"><CalendarIcon size={20} className="text-[#FCB62C]"/></div>
                <div className="min-w-0">
                  <h2 className="text-base md:text-lg font-semibold tracking-tight text-white leading-tight truncate">Agendar a {paciente?.nombre} {paciente?.apellido}</h2>
-                 <p className="text-xs font-medium mt-0.5 text-[#8ED8E3]">Escribe el motivo y elige la hora</p>
+                 <p className="text-xs font-medium mt-0.5 text-[#FCB62C]">Escribe el motivo y elige la hora</p>
                </div>
             </div>
             <button onClick={onClose} className="p-2 text-white/60 hover:bg-white/10 rounded-full transition-colors shrink-0" aria-label="Cerrar"><X size={20} /></button>
@@ -211,7 +211,7 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
           <div className="grid lg:grid-cols-[340px_1fr] gap-4 p-4 md:p-5">
             <div className="flex flex-col gap-4">
               <section className="bg-white p-4 rounded-xl border border-slate-200">
-                <h3 className="text-sm font-semibold text-slate-800 mb-2 flex items-center gap-2"><ClipboardList size={16} className="text-[#1290A5]"/> Motivo</h3>
+                <h3 className="text-sm font-semibold text-slate-800 mb-2 flex items-center gap-2"><ClipboardList size={16} className="text-[#0596AF]"/> Motivo</h3>
                 {tratamientosPaciente.length > 0 && (
                   <div className="mb-2">
                     <p className={etiqueta}>Tratamientos en curso</p>
@@ -220,7 +220,7 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
                         const activo = tratamientoSeleccionadoId === t.id;
                         return (
                           <button key={t.id} type="button" onClick={() => setTratamientoSeleccionadoId(activo ? 'MANUAL' : t.id)}
-                            className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${activo ? 'bg-[#1290A5] text-white border-[#1290A5]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#1290A5] hover:text-[#1290A5]'}`}>
+                            className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${activo ? 'bg-[#0596AF] text-white border-[#0596AF]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#0596AF] hover:text-[#0596AF]'}`}>
                             {t.nombre_tratamiento}
                           </button>
                         );
@@ -232,7 +232,7 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {MOTIVOS_RAPIDOS.map(m => (
                     <button key={m} type="button" onClick={() => setNuevoTratamientoNombre(m)}
-                      className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${nuevoTratamientoNombre.trim().toLowerCase() === m.toLowerCase() ? 'bg-[#142340] text-white border-[#142340]' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-400'}`}>
+                      className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${nuevoTratamientoNombre.trim().toLowerCase() === m.toLowerCase() ? 'bg-[#071B39] text-white border-[#071B39]' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-400'}`}>
                       {m}
                     </button>
                   ))}
@@ -257,7 +257,7 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
 
             <section className="bg-white p-4 rounded-xl border border-slate-200 flex flex-col min-w-0">
                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                   <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2"><Clock size={16} className="text-[#1290A5]"/> Elige la hora</h3>
+                   <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2"><Clock size={16} className="text-[#0596AF]"/> Elige la hora</h3>
                    <div className="flex items-center gap-1 bg-slate-50 rounded-lg border border-slate-200 p-0.5">
                       <button onClick={() => { const n = new Date(semanaInicio); n.setDate(n.getDate()-7); setSemanaInicio(n); }} className="p-1.5 hover:bg-white rounded-md text-slate-500 transition-colors" aria-label="Semana anterior"><ChevronLeft size={16}/></button>
                       <span className="text-xs font-semibold text-slate-700 px-2 min-w-[120px] text-center">Semana del {getDiasLunesSabado(semanaInicio)[0].toLocaleDateString('es-CL', {day: 'numeric', month:'short'})}</span>
@@ -283,9 +283,9 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
                                  const seleccionado = horasSeleccionadas.some(s => s.fecha === diaStr && s.hora === hora);
 
                                  let btnClass = "py-1.5 text-xs font-semibold rounded-md border transition ";
-                                 if(seleccionado) btnClass += "bg-[#1290A5] text-white border-[#1290A5] shadow-sm";
+                                 if(seleccionado) btnClass += "bg-[#0596AF] text-white border-[#0596AF] shadow-sm";
                                  else if(ocupado || bloqueado) btnClass += "bg-red-50 text-red-400 border-red-100";
-                                 else btnClass += "bg-white text-slate-600 border-slate-200 hover:border-[#1290A5] hover:text-[#1290A5] hover:bg-[#E7F5F7]";
+                                 else btnClass += "bg-white text-slate-600 border-slate-200 hover:border-[#0596AF] hover:text-[#0596AF] hover:bg-[#E6F6F9]";
 
                                  return (
                                     <button key={hora} onClick={() => handleSlotClick(diaStr, hora)} className={btnClass}>
@@ -307,13 +307,13 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
          <div className="px-4 py-3 md:px-5 border-t border-slate-200 bg-white shrink-0 flex flex-col md:flex-row items-center justify-between gap-3">
             <p className="text-sm text-slate-500">
                {horasSeleccionadas.length > 0 ? (
-                  <span className="text-[#0B7181] font-medium flex items-center gap-1"><CheckCircle2 size={16}/> {horasSeleccionadas.length === 1 ? '1 horario elegido' : `${horasSeleccionadas.length} horarios elegidos`}</span>
+                  <span className="text-[#047C91] font-medium flex items-center gap-1"><CheckCircle2 size={16}/> {horasSeleccionadas.length === 1 ? '1 horario elegido' : `${horasSeleccionadas.length} horarios elegidos`}</span>
                ) : "Elige un horario en el calendario"}
             </p>
             <button
                onClick={handleGuardarCita}
                disabled={guardandoCita || horasSeleccionadas.length === 0}
-               className="w-full md:w-auto px-6 py-2.5 bg-[#1290A5] text-white rounded-lg font-semibold text-sm hover:bg-[#0E7A8C] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition shadow-sm"
+               className="w-full md:w-auto px-6 py-2.5 bg-[#FCB62C] hover:bg-[#F2A817] text-[#071B39] rounded-lg font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition shadow-sm"
             >
                {guardandoCita ? <Loader2 className="animate-spin" size={16}/> : <Save size={16} />}
                {horasSeleccionadas.length > 1 ? `Agendar ${horasSeleccionadas.length} citas` : 'Agendar cita'}

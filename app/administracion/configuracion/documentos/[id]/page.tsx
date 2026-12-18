@@ -178,7 +178,7 @@ export default function ConstructorDocumentosPage() {
 
   if (cargando) return (
     <div className="h-screen flex flex-col items-center justify-center bg-[#F4F6F9] gap-4">
-      <Loader2 className="animate-spin text-[#1290A5]" size={40} />
+      <Loader2 className="animate-spin text-[#0596AF]" size={40} />
       <p className="text-[11px] font-bold text-slate-400 tracking-wide">Cargando constructor...</p>
     </div>
   )
@@ -191,7 +191,7 @@ export default function ConstructorDocumentosPage() {
         {modoVistaPrevia && (
           <motion.button initial={{ y: 100, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 100, opacity: 0 }}
             onClick={() => setModoVistaPrevia(false)}
-            className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[1000] flex items-center gap-3 px-8 py-5 bg-[#142340]/90 backdrop-blur-xl text-[#1290A5] rounded-full font-bold text-xs shadow-2xl hover:scale-105 active:scale-95 transition-all border border-[#1290A5]/30"
+            className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[1000] flex items-center gap-3 px-8 py-5 bg-[#071B39]/90 backdrop-blur-xl text-[#0596AF] rounded-full font-bold text-xs shadow-2xl hover:scale-105 active:scale-95 transition-all border border-[#0596AF]/30"
           >
             <EyeOff size={18} /> Volver al Editor
           </motion.button>
@@ -204,25 +204,25 @@ export default function ConstructorDocumentosPage() {
             <div className="flex items-center gap-4 text-left w-full md:w-auto">
               <button 
                 onClick={() => router.back()} 
-                className="p-4 bg-slate-50 text-slate-400 rounded-2xl hover:bg-[#142340] hover:text-[#1290A5] transition-all shrink-0"
+                className="p-4 bg-slate-50 text-slate-400 rounded-2xl hover:bg-[#071B39] hover:text-[#0596AF] transition-all shrink-0"
               >
                 <ArrowLeft size={20}/>
               </button>
               <div className="flex-1">
                 <input 
-                  className="w-full text-lg md:text-xl font-bold text-[#142340] uppercase bg-transparent outline-none border-none focus:ring-0 truncate" 
+                  className="w-full text-lg md:text-xl font-bold text-[#071B39] uppercase bg-transparent outline-none border-none focus:ring-0 truncate" 
                   value={nombrePlantilla} 
                   onChange={(e) => setNombrePlantilla(e.target.value)}
                   placeholder="NOMBRE DEL DOCUMENTO"
                 />
-                <p className="text-[11px] font-bold text-[#1290A5] tracking-wide ml-1 leading-none mt-1">Constructor de Plantillas Clínicas</p>
+                <p className="text-[11px] font-bold text-[#0596AF] tracking-wide ml-1 leading-none mt-1">Constructor de Plantillas Clínicas</p>
               </div>
             </div>
             <div className="flex gap-2 w-full md:w-auto shrink-0">
-              <button onClick={() => setModoVistaPrevia(true)} className="flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-4 bg-slate-50 text-slate-500 rounded-2xl font-bold text-[11px] hover:bg-[#1290A5] hover:text-white transition-all shadow-sm border border-slate-100">
+              <button onClick={() => setModoVistaPrevia(true)} className="flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-4 bg-slate-50 text-slate-500 rounded-2xl font-bold text-[11px] hover:bg-[#0596AF] hover:text-white transition-all shadow-sm border border-slate-100">
                 <Eye size={16}/> Vista Previa
               </button>
-              <button onClick={handleGuardar} disabled={guardando} className="flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-3 bg-[#142340] text-white rounded-2xl font-bold text-[11px] uppercase tracking-wide hover:bg-[#1F3356] transition-all shadow-lg disabled:opacity-50">
+              <button onClick={handleGuardar} disabled={guardando} className="flex-1 md:flex-none flex items-center justify-center gap-2 px-6 py-3 bg-[#071B39] text-white rounded-2xl font-bold text-[11px] uppercase tracking-wide hover:bg-[#12294F] transition-all shadow-lg disabled:opacity-50">
                 {guardando ? <Loader2 className="animate-spin" size={16}/> : <Save size={16}/>} Guardar
               </button>
             </div>
@@ -240,9 +240,9 @@ export default function ConstructorDocumentosPage() {
                 <AnimatePresence>
                     {menuColumnasAbierto && (
                         <motion.div initial={{ opacity: 0, scale: 0.9, y: 5 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, y: 5 }}
-                            className="absolute top-full mt-3 left-0 w-48 bg-[#142340] rounded-2xl p-3 shadow-2xl z-[100] space-y-1 border border-white/10">
+                            className="absolute top-full mt-3 left-0 w-48 bg-[#071B39] rounded-2xl p-3 shadow-2xl z-[100] space-y-1 border border-white/10">
                             {[2, 3, 4].map(n => (
-                                <button key={n} onClick={() => agregarBloque('fila', { columnas: n })} className="w-full p-3 rounded-xl text-white font-bold text-[11px] uppercase hover:bg-[#1290A5] flex justify-between items-center transition-all">
+                                <button key={n} onClick={() => agregarBloque('fila', { columnas: n })} className="w-full p-3 rounded-xl text-white font-bold text-[11px] uppercase hover:bg-[#0596AF] flex justify-between items-center transition-all">
                                     {n} Columnas <Columns size={12} />
                                 </button>
                             ))}
@@ -264,8 +264,8 @@ export default function ConstructorDocumentosPage() {
           
           {bloques.length === 0 && !modoVistaPrevia && (
             <div className="absolute inset-0 flex flex-col items-center justify-center opacity-30 pointer-events-none">
-              <FileText size={80} className="text-[#1290A5] mb-4" />
-              <p className="font-bold uppercase text-xl text-[#142340] tracking-wide">Lienzo Vacío</p>
+              <FileText size={80} className="text-[#0596AF] mb-4" />
+              <p className="font-bold uppercase text-xl text-[#071B39] tracking-wide">Lienzo Vacío</p>
               <p className="text-sm font-bold text-slate-500">Añade bloques desde la barra superior</p>
             </div>
           )}
@@ -275,8 +275,8 @@ export default function ConstructorDocumentosPage() {
               <div key={bloque.id} className="relative group text-left text-slate-900">
                 {!modoVistaPrevia && (
                   <div className="absolute -left-12 md:-left-16 top-0 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-all z-10">
-                    <button onClick={() => moverBloque(index, 'subir')} className="p-2.5 bg-white rounded-xl shadow-md text-slate-400 hover:text-[#1290A5] hover:border-[#1290A5]/30 border border-slate-200 transition-colors"><ChevronUp size={14}/></button>
-                    <button onClick={() => moverBloque(index, 'bajar')} className="p-2.5 bg-white rounded-xl shadow-md text-slate-400 hover:text-[#1290A5] hover:border-[#1290A5]/30 border border-slate-200 transition-colors"><ChevronDown size={14}/></button>
+                    <button onClick={() => moverBloque(index, 'subir')} className="p-2.5 bg-white rounded-xl shadow-md text-slate-400 hover:text-[#0596AF] hover:border-[#0596AF]/30 border border-slate-200 transition-colors"><ChevronUp size={14}/></button>
+                    <button onClick={() => moverBloque(index, 'bajar')} className="p-2.5 bg-white rounded-xl shadow-md text-slate-400 hover:text-[#0596AF] hover:border-[#0596AF]/30 border border-slate-200 transition-colors"><ChevronDown size={14}/></button>
                     <button onClick={() => eliminarBloque(bloque.id)} className="p-2.5 bg-white rounded-xl shadow-md text-red-400 hover:bg-red-50 hover:border-red-200 border border-slate-200 transition-colors mt-2"><Trash2 size={14}/></button>
                   </div>
                 )}
@@ -287,11 +287,11 @@ export default function ConstructorDocumentosPage() {
                       <div key={sIdx} className={`min-h-[100px] rounded-[1.25rem] transition-all relative ${!modoVistaPrevia && !slot ? 'bg-slate-50 border-2 border-dashed border-slate-200 flex items-center justify-center' : ''}`}>
                         {!slot && !modoVistaPrevia ? (
                            <div className="flex flex-wrap gap-1.5 justify-center p-4">
-                              <button onClick={() => asignarBloqueASlot(bloque.id, sIdx, 'input')} className="p-2 bg-white rounded-lg shadow-sm text-[11px] font-bold text-slate-500 hover:bg-[#142340] hover:text-[#1290A5] border border-slate-200 transition-colors">Input</button>
-                              <button onClick={() => asignarBloqueASlot(bloque.id, sIdx, 'desplegable')} className="p-2 bg-white rounded-lg shadow-sm text-[11px] font-bold text-slate-500 hover:bg-[#142340] hover:text-[#1290A5] border border-slate-200 transition-colors">Drop</button>
-                              <button onClick={() => asignarBloqueASlot(bloque.id, sIdx, 'seleccion_multiple')} className="p-2 bg-white rounded-lg shadow-sm text-[11px] font-bold text-slate-500 hover:bg-[#142340] hover:text-[#1290A5] border border-slate-200 transition-colors">Check</button>
-                              <button onClick={() => asignarBloqueASlot(bloque.id, sIdx, 'imagen')} className="p-2 bg-white rounded-lg shadow-sm text-[11px] font-bold text-slate-500 hover:bg-[#1290A5] hover:text-white border border-slate-200 transition-colors">Foto</button>
-                              <button onClick={() => asignarBloqueASlot(bloque.id, sIdx, 'texto')} className="p-2 bg-white rounded-lg shadow-sm text-[11px] font-bold text-slate-500 hover:bg-[#1290A5] hover:text-white border border-slate-200 transition-colors">Texto</button>
+                              <button onClick={() => asignarBloqueASlot(bloque.id, sIdx, 'input')} className="p-2 bg-white rounded-lg shadow-sm text-[11px] font-bold text-slate-500 hover:bg-[#071B39] hover:text-[#0596AF] border border-slate-200 transition-colors">Input</button>
+                              <button onClick={() => asignarBloqueASlot(bloque.id, sIdx, 'desplegable')} className="p-2 bg-white rounded-lg shadow-sm text-[11px] font-bold text-slate-500 hover:bg-[#071B39] hover:text-[#0596AF] border border-slate-200 transition-colors">Drop</button>
+                              <button onClick={() => asignarBloqueASlot(bloque.id, sIdx, 'seleccion_multiple')} className="p-2 bg-white rounded-lg shadow-sm text-[11px] font-bold text-slate-500 hover:bg-[#071B39] hover:text-[#0596AF] border border-slate-200 transition-colors">Check</button>
+                              <button onClick={() => asignarBloqueASlot(bloque.id, sIdx, 'imagen')} className="p-2 bg-white rounded-lg shadow-sm text-[11px] font-bold text-slate-500 hover:bg-[#0596AF] hover:text-white border border-slate-200 transition-colors">Foto</button>
+                              <button onClick={() => asignarBloqueASlot(bloque.id, sIdx, 'texto')} className="p-2 bg-white rounded-lg shadow-sm text-[11px] font-bold text-slate-500 hover:bg-[#0596AF] hover:text-white border border-slate-200 transition-colors">Texto</button>
                            </div>
                         ) : slot ? (
                           <div className="relative">
@@ -334,20 +334,20 @@ function RenderBloque({ bloque, modoVistaPrevia, onUpdate, onUpload, subiendoIma
       {!['separador', 'titulo', 'texto', 'imagen'].includes(bloque.tipo) && (
         !modoVistaPrevia ? (
           <input 
-            className="text-[11px] font-bold uppercase text-[#1290A5] bg-transparent outline-none border-b border-dashed border-transparent focus:border-[#1290A5]/30 w-full placeholder:text-slate-300 pb-1" 
+            className="text-[11px] font-bold uppercase text-[#0596AF] bg-transparent outline-none border-b border-dashed border-transparent focus:border-[#0596AF]/30 w-full placeholder:text-slate-300 pb-1" 
             value={bloque.label} 
             onChange={(e) => onUpdate('label', e.target.value)} 
             placeholder="Etiqueta de campo..."
           />
         ) : (
-          <label className="block text-[11px] font-bold uppercase text-[#1290A5] mb-1.5 tracking-wide">{bloque.label}</label>
+          <label className="block text-[11px] font-bold uppercase text-[#0596AF] mb-1.5 tracking-wide">{bloque.label}</label>
         )
       )}
 
       {bloque.tipo === 'titulo' && (
-        modoVistaPrevia ? <h2 className="text-2xl md:text-3xl font-bold uppercase text-[#142340]">{bloque.contenido}</h2> :
+        modoVistaPrevia ? <h2 className="text-2xl md:text-3xl font-bold uppercase text-[#071B39]">{bloque.contenido}</h2> :
         <input 
-          className="w-full text-xl md:text-2xl font-bold uppercase text-[#142340] outline-none border-b-2 border-transparent focus:border-[#1290A5]/30 bg-transparent placeholder:text-slate-300 pb-2" 
+          className="w-full text-xl md:text-2xl font-bold uppercase text-[#071B39] outline-none border-b-2 border-transparent focus:border-[#0596AF]/30 bg-transparent placeholder:text-slate-300 pb-2" 
           value={bloque.contenido} 
           onChange={(e) => onUpdate('contenido', e.target.value)} 
           placeholder="Título del Documento..." 
@@ -356,10 +356,10 @@ function RenderBloque({ bloque, modoVistaPrevia, onUpdate, onUpload, subiendoIma
 
       {bloque.tipo === 'texto' && (
         modoVistaPrevia ? (
-          <div className="text-[#142340]/80 text-sm md:text-base leading-relaxed text-justify whitespace-pre-line" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(bloque.contenido) }} />
+          <div className="text-[#071B39]/80 text-sm md:text-base leading-relaxed text-justify whitespace-pre-line" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(bloque.contenido) }} />
         ) : (
           <textarea 
-            className="w-full min-h-[120px] text-sm text-[#142340] bg-slate-50 px-3 py-2.5 md:p-6 rounded-xl md:rounded-[1.25rem] outline-none resize-y border border-slate-200 focus:border-[#1290A5]/50 transition-colors placeholder:text-slate-400" 
+            className="w-full min-h-[120px] text-sm text-[#071B39] bg-slate-50 px-3 py-2.5 md:p-6 rounded-xl md:rounded-[1.25rem] outline-none resize-y border border-slate-200 focus:border-[#0596AF]/50 transition-colors placeholder:text-slate-400" 
             value={bloque.contenido} 
             onChange={(e) => onUpdate('contenido', e.target.value)} 
             placeholder="Escribir instrucciones o texto informativo aquí..." 
@@ -370,7 +370,7 @@ function RenderBloque({ bloque, modoVistaPrevia, onUpdate, onUpload, subiendoIma
       {bloque.tipo === 'input' && (
         <input 
           readOnly={modoVistaPrevia} 
-          className={`w-full px-3 py-2.5 rounded-xl text-sm font-bold outline-none transition-all ${modoVistaPrevia ? 'bg-transparent border-b-2 border-slate-200 rounded-none px-0' : 'bg-slate-50 border border-slate-200 focus:border-[#1290A5]/50'}`} 
+          className={`w-full px-3 py-2.5 rounded-xl text-sm font-bold outline-none transition-all ${modoVistaPrevia ? 'bg-transparent border-b-2 border-slate-200 rounded-none px-0' : 'bg-slate-50 border border-slate-200 focus:border-[#0596AF]/50'}`} 
           placeholder="..." 
         />
       )}
@@ -379,7 +379,7 @@ function RenderBloque({ bloque, modoVistaPrevia, onUpdate, onUpload, subiendoIma
         <textarea 
           readOnly={modoVistaPrevia} 
           rows={3} 
-          className={`w-full px-3 py-2.5 rounded-xl text-sm font-bold outline-none resize-none transition-all ${modoVistaPrevia ? 'bg-transparent border-2 border-slate-100' : 'bg-slate-50 border border-slate-200 focus:border-[#1290A5]/50'}`} 
+          className={`w-full px-3 py-2.5 rounded-xl text-sm font-bold outline-none resize-none transition-all ${modoVistaPrevia ? 'bg-transparent border-2 border-slate-100' : 'bg-slate-50 border border-slate-200 focus:border-[#0596AF]/50'}`} 
           placeholder="..." 
         />
       )}
@@ -396,7 +396,7 @@ function RenderBloque({ bloque, modoVistaPrevia, onUpdate, onUpload, subiendoIma
               {bloque.opciones?.map((o: any, i: number) => (
                 <div key={i} className="flex gap-2 group/opt items-center">
                   <input 
-                    className="flex-1 bg-white p-3 rounded-xl border border-slate-100 text-[11px] font-bold uppercase outline-none focus:border-[#1290A5]/50 transition-all shadow-sm" 
+                    className="flex-1 bg-white p-3 rounded-xl border border-slate-100 text-[11px] font-bold uppercase outline-none focus:border-[#0596AF]/50 transition-all shadow-sm" 
                     value={o} 
                     onChange={(e) => {
                       const n = [...bloque.opciones]; n[i] = e.target.value; onUpdate('opciones', n);
@@ -405,7 +405,7 @@ function RenderBloque({ bloque, modoVistaPrevia, onUpdate, onUpload, subiendoIma
                   <button onClick={() => onUpdate('opciones', bloque.opciones.filter((_:any,idx:any) => idx !== i))} className="text-red-400 p-2 opacity-0 group-hover/opt:opacity-100 transition-all hover:bg-red-50 rounded-lg"><X size={14}/></button>
                 </div>
               ))}
-              <button onClick={() => onUpdate('opciones', [...bloque.opciones, 'NUEVA OPCIÓN'])} className="text-[11px] font-bold text-[#1290A5] uppercase p-2 hover:underline mt-2 inline-block">+ Añadir Opción</button>
+              <button onClick={() => onUpdate('opciones', [...bloque.opciones, 'NUEVA OPCIÓN'])} className="text-[11px] font-bold text-[#0596AF] uppercase p-2 hover:underline mt-2 inline-block">+ Añadir Opción</button>
             </div>
           )}
         </div>
@@ -415,13 +415,13 @@ function RenderBloque({ bloque, modoVistaPrevia, onUpdate, onUpload, subiendoIma
         <div className={`grid gap-3 p-4 rounded-2xl ${!modoVistaPrevia ? 'bg-slate-50 border border-slate-200' : ''}`}>
           {bloque.opciones?.map((o: any, i: number) => (
             <div key={i} className="flex items-center gap-3 group/check">
-              <div className={`w-5 h-5 border-2 rounded-md shrink-0 flex items-center justify-center ${modoVistaPrevia ? 'border-[#1290A5]' : 'border-slate-300'}`} >
-                {modoVistaPrevia && <div className="w-2.5 h-2.5 bg-[#1290A5] rounded-[2px] opacity-0 hover:opacity-100 cursor-pointer transition-opacity"></div>}
+              <div className={`w-5 h-5 border-2 rounded-md shrink-0 flex items-center justify-center ${modoVistaPrevia ? 'border-[#0596AF]' : 'border-slate-300'}`} >
+                {modoVistaPrevia && <div className="w-2.5 h-2.5 bg-[#0596AF] rounded-[2px] opacity-0 hover:opacity-100 cursor-pointer transition-opacity"></div>}
               </div>
               {!modoVistaPrevia ? (
                 <>
                   <input 
-                    className="flex-1 bg-white border border-slate-100 p-2.5 rounded-xl text-[11px] font-bold uppercase outline-none focus:border-[#1290A5]/50" 
+                    className="flex-1 bg-white border border-slate-100 p-2.5 rounded-xl text-[11px] font-bold uppercase outline-none focus:border-[#0596AF]/50" 
                     value={o} 
                     onChange={(e) => {
                       const n = [...bloque.opciones]; n[i] = e.target.value; onUpdate('opciones', n);
@@ -430,18 +430,18 @@ function RenderBloque({ bloque, modoVistaPrevia, onUpdate, onUpload, subiendoIma
                   <button onClick={() => onUpdate('opciones', bloque.opciones.filter((_:any,idx:any) => idx !== i))} className="text-red-400 p-2 opacity-0 group-hover/check:opacity-100 transition-all hover:bg-red-50 rounded-lg"><X size={14}/></button>
                 </>
               ) : (
-                <span className="text-sm font-bold text-[#142340]">{o}</span>
+                <span className="text-sm font-bold text-[#071B39]">{o}</span>
               )}
             </div>
           ))}
-          {!modoVistaPrevia && <button onClick={() => onUpdate('opciones', [...bloque.opciones, 'NUEVO CHECK'])} className="text-[11px] font-bold text-[#1290A5] uppercase mt-2 w-fit px-2 hover:underline">+ Añadir Ítem</button>}
+          {!modoVistaPrevia && <button onClick={() => onUpdate('opciones', [...bloque.opciones, 'NUEVO CHECK'])} className="text-[11px] font-bold text-[#0596AF] uppercase mt-2 w-fit px-2 hover:underline">+ Añadir Ítem</button>}
         </div>
       )}
 
       {bloque.tipo === 'imagen' && (
           <div className={`flex flex-col items-center justify-center w-full min-h-[150px] ${modoVistaPrevia ? '' : 'bg-slate-50 p-6 rounded-2xl border-2 border-dashed border-slate-300'}`}>
               {subiendoImagen === bloque.id ? (
-                  <div className="flex flex-col items-center gap-3 py-6"><Loader2 className="animate-spin text-[#1290A5]" size={28} /><p className="text-[11px] font-bold tracking-wide text-[#1290A5]">Subiendo...</p></div>
+                  <div className="flex flex-col items-center gap-3 py-6"><Loader2 className="animate-spin text-[#0596AF]" size={28} /><p className="text-[11px] font-bold tracking-wide text-[#0596AF]">Subiendo...</p></div>
               ) : bloque.contenido ? (
                   <div className="relative inline-block">
                       <img src={bloque.signedUrl || bloque.contenido} className="max-h-[250px] object-contain rounded-xl shadow-md border border-slate-100" alt="Vista Previa" />
@@ -449,7 +449,7 @@ function RenderBloque({ bloque, modoVistaPrevia, onUpdate, onUpload, subiendoIma
                   </div>
               ) : (
                   !modoVistaPrevia && (
-                      <label className="cursor-pointer flex flex-col items-center gap-3 text-slate-400 hover:text-[#1290A5] transition-colors w-full h-full justify-center">
+                      <label className="cursor-pointer flex flex-col items-center gap-3 text-slate-400 hover:text-[#0596AF] transition-colors w-full h-full justify-center">
                           <input type="file" accept="image/*" className="hidden" onChange={onUpload} />
                           <UploadCloud size={36}/>
                           <span className="text-[11px] font-bold tracking-wide">Subir Imagen</span>
@@ -470,18 +470,18 @@ function BotonTool({ icon, label, onClick, active, variant = 'design' }: any) {
       onClick={onClick} 
       className={`w-full flex flex-col items-center justify-center gap-2.5 p-4 border rounded-2xl transition-all active:scale-95 group ${
         active 
-          ? 'bg-[#1290A5] border-[#1290A5] text-white shadow-lg' 
+          ? 'bg-[#0596AF] border-[#0596AF] text-white shadow-lg' 
           : variant === 'form' 
-            ? 'bg-[#142340] border-[#142340] text-white hover:bg-[#1F3356] shadow-sm' 
-            : 'bg-white/90 backdrop-blur-sm border-slate-200 text-slate-500 hover:border-[#1290A5] hover:text-[#1290A5] shadow-sm'
+            ? 'bg-[#071B39] border-[#071B39] text-white hover:bg-[#12294F] shadow-sm' 
+            : 'bg-white/90 backdrop-blur-sm border-slate-200 text-slate-500 hover:border-[#0596AF] hover:text-[#0596AF] shadow-sm'
       }`}
     >
       <div className={`p-3 rounded-xl transition-colors ${
         active 
           ? 'bg-white/20' 
           : variant === 'form' 
-            ? 'bg-white/10 text-[#1290A5]' 
-            : 'bg-slate-50 group-hover:bg-[#1290A5]/10 text-slate-400 group-hover:text-[#1290A5]'
+            ? 'bg-white/10 text-[#0596AF]' 
+            : 'bg-slate-50 group-hover:bg-[#0596AF]/10 text-slate-400 group-hover:text-[#0596AF]'
       }`}>
         {icon}
       </div>

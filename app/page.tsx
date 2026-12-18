@@ -10,7 +10,7 @@ import {
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 
-const GOLD = '#1290A5'
+const GOLD = '#0596AF'
 
 type CitaHoy = {
   id: string
@@ -288,18 +288,18 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
           {/* HERO */}
           <motion.div
             initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#142340] via-[#17345A] to-[#0E6E80] text-white shadow-lg shadow-[#142340]/10 p-7 md:p-10 flex flex-col md:flex-row md:items-end justify-between gap-8"
+            className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#071B39] via-[#0B2A52] to-[#05607A] text-white shadow-lg shadow-[#071B39]/10 p-7 md:p-10 flex flex-col md:flex-row md:items-end justify-between gap-8"
           >
             {/* Formas suaves de color, sin imágenes */}
-            <div className="pointer-events-none absolute -top-24 -right-16 w-80 h-80 rounded-full bg-[#1290A5]/30 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-32 right-1/3 w-72 h-72 rounded-full bg-[#3FB7C9]/15 blur-3xl" />
+            <div className="pointer-events-none absolute -top-24 -right-16 w-80 h-80 rounded-full bg-[#0596AF]/30 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-32 right-1/3 w-72 h-72 rounded-full bg-[#FCB62C]/15 blur-3xl" />
 
             <div className="relative z-10">
               <p className="inline-flex items-center gap-2 rounded-full bg-white/10 ring-1 ring-white/15 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#BFEAF1] mb-5">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> {getRolTitle()}
               </p>
               <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-tight">
-                {getSaludo()}, <span className="text-[#8ED8E3]">{nombreUsuario ? capitalizar(nombreUsuario.split(' ')[0]) : getRolTitle()}</span>
+                {getSaludo()}, <span className="text-[#FCB62C]">{nombreUsuario ? capitalizar(nombreUsuario.split(' ')[0]) : getRolTitle()}</span>
               </h1>
               <p className="mt-3 text-sm md:text-base text-white/70 max-w-md leading-relaxed">
                 Todo está listo para comenzar la jornada.
@@ -382,7 +382,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                 <motion.div key={i} variants={itemVariants}>
                   <Link href={item.href} className="group block h-full">
                     <div className="h-full bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-lg hover:border-transparent" style={{}}>
-                      <div className="w-11 h-11 rounded-2xl flex items-center justify-center border transition-colors" style={{ borderColor: '#E3E8EF', color: GOLD, backgroundColor: '#E7F5F7' }}>
+                      <div className="w-11 h-11 rounded-2xl flex items-center justify-center border transition-colors" style={{ borderColor: '#E3E8EF', color: GOLD, backgroundColor: '#E6F6F9' }}>
                         {item.icono}
                       </div>
                       <div className="mt-4">
@@ -398,7 +398,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                 <motion.div variants={itemVariants} className="col-span-2">
                   <Link href={`/pacientes/${pacienteReciente.id}`} className="group block">
                     <div className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-5 flex items-center gap-4 transition-all hover:shadow-lg">
-                      <div className="w-11 h-11 rounded-2xl flex items-center justify-center border shrink-0" style={{ borderColor: '#E3E8EF', color: GOLD, backgroundColor: '#E7F5F7' }}>
+                      <div className="w-11 h-11 rounded-2xl flex items-center justify-center border shrink-0" style={{ borderColor: '#E3E8EF', color: GOLD, backgroundColor: '#E6F6F9' }}>
                         <History size={20} />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -419,7 +419,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
 
           {/* Reloj */}
           <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-5 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: '#E7F5F7', color: GOLD }}>
+            <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: '#E6F6F9', color: GOLD }}>
               <Clock size={18} />
             </div>
             <div className="min-w-0">
@@ -441,7 +441,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
               <div className="space-y-4">
                 {proximas.map((c) => (
                   <div key={c.id} className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border" style={{ borderColor: '#E3E8EF', color: GOLD, backgroundColor: '#E7F5F7' }}>
+                    <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border" style={{ borderColor: '#E3E8EF', color: GOLD, backgroundColor: '#E6F6F9' }}>
                       <Users size={15} />
                     </div>
                     <div className="min-w-0">
@@ -490,7 +490,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                 <div className="space-y-4">
                   {notificaciones.map((n) => (
                     <div key={n.id} className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: '#E7F5F7', color: GOLD }}>
+                      <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: '#E6F6F9', color: GOLD }}>
                         <BellRing size={14} />
                       </div>
                       <div className="min-w-0">
@@ -516,7 +516,7 @@ function StatCard({ icon, label, value, delta, variants }: { icon: ReactNode; la
     <motion.div variants={variants} className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-5 md:p-6 transition-shadow hover:shadow-md">
       <div className="flex items-center justify-between mb-4">
         <p className="text-sm font-medium text-slate-500">{label}</p>
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ color: GOLD, backgroundColor: '#E7F5F7' }}>
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ color: GOLD, backgroundColor: '#E6F6F9' }}>
           {icon}
         </div>
       </div>

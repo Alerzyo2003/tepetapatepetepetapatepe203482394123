@@ -23,7 +23,7 @@ export default function PanelAgenda({ ocupacion }: { ocupacion: Ocupacion }) {
             </p>
           </div>
         </div>
-        <Link prefetch={false} href="/agenda?abrir=buscarHora" className="self-start md:self-auto px-4 py-2.5 rounded-xl bg-[#142340] text-white text-[11px] font-bold tracking-wide flex items-center gap-2 hover:bg-[#1F3356]">
+        <Link prefetch={false} href="/agenda?abrir=buscarHora" className="self-start md:self-auto px-4 py-2.5 rounded-xl bg-[#071B39] text-white text-[11px] font-bold tracking-wide flex items-center gap-2 hover:bg-[#12294F]">
           <Search size={14} /> Buscar hora libre
         </Link>
       </div>

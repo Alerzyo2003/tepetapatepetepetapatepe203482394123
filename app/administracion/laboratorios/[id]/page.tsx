@@ -136,7 +136,7 @@ export default function DetalleLaboratorio() {
 
   if (cargando && !laboratorio) return (
     <div className="min-h-screen flex flex-col items-center justify-center p-40 gap-4 bg-[#F4F6F9]">
-      <Loader2 className="animate-spin text-[#1290A5]" size={40} />
+      <Loader2 className="animate-spin text-[#0596AF]" size={40} />
       <p className="text-[11px] font-bold text-slate-400 tracking-wide">Cargando catálogo...</p>
     </div>
   )
@@ -147,13 +147,13 @@ export default function DetalleLaboratorio() {
 
       <div className="max-w-7xl mx-auto space-y-6 relative z-10 text-left">
         
-        <Link href="/administracion/laboratorios" className="flex items-center gap-2 text-slate-400 hover:text-[#142340] transition-colors font-bold text-[11px] tracking-wide active:scale-95 w-fit">
+        <Link href="/administracion/laboratorios" className="flex items-center gap-2 text-slate-400 hover:text-[#071B39] transition-colors font-bold text-[11px] tracking-wide active:scale-95 w-fit">
           <ChevronLeft size={16}/> Volver a laboratorios
         </Link>
 
         {/* HEADER */}
         <div className="flex items-center gap-4 pt-2">
-          <div className="bg-[#142340] text-[#1290A5] px-8 py-3 rounded-2xl text-[11px] font-bold tracking-wide shadow-md flex items-center gap-2">
+          <div className="bg-[#071B39] text-[#0596AF] px-8 py-3 rounded-2xl text-[11px] font-bold tracking-wide shadow-md flex items-center gap-2">
             <FlaskConical size={14} /> Catálogo de Prestaciones
           </div>
         </div>
@@ -164,18 +164,18 @@ export default function DetalleLaboratorio() {
           <div className="lg:col-span-1">
             <div className="bg-white/95 backdrop-blur-sm p-8 rounded-3xl shadow-sm border border-slate-100 sticky top-8 text-left">
               <div className="flex justify-between items-start mb-8">
-                <h3 className="text-[11px] font-bold text-[#1290A5] tracking-wide">Ficha del Proveedor</h3>
-                <button onClick={abrirEditorLab} className="text-slate-300 hover:text-[#142340] transition-colors"><Edit3 size={16}/></button>
+                <h3 className="text-[11px] font-bold text-[#0596AF] tracking-wide">Ficha del Proveedor</h3>
+                <button onClick={abrirEditorLab} className="text-slate-300 hover:text-[#071B39] transition-colors"><Edit3 size={16}/></button>
               </div>
               
               <div className="space-y-5">
                 <div>
                   <label className="text-[11px] font-bold text-slate-400 tracking-wide leading-none">Nombre Comercial</label>
-                  <p className="text-xl font-bold text-[#142340] uppercase leading-tight mt-2">{laboratorio?.nombre}</p>
+                  <p className="text-xl font-bold text-[#071B39] uppercase leading-tight mt-2">{laboratorio?.nombre}</p>
                 </div>
                 
                 <div className="flex gap-4 items-start">
-                  <div className="bg-[#1290A5]/10 p-3 rounded-2xl text-[#1290A5]"><MapPin size={18}/></div>
+                  <div className="bg-[#0596AF]/10 p-3 rounded-2xl text-[#0596AF]"><MapPin size={18}/></div>
                   <div>
                     <label className="text-[11px] font-bold text-slate-400 tracking-wide">Dirección</label>
                     <p className="text-xs font-bold text-slate-600 uppercase mt-1">{laboratorio?.direccion || 'No registrada'}</p>
@@ -183,7 +183,7 @@ export default function DetalleLaboratorio() {
                 </div>
 
                 <div className="flex gap-4 items-start">
-                  <div className="bg-[#1290A5]/10 p-3 rounded-2xl text-[#1290A5]"><Phone size={18}/></div>
+                  <div className="bg-[#0596AF]/10 p-3 rounded-2xl text-[#0596AF]"><Phone size={18}/></div>
                   <div>
                     <label className="text-[11px] font-bold text-slate-400 tracking-wide">Teléfono</label>
                     <p className="text-xs font-bold text-slate-600 mt-1">{laboratorio?.telefono || 'Sin registro'}</p>
@@ -192,7 +192,7 @@ export default function DetalleLaboratorio() {
 
                 <div className="p-6 bg-slate-50 rounded-[1.25rem] border border-slate-100 shadow-inner">
                   <label className="text-[11px] font-bold text-slate-500 tracking-wide flex items-center gap-2">
-                    <FileText size={12} className="text-[#1290A5]" /> Especialidad
+                    <FileText size={12} className="text-[#0596AF]" /> Especialidad
                   </label>
                   <p className="text-[11px] font-bold text-slate-600 italic mt-3 leading-relaxed">
                     "{laboratorio?.detalle || 'Sin detalles especificados'}"
@@ -206,12 +206,12 @@ export default function DetalleLaboratorio() {
           <div className="lg:col-span-2 space-y-6">
             <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-sm border border-slate-100 overflow-hidden text-left">
               <div className="px-5 py-4 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[#F4F6F9]/50">
-                <h3 className="text-[11px] font-bold text-[#142340] tracking-wide flex items-center gap-2">
-                  <Beaker size={14} className="text-[#1290A5]" /> Servicios Disponibles
+                <h3 className="text-[11px] font-bold text-[#071B39] tracking-wide flex items-center gap-2">
+                  <Beaker size={14} className="text-[#0596AF]" /> Servicios Disponibles
                 </h3>
                 <button 
                   onClick={() => setModalAbierto(true)}
-                  className="bg-[#142340] text-white px-6 py-3 rounded-2xl text-[11px] font-bold shadow-md hover:bg-[#1F3356] transition-all flex items-center gap-2 active:scale-95"
+                  className="bg-[#071B39] text-white px-6 py-3 rounded-2xl text-[11px] font-bold shadow-md hover:bg-[#12294F] transition-all flex items-center gap-2 active:scale-95"
                 >
                   <Plus size={14}/> Agregar Prestación
                 </button>
@@ -235,9 +235,9 @@ export default function DetalleLaboratorio() {
                         <td className="px-8 py-5">
                           {p.abastecida ? <CheckCircle2 size={16} className="text-emerald-500"/> : <XCircle size={16} className="text-slate-300"/>}
                         </td>
-                        <td className="px-8 py-5 text-xs font-bold text-[#142340] uppercase tracking-wide">{p.nombre_prestacion}</td>
+                        <td className="px-8 py-5 text-xs font-bold text-[#071B39] uppercase tracking-wide">{p.nombre_prestacion}</td>
                         <td className="px-8 py-5 text-xs font-bold text-slate-500 text-center">${p.costo_clinica?.toLocaleString()}</td>
-                        <td className="px-8 py-5 text-xs font-bold text-[#1290A5] text-center">${p.precio_paciente?.toLocaleString()}</td>
+                        <td className="px-8 py-5 text-xs font-bold text-[#0596AF] text-center">${p.precio_paciente?.toLocaleString()}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -254,13 +254,13 @@ export default function DetalleLaboratorio() {
           {/* MODAL AGREGAR PRESTACIÓN */}
           <AnimatePresence>
             {modalAbierto && (
-              <div className="fixed inset-0 bg-[#142340]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4">
+              <div className="fixed inset-0 bg-[#071B39]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4">
                 <motion.div 
                   initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }}
                   className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left"
                 >
                   <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-[#F4F6F9]">
-                    <h3 className="text-xl font-bold text-[#142340] uppercase tracking-tight">Nueva Prestación</h3>
+                    <h3 className="text-xl font-bold text-[#071B39] uppercase tracking-tight">Nueva Prestación</h3>
                     <button onClick={() => setModalAbierto(false)} className="p-2 bg-white rounded-full text-slate-400 hover:text-red-500 transition-colors shadow-sm">
                       <X size={20}/>
                     </button>
@@ -293,7 +293,7 @@ export default function DetalleLaboratorio() {
                     <button 
                       onClick={handleGuardarPrestacion}
                       disabled={guardando}
-                      className="w-full bg-[#142340] text-white py-3 rounded-2xl font-bold text-[11px] uppercase shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300 tracking-wide mt-4"
+                      className="w-full bg-[#071B39] text-white py-3 rounded-2xl font-bold text-[11px] uppercase shadow-lg hover:bg-[#12294F] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300 tracking-wide mt-4"
                     >
                       {guardando ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
                       Guardar Servicio
@@ -307,13 +307,13 @@ export default function DetalleLaboratorio() {
           {/* MODAL EDITAR PROVEEDOR */}
           <AnimatePresence>
             {modalEditarLabAbierto && (
-              <div className="fixed inset-0 bg-[#142340]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4">
+              <div className="fixed inset-0 bg-[#071B39]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4">
                 <motion.div 
                   initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }}
                   className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left"
                 >
                   <div className="px-5 py-4 border-b border-slate-100 flex justify-between items-center bg-[#F4F6F9]">
-                    <h3 className="text-xl font-bold text-[#142340] uppercase tracking-tight">Editar Proveedor</h3>
+                    <h3 className="text-xl font-bold text-[#071B39] uppercase tracking-tight">Editar Proveedor</h3>
                     <button onClick={() => setModalEditarLabAbierto(false)} className="p-2 bg-white rounded-full text-slate-400 hover:text-red-500 transition-colors shadow-sm">
                       <X size={20}/>
                     </button>
@@ -348,7 +348,7 @@ export default function DetalleLaboratorio() {
                     <button 
                       onClick={handleGuardarLab}
                       disabled={guardandoLab}
-                      className="w-full bg-[#142340] text-white py-3 rounded-2xl font-bold text-[11px] uppercase shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300 tracking-wide mt-4"
+                      className="w-full bg-[#071B39] text-white py-3 rounded-2xl font-bold text-[11px] uppercase shadow-lg hover:bg-[#12294F] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300 tracking-wide mt-4"
                     >
                       {guardandoLab ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
                       Actualizar Ficha
@@ -369,7 +369,7 @@ function Input({ label, value, onChange, icon, type="text", placeholder="" }: an
   return (
     <div className="space-y-2 text-left">
       <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wide ml-2 flex items-center gap-2 text-left">
-        {icon && <span className="text-[#1290A5]">{icon}</span>}
+        {icon && <span className="text-[#0596AF]">{icon}</span>}
         {label}
       </label>
       <input 
@@ -377,7 +377,7 @@ function Input({ label, value, onChange, icon, type="text", placeholder="" }: an
         value={value} 
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-slate-50 p-4 rounded-2xl text-xs font-bold border border-slate-200 outline-none focus:border-[#1290A5] focus:bg-white transition-colors shadow-sm text-slate-900 placeholder:text-slate-300"
+        className="w-full bg-slate-50 p-4 rounded-2xl text-xs font-bold border border-slate-200 outline-none focus:border-[#0596AF] focus:bg-white transition-colors shadow-sm text-slate-900 placeholder:text-slate-300"
       />
     </div>
   )

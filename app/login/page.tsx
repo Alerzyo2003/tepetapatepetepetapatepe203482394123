@@ -58,23 +58,17 @@ export default function LoginPage() {
     <main className="min-h-screen w-full flex flex-col lg:flex-row bg-[#F4F6F9]">
 
       {/* ── PANEL IZQUIERDO: marca ── */}
-      <div className="hidden lg:flex lg:w-[46%] relative flex-col justify-between overflow-hidden bg-gradient-to-br from-[#142340] via-[#17345A] to-[#0E6E80] px-14 py-12 text-white">
-        <div className="pointer-events-none absolute -top-32 -right-24 w-[28rem] h-[28rem] rounded-full bg-[#1290A5]/30 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-40 -left-20 w-[26rem] h-[26rem] rounded-full bg-[#3FB7C9]/15 blur-3xl" />
+      <div className="hidden lg:flex lg:w-[46%] relative flex-col justify-between overflow-hidden bg-gradient-to-br from-[#071B39] via-[#071B39] to-[#0B2A52] px-14 py-12 text-white">
+        <div className="pointer-events-none absolute -top-32 -right-24 w-[28rem] h-[28rem] rounded-full bg-[#0596AF]/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-40 -left-20 w-[26rem] h-[26rem] rounded-full bg-[#FCB62C]/10 blur-3xl" />
 
         <motion.div
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="relative z-10 flex items-center gap-3"
+          className="relative z-10"
         >
-          <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center overflow-hidden shadow-lg shadow-black/10">
-            <img src={LOGO_URL} alt="Logo Clínica Dignidad" className="w-[80%] h-[80%] object-contain" />
-          </div>
-          <div>
-            <p className="text-lg font-bold tracking-tight">AureoDent</p>
-            <p className="text-xs text-white/60">Clínica Dignidad</p>
-          </div>
+          <img src="/marca/logo-dignidad.png" alt="Clínica Odontológica Dignidad" className="w-56 xl:w-64 h-auto" />
         </motion.div>
 
         <motion.div
@@ -84,7 +78,7 @@ export default function LoginPage() {
           className="relative z-10 max-w-md"
         >
           <h1 className="text-4xl xl:text-5xl font-bold leading-[1.1] tracking-tight">
-            Que sonreír sea <span className="text-[#8ED8E3]">costumbre</span>.
+            Que sonreír sea <span className="text-[#FCB62C]">costumbre</span>.
           </h1>
           <p className="mt-5 text-base text-white/70 leading-relaxed">
             Agenda, fichas, pagos y liquidaciones de la clínica en un solo lugar.
@@ -98,7 +92,7 @@ export default function LoginPage() {
         </motion.div>
 
         <p className="relative z-10 text-xs text-white/40">
-          © {new Date().getFullYear()} AureoDent · Clínica Dignidad
+          © {new Date().getFullYear()} Clínica Odontológica Dignidad
         </p>
       </div>
 
@@ -112,21 +106,14 @@ export default function LoginPage() {
         >
           {/* Encabezado móvil */}
           <div className="flex lg:hidden items-center gap-3 mb-10">
-            <div className="w-12 h-12 rounded-2xl bg-white border border-[#E3E8EF] flex items-center justify-center overflow-hidden shadow-sm">
-              <img
-                src={LOGO_URL}
-                alt="Logo Clínica Dignidad"
-                className="w-[80%] h-[80%] object-contain"
-                onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
-              />
-            </div>
+            <img src="/marca/simbolo.png" alt="Clínica Dignidad" className="w-12 h-12 object-contain" />
             <div>
-              <p className="text-lg font-bold tracking-tight text-[#142340]">AureoDent</p>
-              <p className="text-xs text-slate-500">Clínica Dignidad</p>
+              <p className="text-lg font-extrabold tracking-wide text-[#071B39]">DIGNIDAD</p>
+              <p className="text-[11px] tracking-[0.12em] text-slate-500">CLÍNICA ODONTOLÓGICA</p>
             </div>
           </div>
 
-          <h2 className="text-3xl font-bold tracking-tight text-[#142340]">Bienvenido de nuevo</h2>
+          <h2 className="text-3xl font-bold tracking-tight text-[#071B39]">Bienvenido de nuevo</h2>
           <p className="mt-2 text-sm text-slate-500">Ingresa con tu usuario para continuar.</p>
 
           <form onSubmit={handleLogin} className="mt-8 space-y-5 text-left">
@@ -142,7 +129,7 @@ export default function LoginPage() {
                   type="text"
                   autoComplete="username"
                   placeholder="ej: dr.vargas"
-                  className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white border border-[#D8DFE8] text-slate-800 placeholder:text-slate-400 font-medium outline-none transition focus:border-[#1290A5] focus:ring-4 focus:ring-[#1290A5]/15"
+                  className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white border border-[#D8DFE8] text-slate-800 placeholder:text-slate-400 font-medium outline-none transition focus:border-[#0596AF] focus:ring-4 focus:ring-[#0596AF]/15"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
@@ -162,7 +149,7 @@ export default function LoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   placeholder="••••••••"
-                  className="w-full pl-11 pr-12 py-3.5 rounded-xl bg-white border border-[#D8DFE8] text-slate-800 placeholder:text-slate-400 font-medium outline-none transition focus:border-[#1290A5] focus:ring-4 focus:ring-[#1290A5]/15"
+                  className="w-full pl-11 pr-12 py-3.5 rounded-xl bg-white border border-[#D8DFE8] text-slate-800 placeholder:text-slate-400 font-medium outline-none transition focus:border-[#0596AF] focus:ring-4 focus:ring-[#0596AF]/15"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -195,7 +182,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={cargando}
-              className="w-full py-3.5 rounded-xl font-semibold text-sm text-white bg-[#1290A5] hover:bg-[#0E7A8C] active:scale-[0.99] shadow-lg shadow-[#1290A5]/25 flex justify-center items-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full py-3.5 rounded-xl font-semibold text-sm bg-[#FCB62C] hover:bg-[#F2A817] text-[#071B39] active:scale-[0.99] shadow-lg shadow-[#FCB62C]/25 flex justify-center items-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {cargando ? (
                 <>
@@ -223,7 +210,7 @@ export default function LoginPage() {
 function Feature({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
   return (
     <div className="flex items-start gap-4 rounded-2xl bg-white/[0.06] ring-1 ring-white/10 p-4">
-      <div className="w-10 h-10 shrink-0 rounded-xl bg-white/10 text-[#8ED8E3] flex items-center justify-center">
+      <div className="w-10 h-10 shrink-0 rounded-xl bg-white/10 text-[#FCB62C] flex items-center justify-center">
         {icon}
       </div>
       <div>

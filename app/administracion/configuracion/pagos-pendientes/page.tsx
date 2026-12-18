@@ -62,7 +62,7 @@ export default function PagosPendientesPage() {
 
   if (cargando) return (
     <div className="h-screen flex flex-col items-center justify-center bg-[#F4F6F9]">
-      <Loader2 className="animate-spin text-[#1290A5] mb-4" size={40} />
+      <Loader2 className="animate-spin text-[#0596AF] mb-4" size={40} />
       <p className="text-[11px] font-bold text-slate-400 tracking-wide">Cargando base de datos...</p>
     </div>
   )
@@ -76,11 +76,11 @@ export default function PagosPendientesPage() {
         {/* HEADER */}
         <header className="bg-white/90 backdrop-blur-md p-4 md:p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full md:w-auto">
-            <div className="bg-[#142340] w-16 h-16 rounded-full flex items-center justify-center text-[#1290A5] shadow-lg shrink-0">
+            <div className="bg-[#071B39] w-16 h-16 rounded-full flex items-center justify-center text-[#0596AF] shadow-lg shrink-0">
               <Wallet size={28} />
             </div>
             <div className="text-left">
-              <h1 className="text-2xl md:text-3xl font-bold text-[#142340] leading-none tracking-tight text-left">
+              <h1 className="text-2xl md:text-3xl font-bold text-[#071B39] leading-none tracking-tight text-left">
                 Cuentas por cobrar
               </h1>
               <p className="text-slate-400 text-[11px] md:text-xs font-bold tracking-wide mt-1.5 text-left">
@@ -89,9 +89,9 @@ export default function PagosPendientesPage() {
             </div>
           </div>
           
-          <div className="bg-[#142340] px-8 py-4 rounded-3xl text-right shadow-md min-w-[240px] text-left">
+          <div className="bg-[#071B39] px-8 py-4 rounded-3xl text-right shadow-md min-w-[240px] text-left">
             <p className="text-[11px] font-bold text-slate-400 tracking-wide mb-1 text-left">Deuda Total Cartera</p>
-            <p className="text-2xl font-bold text-[#1290A5] italic tracking-tight text-left">
+            <p className="text-2xl font-bold text-[#0596AF] italic tracking-tight text-left">
               {formatearMoneda(filtrados.reduce((acc, curr) => acc + Number(curr.saldo_pendiente), 0))}
             </p>
           </div>
@@ -99,11 +99,11 @@ export default function PagosPendientesPage() {
 
         {/* BUSCADOR */}
         <div className="relative group max-w-md text-left">
-          <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#1290A5] transition-colors" size={18} />
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#0596AF] transition-colors" size={18} />
           <input 
             type="text"
             placeholder="BUSCAR DEUDOR POR NOMBRE O RUT..."
-            className="w-full bg-white/95 backdrop-blur-sm px-3 py-2.5 pl-12 pr-6 rounded-full border border-slate-200 shadow-sm outline-none focus:border-[#1290A5] transition-all font-bold text-xs uppercase text-slate-900 placeholder:text-slate-400"
+            className="w-full bg-white/95 backdrop-blur-sm px-3 py-2.5 pl-12 pr-6 rounded-full border border-slate-200 shadow-sm outline-none focus:border-[#0596AF] transition-all font-bold text-xs uppercase text-slate-900 placeholder:text-slate-400"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
           />
@@ -127,11 +127,11 @@ export default function PagosPendientesPage() {
                       <User size={22} />
                     </div>
                     <div className="overflow-hidden text-left flex-1">
-                      <p className="text-sm font-bold text-[#142340] uppercase truncate leading-tight">
+                      <p className="text-sm font-bold text-[#071B39] uppercase truncate leading-tight">
                         {p.nombre} {p.apellido}
                       </p>
                       <p className="text-[11px] font-bold text-slate-400 uppercase mt-1 flex items-center gap-1.5">
-                        <Hash size={12} className="text-[#1290A5]" /> {p.rut}
+                        <Hash size={12} className="text-[#0596AF]" /> {p.rut}
                       </p>
                     </div>
                   </div>
@@ -146,7 +146,7 @@ export default function PagosPendientesPage() {
 
                 <Link 
                   href={`/pacientes/${p.id}/pagos`}
-                  className="flex items-center justify-center gap-2 w-full py-4 bg-[#142340] text-white rounded-2xl font-bold text-[11px] tracking-wide hover:bg-[#1F3356] transition-all active:scale-95 shadow-md"
+                  className="flex items-center justify-center gap-2 w-full py-4 bg-[#071B39] text-white rounded-2xl font-bold text-[11px] tracking-wide hover:bg-[#12294F] transition-all active:scale-95 shadow-md"
                 >
                   Gestionar Cobro <ArrowRight size={14}/>
                 </Link>

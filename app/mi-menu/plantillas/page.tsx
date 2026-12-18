@@ -38,7 +38,7 @@ export default function PlantillasPage() {
   return (
     <Suspense fallback={
       <div className="h-screen flex flex-col items-center justify-center bg-[#F4F6F9] gap-4">
-        <Loader2 className="animate-spin text-[#1290A5]" size={40}/>
+        <Loader2 className="animate-spin text-[#0596AF]" size={40}/>
         <p className="text-[11px] font-bold text-slate-400 tracking-wide">Cargando plantillas...</p>
       </div>
     }>
@@ -363,7 +363,7 @@ function PlantillasContenido() {
 
   if (cargando) return (
     <div className="h-screen flex flex-col items-center justify-center bg-[#F4F6F9] gap-4">
-      <Loader2 className="animate-spin text-[#1290A5]" size={40}/>
+      <Loader2 className="animate-spin text-[#0596AF]" size={40}/>
       <p className="text-[11px] font-bold text-slate-400 tracking-wide">Cargando plantillas...</p>
     </div>
   )
@@ -376,8 +376,8 @@ function PlantillasContenido() {
         
         {/* NAVEGADOR SUPERIOR */}
         <div className="flex items-center gap-4">
-            <button onClick={() => seccionActiva ? salirDeSeccion() : router.back()} className="flex items-center gap-2 font-bold text-[11px] text-slate-400 uppercase hover:text-[#1290A5] transition-all group">
-                <div className="p-2 bg-white/80 backdrop-blur-sm rounded-lg shadow-sm border border-slate-200 group-hover:bg-[#142340] group-hover:border-[#142340] group-hover:text-[#1290A5] transition-colors"><ArrowLeft size={14}/></div>
+            <button onClick={() => seccionActiva ? salirDeSeccion() : router.back()} className="flex items-center gap-2 font-bold text-[11px] text-slate-400 uppercase hover:text-[#0596AF] transition-all group">
+                <div className="p-2 bg-white/80 backdrop-blur-sm rounded-lg shadow-sm border border-slate-200 group-hover:bg-[#071B39] group-hover:border-[#071B39] group-hover:text-[#0596AF] transition-colors"><ArrowLeft size={14}/></div>
                 {seccionActiva ? 'Volver a todas las Carpetas' : 'Volver atrás'}
             </button>
         </div>
@@ -385,11 +385,11 @@ function PlantillasContenido() {
         {/* CABECERA DINÁMICA */}
         <header className="bg-white/90 backdrop-blur-md p-4 md:p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
            <div className="flex items-center gap-5 text-left w-full md:w-auto">
-             <div className="bg-[#142340] w-16 h-16 rounded-[1.25rem] flex items-center justify-center text-[#1290A5] shadow-lg shrink-0">
+             <div className="bg-[#071B39] w-16 h-16 rounded-[1.25rem] flex items-center justify-center text-[#0596AF] shadow-lg shrink-0">
                {seccionActiva ? <FolderOpen size={30} /> : <Layers size={30} />}
              </div>
              <div className="text-left">
-               <h1 className="text-2xl md:text-3xl font-bold text-[#142340] uppercase leading-none tracking-tight text-left">
+               <h1 className="text-2xl md:text-3xl font-bold text-[#071B39] uppercase leading-none tracking-tight text-left">
                  {seccionActiva ? `Carpeta: ${seccionActiva}` : 'Carpetas de Plantillas'}
                </h1>
                <p className="text-slate-400 text-[11px] font-bold uppercase tracking-wide mt-1.5 text-left">
@@ -399,11 +399,11 @@ function PlantillasContenido() {
            </div>
            
            {!seccionActiva ? (
-               <button onClick={() => setModalSeccionAbierto(true)} className="bg-[#142340] text-white px-6 py-4 rounded-full font-bold text-[11px] tracking-wider shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-2 active:scale-95 w-full md:w-auto shrink-0 text-left">
+               <button onClick={() => setModalSeccionAbierto(true)} className="bg-[#071B39] text-white px-6 py-4 rounded-full font-bold text-[11px] tracking-wider shadow-lg hover:bg-[#12294F] transition-all flex items-center justify-center gap-2 active:scale-95 w-full md:w-auto shrink-0 text-left">
                  <FolderPlus size={16} /> Crear Nueva Carpeta
                </button>
            ) : (
-               <button onClick={abrirCrear} className="bg-[#1290A5] text-white px-6 py-3 rounded-full font-bold text-[11px] tracking-wider shadow-lg hover:bg-[#0B7181] transition-all flex items-center justify-center gap-2 active:scale-95 w-full md:w-auto shrink-0 text-left">
+               <button onClick={abrirCrear} className="bg-[#0596AF] text-white px-6 py-3 rounded-full font-bold text-[11px] tracking-wider shadow-lg hover:bg-[#047C91] transition-all flex items-center justify-center gap-2 active:scale-95 w-full md:w-auto shrink-0 text-left">
                  <Plus size={16} /> Crear Pack Clínico aquí
                </button>
            )}
@@ -416,29 +416,29 @@ function PlantillasContenido() {
                <div className="col-span-full py-20 text-center bg-white/80 backdrop-blur-sm rounded-3xl border border-dashed border-slate-300">
                   <FolderPlus size={48} className="mx-auto text-slate-300 mb-4"/>
                   <p className="text-xs font-bold text-slate-400 mb-4">No has creado ninguna carpeta.</p>
-                  <button onClick={() => setModalSeccionAbierto(true)} className="bg-white text-[#142340] border border-slate-200 px-6 py-3 rounded-2xl font-bold text-xs shadow-sm hover:border-[#1290A5] hover:text-[#1290A5] transition-all">
+                  <button onClick={() => setModalSeccionAbierto(true)} className="bg-white text-[#071B39] border border-slate-200 px-6 py-3 rounded-2xl font-bold text-xs shadow-sm hover:border-[#0596AF] hover:text-[#0596AF] transition-all">
                      Crear mi primera sección
                   </button>
                </div>
             ) : (
               secciones.map((sec: any) => (
-                <motion.div key={sec.nombre} whileHover={{ y: -5 }} onClick={() => irASeccion(sec.nombre)} className="bg-white/95 backdrop-blur-sm p-8 rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-[#1290A5]/30 transition-all cursor-pointer group flex items-center justify-between relative text-left">
+                <motion.div key={sec.nombre} whileHover={{ y: -5 }} onClick={() => irASeccion(sec.nombre)} className="bg-white/95 backdrop-blur-sm p-8 rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-[#0596AF]/30 transition-all cursor-pointer group flex items-center justify-between relative text-left">
                   {sec.totalPacks === 0 && (
                       <button onClick={(e) => borrarSeccionVacia(sec.nombre, e)} className="absolute top-6 right-6 p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all z-10">
                         <Trash2 size={16}/>
                       </button>
                   )}
                   <div className="flex items-center gap-5 text-left">
-                    <div className="w-14 h-14 bg-[#1290A5]/10 rounded-2xl flex items-center justify-center text-[#1290A5] group-hover:bg-[#142340] group-hover:text-[#1290A5] transition-all shrink-0"><FolderOpen size={24}/></div>
+                    <div className="w-14 h-14 bg-[#0596AF]/10 rounded-2xl flex items-center justify-center text-[#0596AF] group-hover:bg-[#071B39] group-hover:text-[#0596AF] transition-all shrink-0"><FolderOpen size={24}/></div>
                     <div className="text-left">
-                        <h3 className="text-lg font-bold text-[#142340] uppercase leading-tight pr-6">{sec.nombre}</h3>
+                        <h3 className="text-lg font-bold text-[#071B39] uppercase leading-tight pr-6">{sec.nombre}</h3>
                         {sec.totalPacks === 0 
                             ? <p className="text-[11px] font-bold text-amber-500 tracking-wide mt-1">Carpeta Vacía</p>
                             : <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wide mt-1">{sec.totalPacks} Packs creados</p>
                         }
                     </div>
                   </div>
-                  <ChevronRight className="text-slate-300 group-hover:text-[#1290A5] shrink-0" />
+                  <ChevronRight className="text-slate-300 group-hover:text-[#0596AF] shrink-0" />
                 </motion.div>
               ))
             )}
@@ -450,20 +450,20 @@ function PlantillasContenido() {
                 <div className="col-span-full py-20 text-center bg-white/80 backdrop-blur-sm rounded-3xl border border-dashed border-slate-300">
                   <Package size={48} className="mx-auto text-slate-300 mb-4"/>
                   <p className="text-xs font-bold text-slate-400 mb-4">La carpeta está lista pero vacía.</p>
-                  <button onClick={abrirCrear} className="bg-[#1290A5] text-white px-6 py-3 rounded-2xl font-bold text-xs shadow-sm hover:bg-[#0B7181] transition-all">
+                  <button onClick={abrirCrear} className="bg-[#0596AF] text-white px-6 py-3 rounded-2xl font-bold text-xs shadow-sm hover:bg-[#047C91] transition-all">
                      Crear primer Pack aquí
                   </button>
                </div>
             )}
             {packsDeLaSeccion.map((pack) => (
-              <div key={pack.id} className="bg-white/95 backdrop-blur-sm p-8 rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-[#1290A5]/30 transition-all relative group flex flex-col justify-between min-h-[220px] text-left">
+              <div key={pack.id} className="bg-white/95 backdrop-blur-sm p-8 rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-[#0596AF]/30 transition-all relative group flex flex-col justify-between min-h-[220px] text-left">
                 <div className="absolute top-6 right-6 flex gap-1 opacity-0 group-hover:opacity-100 transition-all">
-                  <button onClick={() => abrirEditar(pack)} className="p-2 text-slate-400 hover:text-[#142340] hover:bg-slate-100 rounded-xl transition-colors"><Edit3 size={16}/></button>
+                  <button onClick={() => abrirEditar(pack)} className="p-2 text-slate-400 hover:text-[#071B39] hover:bg-slate-100 rounded-xl transition-colors"><Edit3 size={16}/></button>
                   <button onClick={() => eliminarPlantilla(pack.id)} className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors"><Trash2 size={16}/></button>
                 </div>
                 
                 <div className="flex items-center gap-4 mb-4 text-left">
-                  <div className="w-14 h-14 bg-[#142340] rounded-2xl flex items-center justify-center text-[#1290A5] shrink-0">
+                  <div className="w-14 h-14 bg-[#071B39] rounded-2xl flex items-center justify-center text-[#0596AF] shrink-0">
                      {pack.icono_tipo ? (
                         <div className="w-8 h-8">
                           <svg viewBox="-10 -10 120 140" className="w-full h-full drop-shadow-sm">
@@ -475,14 +475,14 @@ function PlantillasContenido() {
                      )}
                   </div>
                   <div className="text-left">
-                    <h3 className="text-lg font-bold text-[#142340] uppercase leading-snug pr-8 line-clamp-2">{pack.nombre}</h3>
+                    <h3 className="text-lg font-bold text-[#071B39] uppercase leading-snug pr-8 line-clamp-2">{pack.nombre}</h3>
                     <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wide mt-1 flex items-center gap-1.5"><Layers size={12}/> {pack.items_count?.[0]?.count || 0} Tratamientos</p>
                   </div>
                 </div>
 
                 <div className="mt-4 pt-6 border-t border-slate-100 flex items-center justify-between">
                   <span className="text-[11px] font-bold text-slate-400 tracking-wide">Suma Real</span>
-                  <span className="text-xl font-bold text-[#1290A5]">${Number(pack.precio_total).toLocaleString('es-CL')}</span>
+                  <span className="text-xl font-bold text-[#0596AF]">${Number(pack.precio_total).toLocaleString('es-CL')}</span>
                 </div>
               </div>
             ))}
@@ -498,9 +498,9 @@ function PlantillasContenido() {
         <>
           <AnimatePresence>
             {modalSeccionAbierto && (
-              <div className="fixed inset-0 bg-[#142340]/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-4 text-left">
+              <div className="fixed inset-0 bg-[#071B39]/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-4 text-left">
                 <motion.div initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }} className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-slate-100">
-                  <div className="p-8 bg-[#142340] text-[#1290A5] flex justify-between items-center text-left">
+                  <div className="p-8 bg-[#071B39] text-[#0596AF] flex justify-between items-center text-left">
                      <div className="flex items-center gap-3"><FolderPlus size={24} /><h2 className="text-xl font-bold uppercase tracking-tight">Nueva Carpeta</h2></div>
                      <button onClick={() => setModalSeccionAbierto(false)} className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center hover:bg-red-500 hover:text-white transition-all text-slate-300"><X size={16}/></button>
                   </div>
@@ -511,10 +511,10 @@ function PlantillasContenido() {
                            autoFocus type="text" placeholder="Ej: ORTODONCIA, CIRUGÍA..." 
                            value={nombreNuevaSeccion} onChange={(e) => setNombreNuevaSeccion(e.target.value)} 
                            onKeyDown={(e) => e.key === 'Enter' && crearSeccionNueva()} 
-                           className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-xs uppercase outline-none focus:border-[#1290A5] text-slate-900 shadow-sm placeholder:text-slate-400" 
+                           className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-xs uppercase outline-none focus:border-[#0596AF] text-slate-900 shadow-sm placeholder:text-slate-400" 
                         />
                      </div>
-                     <button onClick={crearSeccionNueva} className="w-full bg-[#142340] text-white py-3 rounded-2xl font-bold text-[11px] tracking-wide shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-2 mt-4">
+                     <button onClick={crearSeccionNueva} className="w-full bg-[#071B39] text-white py-3 rounded-2xl font-bold text-[11px] tracking-wide shadow-lg hover:bg-[#12294F] transition-all flex items-center justify-center gap-2 mt-4">
                         Crear Carpeta
                      </button>
                   </div>
@@ -525,9 +525,9 @@ function PlantillasContenido() {
 
           <AnimatePresence>
             {modalAbierto && (
-              <div className="fixed inset-0 bg-[#142340]/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-4 text-left">
+              <div className="fixed inset-0 bg-[#071B39]/60 backdrop-blur-sm z-[99999] flex items-center justify-center p-4 text-left">
                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-6xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] mt-4 md:mt-10 border border-slate-100">
-                  <div className="p-4 md:p-6 bg-[#142340] text-[#1290A5] flex justify-between items-center shrink-0 text-left">
+                  <div className="p-4 md:p-6 bg-[#071B39] text-[#0596AF] flex justify-between items-center shrink-0 text-left">
                      <div className="text-left">
                         <h2 className="text-xl md:text-2xl font-bold uppercase tracking-tight">{modo === 'crear' ? 'Diseñar Pack Clínico' : 'Editar Pack'}</h2>
                         <p className="text-[11px] font-bold text-slate-400 tracking-wide mt-1">Guardando en sección: {seccionActiva}</p>
@@ -540,7 +540,7 @@ function PlantillasContenido() {
                       
                       {/* Buscador de prestaciones */}
                       <div className="bg-white p-6 rounded-[1.25rem] shadow-sm border border-slate-100 space-y-4 text-left relative z-20">
-                        <label className="text-[11px] font-bold text-[#142340] tracking-wide ml-1 block">Buscar y Agregar Prestaciones</label>
+                        <label className="text-[11px] font-bold text-[#071B39] tracking-wide ml-1 block">Buscar y Agregar Prestaciones</label>
                         <div className="flex flex-col md:flex-row gap-3">
                           
                           {/* Buscador por nombre */}
@@ -550,19 +550,19 @@ function PlantillasContenido() {
                               placeholder="BUSCAR PRESTACIÓN..."
                               value={busqueda}
                               onChange={(e) => { setBusqueda(e.target.value); setCategoriaSeleccionada(null); setIsCategoryDropdownOpen(false); setIsPrestacionDropdownOpen(false); }}
-                              className="w-full py-4 px-5 rounded-2xl bg-white border border-slate-200 text-xs font-bold uppercase outline-none shadow-sm focus:border-[#1290A5] placeholder:text-slate-400 text-slate-900"
+                              className="w-full py-4 px-5 rounded-2xl bg-white border border-slate-200 text-xs font-bold uppercase outline-none shadow-sm focus:border-[#0596AF] placeholder:text-slate-400 text-slate-900"
                             />
                             {busqueda && (
                               <div className="absolute z-30 top-full left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto custom-scrollbar text-left">
                                 {prestacionesParaMostrar.length > 0 ? prestacionesParaMostrar.slice(0, 50).map(p => {
                                   const esInactiva = ['no', 'false', 'falso', '', 'n'].includes(String(p.Habilitado || '').trim().toLowerCase());
                                   return (
-                                    <div key={p.id} onClick={() => toggleItem(p)} className={`p-4 border-b border-slate-100 transition-all flex items-center justify-between gap-3 text-left ${esInactiva ? 'bg-red-50 text-slate-400 cursor-not-allowed' : 'hover:bg-[#1290A5]/10 cursor-pointer group'}`}>
+                                    <div key={p.id} onClick={() => toggleItem(p)} className={`p-4 border-b border-slate-100 transition-all flex items-center justify-between gap-3 text-left ${esInactiva ? 'bg-red-50 text-slate-400 cursor-not-allowed' : 'hover:bg-[#0596AF]/10 cursor-pointer group'}`}>
                                       <div className="flex-1 min-w-0 text-left">
-                                        <p className="text-[11px] font-bold uppercase text-[#1290A5] tracking-wide">{p["Nombre Categoria"]}</p>
-                                        <p className={`text-[11px] font-bold uppercase leading-snug break-words mt-0.5 ${esInactiva ? 'line-through text-slate-400' : 'text-[#142340]'}`}>{p["Nombre Accion"]}</p>
+                                        <p className="text-[11px] font-bold uppercase text-[#0596AF] tracking-wide">{p["Nombre Categoria"]}</p>
+                                        <p className={`text-[11px] font-bold uppercase leading-snug break-words mt-0.5 ${esInactiva ? 'line-through text-slate-400' : 'text-[#071B39]'}`}>{p["Nombre Accion"]}</p>
                                       </div>
-                                      <button onClick={(e) => { e.stopPropagation(); toggleItem(p); }} disabled={esInactiva} className={`w-24 text-center text-[11px] font-bold tracking-wide py-2 rounded-xl bg-[#142340] text-[#1290A5] hover:bg-[#1F3356] transition-colors ${esInactiva ? 'opacity-50 cursor-not-allowed bg-slate-300 text-white' : ''}`}>
+                                      <button onClick={(e) => { e.stopPropagation(); toggleItem(p); }} disabled={esInactiva} className={`w-24 text-center text-[11px] font-bold tracking-wide py-2 rounded-xl bg-[#071B39] text-[#0596AF] hover:bg-[#12294F] transition-colors ${esInactiva ? 'opacity-50 cursor-not-allowed bg-slate-300 text-white' : ''}`}>
                                         Agregar
                                       </button>
                                     </div>
@@ -574,14 +574,14 @@ function PlantillasContenido() {
 
                           {/* Dropdown de Categorías */}
                           <div className="relative">
-                            <button onClick={() => {setIsCategoryDropdownOpen(p => !p); setIsPrestacionDropdownOpen(false);}} className="w-full md:w-56 flex items-center justify-between gap-2 py-4 px-5 rounded-2xl bg-white border border-slate-200 text-[11px] font-bold uppercase text-[#142340] hover:border-[#1290A5] transition-colors shadow-sm">
+                            <button onClick={() => {setIsCategoryDropdownOpen(p => !p); setIsPrestacionDropdownOpen(false);}} className="w-full md:w-56 flex items-center justify-between gap-2 py-4 px-5 rounded-2xl bg-white border border-slate-200 text-[11px] font-bold uppercase text-[#071B39] hover:border-[#0596AF] transition-colors shadow-sm">
                               <span className="truncate">{categoriaSeleccionada || 'POR CATEGORÍA'}</span>
-                              <ChevronDown size={14} className={`transition-transform text-slate-400 ${isCategoryDropdownOpen ? 'rotate-180 text-[#1290A5]' : ''}`} />
+                              <ChevronDown size={14} className={`transition-transform text-slate-400 ${isCategoryDropdownOpen ? 'rotate-180 text-[#0596AF]' : ''}`} />
                             </button>
                             {isCategoryDropdownOpen && (
                               <div className="absolute z-20 top-full right-0 mt-2 w-full md:w-72 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto custom-scrollbar text-left">
                                 {categoriasPrestaciones.map(cat => (
-                                  <div key={cat} onClick={() => { setCategoriaSeleccionada(cat); setIsCategoryDropdownOpen(false); setBusqueda(''); setIsPrestacionDropdownOpen(true); }} className="p-4 text-[11px] font-bold uppercase tracking-wide text-[#142340] hover:bg-[#1290A5]/10 hover:text-[#1290A5] cursor-pointer border-b border-slate-100 transition-colors">
+                                  <div key={cat} onClick={() => { setCategoriaSeleccionada(cat); setIsCategoryDropdownOpen(false); setBusqueda(''); setIsPrestacionDropdownOpen(true); }} className="p-4 text-[11px] font-bold uppercase tracking-wide text-[#071B39] hover:bg-[#0596AF]/10 hover:text-[#0596AF] cursor-pointer border-b border-slate-100 transition-colors">
                                     {cat}
                                   </div>
                                 ))}
@@ -591,18 +591,18 @@ function PlantillasContenido() {
 
                           {/* Dropdown de Prestaciones por Categoría */}
                           <div className="relative">
-                            <button onClick={() => setIsPrestacionDropdownOpen(p => !p)} disabled={!categoriaSeleccionada} className="w-full md:w-56 flex items-center justify-between gap-2 py-4 px-5 rounded-2xl bg-white border border-slate-200 text-[11px] font-bold uppercase text-[#142340] hover:border-[#1290A5] transition-colors shadow-sm disabled:bg-slate-50 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed">
+                            <button onClick={() => setIsPrestacionDropdownOpen(p => !p)} disabled={!categoriaSeleccionada} className="w-full md:w-56 flex items-center justify-between gap-2 py-4 px-5 rounded-2xl bg-white border border-slate-200 text-[11px] font-bold uppercase text-[#071B39] hover:border-[#0596AF] transition-colors shadow-sm disabled:bg-slate-50 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed">
                               <span className="truncate">VER PRESTACIONES</span>
-                              <ChevronDown size={14} className={`transition-transform text-slate-400 ${isPrestacionDropdownOpen ? 'rotate-180 text-[#1290A5]' : ''}`} />
+                              <ChevronDown size={14} className={`transition-transform text-slate-400 ${isPrestacionDropdownOpen ? 'rotate-180 text-[#0596AF]' : ''}`} />
                             </button>
                             {isPrestacionDropdownOpen && categoriaSeleccionada && (
                               <div className="absolute z-20 top-full right-0 mt-2 w-full md:w-96 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto custom-scrollbar text-left">
                                 {prestacionesDeCategoria.length > 0 ? prestacionesDeCategoria.map(p => {
                                   const esInactiva = ['no', 'false', 'falso', '', 'n'].includes(String(p.Habilitado || '').trim().toLowerCase());
                                   return (
-                                    <div key={p.id} onClick={() => toggleItem(p)} className={`p-4 border-b border-slate-100 transition-all flex items-center justify-between gap-3 text-left ${esInactiva ? 'bg-red-50 text-slate-400 cursor-not-allowed' : 'hover:bg-[#1290A5]/10 cursor-pointer group'}`}>
-                                      <p className={`text-[11px] font-bold uppercase leading-snug break-words flex-1 min-w-0 ${esInactiva ? 'line-through text-slate-400' : 'text-[#142340]'}`}>{p["Nombre Accion"]}</p>
-                                      <button onClick={(e) => { e.stopPropagation(); toggleItem(p); }} disabled={esInactiva} className={`w-24 text-center text-[11px] font-bold tracking-wide py-2 rounded-xl bg-[#142340] text-[#1290A5] hover:bg-[#1F3356] transition-colors ${esInactiva ? 'opacity-50 cursor-not-allowed bg-slate-300 text-white' : ''}`}>
+                                    <div key={p.id} onClick={() => toggleItem(p)} className={`p-4 border-b border-slate-100 transition-all flex items-center justify-between gap-3 text-left ${esInactiva ? 'bg-red-50 text-slate-400 cursor-not-allowed' : 'hover:bg-[#0596AF]/10 cursor-pointer group'}`}>
+                                      <p className={`text-[11px] font-bold uppercase leading-snug break-words flex-1 min-w-0 ${esInactiva ? 'line-through text-slate-400' : 'text-[#071B39]'}`}>{p["Nombre Accion"]}</p>
+                                      <button onClick={(e) => { e.stopPropagation(); toggleItem(p); }} disabled={esInactiva} className={`w-24 text-center text-[11px] font-bold tracking-wide py-2 rounded-xl bg-[#071B39] text-[#0596AF] hover:bg-[#12294F] transition-colors ${esInactiva ? 'opacity-50 cursor-not-allowed bg-slate-300 text-white' : ''}`}>
                                         Agregar
                                       </button>
                                     </div>
@@ -616,20 +616,20 @@ function PlantillasContenido() {
 
                       {/* Nombre de la plantilla */}
                       <div className="bg-white p-4 md:p-6 rounded-[1.25rem] shadow-sm border border-slate-100 text-left relative z-10">
-                        <label className="text-[11px] font-bold text-[#142340] tracking-wide ml-1 block mb-2">Nombre del Pack</label>
+                        <label className="text-[11px] font-bold text-[#071B39] tracking-wide ml-1 block mb-2">Nombre del Pack</label>
                         <input 
                           type="text" 
                           placeholder="EJ: PLAN DE ORTODONCIA 12 MESES" 
                           value={nombrePlantilla} 
                           onChange={(e) => setNombrePlantilla(e.target.value)} 
-                          className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm md:text-lg uppercase outline-none focus:border-[#1290A5] text-slate-900 transition-colors placeholder:text-slate-300" 
+                          className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm md:text-lg uppercase outline-none focus:border-[#0596AF] text-slate-900 transition-colors placeholder:text-slate-300" 
                         />
                       </div>
 
                       {/* Contenido de la plantilla */}
                       <div className="bg-white p-4 md:p-6 rounded-[1.25rem] shadow-sm border border-slate-100 text-left relative z-0">
                         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-                          <label className="text-[11px] font-bold text-[#142340] tracking-wide ml-1 block">Contenido del Pack</label>
+                          <label className="text-[11px] font-bold text-[#071B39] tracking-wide ml-1 block">Contenido del Pack</label>
                           <div className="flex gap-2 w-full md:w-auto">
                             <input
                               type="text"
@@ -637,12 +637,12 @@ function PlantillasContenido() {
                               onChange={(e) => setNombreNuevaSeccionPack(e.target.value)}
                               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if(nombreNuevaSeccionPack.trim()){ setSeccionesPack([...seccionesPack, nombreNuevaSeccionPack.trim().toUpperCase()]); setNombreNuevaSeccionPack(''); } } }}
                               placeholder="NOMBRE NUEVA SECCIÓN"
-                              className="flex-1 md:flex-none p-3.5 border border-slate-200 bg-slate-50 rounded-xl text-[11px] font-bold uppercase outline-none focus:border-[#1290A5] placeholder:text-slate-400"
+                              className="flex-1 md:flex-none p-3.5 border border-slate-200 bg-slate-50 rounded-xl text-[11px] font-bold uppercase outline-none focus:border-[#0596AF] placeholder:text-slate-400"
                             />
                             <button 
                               type="button" 
                               onClick={() => { if(nombreNuevaSeccionPack.trim()){ setSeccionesPack([...seccionesPack, nombreNuevaSeccionPack.trim().toUpperCase()]); setNombreNuevaSeccionPack(''); } }} 
-                              className="px-5 py-3.5 bg-[#142340] text-white rounded-xl text-[11px] font-bold tracking-wide hover:bg-[#1F3356] transition-colors flex items-center justify-center gap-2 shrink-0"
+                              className="px-5 py-3.5 bg-[#071B39] text-white rounded-xl text-[11px] font-bold tracking-wide hover:bg-[#12294F] transition-colors flex items-center justify-center gap-2 shrink-0"
                             >
                               <Plus size={14} /> Sección
                             </button>
@@ -652,8 +652,8 @@ function PlantillasContenido() {
                         <div className="bg-[#F4F6F9] p-4 md:p-6 rounded-2xl border border-slate-100 min-h-[200px] text-left">
                           {itemsSeleccionados.length === 0 && seccionesPack.length === 0 ? (
                             <div className="py-12 text-center flex flex-col items-center opacity-60">
-                              <Package size={32} className="text-[#1290A5] mb-3"/>
-                              <p className="text-[11px] font-bold text-[#142340] tracking-wide">Aún no hay prestaciones en este pack</p>
+                              <Package size={32} className="text-[#0596AF] mb-3"/>
+                              <p className="text-[11px] font-bold text-[#071B39] tracking-wide">Aún no hay prestaciones en este pack</p>
                             </div>
                           ) : (
                             <div className="space-y-6 text-left">
@@ -665,10 +665,10 @@ function PlantillasContenido() {
                                         onDragOver={(e) => { e.preventDefault(); setDragOverSection(seccionNombre); }}
                                         onDragLeave={() => setDragOverSection(null)}
                                         onDrop={() => handleDrop(seccionNombre)}
-                                        className={`p-4 md:p-5 rounded-2xl transition-colors border border-transparent ${dragOverSection === seccionNombre ? 'bg-[#1290A5]/10 border-[#1290A5]/30' : 'bg-white shadow-sm'}`}
+                                        className={`p-4 md:p-5 rounded-2xl transition-colors border border-transparent ${dragOverSection === seccionNombre ? 'bg-[#0596AF]/10 border-[#0596AF]/30' : 'bg-white shadow-sm'}`}
                                       >
                                           <div className="flex justify-between items-center text-left">
-                                            <h4 className="text-[11px] font-bold text-[#142340] uppercase tracking-wide">{seccionNombre}</h4>
+                                            <h4 className="text-[11px] font-bold text-[#071B39] uppercase tracking-wide">{seccionNombre}</h4>
                                             <button onClick={() => setSeccionesPack(seccionesPack.filter(s => s !== seccionNombre))} className="text-slate-400 hover:text-red-500 p-2 rounded-lg hover:bg-red-50 transition-colors">
                                               <Trash2 size={14} />
                                             </button>
@@ -689,7 +689,7 @@ function PlantillasContenido() {
                                     onDragOver={(e) => { e.preventDefault(); setDragOverSection('sin-asignar'); }}
                                     onDragLeave={() => setDragOverSection(null)}
                                     onDrop={() => handleDrop(null)}
-                                    className={`p-4 md:p-5 rounded-2xl transition-colors border border-transparent ${dragOverSection === 'sin-asignar' ? 'bg-[#1290A5]/10 border-[#1290A5]/30' : 'bg-white shadow-sm'}`}
+                                    className={`p-4 md:p-5 rounded-2xl transition-colors border border-transparent ${dragOverSection === 'sin-asignar' ? 'bg-[#0596AF]/10 border-[#0596AF]/30' : 'bg-white shadow-sm'}`}
                                   >
                                       <h4 className="text-[11px] font-bold text-slate-500 tracking-wide">Prestaciones sin sección</h4>
                                       <div className="border-t border-slate-100 mt-3 pt-4 space-y-3 text-left">
@@ -708,14 +708,14 @@ function PlantillasContenido() {
 
                   <div className="p-4 md:p-6 bg-white border-t border-slate-100 space-y-5 shrink-0 text-left">
                       <div className="flex justify-between items-center bg-[#F4F6F9] p-5 md:p-6 rounded-2xl border border-slate-100">
-                          <span className="text-[11px] font-bold text-[#142340] tracking-wide">Suma Total <span className="hidden md:inline">(Sin descuentos ni convenios)</span></span>
-                          <span className="text-2xl font-bold text-[#1290A5]">${valorRealTotal.toLocaleString('es-CL')}</span>
+                          <span className="text-[11px] font-bold text-[#071B39] tracking-wide">Suma Total <span className="hidden md:inline">(Sin descuentos ni convenios)</span></span>
+                          <span className="text-2xl font-bold text-[#0596AF]">${valorRealTotal.toLocaleString('es-CL')}</span>
                       </div>
                       <div className="flex flex-col md:flex-row gap-3">
                         <button onClick={() => setModalAbierto(false)} className="w-full md:w-auto md:flex-1 bg-slate-100 text-slate-500 py-4 md:py-5 rounded-2xl font-bold text-[11px] tracking-wide hover:bg-slate-200 transition-colors">
                           Cancelar
                         </button>
-                        <button onClick={handleGuardarPlantilla} disabled={guardando || itemsSeleccionados.length === 0 || !nombrePlantilla.trim()} className="w-full md:w-[60%] bg-[#142340] text-white py-3 md:py-5 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-xl hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:bg-slate-300">
+                        <button onClick={handleGuardarPlantilla} disabled={guardando || itemsSeleccionados.length === 0 || !nombrePlantilla.trim()} className="w-full md:w-[60%] bg-[#071B39] text-white py-3 md:py-5 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-xl hover:bg-[#12294F] transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:bg-slate-300">
                           {guardando ? <Loader2 className="animate-spin" size={16}/> : <Save size={16}/>}
                           {modo === 'crear' ? 'Guardar Nuevo Pack' : 'Guardar Cambios'}
                         </button>
@@ -728,9 +728,9 @@ function PlantillasContenido() {
 
           <AnimatePresence>
             {modalIcono.abierto && (
-              <div className="fixed inset-0 z-[9999999] bg-[#142340]/70 backdrop-blur-sm flex items-center justify-center p-4 text-left">
+              <div className="fixed inset-0 z-[9999999] bg-[#071B39]/70 backdrop-blur-sm flex items-center justify-center p-4 text-left">
                  <motion.div initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }} className="bg-white w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden text-left flex flex-col max-h-[85vh] border border-slate-100">
-                    <div className="p-4 md:p-6 bg-[#142340] text-[#1290A5] flex justify-between items-center shrink-0">
+                    <div className="p-4 md:p-6 bg-[#071B39] text-[#0596AF] flex justify-between items-center shrink-0">
                       <h3 className="text-lg md:text-xl font-bold uppercase tracking-tight">
                          {modalIcono.esParaPack ? 'Icono del Pack' : 'Asignar Icono'}
                       </h3>
@@ -739,7 +739,7 @@ function PlantillasContenido() {
                     
                     <div className="p-6 bg-[#F4F6F9] border-b border-slate-100 shrink-0 text-center">
                       <p className="text-[11px] font-bold text-slate-400 tracking-wide mb-1.5">Selecciona el dibujo para:</p>
-                      <span className="text-[13px] font-bold text-[#142340] uppercase leading-snug">
+                      <span className="text-[13px] font-bold text-[#071B39] uppercase leading-snug">
                          {modalIcono.esParaPack ? (nombrePlantilla || 'NUEVO PACK') : modalIcono.prestacion?.["Nombre Accion"]}
                       </span>
                       <p className="text-[11px] font-bold text-slate-500 mt-2 uppercase tracking-wide">
@@ -749,13 +749,13 @@ function PlantillasContenido() {
 
                     <div className="p-4 md:p-6 overflow-y-auto grid grid-cols-3 sm:grid-cols-4 gap-4 custom-scrollbar flex-1 bg-white">
                        {ICONOS_DISPONIBLES.map(ico => (
-                          <button key={ico.id} onClick={() => handleGuardarIcono(ico.id)} className="flex flex-col items-center justify-center p-4 bg-slate-50 hover:border-[#1290A5] rounded-2xl border border-slate-100 shadow-sm transition-all group hover:bg-[#1290A5]/5 hover:shadow-md">
+                          <button key={ico.id} onClick={() => handleGuardarIcono(ico.id)} className="flex flex-col items-center justify-center p-4 bg-slate-50 hover:border-[#0596AF] rounded-2xl border border-slate-100 shadow-sm transition-all group hover:bg-[#0596AF]/5 hover:shadow-md">
                             <div className="w-10 h-10 mb-3 group-hover:scale-110 transition-transform">
                                <svg viewBox="-10 -10 120 140" className="w-full h-full drop-shadow-sm">
                                    <LogoRender iconoKey={ico.id} hallazgo={ico.label} colorOverride="#0A111F" />
                                </svg>
                             </div>
-                            <span className="text-[11px] font-bold uppercase text-slate-500 group-hover:text-[#142340] text-center leading-tight tracking-wide">{ico.label}</span>
+                            <span className="text-[11px] font-bold uppercase text-slate-500 group-hover:text-[#071B39] text-center leading-tight tracking-wide">{ico.label}</span>
                           </button>
                        ))}
                     </div>
@@ -764,7 +764,7 @@ function PlantillasContenido() {
                        <button onClick={() => handleGuardarIcono(null)} className="flex items-center gap-2 px-5 py-3.5 text-[11px] font-bold tracking-wide text-red-500 hover:bg-red-50 hover:border-red-200 rounded-xl transition-all border border-red-100 bg-white shadow-sm">
                           <Trash2 size={14}/> Quitar
                        </button>
-                       <button onClick={() => setModalIcono({abierto: false, prestacion: null, esParaPack: false})} className="px-6 py-3.5 bg-[#142340] text-white hover:bg-[#1F3356] transition-all rounded-xl text-[11px] font-bold tracking-wide shadow-sm">
+                       <button onClick={() => setModalIcono({abierto: false, prestacion: null, esParaPack: false})} className="px-6 py-3.5 bg-[#071B39] text-white hover:bg-[#12294F] transition-all rounded-xl text-[11px] font-bold tracking-wide shadow-sm">
                           Cancelar
                        </button>
                     </div>
@@ -786,35 +786,35 @@ function ItemEnResumen({ item, setModalIcono, setItemsSeleccionados, itemsSelecc
       draggable 
       onDragStart={(e) => { e.dataTransfer.setData('text/plain', item.instanceId); if(setDraggedItemId) setDraggedItemId(item.instanceId); }}
       onDragEnd={() => { if(setDraggedItemId) setDraggedItemId(null); }}
-      className={`p-3 md:p-4 rounded-2xl bg-white border border-slate-100 shadow-sm group flex flex-col cursor-grab active:cursor-grabbing transition-opacity ${draggedItemId === item.instanceId ? 'opacity-40 border-[#1290A5] bg-[#1290A5]/5' : 'opacity-100 hover:border-slate-200'} text-left`}
+      className={`p-3 md:p-4 rounded-2xl bg-white border border-slate-100 shadow-sm group flex flex-col cursor-grab active:cursor-grabbing transition-opacity ${draggedItemId === item.instanceId ? 'opacity-40 border-[#0596AF] bg-[#0596AF]/5' : 'opacity-100 hover:border-slate-200'} text-left`}
     >
       <div className="flex justify-between items-center gap-4">
         <div className="flex items-center gap-3 flex-1 min-w-0 pr-2">
           <button
             onClick={() => setModalIcono({ abierto: true, prestacion: item, esParaPack: false })}
             title="Cambiar Logo Permanentemente"
-            className="w-10 h-10 shrink-0 flex items-center justify-center bg-slate-50 hover:bg-[#1290A5]/10 border border-slate-100 hover:border-[#1290A5]/50 rounded-xl transition-all group/resumenlogo relative overflow-hidden"
+            className="w-10 h-10 shrink-0 flex items-center justify-center bg-slate-50 hover:bg-[#0596AF]/10 border border-slate-100 hover:border-[#0596AF]/50 rounded-xl transition-all group/resumenlogo relative overflow-hidden"
           >
             <div className="w-6 h-6 group-hover/resumenlogo:opacity-0 transition-opacity flex items-center justify-center">
               <svg viewBox="-10 -10 120 140" className="w-full h-full drop-shadow-sm">
                 <LogoRender iconoKey={item.icono_tipo} hallazgo={item["Nombre Accion"]} colorOverride="#0A111F" />
               </svg>
             </div>
-            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/resumenlogo:opacity-100 transition-opacity text-[#1290A5] flex-col">
+            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/resumenlogo:opacity-100 transition-opacity text-[#0596AF] flex-col">
               <Edit3 size={14} />
             </div>
           </button>
 
-          <span className="text-[11px] md:text-[11px] font-bold uppercase leading-snug text-[#142340] truncate">{item["Nombre Accion"]}</span>
+          <span className="text-[11px] md:text-[11px] font-bold uppercase leading-snug text-[#071B39] truncate">{item["Nombre Accion"]}</span>
         </div>
         
         <div className="flex items-center gap-3 shrink-0">
           <div className="flex items-center gap-1 bg-slate-50 border border-slate-100 rounded-lg p-0.5">
             <button onClick={() => { const n = Math.max(1, item.cantidad - 1); setItemsSeleccionados((prev: any[]) => prev.map(i => i.instanceId === item.instanceId ? {...i, cantidad: n} : i)) }} className="w-7 h-7 rounded-md hover:bg-slate-200 flex items-center justify-center text-slate-500 transition-colors"><Minus size={14} /></button>
-            <span className="font-bold text-xs w-5 text-center text-[#142340]">{item.cantidad}</span>
-            <button onClick={() => setItemsSeleccionados((prev: any[]) => prev.map(i => i.instanceId === item.instanceId ? { ...i, cantidad: i.cantidad + 1 } : i)) } className="w-7 h-7 rounded-md bg-[#142340] hover:bg-[#1F3356] text-[#1290A5] flex items-center justify-center transition-colors"><Plus size={14} /></button>
+            <span className="font-bold text-xs w-5 text-center text-[#071B39]">{item.cantidad}</span>
+            <button onClick={() => setItemsSeleccionados((prev: any[]) => prev.map(i => i.instanceId === item.instanceId ? { ...i, cantidad: i.cantidad + 1 } : i)) } className="w-7 h-7 rounded-md bg-[#071B39] hover:bg-[#12294F] text-[#0596AF] flex items-center justify-center transition-colors"><Plus size={14} /></button>
           </div>
-          <span className="font-bold text-[#1290A5] text-[11px] md:text-[11px] w-16 md:w-20 text-right">${(item.Precio * item.cantidad).toLocaleString('es-CL')}</span>
+          <span className="font-bold text-[#0596AF] text-[11px] md:text-[11px] w-16 md:w-20 text-right">${(item.Precio * item.cantidad).toLocaleString('es-CL')}</span>
           <button onClick={() => setItemsSeleccionados((prev: any[]) => prev.filter(i => i.instanceId !== item.instanceId))} className="text-slate-300 hover:text-red-500 p-2 rounded-lg hover:bg-red-50 shrink-0 transition-colors"><Trash2 size={14} /></button>
         </div>
       </div>

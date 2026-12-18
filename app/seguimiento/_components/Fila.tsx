@@ -37,7 +37,7 @@ export default function Fila({ fila, paciente, proxima, contacto, nombreUsuario,
     <div className={`bg-white rounded-2xl border p-4 flex flex-col lg:flex-row lg:items-center gap-3 transition-all ${estadoLocal === 'enviado' ? 'border-emerald-200 opacity-60' : estadoLocal === 'fallido' ? 'border-rose-200' : 'border-slate-200 hover:border-slate-300'}`}>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <Link prefetch={false} href={`/pacientes/${fila.pacienteId}/tratamientos`} className="font-bold text-sm text-slate-800 uppercase leading-tight hover:text-[#0B7181] truncate max-w-full">
+          <Link prefetch={false} href={`/pacientes/${fila.pacienteId}/tratamientos`} className="font-bold text-sm text-slate-800 uppercase leading-tight hover:text-[#047C91] truncate max-w-full">
             {cargandoFicha ? 'Cargando…' : nombrePaciente(paciente)}
           </Link>
           <span className={`text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md border ${CLASE_TONO[fila.tono]}`}>{fila.etapa}</span>
@@ -76,7 +76,7 @@ export default function Fila({ fila, paciente, proxima, contacto, nombreUsuario,
       <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-2 shrink-0">
         {fila.monto > 0 ? (
           <div className="text-left lg:text-right">
-            <p className="text-base font-bold text-[#0B7181] tabular-nums leading-none">{money(fila.monto)}</p>
+            <p className="text-base font-bold text-[#047C91] tabular-nums leading-none">{money(fila.monto)}</p>
             {fila.montoTexto && <p className="text-[11px] font-semibold text-slate-400 mt-1">{fila.montoTexto}</p>}
           </div>
         ) : <span />}
@@ -91,7 +91,7 @@ export default function Fila({ fila, paciente, proxima, contacto, nombreUsuario,
             </a>
           )}
           <Link prefetch={false} href={linkAgendar(fila.pacienteId, fila.motivo, fila.doctores[0])} title="Abrir la agenda con el paciente listo para agendar"
-            className="px-3 py-2 rounded-xl bg-[#1290A5] text-[#142340] text-[11px] font-bold tracking-wide flex items-center gap-1.5 hover:bg-[#0E7A8C]">
+            className="px-3 py-2 rounded-xl bg-[#0596AF] text-[#071B39] text-[11px] font-bold tracking-wide flex items-center gap-1.5 hover:bg-[#04869D]">
             <CalendarPlus size={14} /> Agendar
           </Link>
           {conHistorial && (

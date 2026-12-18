@@ -603,7 +603,7 @@ export default function BoxConfigPage() {
 
   if (cargando) return (
     <div className="h-screen flex flex-col items-center justify-center bg-white">
-      <Loader2 className="animate-spin text-[#1290A5]" size={40} />
+      <Loader2 className="animate-spin text-[#0596AF]" size={40} />
     </div>
   )
 
@@ -627,25 +627,25 @@ export default function BoxConfigPage() {
         
         <header className="bg-white/90 backdrop-blur-md p-4 md:p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full md:w-auto">
-            <div className="bg-[#142340] w-16 h-16 rounded-full flex items-center justify-center text-[#1290A5] shadow-lg shrink-0">
+            <div className="bg-[#071B39] w-16 h-16 rounded-full flex items-center justify-center text-[#0596AF] shadow-lg shrink-0">
               <LayoutGrid size={28} />
             </div>
             <div className="text-left">
-              <h1 className="text-2xl md:text-3xl font-bold text-[#142340] leading-none tracking-tight text-left">
+              <h1 className="text-2xl md:text-3xl font-bold text-[#071B39] leading-none tracking-tight text-left">
                 Boxes & horarios
               </h1>
               <p className="text-slate-400 text-[11px] md:text-xs font-bold uppercase tracking-wide mt-1.5 flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#1290A5] animate-pulse"></span> Gestión de Agenda
+                <span className="w-2 h-2 rounded-full bg-[#0596AF] animate-pulse"></span> Gestión de Agenda
               </p>
             </div>
           </div>
 
           <div className="bg-slate-50 p-2.5 rounded-[1.25rem] border border-slate-100 flex items-center pr-6 gap-4 min-w-[280px]">
-            <div className="w-12 h-12 rounded-full bg-[#142340] flex items-center justify-center text-[#1290A5] font-bold text-lg shadow-inner shrink-0">
+            <div className="w-12 h-12 rounded-full bg-[#071B39] flex items-center justify-center text-[#0596AF] font-bold text-lg shadow-inner shrink-0">
               {profesionalSeleccionado?.nombre?.[0] || '?'}
             </div>
             <div className="flex flex-col text-left flex-1">
-              <span className="text-[11px] font-bold text-[#1290A5] tracking-wide mb-0.5">Especialista</span>
+              <span className="text-[11px] font-bold text-[#0596AF] tracking-wide mb-0.5">Especialista</span>
               <select className={`bg-transparent font-bold text-sm uppercase outline-none cursor-pointer w-full ${profesionalId ? 'text-slate-800' : 'text-red-500'}`} value={profesionalId} onChange={(e) => elegirProfesional(e.target.value)}>
                 <option value="" disabled>— Elige un especialista —</option>
                 {profesionales.map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
@@ -655,15 +655,15 @@ export default function BoxConfigPage() {
         </header>
 
         {!cargando && !profesionalId && (
-          <div className="bg-white/95 p-5 md:p-6 rounded-3xl shadow-sm border-2 border-[#1290A5]/40 space-y-6">
+          <div className="bg-white/95 p-5 md:p-6 rounded-3xl shadow-sm border-2 border-[#0596AF]/40 space-y-6">
             <div>
-              <h2 className="text-lg font-bold text-[#142340] uppercase tracking-tight">¿A qué especialista le vas a modificar el horario?</h2>
+              <h2 className="text-lg font-bold text-[#071B39] uppercase tracking-tight">¿A qué especialista le vas a modificar el horario?</h2>
               <p className="text-xs font-semibold text-slate-500 mt-1">Elige uno para ver y cambiar su horario, sus bloqueos y sus inasistencias. Se queda elegido aunque guardes cambios o recargues la página.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {profesionales.map(p => (
-                <button key={p.user_id} type="button" onClick={() => elegirProfesional(p.user_id)} className="flex items-center gap-3 p-4 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-[#1290A5] hover:shadow-md transition-all text-left">
-                  <span className="w-10 h-10 rounded-full bg-[#142340] text-[#1290A5] font-bold flex items-center justify-center shrink-0">{p.nombre?.[0]}</span>
+                <button key={p.user_id} type="button" onClick={() => elegirProfesional(p.user_id)} className="flex items-center gap-3 p-4 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-white hover:border-[#0596AF] hover:shadow-md transition-all text-left">
+                  <span className="w-10 h-10 rounded-full bg-[#071B39] text-[#0596AF] font-bold flex items-center justify-center shrink-0">{p.nombre?.[0]}</span>
                   <span className="text-xs font-bold text-slate-800 leading-tight">Dr. {p.nombre} {p.apellido}</span>
                 </button>
               ))}
@@ -684,23 +684,23 @@ export default function BoxConfigPage() {
                   </div>
                 )}
                 {/* 🔥 BOTONES CON TYPE="BUTTON" PARA EVITAR RELOADS 🔥 */}
-                <button type="button" onClick={() => setNuevoBloque({...nuevoBloque, tipo: 'semanal'})} className={`flex-1 py-3.5 rounded-xl text-[11px] font-bold transition-all tracking-wider ${nuevoBloque.tipo === 'semanal' ? 'bg-white text-[#142340] shadow-sm border border-slate-200' : 'text-slate-400 hover:text-slate-600'}`}>
+                <button type="button" onClick={() => setNuevoBloque({...nuevoBloque, tipo: 'semanal'})} className={`flex-1 py-3.5 rounded-xl text-[11px] font-bold transition-all tracking-wider ${nuevoBloque.tipo === 'semanal' ? 'bg-white text-[#071B39] shadow-sm border border-slate-200' : 'text-slate-400 hover:text-slate-600'}`}>
                   Semanal
                 </button>
-                <button type="button" onClick={() => { setNuevoBloque({...nuevoBloque, tipo: 'especial'}); if (!nuevoBloque.id) setModalEspecial(true); }} className={`flex-1 py-3.5 rounded-xl text-[11px] font-bold transition-all tracking-wider ${nuevoBloque.tipo === 'especial' ? 'bg-[#142340] text-white shadow-md' : 'text-slate-400 hover:text-slate-600'}`}>
+                <button type="button" onClick={() => { setNuevoBloque({...nuevoBloque, tipo: 'especial'}); if (!nuevoBloque.id) setModalEspecial(true); }} className={`flex-1 py-3.5 rounded-xl text-[11px] font-bold transition-all tracking-wider ${nuevoBloque.tipo === 'especial' ? 'bg-[#071B39] text-white shadow-md' : 'text-slate-400 hover:text-slate-600'}`}>
                   Especial
                 </button>
               </div>
 
               {nuevoBloque.tipo === 'especial' && !nuevoBloque.id ? (
                 <div className="space-y-5 text-left">
-                  <div className="rounded-3xl bg-[#1290A5]/5 border border-[#1290A5]/30 p-5 space-y-2">
-                    <p className="text-xs font-bold text-[#142340] tracking-wide flex items-center gap-2"><Calendar size={14} className="text-[#1290A5]"/> Uno o varios días</p>
+                  <div className="rounded-3xl bg-[#0596AF]/5 border border-[#0596AF]/30 p-5 space-y-2">
+                    <p className="text-xs font-bold text-[#071B39] tracking-wide flex items-center gap-2"><Calendar size={14} className="text-[#0596AF]"/> Uno o varios días</p>
                     <p className="text-[11px] font-semibold text-slate-500 leading-relaxed">
                       Elige los días en el calendario, ponle a cada uno su horario y, si quieres, repítelo cada semana o semana por medio.
                     </p>
                   </div>
-                  <button type="button" onClick={() => setModalEspecial(true)} className="w-full py-5 bg-[#142340] text-white rounded-2xl font-bold text-[11px] tracking-wide shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3">
+                  <button type="button" onClick={() => setModalEspecial(true)} className="w-full py-5 bg-[#071B39] text-white rounded-2xl font-bold text-[11px] tracking-wide shadow-lg hover:bg-[#12294F] transition-all flex items-center justify-center gap-3">
                     <CalendarDays size={18}/> Abrir calendario
                   </button>
                 </div>
@@ -709,29 +709,29 @@ export default function BoxConfigPage() {
                 {nuevoBloque.tipo === 'semanal' ? (
                   <div className="space-y-2">
                     <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-2 flex items-center gap-2">
-                      <CalendarDays size={12} className="text-[#1290A5]"/> Día de Repetición
+                      <CalendarDays size={12} className="text-[#0596AF]"/> Día de Repetición
                     </label>
-                    <select className="w-full px-3 py-2.5 bg-slate-50 rounded-xl font-bold text-xs border border-slate-200 shadow-sm outline-none focus:border-[#1290A5] text-slate-900 transition-colors" value={nuevoBloque.dia_semana} onChange={(e) => setNuevoBloque({...nuevoBloque, dia_semana: Number(e.target.value)})}>
+                    <select className="w-full px-3 py-2.5 bg-slate-50 rounded-xl font-bold text-xs border border-slate-200 shadow-sm outline-none focus:border-[#0596AF] text-slate-900 transition-colors" value={nuevoBloque.dia_semana} onChange={(e) => setNuevoBloque({...nuevoBloque, dia_semana: Number(e.target.value)})}>
                       {DIAS.map(d => <option key={d.id} value={d.id}>{d.label}</option>)}
                     </select>
                   </div>
                 ) : (
                   <div className="space-y-2">
                     <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-2 flex items-center gap-2">
-                      <Calendar size={12} className="text-[#1290A5]"/> Fecha Única
+                      <Calendar size={12} className="text-[#0596AF]"/> Fecha Única
                     </label>
-                    <input type="date" className="w-full px-3 py-2.5 bg-[#1290A5]/5 border-[#1290A5]/30 border rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5] transition-colors shadow-sm" value={nuevoBloque.fecha_especifica} onChange={(e) => setNuevoBloque({...nuevoBloque, fecha_especifica: e.target.value})} />
+                    <input type="date" className="w-full px-3 py-2.5 bg-[#0596AF]/5 border-[#0596AF]/30 border rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#0596AF] transition-colors shadow-sm" value={nuevoBloque.fecha_especifica} onChange={(e) => setNuevoBloque({...nuevoBloque, fecha_especifica: e.target.value})} />
                   </div>
                 )}
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-2">Desde</label>
-                    <input type="time" className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 shadow-sm rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5] transition-colors" value={nuevoBloque.hora_inicio} onChange={(e) => setNuevoBloque({...nuevoBloque, hora_inicio: e.target.value})} />
+                    <input type="time" className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 shadow-sm rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#0596AF] transition-colors" value={nuevoBloque.hora_inicio} onChange={(e) => setNuevoBloque({...nuevoBloque, hora_inicio: e.target.value})} />
                   </div>
                   <div className="space-y-2">
                     <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-2">Hasta</label>
-                    <input type="time" className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 shadow-sm rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#1290A5] transition-colors" value={nuevoBloque.hora_fin} onChange={(e) => setNuevoBloque({...nuevoBloque, hora_fin: e.target.value})} />
+                    <input type="time" className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 shadow-sm rounded-xl font-bold text-xs text-slate-900 outline-none focus:border-[#0596AF] transition-colors" value={nuevoBloque.hora_fin} onChange={(e) => setNuevoBloque({...nuevoBloque, hora_fin: e.target.value})} />
                   </div>
                 </div>
 
@@ -739,13 +739,13 @@ export default function BoxConfigPage() {
                   <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-2">Asignar Box</label>
                   <div className="grid grid-cols-3 gap-2">
                     {[1, 2, 3].map(n => (
-                      <button type="button" key={n} onClick={() => setNuevoBloque({...nuevoBloque, box_id: n})} className={`py-3.5 rounded-2xl text-[11px] font-bold tracking-wide transition-all border ${nuevoBloque.box_id === n ? 'bg-[#142340] text-[#1290A5] border-[#142340] shadow-md' : 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-white hover:text-slate-600'}`}>BOX {n}</button>
+                      <button type="button" key={n} onClick={() => setNuevoBloque({...nuevoBloque, box_id: n})} className={`py-3.5 rounded-2xl text-[11px] font-bold tracking-wide transition-all border ${nuevoBloque.box_id === n ? 'bg-[#071B39] text-[#0596AF] border-[#071B39] shadow-md' : 'bg-slate-50 text-slate-400 border-slate-200 hover:bg-white hover:text-slate-600'}`}>BOX {n}</button>
                     ))}
                   </div>
                 </div>
 
                 <div className="flex gap-2 mt-4">
-                  <button type="button" onClick={agregarBloque} disabled={guardando} className="flex-1 py-3 bg-[#142340] text-white rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300">
+                  <button type="button" onClick={agregarBloque} disabled={guardando} className="flex-1 py-3 bg-[#071B39] text-white rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg hover:bg-[#12294F] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300">
                     {guardando ? <Loader2 className="animate-spin" size={18}/> : <Save size={18}/>} 
                     {nuevoBloque.id ? "Actualizar Horario" : "Guardar Horario"}
                   </button>
@@ -846,8 +846,8 @@ export default function BoxConfigPage() {
               {todosEspeciales.length > 0 && (
                 <div className="space-y-6 mb-12">
                   <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
-                    <h3 className="text-[11px] font-bold text-[#142340] tracking-wide flex items-center gap-2">
-                      <Calendar size={14} className="text-[#1290A5]"/> Resumen Horarios Especiales
+                    <h3 className="text-[11px] font-bold text-[#071B39] tracking-wide flex items-center gap-2">
+                      <Calendar size={14} className="text-[#0596AF]"/> Resumen Horarios Especiales
                       <span className="text-slate-400">· {bloquesEspeciales.length}</span>
                     </h3>
                     <div className="flex flex-wrap items-center gap-2">
@@ -873,18 +873,18 @@ export default function BoxConfigPage() {
                   )}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {bloquesEspeciales.map(b => (
-                      <div key={b.id} className={`bg-white border ${nuevoBloque.id === b.id ? 'border-blue-400 bg-blue-50/30' : 'border-slate-200'} px-5 py-4 rounded-2xl flex flex-col gap-3 shadow-sm group hover:border-[#1290A5] transition-colors text-left`}>
+                      <div key={b.id} className={`bg-white border ${nuevoBloque.id === b.id ? 'border-blue-400 bg-blue-50/30' : 'border-slate-200'} px-5 py-4 rounded-2xl flex flex-col gap-3 shadow-sm group hover:border-[#0596AF] transition-colors text-left`}>
                         <div className="flex justify-between items-start">
                           <label className="flex items-start gap-3 cursor-pointer">
-                            <input type="checkbox" checked={especialesElegidos.includes(b.id)} onChange={() => setEspecialesElegidos(prev => prev.includes(b.id) ? prev.filter(x => x !== b.id) : [...prev, b.id])} className="mt-1 w-4 h-4 accent-[#142340] shrink-0" aria-label="Seleccionar" />
+                            <input type="checkbox" checked={especialesElegidos.includes(b.id)} onChange={() => setEspecialesElegidos(prev => prev.includes(b.id) ? prev.filter(x => x !== b.id) : [...prev, b.id])} className="mt-1 w-4 h-4 accent-[#071B39] shrink-0" aria-label="Seleccionar" />
                           <div>
-                            <span className="text-[11px] font-bold text-[#1290A5] tracking-wide block mb-1">Fecha Única</span>
-                            <span className="text-[13px] font-bold text-[#142340]">
+                            <span className="text-[11px] font-bold text-[#0596AF] tracking-wide block mb-1">Fecha Única</span>
+                            <span className="text-[13px] font-bold text-[#071B39]">
                               {new Date(b.fecha_especifica + 'T00:00:00').toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })}
                             </span>
                           </div>
                           </label>
-                          <div className="w-8 h-8 rounded-full bg-[#1290A5]/10 text-[#1290A5] flex items-center justify-center text-[11px] font-bold tracking-tight border border-[#1290A5]/20 shrink-0">
+                          <div className="w-8 h-8 rounded-full bg-[#0596AF]/10 text-[#0596AF] flex items-center justify-center text-[11px] font-bold tracking-tight border border-[#0596AF]/20 shrink-0">
                             B{b.box_id}
                           </div>
                         </div>
@@ -909,8 +909,8 @@ export default function BoxConfigPage() {
               )}
 
               <div className="space-y-6">
-                <h3 className="text-[11px] font-bold text-[#142340] tracking-wide flex items-center gap-2 pb-4 border-b border-slate-100">
-                  <CalendarDays size={14} className="text-[#1290A5]"/> Resumen Horarios Semanales
+                <h3 className="text-[11px] font-bold text-[#071B39] tracking-wide flex items-center gap-2 pb-4 border-b border-slate-100">
+                  <CalendarDays size={14} className="text-[#0596AF]"/> Resumen Horarios Semanales
                 </h3>
                 
                 <div className="space-y-3">
@@ -919,20 +919,20 @@ export default function BoxConfigPage() {
                     return (
                       <div key={dia.id} className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8 p-4 hover:bg-slate-50 rounded-2xl transition-all group border border-transparent hover:border-slate-100">
                         <div className="w-28 text-left shrink-0">
-                          <span className="text-xs font-bold uppercase text-slate-800 tracking-wide group-hover:text-[#1290A5] transition-colors">{dia.label}</span>
+                          <span className="text-xs font-bold uppercase text-slate-800 tracking-wide group-hover:text-[#0596AF] transition-colors">{dia.label}</span>
                         </div>
                         
                         <div className="flex-1 flex flex-wrap gap-3 justify-start">
                             {bloques.length === 0 ? (
                               <span className="text-[11px] font-bold text-slate-300 tracking-wide bg-slate-50 px-4 py-2 rounded-xl border border-slate-100">Libre / Sin Atención</span>
                             ) : bloques.map(b => (
-                              <div key={b.id} className={`bg-white border ${nuevoBloque.id === b.id ? 'border-blue-400 bg-blue-50/30' : 'border-slate-200'} px-4 py-2.5 rounded-2xl flex items-center gap-4 shadow-sm group/item hover:border-[#1290A5] transition-colors`}>
+                              <div key={b.id} className={`bg-white border ${nuevoBloque.id === b.id ? 'border-blue-400 bg-blue-50/30' : 'border-slate-200'} px-4 py-2.5 rounded-2xl flex items-center gap-4 shadow-sm group/item hover:border-[#0596AF] transition-colors`}>
                                 <div className="text-left">
                                   <span className="text-[11px] font-bold text-slate-400 tracking-wide block mb-0.5">Horario</span>
-                                  <span className="text-[11px] font-bold text-[#142340]">{b.hora_inicio.substring(0,5)} a {b.hora_fin.substring(0,5)}</span>
+                                  <span className="text-[11px] font-bold text-[#071B39]">{b.hora_inicio.substring(0,5)} a {b.hora_fin.substring(0,5)}</span>
                                   <LineaAutoria fila={b} nombres={nombresUsuarios} />
                                 </div>
-                                <div className="w-8 h-8 rounded-full bg-[#1290A5]/10 text-[#1290A5] flex items-center justify-center text-[11px] font-bold tracking-tight border border-[#1290A5]/20">
+                                <div className="w-8 h-8 rounded-full bg-[#0596AF]/10 text-[#0596AF] flex items-center justify-center text-[11px] font-bold tracking-tight border border-[#0596AF]/20">
                                   B{b.box_id}
                                 </div>
                                 <div className="flex gap-1 opacity-100 sm:opacity-0 group-hover/item:opacity-100 transition-all">
@@ -970,7 +970,7 @@ export default function BoxConfigPage() {
       {isMounted && typeof document !== 'undefined' ? createPortal(
         <AnimatePresence>
           {mostrarModalConflictos && (
-            <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-[#142340]/60 backdrop-blur-sm p-4 text-left">
+            <div className="fixed inset-0 z-[999999] flex items-center justify-center bg-[#071B39]/60 backdrop-blur-sm p-4 text-left">
               <motion.div
                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -1001,7 +1001,7 @@ export default function BoxConfigPage() {
                       <div className="w-24 h-24 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-500 mb-6 shadow-inner">
                         <CheckCircle2 size={48} />
                       </div>
-                      <p className="text-xl font-bold text-[#142340] uppercase tracking-tight">Agenda Limpia</p>
+                      <p className="text-xl font-bold text-[#071B39] uppercase tracking-tight">Agenda Limpia</p>
                       <p className="text-xs text-slate-500 font-bold tracking-wide mt-2">Todos los pacientes han sido gestionados.</p>
                     </div>
                   ) : (
@@ -1033,14 +1033,14 @@ export default function BoxConfigPage() {
                               <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                                 <div className="flex items-center gap-5">
                                   <div className="w-16 h-16 rounded-2xl bg-slate-50 text-slate-600 flex flex-col items-center justify-center border border-slate-100 shrink-0 shadow-inner">
-                                    <Clock size={16} className="mb-1 opacity-40 text-[#1290A5]" />
+                                    <Clock size={16} className="mb-1 opacity-40 text-[#0596AF]" />
                                     <span className="text-[11px] font-bold">{horaFomateada}</span>
                                   </div>
                                   <div>
-                                    <h4 className="font-bold text-base text-[#142340] uppercase leading-none tracking-tight">{cita.pacientes?.nombre} {cita.pacientes?.apellido}</h4>
+                                    <h4 className="font-bold text-base text-[#071B39] uppercase leading-none tracking-tight">{cita.pacientes?.nombre} {cita.pacientes?.apellido}</h4>
                                     <div className="flex flex-wrap items-center gap-3 mt-3">
                                       <span className="text-[11px] font-bold text-slate-500 tracking-wide bg-slate-50 px-2.5 py-1.5 rounded-md border border-slate-200 flex items-center gap-1.5 uppercase">
-                                        <Clock size={10} className="text-[#1290A5]"/> {durationStr}
+                                        <Clock size={10} className="text-[#0596AF]"/> {durationStr}
                                       </span>
                                       <span className="text-[11px] font-bold text-slate-500 tracking-wide bg-slate-50 px-2.5 py-1.5 rounded-md border border-slate-200">
                                         RUT: {cita.pacientes?.rut || 'Sin registrar'}
@@ -1076,7 +1076,7 @@ export default function BoxConfigPage() {
                                       setCitaEnEdicion(cita.id);
                                       setNuevaFecha(''); setNuevaHora(''); setNuevoBox(1);
                                       setNuevoEspecialista(profesionalId);
-                                    }} className="px-5 py-2 bg-[#1290A5]/10 border border-[#1290A5]/30 text-[#1290A5] text-[11px] font-bold tracking-wide hover:bg-[#1290A5] hover:text-white rounded-full transition-all flex items-center gap-2 shadow-sm" title="Reagendar">
+                                    }} className="px-5 py-2 bg-[#0596AF]/10 border border-[#0596AF]/30 text-[#0596AF] text-[11px] font-bold tracking-wide hover:bg-[#0596AF] hover:text-white rounded-full transition-all flex items-center gap-2 shadow-sm" title="Reagendar">
                                       <CalendarClock size={14} /> Reagendar
                                     </button>
                                     <button onClick={() => anularCitaDirecta(cita.id)} className="w-10 h-10 flex items-center justify-center bg-slate-50 border border-slate-200 text-red-400 hover:bg-red-50 hover:text-red-600 hover:border-red-200 rounded-full transition-all shadow-sm" title="Cancelar Cita">
@@ -1094,14 +1094,14 @@ export default function BoxConfigPage() {
                                       <div className="flex flex-col md:flex-row gap-5 items-center justify-between">
                                         <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto flex-1">
                                           <div className="space-y-2 flex-1">
-                                            <label className="text-[11px] font-bold text-[#1290A5] tracking-wide ml-2 flex items-center gap-1.5"><Stethoscope size={12}/> Derivar a Especialista</label>
-                                            <select className="w-full px-3 py-2.5 bg-white border border-[#1290A5]/30 shadow-sm rounded-xl font-bold text-xs outline-none text-[#142340] focus:border-[#1290A5] transition-colors" value={nuevoEspecialista} onChange={(e) => setNuevoEspecialista(e.target.value)}>
+                                            <label className="text-[11px] font-bold text-[#0596AF] tracking-wide ml-2 flex items-center gap-1.5"><Stethoscope size={12}/> Derivar a Especialista</label>
+                                            <select className="w-full px-3 py-2.5 bg-white border border-[#0596AF]/30 shadow-sm rounded-xl font-bold text-xs outline-none text-[#071B39] focus:border-[#0596AF] transition-colors" value={nuevoEspecialista} onChange={(e) => setNuevoEspecialista(e.target.value)}>
                                               {profesionales.map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
                                             </select>
                                           </div>
                                           <div className="space-y-2 sm:w-32 shrink-0">
                                             <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-2">Asignar Box</label>
-                                            <select className="w-full px-3 py-2.5 bg-white border border-slate-200 shadow-sm rounded-xl font-bold text-xs outline-none focus:border-[#1290A5] transition-colors text-slate-800" value={nuevoBox} onChange={(e) => setNuevoBox(Number(e.target.value))}>
+                                            <select className="w-full px-3 py-2.5 bg-white border border-slate-200 shadow-sm rounded-xl font-bold text-xs outline-none focus:border-[#0596AF] transition-colors text-slate-800" value={nuevoBox} onChange={(e) => setNuevoBox(Number(e.target.value))}>
                                               <option value={1}>BOX 1</option><option value={2}>BOX 2</option><option value={3}>BOX 3</option>
                                             </select>
                                           </div>
@@ -1115,7 +1115,7 @@ export default function BoxConfigPage() {
                                         
                                         <div className="flex items-center justify-between mb-5 bg-white p-2.5 rounded-2xl shadow-sm border border-slate-100">
                                           <button onClick={prevWeek} className="p-2 hover:bg-slate-50 rounded-xl text-slate-400 hover:text-slate-700 transition-all border border-transparent hover:border-slate-200"><ChevronLeft size={18}/></button>
-                                          <span className="text-[11px] font-bold text-[#142340] tracking-wide">
+                                          <span className="text-[11px] font-bold text-[#071B39] tracking-wide">
                                             Semana del {semanaInicio.toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })}
                                           </span>
                                           <button onClick={nextWeek} className="p-2 hover:bg-slate-50 rounded-xl text-slate-400 hover:text-slate-700 transition-all border border-transparent hover:border-slate-200"><ChevronRight size={18}/></button>
@@ -1124,7 +1124,7 @@ export default function BoxConfigPage() {
                                         <div className="flex gap-3 overflow-x-auto pb-4 custom-scrollbar">
                                           {cargandoSlots ? (
                                             <div className="w-full py-12 flex flex-col items-center justify-center text-slate-400 gap-3">
-                                              <Loader2 className="animate-spin text-[#1290A5]" size={28} />
+                                              <Loader2 className="animate-spin text-[#0596AF]" size={28} />
                                               <span className="text-[11px] font-bold tracking-wide">Calculando disponibilidad...</span>
                                             </div>
                                           ) : (
@@ -1134,10 +1134,10 @@ export default function BoxConfigPage() {
                                               const esHoy = dia.date === (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })();
 
                                               return (
-                                                <div key={idx} className={`min-w-[120px] flex-1 bg-white border ${esHoy ? 'border-[#1290A5] shadow-md' : 'border-slate-200 shadow-sm'} rounded-2xl p-4 flex flex-col items-center`}>
+                                                <div key={idx} className={`min-w-[120px] flex-1 bg-white border ${esHoy ? 'border-[#0596AF] shadow-md' : 'border-slate-200 shadow-sm'} rounded-2xl p-4 flex flex-col items-center`}>
                                                   <div className="text-center mb-4 border-b border-slate-50 w-full pb-2">
                                                     <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wide mb-0.5">{nombreDia}</span>
-                                                    <span className={`block text-xl font-bold ${esHoy ? 'text-[#1290A5]' : 'text-[#142340]'}`}>{numDia}</span>
+                                                    <span className={`block text-xl font-bold ${esHoy ? 'text-[#0596AF]' : 'text-[#071B39]'}`}>{numDia}</span>
                                                   </div>
 
                                                   <div className="w-full flex-1 flex flex-col gap-2 overflow-y-auto max-h-48 pr-1 custom-scrollbar">
@@ -1172,8 +1172,8 @@ export default function BoxConfigPage() {
                                           </span>
                                         </div>
                                         <div className="flex items-center gap-3 w-full md:w-auto">
-                                          <button onClick={() => setCitaEnEdicion(null)} className="flex-1 md:flex-none px-6 py-4 bg-white border border-slate-200 text-[11px] font-bold text-slate-400 tracking-wide hover:text-[#142340] rounded-2xl transition-all shadow-sm">Cancelar</button>
-                                          <button onClick={() => reagendarCitaDirecta(cita.id)} disabled={guardando || !nuevaHora} className={`flex-1 md:flex-none px-8 py-4 text-white text-[11px] font-bold uppercase tracking-wide rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-all ${nuevaHora ? 'bg-[#142340] hover:bg-[#1F3356] active:scale-95' : 'bg-slate-300 cursor-not-allowed'}`}>
+                                          <button onClick={() => setCitaEnEdicion(null)} className="flex-1 md:flex-none px-6 py-4 bg-white border border-slate-200 text-[11px] font-bold text-slate-400 tracking-wide hover:text-[#071B39] rounded-2xl transition-all shadow-sm">Cancelar</button>
+                                          <button onClick={() => reagendarCitaDirecta(cita.id)} disabled={guardando || !nuevaHora} className={`flex-1 md:flex-none px-8 py-4 text-white text-[11px] font-bold uppercase tracking-wide rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-all ${nuevaHora ? 'bg-[#071B39] hover:bg-[#12294F] active:scale-95' : 'bg-slate-300 cursor-not-allowed'}`}>
                                             {guardando ? <Loader2 className="animate-spin" size={16}/> : <Save size={16}/>} Confirmar
                                           </button>
                                         </div>
@@ -1194,16 +1194,16 @@ export default function BoxConfigPage() {
                 <div className="p-8 bg-white border-t border-slate-100 shrink-0 flex flex-col md:flex-row gap-4 text-left">
                   {modoModal === 'bloquear' ? (
                     <>
-                      <button onClick={() => setMostrarModalConflictos(false)} className="px-8 py-5 text-[11px] font-bold text-slate-400 tracking-wide hover:text-[#142340] transition-colors border border-slate-200 rounded-[1.25rem] hover:bg-slate-50 w-full md:w-auto text-center">
+                      <button onClick={() => setMostrarModalConflictos(false)} className="px-8 py-5 text-[11px] font-bold text-slate-400 tracking-wide hover:text-[#071B39] transition-colors border border-slate-200 rounded-[1.25rem] hover:bg-slate-50 w-full md:w-auto text-center">
                         Cancelar y Cerrar
                       </button>
-                      <button onClick={ejecutarBloqueoFinal} disabled={guardando} className="flex-1 py-3 bg-[#142340] text-[#1290A5] border-2 border-[#142340] font-bold text-[11px] uppercase tracking-wide rounded-[1.25rem] shadow-xl hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
+                      <button onClick={ejecutarBloqueoFinal} disabled={guardando} className="flex-1 py-3 bg-[#071B39] text-[#0596AF] border-2 border-[#071B39] font-bold text-[11px] uppercase tracking-wide rounded-[1.25rem] shadow-xl hover:bg-[#12294F] transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
                         {guardando ? <Loader2 className="animate-spin" size={18}/> : <AlertCircle size={18}/>}
                         {citasConflictivas.length > 0 ? "Forzar Bloqueo del Día (Dejar Pendientes)" : "Confirmar Bloqueo de Agenda"}
                       </button>
                     </>
                   ) : (
-                    <button onClick={() => setMostrarModalConflictos(false)} className="w-full py-5 bg-[#142340] text-[#1290A5] font-bold text-[11px] tracking-wide rounded-[1.25rem] shadow-xl hover:bg-[#1F3356] transition-all">
+                    <button onClick={() => setMostrarModalConflictos(false)} className="w-full py-5 bg-[#071B39] text-[#0596AF] font-bold text-[11px] tracking-wide rounded-[1.25rem] shadow-xl hover:bg-[#12294F] transition-all">
                       Finalizar Revisión y Cerrar Panel
                     </button>
                   )}

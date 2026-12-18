@@ -10,7 +10,7 @@ export default function ArancelesPage() {
   const [cargando, setCargando] = useState(true)
   const [buscando, setBuscando] = useState(false)
 
-  const GOLD = '#1290A5'
+  const GOLD = '#0596AF'
 
   useEffect(() => {
     const fetchPrestaciones = async (term: string) => {
@@ -53,7 +53,7 @@ export default function ArancelesPage() {
   if (cargando) {
     return (
       <div className="h-[calc(100vh-100px)] flex flex-col items-center justify-center bg-[#F4F6F9]">
-        <Loader2 className="animate-spin text-[#1290A5] mb-4" size={40} />
+        <Loader2 className="animate-spin text-[#0596AF] mb-4" size={40} />
         <p className="text-xs font-bold text-slate-400 tracking-wide">Cargando aranceles...</p>
       </div>
     )
@@ -64,7 +64,7 @@ export default function ArancelesPage() {
       {/* HEADER */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#142340]">
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#071B39]">
             Aranceles <span className="font-semibold" style={{ color: GOLD }}>Clínica</span>
           </h1>
           <p className="text-sm font-bold text-slate-500 mt-2 tracking-wide">
@@ -73,7 +73,7 @@ export default function ArancelesPage() {
         </div>
         
         <div className="bg-white text-slate-700 px-6 py-3.5 rounded-full border border-slate-200 shadow-sm flex items-center gap-2">
-          <BadgeDollarSign className="text-[#1290A5]" size={18} />
+          <BadgeDollarSign className="text-[#0596AF]" size={18} />
           <span className="font-bold text-sm uppercase tracking-wide">
             {busqueda.trim() ? `${prestaciones.length} Coincidencias` : 'Top 20 Frecuentes'}
           </span>
@@ -83,12 +83,12 @@ export default function ArancelesPage() {
       {/* BUSCADOR */}
       <div className="relative w-full max-w-2xl mb-8 group">
         <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-          {buscando ? <Loader2 className="animate-spin text-[#1290A5]" size={20} /> : <Search size={20} />}
+          {buscando ? <Loader2 className="animate-spin text-[#0596AF]" size={20} /> : <Search size={20} />}
         </div>
         <input 
           type="text" 
           placeholder="Buscar por nombre, categoría o código (Ej: Endodoncia, Limpieza)..." 
-          className="w-full pl-12 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm outline-none shadow-sm focus:border-[#1290A5] focus:ring-4 focus:ring-[#1290A5]/10 transition-all font-medium"
+          className="w-full pl-12 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm outline-none shadow-sm focus:border-[#0596AF] focus:ring-4 focus:ring-[#0596AF]/10 transition-all font-medium"
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
         />

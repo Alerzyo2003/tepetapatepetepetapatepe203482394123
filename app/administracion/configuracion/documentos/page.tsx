@@ -72,7 +72,7 @@ export default function DocumentosConfigPage() {
 
   if (cargando) return (
     <div className="h-screen flex flex-col items-center justify-center bg-[#F4F6F9] gap-4">
-      <Loader2 className="animate-spin text-[#1290A5]" size={40} />
+      <Loader2 className="animate-spin text-[#0596AF]" size={40} />
       <p className="text-[11px] font-bold text-slate-400 tracking-wide">Cargando documentos...</p>
     </div>
   )
@@ -86,18 +86,18 @@ export default function DocumentosConfigPage() {
         {/* HEADER */}
         <header className="bg-white/90 backdrop-blur-md p-4 md:p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full md:w-auto">
-            <div className="bg-[#142340] w-16 h-16 rounded-full flex items-center justify-center text-[#1290A5] shadow-lg shrink-0">
+            <div className="bg-[#071B39] w-16 h-16 rounded-full flex items-center justify-center text-[#0596AF] shadow-lg shrink-0">
               <FileText size={28} />
             </div>
             <div className="text-left">
-              <h1 className="text-2xl md:text-3xl font-bold text-[#142340] leading-none tracking-tight text-left">Documentos Clínicos</h1>
+              <h1 className="text-2xl md:text-3xl font-bold text-[#071B39] leading-none tracking-tight text-left">Documentos Clínicos</h1>
               <p className="text-slate-400 text-[11px] md:text-xs font-bold tracking-wide mt-1.5 text-left">Configuración de formatos y plantillas</p>
             </div>
           </div>
           
           <button 
             onClick={() => { setEditandoId(null); setNombreCat(''); setModalAbierto(true); }}
-            className="bg-[#142340] text-white px-6 py-4 rounded-full font-bold text-[11px] tracking-wider hover:bg-[#1F3356] transition-all shadow-md flex items-center justify-center gap-2 shrink-0 w-full md:w-auto text-left"
+            className="bg-[#071B39] text-white px-6 py-4 rounded-full font-bold text-[11px] tracking-wider hover:bg-[#12294F] transition-all shadow-md flex items-center justify-center gap-2 shrink-0 w-full md:w-auto text-left"
           >
             <Plus size={16} /> Nuevo documento clínico
           </button>
@@ -119,10 +119,10 @@ export default function DocumentosConfigPage() {
                   <tr key={cat.id} className="group hover:bg-slate-50/50 transition-all text-left">
                     <td className="px-8 py-5">
                       <Link href={`/administracion/configuracion/documentos/${cat.id}`} className="flex items-center gap-4 w-fit">
-                        <div className="w-12 h-12 bg-[#1290A5]/10 rounded-2xl flex items-center justify-center text-[#1290A5] shrink-0 group-hover:bg-[#142340] group-hover:text-[#1290A5] transition-colors">
+                        <div className="w-12 h-12 bg-[#0596AF]/10 rounded-2xl flex items-center justify-center text-[#0596AF] shrink-0 group-hover:bg-[#071B39] group-hover:text-[#0596AF] transition-colors">
                           <FileText size={20} />
                         </div>
-                        <span className="text-sm font-bold text-[#142340] uppercase leading-tight group-hover:text-[#1290A5] transition-colors">
+                        <span className="text-sm font-bold text-[#071B39] uppercase leading-tight group-hover:text-[#0596AF] transition-colors">
                           {cat.nombre}
                         </span>
                       </Link>
@@ -147,7 +147,7 @@ export default function DocumentosConfigPage() {
                       <div className="flex justify-center gap-1.5">
                         <button 
                           onClick={() => { setEditandoId(cat.id); setNombreCat(cat.nombre); setModalAbierto(true); }}
-                          className="p-2.5 bg-slate-50 text-slate-400 rounded-full hover:bg-[#142340] hover:text-white transition-all shadow-sm border border-slate-200 hover:border-[#142340]"
+                          className="p-2.5 bg-slate-50 text-slate-400 rounded-full hover:bg-[#071B39] hover:text-white transition-all shadow-sm border border-slate-200 hover:border-[#071B39]"
                           title="Editar Sección"
                         >
                           <Edit2 size={14} />
@@ -161,7 +161,7 @@ export default function DocumentosConfigPage() {
                         </button>
                         <Link 
                           href={`/administracion/configuracion/documentos/${cat.id}`}
-                          className="p-2.5 bg-slate-50 text-slate-400 rounded-full hover:bg-[#1290A5] hover:text-white transition-all shadow-sm border border-slate-200 hover:border-[#1290A5]"
+                          className="p-2.5 bg-slate-50 text-slate-400 rounded-full hover:bg-[#0596AF] hover:text-white transition-all shadow-sm border border-slate-200 hover:border-[#0596AF]"
                           title="Ver Documentos"
                         >
                           <ChevronRight size={14} />
@@ -177,7 +177,7 @@ export default function DocumentosConfigPage() {
           {categorias.length === 0 && (
             <div className="p-20 text-center flex flex-col items-center gap-4 bg-white/95">
               <AlertCircle size={48} className="text-slate-300 opacity-60" />
-              <p className="font-bold text-[#142340] text-sm tracking-tight">No hay documentos clínicos</p>
+              <p className="font-bold text-[#071B39] text-sm tracking-tight">No hay documentos clínicos</p>
               <p className="text-xs text-slate-400 tracking-wider">Crea una nueva sección para comenzar</p>
             </div>
           )}
@@ -190,7 +190,7 @@ export default function DocumentosConfigPage() {
       {isMounted && typeof document !== 'undefined' ? createPortal(
         <AnimatePresence>
           {modalAbierto && (
-            <div className="fixed inset-0 bg-[#142340]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4 text-left">
+            <div className="fixed inset-0 bg-[#071B39]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4 text-left">
               <motion.div 
                 initial={{ scale: 0.95, opacity: 0, y: 10 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -201,7 +201,7 @@ export default function DocumentosConfigPage() {
                   <X size={20}/>
                 </button>
                 
-                <h2 className="text-xl font-bold text-[#142340] tracking-tight uppercase leading-none mb-6">
+                <h2 className="text-xl font-bold text-[#071B39] tracking-tight uppercase leading-none mb-6">
                   {editandoId ? 'Editar Nombre' : 'Nueva Sección'}
                 </h2>
                 
@@ -210,7 +210,7 @@ export default function DocumentosConfigPage() {
                     <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-2 block">Nombre del Documento</label>
                     <input 
                       autoFocus
-                      className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#1290A5] text-slate-900 shadow-sm placeholder:text-slate-400"
+                      className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#0596AF] text-slate-900 shadow-sm placeholder:text-slate-400"
                       placeholder="Ej: CONSENTIMIENTOS"
                       value={nombreCat}
                       onChange={(e) => setNombreCat(e.target.value)}
@@ -219,7 +219,7 @@ export default function DocumentosConfigPage() {
                   <button 
                     onClick={handleGuardar}
                     disabled={guardando || !nombreCat}
-                    className="w-full bg-[#142340] text-white py-3 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300 mt-4"
+                    className="w-full bg-[#071B39] text-white py-3 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg hover:bg-[#12294F] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300 mt-4"
                   >
                     {guardando ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />} 
                     Guardar Cambios

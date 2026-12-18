@@ -306,7 +306,7 @@ export default function ModalHuerfanas({ abierto, onClose, onCambio, filtroEspec
                             <div className="space-y-2 flex-1 w-full">
                               <label className="text-[11px] md:text-[9px] font-bold ml-2 flex items-center gap-1" style={{ color: GOLD }}><UserCheck size={14} /> Especialista a derivar</label>
                               <select
-                                className="w-full px-3 py-2.5 bg-white border border-[#1290A5]/40 rounded-xl font-bold text-base md:text-xs outline-none text-slate-700 disabled:cursor-not-allowed disabled:bg-slate-50"
+                                className="w-full px-3 py-2.5 bg-white border border-[#0596AF]/40 rounded-xl font-bold text-base md:text-xs outline-none text-slate-700 disabled:cursor-not-allowed disabled:bg-slate-50"
                                 value={nuevoEspecialista}
                                 onChange={(e) => { setNuevoEspecialista(e.target.value); setNuevaFecha(''); setNuevaHora(''); }}
                                 disabled={!puedeVerAgendaCompleta}
@@ -334,7 +334,7 @@ export default function ModalHuerfanas({ abierto, onClose, onCambio, filtroEspec
                               ) : dispoSemana.map((dia, idx) => {
                                 const esHoy = dia.date === hoyISO;
                                 return (
-                                  <div key={idx} className={`snap-center min-w-[130px] md:min-w-[110px] flex-1 bg-white border ${esHoy ? 'border-[#1290A5] shadow-md' : 'border-slate-200'} rounded-2xl p-4 md:p-3 flex flex-col items-center`}>
+                                  <div key={idx} className={`snap-center min-w-[130px] md:min-w-[110px] flex-1 bg-white border ${esHoy ? 'border-[#0596AF] shadow-md' : 'border-slate-200'} rounded-2xl p-4 md:p-3 flex flex-col items-center`}>
                                     <div className="text-center mb-4 md:mb-3">
                                       <span className="block text-[11px] md:text-[9px] font-bold text-slate-400 uppercase tracking-wide">{dia.dateObj.toLocaleDateString('es-CL', { weekday: 'short' })}</span>
                                       <span className={`block text-xl md:text-lg font-bold ${esHoy ? '' : 'text-slate-800'}`} style={esHoy ? { color: '#8A6D2F' } : undefined}>{dia.dateObj.getDate()}</span>

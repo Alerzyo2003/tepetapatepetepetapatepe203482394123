@@ -264,7 +264,7 @@ export default function SeguimientoPage() {
   const IconoLista = ICONOS[listaActiva]
 
   const kpis = [
-    { id: 'por_cerrar' as IdLista, icon: FileText, titulo: 'Presupuestos por cerrar', valor: moneyCorto(suma('por_cerrar')), sub: `${n('por_cerrar')} pacientes`, color: 'text-[#0B7181]' },
+    { id: 'por_cerrar' as IdLista, icon: FileText, titulo: 'Presupuestos por cerrar', valor: moneyCorto(suma('por_cerrar')), sub: `${n('por_cerrar')} pacientes`, color: 'text-[#047C91]' },
     { id: 'detenidos' as IdLista, icon: Hourglass, titulo: 'Tratamientos detenidos', valor: moneyCorto(suma('detenidos')), sub: `${n('detenidos')} pacientes${abonadoDetenidos ? ` · ${moneyCorto(abonadoDetenidos)} ya abonado` : ''}`, color: 'text-rose-600' },
     { id: 'por_cobrar' as IdLista, icon: HandCoins, titulo: 'Saldos por cobrar', valor: moneyCorto(suma('por_cobrar')), sub: `${n('por_cobrar')} pacientes`, color: 'text-amber-600' },
     { id: 'implantes' as IdLista, icon: Stethoscope, titulo: 'Seguimiento clínico', valor: String(CLINICAS.reduce((s, id) => s + n(id), 0)), sub: `${urgentes} urgentes (en rojo)`, color: 'text-slate-800' },
@@ -283,7 +283,7 @@ export default function SeguimientoPage() {
         {/* Encabezado */}
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#142340] flex items-center justify-center shadow-lg shrink-0"><Target className="text-[#1290A5]" size={24} /></div>
+            <div className="w-12 h-12 rounded-2xl bg-[#071B39] flex items-center justify-center shadow-lg shrink-0"><Target className="text-[#0596AF]" size={24} /></div>
             <div>
               <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">Seguimiento de pacientes</h1>
               <p className="text-xs md:text-sm text-slate-500 font-medium">A quién contactar hoy para llenar la agenda y aumentar los ingresos</p>
@@ -353,7 +353,7 @@ export default function SeguimientoPage() {
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
               {kpis.map(k => (
                 <button key={k.titulo} type="button" onClick={() => setListaActiva(k.id)}
-                  className="text-left bg-white rounded-2xl border border-slate-200 shadow-sm p-4 hover:border-[#1290A5]/60 hover:shadow transition-all">
+                  className="text-left bg-white rounded-2xl border border-slate-200 shadow-sm p-4 hover:border-[#0596AF]/60 hover:shadow transition-all">
                   <div className="flex items-center gap-2 text-slate-400">
                     <k.icon size={15} />
                     <span className="text-[11px] font-bold uppercase tracking-wide leading-tight">{k.titulo}</span>
@@ -379,11 +379,11 @@ export default function SeguimientoPage() {
                         const rojos = (filtradas[l.id] || []).filter(f => f.tono === 'rojo').length
                         return (
                           <button key={l.id} type="button" onClick={() => setListaActiva(l.id)}
-                            className={`shrink-0 lg:w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left transition-all ${activa ? 'bg-[#142340] border-[#142340] text-white shadow-md' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}>
-                            <Icono size={16} className={activa ? 'text-[#1290A5] shrink-0' : 'text-slate-400 shrink-0'} />
+                            className={`shrink-0 lg:w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left transition-all ${activa ? 'bg-[#071B39] border-[#071B39] text-white shadow-md' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}>
+                            <Icono size={16} className={activa ? 'text-[#0596AF] shrink-0' : 'text-slate-400 shrink-0'} />
                             <span className="flex-1 min-w-0">
                               <span className="block text-xs font-bold truncate">{l.titulo}</span>
-                              {suma(l.id) > 0 && <span className={`block text-[11px] font-bold ${activa ? 'text-[#8ED8E3]' : 'text-[#0B7181]'}`}>{moneyCorto(suma(l.id))}</span>}
+                              {suma(l.id) > 0 && <span className={`block text-[11px] font-bold ${activa ? 'text-[#FCB62C]' : 'text-[#047C91]'}`}>{moneyCorto(suma(l.id))}</span>}
                             </span>
                             {rojos > 0 && <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" title={`${rojos} urgentes`} />}
                             <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 tabular-nums ${activa ? 'bg-white/15 text-white' : n(l.id) ? 'bg-slate-100 text-slate-700' : 'bg-slate-50 text-slate-300'}`}>{n(l.id)}</span>
@@ -400,7 +400,7 @@ export default function SeguimientoPage() {
                 <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
                   <div className="flex flex-col md:flex-row md:items-start justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-[#1290A5]/15 text-[#0B7181] flex items-center justify-center shrink-0"><IconoLista size={20} /></div>
+                      <div className="w-10 h-10 rounded-xl bg-[#0596AF]/15 text-[#047C91] flex items-center justify-center shrink-0"><IconoLista size={20} /></div>
                       <div className="min-w-0">
                         <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{def.grupo}</p>
                         <h2 className="text-lg font-bold text-slate-900 leading-tight">{def.titulo} <span className="text-slate-400 font-bold">· {filas.length}</span></h2>
@@ -423,14 +423,14 @@ export default function SeguimientoPage() {
                     <div className="relative flex-1 min-w-0">
                       <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                       <input value={busqueda} onChange={e => setBusqueda(e.target.value)} placeholder="Buscar paciente, RUT o teléfono…"
-                        className="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-[#1290A5]" />
+                        className="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-[#0596AF]" />
                       {busqueda && <button type="button" onClick={() => setBusqueda('')} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600" aria-label="Limpiar"><X size={14} /></button>}
                     </div>
-                    <select value={doctor} onChange={e => setDoctor(e.target.value)} className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 outline-none focus:border-[#1290A5]">
+                    <select value={doctor} onChange={e => setDoctor(e.target.value)} className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 outline-none focus:border-[#0596AF]">
                       <option value="">Todos los doctores</option>
                       {doctoresActivos.map(p => <option key={p.user_id} value={p.user_id}>{`${p.nombre} ${p.apellido}`}</option>)}
                     </select>
-                    <select value={orden} onChange={e => setOrden(e.target.value as Orden)} className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 outline-none focus:border-[#1290A5]">
+                    <select value={orden} onChange={e => setOrden(e.target.value as Orden)} className="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 outline-none focus:border-[#0596AF]">
                       <option value="prioridad">Más urgentes primero</option>
                       <option value="monto">Mayor monto primero</option>
                       <option value="nombre">Por nombre</option>
@@ -495,7 +495,7 @@ export default function SeguimientoPage() {
             {/* Cómo usar el panel */}
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm">
               <button type="button" onClick={() => setVerRutina(v => !v)} className="w-full flex items-center justify-between gap-3 p-5 text-left">
-                <span className="flex items-center gap-2 text-sm font-bold text-slate-800"><Lightbulb size={18} className="text-[#1290A5]" /> Rutina sugerida para recepción</span>
+                <span className="flex items-center gap-2 text-sm font-bold text-slate-800"><Lightbulb size={18} className="text-[#0596AF]" /> Rutina sugerida para recepción</span>
                 <ChevronDown size={18} className={`text-slate-400 transition-transform ${verRutina ? 'rotate-180' : ''}`} />
               </button>
               {verRutina && (

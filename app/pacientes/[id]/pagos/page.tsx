@@ -828,13 +828,13 @@ export default function PagosPacientePage() {
               <p className="text-sm text-slate-500">{pacienteInfo?.nombre} {pacienteInfo?.apellido}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-                <button onClick={() => setModalRxAbierto(true)} className="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:border-[#1290A5] hover:text-[#1290A5] transition flex items-center gap-1.5">
+                <button onClick={() => setModalRxAbierto(true)} className="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:border-[#0596AF] hover:text-[#0596AF] transition flex items-center gap-1.5">
                   <ScanLine size={16} /> Rx tomada
                 </button>
-                <button disabled={!puedeVerFinanzas} onClick={() => setModalAbonoLibreAbierto(true)} className="px-3.5 py-2 rounded-lg text-sm font-semibold text-[#0B7181] bg-[#E7F5F7] border border-[#1290A5]/30 hover:bg-[#d6eff3] transition flex items-center gap-1.5 disabled:opacity-50">
+                <button disabled={!puedeVerFinanzas} onClick={() => setModalAbonoLibreAbierto(true)} className="px-3.5 py-2 rounded-lg text-sm font-semibold text-[#047C91] bg-[#E6F6F9] border border-[#0596AF]/30 hover:bg-[#d6eff3] transition flex items-center gap-1.5 disabled:opacity-50">
                   <Wallet size={16} /> Cargar saldo a favor
                 </button>
-                <button disabled={!puedeVerFinanzas} onClick={() => setModalAbonoTratAbierto(true)} className="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#1290A5] hover:bg-[#0E7A8C] shadow-sm transition flex items-center gap-1.5 disabled:opacity-50">
+                <button disabled={!puedeVerFinanzas} onClick={() => setModalAbonoTratAbierto(true)} className="px-4 py-2 rounded-lg text-sm font-semibold bg-[#FCB62C] hover:bg-[#F2A817] text-[#071B39] shadow-sm transition flex items-center gap-1.5 disabled:opacity-50">
                   <Plus size={16} strokeWidth={2.5} /> Abonar a tratamientos
                 </button>
             </div>
@@ -868,10 +868,10 @@ export default function PagosPacientePage() {
 
             <div className="bg-white p-4 rounded-xl border border-slate-200">
               <p className="text-xs font-semibold text-slate-500">Saldo a favor</p>
-              <p className={`text-2xl font-bold tracking-tight mt-0.5 ${saldoAFavor > 0 ? 'text-[#0B7181]' : 'text-slate-400'}`}>${saldoAFavor.toLocaleString('es-CL')}</p>
+              <p className={`text-2xl font-bold tracking-tight mt-0.5 ${saldoAFavor > 0 ? 'text-[#047C91]' : 'text-slate-400'}`}>${saldoAFavor.toLocaleString('es-CL')}</p>
               <div className="mt-1 flex flex-wrap gap-3 text-xs font-semibold">
-                {perfil?.rol === 'ADMIN' && (<button onClick={handleEditarSaldoAFavor} className="text-slate-500 hover:text-[#1290A5]">Editar</button>)}
-                {puedeVerFinanzas && saldoAFavor > 0 && (<button onClick={() => router.push(`/devoluciones?paciente=${paciente_id}`)} className="text-slate-500 hover:text-[#1290A5]">Devolver dinero</button>)}
+                {perfil?.rol === 'ADMIN' && (<button onClick={handleEditarSaldoAFavor} className="text-slate-500 hover:text-[#0596AF]">Editar</button>)}
+                {puedeVerFinanzas && saldoAFavor > 0 && (<button onClick={() => router.push(`/devoluciones?paciente=${paciente_id}`)} className="text-slate-500 hover:text-[#0596AF]">Devolver dinero</button>)}
                 {!(perfil?.rol === 'ADMIN') && !(puedeVerFinanzas && saldoAFavor > 0) && <span className="font-normal text-slate-400">Disponible para pagar</span>}
               </div>
             </div>
@@ -889,9 +889,9 @@ export default function PagosPacientePage() {
 
               <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                 <div className="flex justify-between items-center px-4 py-3 border-b border-slate-100">
-                  <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2"><CheckSquare size={16} className="text-[#1290A5]" /> ¿Qué va a pagar?</h3>
+                  <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2"><CheckSquare size={16} className="text-[#0596AF]" /> ¿Qué va a pagar?</h3>
                   {deudas.length > 0 && (
-                    <button onClick={() => { if (Object.keys(pagosSeleccionados).length === deudas.length) setPagosSeleccionados({}); else { const todos: Record<string, number> = {}; deudas.forEach(d => { todos[d.id] = d.deuda; }); setPagosSeleccionados(todos); } }} className="text-xs font-semibold text-[#1290A5] hover:text-[#0B7181]">
+                    <button onClick={() => { if (Object.keys(pagosSeleccionados).length === deudas.length) setPagosSeleccionados({}); else { const todos: Record<string, number> = {}; deudas.forEach(d => { todos[d.id] = d.deuda; }); setPagosSeleccionados(todos); } }} className="text-xs font-semibold text-[#0596AF] hover:text-[#047C91]">
                       {Object.keys(pagosSeleccionados).length === deudas.length ? 'Quitar todos' : 'Elegir todos'}
                     </button>
                   )}
@@ -901,8 +901,8 @@ export default function PagosPacientePage() {
                     const isSelected = pagosSeleccionados[d.id] !== undefined;
                     const montoPagar = pagosSeleccionados[d.id] || 0;
                     return (
-                      <div key={d.id} onClick={() => toggleSeleccionPago(d.id, d.deuda)} className={`flex flex-wrap sm:flex-nowrap items-center gap-3 px-4 py-3 cursor-pointer transition-colors ${isSelected ? 'bg-[#E7F5F7]/60' : 'hover:bg-slate-50'}`}>
-                        <input type="checkbox" className="w-4 h-4 accent-[#1290A5] cursor-pointer shrink-0" checked={isSelected} readOnly />
+                      <div key={d.id} onClick={() => toggleSeleccionPago(d.id, d.deuda)} className={`flex flex-wrap sm:flex-nowrap items-center gap-3 px-4 py-3 cursor-pointer transition-colors ${isSelected ? 'bg-[#E6F6F9]/60' : 'hover:bg-slate-50'}`}>
+                        <input type="checkbox" className="w-4 h-4 accent-[#0596AF] cursor-pointer shrink-0" checked={isSelected} readOnly />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <p className="text-sm font-semibold text-slate-800 truncate">{d.nombreDisplay} {d.diente_id ? `(pieza ${d.diente_id})` : ''}</p>
@@ -914,7 +914,7 @@ export default function PagosPacientePage() {
                           {isSelected ? (
                             <div className="relative" onClick={(e) => e.stopPropagation()}>
                               <span className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400 text-xs">$</span>
-                              <input type="number" title="Monto a abonar" className="w-28 py-1.5 pl-5 pr-2 bg-white border border-[#1290A5]/40 rounded-md text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-[#1290A5]/20 text-right" value={montoPagar || ''} onChange={(e) => handleMontoParcialChange(d.id, Number(e.target.value), d.deuda)} />
+                              <input type="number" title="Monto a abonar" className="w-28 py-1.5 pl-5 pr-2 bg-white border border-[#0596AF]/40 rounded-md text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-[#0596AF]/20 text-right" value={montoPagar || ''} onChange={(e) => handleMontoParcialChange(d.id, Number(e.target.value), d.deuda)} />
                             </div>
                           ) : (
                             <p className="text-sm font-semibold text-red-600 whitespace-nowrap">${d.deuda.toLocaleString('es-CL')}</p>
@@ -928,7 +928,7 @@ export default function PagosPacientePage() {
 
               <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-xl border border-slate-200 p-4 space-y-3 lg:sticky lg:top-4">
                 <div className="flex justify-between items-baseline">
-                  <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2"><Coins size={16} className="text-[#1290A5]" /> Cobrar</h3>
+                  <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2"><Coins size={16} className="text-[#0596AF]" /> Cobrar</h3>
                   <span className="text-xl font-bold text-slate-800">${montoTotalAPagar.toLocaleString('es-CL')}</span>
                 </div>
                 <p className="text-xs text-slate-500 flex items-center gap-1.5">
@@ -950,7 +950,7 @@ export default function PagosPacientePage() {
                         )}
                         <div className="grid grid-cols-[1fr_110px] gap-2">
                           <div className="relative">
-                            <select disabled={!puedeVerFinanzas} className="w-full py-2 pl-7 pr-6 bg-white border border-slate-200 rounded-md text-sm text-slate-700 outline-none focus:border-[#1290A5] appearance-none disabled:opacity-50" value={medio.metodo} onChange={(e) => updateMedioPago(medio.id, 'metodo', e.target.value)}>
+                            <select disabled={!puedeVerFinanzas} className="w-full py-2 pl-7 pr-6 bg-white border border-slate-200 rounded-md text-sm text-slate-700 outline-none focus:border-[#0596AF] appearance-none disabled:opacity-50" value={medio.metodo} onChange={(e) => updateMedioPago(medio.id, 'metodo', e.target.value)}>
                               <option value="Transferencia">Transferencia</option>
                               <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
                               <option value="Tarjeta de Débito">Tarjeta de Débito</option>
@@ -964,17 +964,17 @@ export default function PagosPacientePage() {
                           </div>
                           <div className="relative">
                             <span className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400 text-xs">$</span>
-                            <input type="number" title="Monto" disabled={!puedeVerFinanzas || mediosPago.length === 1} className="w-full py-2 pl-5 pr-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-800 outline-none focus:border-[#1290A5] text-right disabled:bg-slate-100 disabled:text-slate-600" value={medio.monto} onChange={(e) => handleMontoManualChange(medio.id, Number(e.target.value))} />
+                            <input type="number" title="Monto" disabled={!puedeVerFinanzas || mediosPago.length === 1} className="w-full py-2 pl-5 pr-2 bg-white border border-slate-200 rounded-md text-sm font-semibold text-slate-800 outline-none focus:border-[#0596AF] text-right disabled:bg-slate-100 disabled:text-slate-600" value={medio.monto} onChange={(e) => handleMontoManualChange(medio.id, Number(e.target.value))} />
                           </div>
                         </div>
                         {medio.metodo !== 'Saldo a Favor' && (
-                          <input type="text" disabled={!puedeVerFinanzas} placeholder="N° boleta SII *" className={`w-full py-2 px-3 bg-white border rounded-md text-sm text-slate-800 outline-none focus:border-[#1290A5] ${!medio.numeroBoleta.trim() ? 'border-amber-300' : 'border-slate-200'}`} value={medio.numeroBoleta} onChange={(e) => updateMedioPago(medio.id, 'numeroBoleta', e.target.value)} />
+                          <input type="text" disabled={!puedeVerFinanzas} placeholder="N° boleta SII *" className={`w-full py-2 px-3 bg-white border rounded-md text-sm text-slate-800 outline-none focus:border-[#0596AF] ${!medio.numeroBoleta.trim() ? 'border-amber-300' : 'border-slate-200'}`} value={medio.numeroBoleta} onChange={(e) => updateMedioPago(medio.id, 'numeroBoleta', e.target.value)} />
                         )}
                         {medio.metodo === 'Transferencia' && (
                           <div className="grid grid-cols-2 gap-2">
-                            <input type="text" disabled={!puedeVerFinanzas} placeholder="N° transferencia *" className={`w-full py-2 px-3 bg-white border rounded-md text-sm outline-none focus:border-[#1290A5] ${!medio.numeroTransferencia.trim() ? 'border-amber-300' : 'border-slate-200'}`} value={medio.numeroTransferencia} onChange={(e) => updateMedioPago(medio.id, 'numeroTransferencia', e.target.value)} />
+                            <input type="text" disabled={!puedeVerFinanzas} placeholder="N° transferencia *" className={`w-full py-2 px-3 bg-white border rounded-md text-sm outline-none focus:border-[#0596AF] ${!medio.numeroTransferencia.trim() ? 'border-amber-300' : 'border-slate-200'}`} value={medio.numeroTransferencia} onChange={(e) => updateMedioPago(medio.id, 'numeroTransferencia', e.target.value)} />
                             <div className="relative">
-                              <select disabled={!puedeVerFinanzas} className={`w-full py-2 pl-3 pr-6 bg-white border rounded-md text-sm appearance-none outline-none focus:border-[#1290A5] ${!medio.banco.trim() ? 'border-amber-300 text-slate-400' : 'border-slate-200 text-slate-700'}`} value={medio.banco} onChange={(e) => updateMedioPago(medio.id, 'banco', e.target.value)}>
+                              <select disabled={!puedeVerFinanzas} className={`w-full py-2 pl-3 pr-6 bg-white border rounded-md text-sm appearance-none outline-none focus:border-[#0596AF] ${!medio.banco.trim() ? 'border-amber-300 text-slate-400' : 'border-slate-200 text-slate-700'}`} value={medio.banco} onChange={(e) => updateMedioPago(medio.id, 'banco', e.target.value)}>
                                 <option value="" disabled>Banco *</option>
                                 {listaBancos.map(b => <option key={b.nombre} value={b.nombre}>{b.nombre}</option>)}
                               </select>
@@ -985,18 +985,18 @@ export default function PagosPacientePage() {
                       </div>
                     ))}
 
-                    <button onClick={agregarMedioPago} disabled={!puedeVerFinanzas} className="text-xs font-semibold text-[#1290A5] hover:text-[#0B7181] flex items-center gap-1 disabled:opacity-50">
+                    <button onClick={agregarMedioPago} disabled={!puedeVerFinanzas} className="text-xs font-semibold text-[#0596AF] hover:text-[#047C91] flex items-center gap-1 disabled:opacity-50">
                       <Plus size={14} /> Pagar con dos formas de pago
                     </button>
 
                     <textarea rows={1} maxLength={500} disabled={!puedeVerFinanzas}
                       placeholder="Comentario (opcional)"
-                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-700 outline-none focus:border-[#1290A5] resize-none disabled:opacity-50"
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-700 outline-none focus:border-[#0596AF] resize-none disabled:opacity-50"
                       value={notaPago} onChange={(e) => setNotaPago(e.target.value)} />
                   </>
                 )}
 
-                <button onClick={procesarPagoCaja} disabled={cargandoAccion || montoTotalAPagar <= 0 || !puedeVerFinanzas} className="w-full py-2.5 bg-[#1290A5] hover:bg-[#0E7A8C] text-white rounded-lg font-semibold text-sm shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                <button onClick={procesarPagoCaja} disabled={cargandoAccion || montoTotalAPagar <= 0 || !puedeVerFinanzas} className="w-full py-2.5 bg-[#FCB62C] hover:bg-[#F2A817] text-[#071B39] rounded-lg font-semibold text-sm shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                   {cargandoAccion ? <Loader2 className="animate-spin" size={16}/> : <CheckCircle2 size={16}/>}
                   {montoTotalAPagar <= 0 ? 'Elige qué va a pagar' : `Cobrar $${montoTotalAPagar.toLocaleString('es-CL')}`}
                 </button>
@@ -1012,7 +1012,7 @@ export default function PagosPacientePage() {
           {/* SECCIÓN INFERIOR: HISTORIAL DE PAGOS (100% de ancho) */}
           <aside className="w-full">
             <div className="bg-white rounded-xl p-4 border border-slate-200 h-full w-full overflow-hidden">
-                <h4 className="text-sm font-semibold text-slate-800 mb-2 flex items-center gap-2"><History size={16} className="text-[#1290A5]" /> Historial de pagos</h4>
+                <h4 className="text-sm font-semibold text-slate-800 mb-2 flex items-center gap-2"><History size={16} className="text-[#0596AF]" /> Historial de pagos</h4>
                 {historialPagos.length === 0 ? (
                     <div className="text-center py-8 opacity-50"><ReceiptText size={32} className="mx-auto text-slate-400 mb-3" /><p className="text-[11px] font-bold text-slate-500 tracking-wide">No hay pagos registrados</p></div>
                 ) : (

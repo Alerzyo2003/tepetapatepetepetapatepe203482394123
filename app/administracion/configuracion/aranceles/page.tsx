@@ -218,7 +218,7 @@ export default function ArancelesCategoriasPage() {
 
   if (cargando) return (
     <div className="h-screen flex flex-col items-center justify-center bg-[#F4F6F9] gap-4">
-      <Loader2 className="animate-spin text-[#1290A5]" size={40}/>
+      <Loader2 className="animate-spin text-[#0596AF]" size={40}/>
       <p className="text-[11px] font-bold text-slate-400 tracking-wide">Cargando arancel...</p>
     </div>
   )
@@ -232,11 +232,11 @@ export default function ArancelesCategoriasPage() {
         {/* HEADER TIPO TARJETA BLANCA */}
         <header className="bg-white/90 backdrop-blur-md p-4 md:p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full md:w-auto">
-            <div className="bg-[#142340] w-16 h-16 rounded-full flex items-center justify-center text-[#1290A5] shadow-lg shrink-0">
+            <div className="bg-[#071B39] w-16 h-16 rounded-full flex items-center justify-center text-[#0596AF] shadow-lg shrink-0">
               <BookMarked size={28} />
             </div>
             <div className="text-left">
-              <h1 className="text-2xl md:text-3xl font-bold text-[#142340] leading-none tracking-tight text-left">
+              <h1 className="text-2xl md:text-3xl font-bold text-[#071B39] leading-none tracking-tight text-left">
                 Arancel de prestaciones
               </h1>
               <p className="text-slate-400 text-[11px] md:text-xs font-bold tracking-wide mt-1.5 text-left">
@@ -247,7 +247,7 @@ export default function ArancelesCategoriasPage() {
           
           <button 
             onClick={() => setModalAbierto(true)}
-            className="bg-[#142340] text-white px-6 py-4 rounded-full font-bold text-[11px] tracking-wider hover:bg-[#1F3356] transition-all shadow-md flex items-center justify-center gap-2 shrink-0 w-full md:w-auto text-left"
+            className="bg-[#071B39] text-white px-6 py-4 rounded-full font-bold text-[11px] tracking-wider hover:bg-[#12294F] transition-all shadow-md flex items-center justify-center gap-2 shrink-0 w-full md:w-auto text-left"
           >
             <Plus size={16} /> Nueva Categoría
           </button>
@@ -255,11 +255,11 @@ export default function ArancelesCategoriasPage() {
 
         {/* BUSCADOR */}
         <div className="relative group max-w-md text-left">
-          <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#1290A5] transition-colors" size={18} />
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#0596AF] transition-colors" size={18} />
           <input 
             type="text"
             placeholder="BUSCAR PRESTACIÓN POR NOMBRE..."
-            className="w-full bg-white/95 backdrop-blur-sm px-3 py-2.5 pl-12 pr-6 rounded-full border border-slate-200 shadow-sm outline-none focus:border-[#1290A5] transition-all font-bold text-xs uppercase text-slate-900 placeholder:text-slate-400"
+            className="w-full bg-white/95 backdrop-blur-sm px-3 py-2.5 pl-12 pr-6 rounded-full border border-slate-200 shadow-sm outline-none focus:border-[#0596AF] transition-all font-bold text-xs uppercase text-slate-900 placeholder:text-slate-400"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
           />
@@ -272,7 +272,7 @@ export default function ArancelesCategoriasPage() {
               {categorias.length === 0 ? (
                 <div className="col-span-full text-center py-24 bg-white/95 backdrop-blur-sm rounded-3xl border border-slate-100 shadow-sm">
                     <Layers size={48} className="mx-auto text-slate-300 mb-4 opacity-60"/>
-                    <p className="font-bold text-[#142340] text-sm tracking-tight">No hay categorías de aranceles.</p>
+                    <p className="font-bold text-[#071B39] text-sm tracking-tight">No hay categorías de aranceles.</p>
                     <p className="text-xs text-slate-400 mt-1 tracking-wider">Crea la primera para empezar a organizar tus prestaciones.</p>
                 </div>
               ) : ( 
@@ -286,11 +286,11 @@ export default function ArancelesCategoriasPage() {
                         <Link href={`/administracion/configuracion/aranceles/${encodeURIComponent(cat.nombre)}`} className="block h-full text-left">
                           <motion.div whileHover={{ y: -4 }} className="bg-white/95 backdrop-blur-sm p-8 rounded-[1.25rem] border border-slate-100 shadow-sm hover:shadow-md transition-all cursor-pointer h-full flex flex-col justify-between text-left">
                             <div className="flex items-center gap-4 text-left">
-                              <div className="w-12 h-12 bg-[#1290A5]/10 rounded-2xl flex items-center justify-center text-[#1290A5] shrink-0">
+                              <div className="w-12 h-12 bg-[#0596AF]/10 rounded-2xl flex items-center justify-center text-[#0596AF] shrink-0">
                                 <BookOpen size={22}/>
                               </div>
                               <div className="text-left overflow-hidden">
-                                <h3 className="text-base font-bold text-[#142340] uppercase leading-tight truncate text-left">{cat.nombre}</h3>
+                                <h3 className="text-base font-bold text-[#071B39] uppercase leading-tight truncate text-left">{cat.nombre}</h3>
                                 <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wide mt-1 text-left">{totalItemsCat} prestaciones</p>
                               </div>
                             </div>
@@ -313,7 +313,7 @@ export default function ArancelesCategoriasPage() {
                         </Link>
 
                         <div className="absolute top-4 right-4 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCatAEditar(cat); setModalEditarCatAbierto(true); }} className="p-2.5 bg-white rounded-full shadow-sm text-slate-400 hover:text-[#1290A5] border border-slate-200 transition-colors" title="Editar Regla de Pago">
+                          <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); setCatAEditar(cat); setModalEditarCatAbierto(true); }} className="p-2.5 bg-white rounded-full shadow-sm text-slate-400 hover:text-[#0596AF] border border-slate-200 transition-colors" title="Editar Regla de Pago">
                             <Edit3 size={14} />
                           </button>
                         </div>
@@ -328,7 +328,7 @@ export default function ArancelesCategoriasPage() {
               {prestacionesFiltradas.length === 0 ? (
                 <div className="col-span-full text-center py-24 bg-white/95 backdrop-blur-sm rounded-3xl border border-slate-100 shadow-sm">
                     <Search size={48} className="mx-auto text-slate-300 mb-4 opacity-60"/>
-                    <p className="font-bold text-[#142340] text-sm tracking-tight">No se encontraron prestaciones.</p>
+                    <p className="font-bold text-[#071B39] text-sm tracking-tight">No se encontraron prestaciones.</p>
                     <p className="text-xs text-slate-400 mt-1 tracking-wider">Intenta con otro término de búsqueda.</p>
                 </div>
               ) : (
@@ -341,17 +341,17 @@ export default function ArancelesCategoriasPage() {
                     >
                         <div>
                             <div className="flex items-start justify-between">
-                                <div className="w-12 h-12 bg-[#1290A5]/10 rounded-2xl flex items-center justify-center text-[#1290A5]"><Tag size={20}/></div>
+                                <div className="w-12 h-12 bg-[#0596AF]/10 rounded-2xl flex items-center justify-center text-[#0596AF]"><Tag size={20}/></div>
                                 <span className="bg-emerald-50 text-emerald-600 px-3 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border border-emerald-100">${Number(prest.Precio || 0).toLocaleString('es-CL')}</span>
                             </div>
-                            <h3 className="text-base font-bold text-[#142340] uppercase leading-tight mt-4 group-hover:text-[#1290A5] transition-colors">{prest['Nombre Accion']}</h3>
+                            <h3 className="text-base font-bold text-[#071B39] uppercase leading-tight mt-4 group-hover:text-[#0596AF] transition-colors">{prest['Nombre Accion']}</h3>
                         </div>
                         <p className="text-[11px] font-bold text-slate-400 tracking-wide mt-6 border-t border-slate-100 pt-4">Categoría: {prest['Nombre Categoria']}</p>
                         
                         <div className="absolute bottom-4 right-4 flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                             <button 
                                 onClick={(e) => { e.stopPropagation(); setItemAEditar({...prest}); setModalEditarAbierto(true); }} 
-                                className="p-2.5 bg-white rounded-full shadow-sm text-slate-400 hover:text-[#1290A5] border border-slate-200 transition-colors"
+                                className="p-2.5 bg-white rounded-full shadow-sm text-slate-400 hover:text-[#0596AF] border border-slate-200 transition-colors"
                                 title="Editar Prestación"
                             >
                                 <Edit3 size={14} />
@@ -373,19 +373,19 @@ export default function ArancelesCategoriasPage() {
           {/* MODAL NUEVA CATEGORÍA */}
           <AnimatePresence>
             {modalAbierto && (
-              <div className="fixed inset-0 bg-[#142340]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4 text-left">
+              <div className="fixed inset-0 bg-[#071B39]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4 text-left">
                 <motion.div initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }} className="bg-white w-full max-w-md rounded-3xl p-5 md:p-6 shadow-2xl relative border border-slate-100 text-left">
                   <button onClick={() => setModalAbierto(false)} className="absolute top-8 right-8 p-2 bg-slate-50 rounded-full text-slate-400 hover:text-red-500 transition-colors"><X size={20}/></button>
-                  <h2 className="text-xl font-bold text-[#142340] tracking-tight uppercase leading-none mb-6">Nueva Categoría</h2>
+                  <h2 className="text-xl font-bold text-[#071B39] tracking-tight uppercase leading-none mb-6">Nueva Categoría</h2>
                   <div className="space-y-5 text-left">
                     <div className="space-y-2 text-left">
                       <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-2 block">Nombre de la Categoría</label>
-                      <input autoFocus className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#1290A5] text-slate-900 shadow-sm" value={nombreNuevaCat} onChange={(e) => setNombreNuevaCat(e.target.value)} placeholder="Ej: Endodoncia..." />
+                      <input autoFocus className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#0596AF] text-slate-900 shadow-sm" value={nombreNuevaCat} onChange={(e) => setNombreNuevaCat(e.target.value)} placeholder="Ej: Endodoncia..." />
                     </div>
                     <div className="space-y-2 text-left">
                       <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-2 block">Vincular a</label>
                       <select
-                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#1290A5] text-slate-900 shadow-sm cursor-pointer"
+                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#0596AF] text-slate-900 shadow-sm cursor-pointer"
                         value={tipoRepartoNuevaCat}
                         onChange={(e) => setTipoRepartoNuevaCat(e.target.value as any)}
                       >
@@ -397,25 +397,25 @@ export default function ArancelesCategoriasPage() {
                     </div>
                     {tipoRepartoNuevaCat === 'forzado' && (
                       <div className="space-y-2 text-left">
-                        <label className="text-[11px] font-bold text-[#1290A5] tracking-wide ml-2 block">Porcentaje para el Doctor (%)</label>
+                        <label className="text-[11px] font-bold text-[#0596AF] tracking-wide ml-2 block">Porcentaje para el Doctor (%)</label>
                         <div className="relative">
                           <input 
                             type="number" 
                             min="0" max="100"
                             placeholder="Ej: 15"
-                            className="w-full px-3 py-2.5 bg-[#1290A5]/10 text-[#142340] rounded-xl font-bold text-xs border border-[#1290A5]/30 outline-none uppercase shadow-sm"
+                            className="w-full px-3 py-2.5 bg-[#0596AF]/10 text-[#071B39] rounded-xl font-bold text-xs border border-[#0596AF]/30 outline-none uppercase shadow-sm"
                             value={porcentajeForzadoNuevaCat}
                             onChange={(e) => setPorcentajeForzadoNuevaCat(Number(e.target.value))}
                           />
-                          <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-[#1290A5]">%</span>
+                          <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-[#0596AF]">%</span>
                         </div>
                       </div>
                     )}
                     {tipoRepartoNuevaCat === 'doctor' && (
                       <div className="space-y-2 text-left">
-                        <label className="text-[11px] font-bold text-[#1290A5] tracking-wide ml-2 block">Seleccionar Doctor</label>
+                        <label className="text-[11px] font-bold text-[#0596AF] tracking-wide ml-2 block">Seleccionar Doctor</label>
                         <select
-                          className="w-full px-3 py-2.5 bg-[#1290A5]/10 text-[#142340] rounded-xl font-bold text-xs border border-[#1290A5]/30 outline-none uppercase shadow-sm cursor-pointer"
+                          className="w-full px-3 py-2.5 bg-[#0596AF]/10 text-[#071B39] rounded-xl font-bold text-xs border border-[#0596AF]/30 outline-none uppercase shadow-sm cursor-pointer"
                           value={profesionalRepartoNuevaCat}
                           onChange={(e) => setProfesionalRepartoNuevaCat(e.target.value)}
                         >
@@ -428,7 +428,7 @@ export default function ArancelesCategoriasPage() {
                     )}
 
                     <p className="text-[11px] text-slate-400 font-medium px-1">Se creará una prestación de ejemplo dentro de esta categoría para que no quede vacía. Podrás editarla o borrarla después.</p>
-                    <button onClick={handleCrearCategoria} disabled={creando} className="w-full bg-[#142340] text-white py-3 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300 mt-4">
+                    <button onClick={handleCrearCategoria} disabled={creando} className="w-full bg-[#071B39] text-white py-3 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg hover:bg-[#12294F] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300 mt-4">
                       {creando ? <Loader2 className="animate-spin" size={18} /> : <FolderPlus size={18} />} 
                       Crear Categoría
                     </button>
@@ -441,16 +441,16 @@ export default function ArancelesCategoriasPage() {
           {/* MODAL EDITAR PRESTACIÓN */}
           <AnimatePresence>
             {modalEditarAbierto && itemAEditar && (
-              <div className="fixed inset-0 bg-[#142340]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4 text-left">
+              <div className="fixed inset-0 bg-[#071B39]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4 text-left">
                 <motion.div initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }} className="bg-white w-full max-w-md rounded-3xl p-5 md:p-6 shadow-2xl relative border border-slate-100 text-left">
                   <button onClick={() => setModalEditarAbierto(false)} className="absolute top-8 right-8 p-2 bg-slate-50 rounded-full text-slate-400 hover:text-red-500 transition-colors"><X size={20}/></button>
-                  <h2 className="text-xl font-bold text-[#142340] tracking-tight uppercase leading-none mb-6">Editar Prestación</h2>
+                  <h2 className="text-xl font-bold text-[#071B39] tracking-tight uppercase leading-none mb-6">Editar Prestación</h2>
                   <div className="space-y-5 text-left">
                     <div className="space-y-2 text-left">
                       <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-2 block">Nombre de la Prestación</label>
                       <input 
                         autoFocus 
-                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#1290A5] text-slate-900 shadow-sm" 
+                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#0596AF] text-slate-900 shadow-sm" 
                         value={itemAEditar['Nombre Accion']} 
                         onChange={(e) => setItemAEditar((prev: any) => ({...prev, 'Nombre Accion': e.target.value}))} 
                       />
@@ -459,12 +459,12 @@ export default function ArancelesCategoriasPage() {
                       <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-2 block">Precio ($)</label>
                       <input 
                         type="number"
-                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#1290A5] text-slate-900 shadow-sm" 
+                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#0596AF] text-slate-900 shadow-sm" 
                         value={itemAEditar.Precio} 
                         onChange={(e) => setItemAEditar((prev: any) => ({...prev, 'Precio': e.target.value}))} 
                       />
                     </div>
-                    <button onClick={handleGuardarCambios} disabled={editando} className="w-full bg-[#142340] text-white py-3 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300 mt-4">
+                    <button onClick={handleGuardarCambios} disabled={editando} className="w-full bg-[#071B39] text-white py-3 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg hover:bg-[#12294F] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300 mt-4">
                       {editando ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />} 
                       Guardar Cambios
                     </button>
@@ -477,17 +477,17 @@ export default function ArancelesCategoriasPage() {
           {/* MODAL EDITAR CATEGORÍA Y REPARTO */}
           <AnimatePresence>
             {modalEditarCatAbierto && catAEditar && (
-              <div className="fixed inset-0 bg-[#142340]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4 text-left">
+              <div className="fixed inset-0 bg-[#071B39]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4 text-left">
                 <motion.div initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }} className="bg-white w-full max-w-md rounded-3xl p-5 md:p-6 shadow-2xl relative border border-slate-100 text-left">
                   <button onClick={() => setModalEditarCatAbierto(false)} className="absolute top-8 right-8 p-2 bg-slate-50 rounded-full text-slate-400 hover:text-red-500 transition-colors"><X size={20}/></button>
-                  <h2 className="text-xl font-bold text-[#142340] tracking-tight uppercase leading-none mb-1">Editar Categoría</h2>
-                  <p className="text-xs font-bold text-[#1290A5] uppercase tracking-wide mb-6">{catAEditar.nombre}</p>
+                  <h2 className="text-xl font-bold text-[#071B39] tracking-tight uppercase leading-none mb-1">Editar Categoría</h2>
+                  <p className="text-xs font-bold text-[#0596AF] uppercase tracking-wide mb-6">{catAEditar.nombre}</p>
                   
                   <div className="space-y-5 text-left">
                     <div className="space-y-2 text-left">
                       <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-2 block">Vincular ganancia a</label>
                       <select
-                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#1290A5] text-slate-900 shadow-sm cursor-pointer"
+                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#0596AF] text-slate-900 shadow-sm cursor-pointer"
                         value={catAEditar.tipo_reparto}
                         onChange={(e) => setCatAEditar({...catAEditar, tipo_reparto: e.target.value, profesional_id: e.target.value === 'doctor' ? catAEditar.profesional_id : null})}
                       >
@@ -500,9 +500,9 @@ export default function ArancelesCategoriasPage() {
 
                     {catAEditar.tipo_reparto === 'doctor' && (
                       <div className="space-y-2 text-left">
-                        <label className="text-[11px] font-bold text-[#1290A5] tracking-wide ml-2 block">Seleccionar Doctor</label>
+                        <label className="text-[11px] font-bold text-[#0596AF] tracking-wide ml-2 block">Seleccionar Doctor</label>
                         <select
-                          className="w-full px-3 py-2.5 bg-[#1290A5]/10 text-[#142340] rounded-xl font-bold text-xs border border-[#1290A5]/30 outline-none uppercase shadow-sm cursor-pointer"
+                          className="w-full px-3 py-2.5 bg-[#0596AF]/10 text-[#071B39] rounded-xl font-bold text-xs border border-[#0596AF]/30 outline-none uppercase shadow-sm cursor-pointer"
                           value={catAEditar.profesional_id || ''}
                           onChange={(e) => setCatAEditar({...catAEditar, profesional_id: e.target.value})}
                         >
@@ -514,7 +514,7 @@ export default function ArancelesCategoriasPage() {
                       </div>
                     )}
                     
-                    <button onClick={handleGuardarRepartoCat} className="w-full bg-[#142340] text-white py-3 rounded-2xl font-bold text-[11px] tracking-wide shadow-lg hover:bg-[#1F3356] transition-all flex items-center justify-center gap-3 mt-4">
+                    <button onClick={handleGuardarRepartoCat} className="w-full bg-[#071B39] text-white py-3 rounded-2xl font-bold text-[11px] tracking-wide shadow-lg hover:bg-[#12294F] transition-all flex items-center justify-center gap-3 mt-4">
                       <Save size={18} /> Guardar Cambios
                     </button>
                   </div>

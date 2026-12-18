@@ -196,7 +196,7 @@ export default function ModalRecordatorios({ abierto, onClose, profesionales, us
       ? ` · Dr. ${buscarDoctor(profesionales, filtroEspecialista)?.apellido || ''}`
       : ' · Todos los especialistas';
 
-  const chipDia = (activo: boolean) => `px-3 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wide border transition-colors ${activo ? 'bg-[#142340] text-white border-[#142340]' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100'}`;
+  const chipDia = (activo: boolean) => `px-3 py-2 rounded-lg text-[10px] font-bold uppercase tracking-wide border transition-colors ${activo ? 'bg-[#071B39] text-white border-[#071B39]' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100'}`;
 
   return (
     <ModalShell
@@ -219,7 +219,7 @@ export default function ModalRecordatorios({ abierto, onClose, profesionales, us
           </button>
           <div className="flex items-center gap-1 ml-auto">
             <button type="button" onClick={() => fecha && reiniciar(sumarDiasISO(fecha, -1))} className="p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100" title="Día anterior"><ChevronLeft size={16} /></button>
-            <input type="date" className="p-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-bold text-slate-700 outline-none focus:border-[#1290A5]" value={fecha} onChange={(e) => { if (e.target.value) reiniciar(e.target.value); }} />
+            <input type="date" className="p-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-bold text-slate-700 outline-none focus:border-[#0596AF]" value={fecha} onChange={(e) => { if (e.target.value) reiniciar(e.target.value); }} />
             <button type="button" onClick={() => fecha && reiniciar(sumarDiasISO(fecha, 1))} className="p-2 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100" title="Día siguiente"><ChevronRight size={16} /></button>
           </div>
         </div>
@@ -262,7 +262,7 @@ export default function ModalRecordatorios({ abierto, onClose, profesionales, us
             <div key={g.key} className={`bg-white p-4 rounded-2xl border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all ${esEnCurso ? 'border-violet-400 ring-2 ring-violet-100' : esSiguiente ? 'border-emerald-400 ring-2 ring-emerald-100' : g.estado === 'fallido' ? 'border-rose-200' : 'border-slate-200'} ${g.estado === 'confirmado' || g.yaPaso ? 'opacity-60' : ''}`}>
               <div className="flex items-center gap-4 min-w-0">
                 <div className="flex flex-col gap-1 shrink-0">
-                  {g.citas.map(c => <span key={c.id} className="text-[11px] font-bold text-[#0B7181] bg-[#1290A5]/10 px-2 py-1 rounded-md text-center">{horaDeStr(c.inicio)}</span>)}
+                  {g.citas.map(c => <span key={c.id} className="text-[11px] font-bold text-[#047C91] bg-[#0596AF]/10 px-2 py-1 rounded-md text-center">{horaDeStr(c.inicio)}</span>)}
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">

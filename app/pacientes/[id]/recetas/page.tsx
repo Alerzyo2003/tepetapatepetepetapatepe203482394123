@@ -338,7 +338,7 @@ export default function RecetasPage() {
               <button onClick={handlePrint} className="bg-white border border-slate-200 text-slate-700 px-4 py-3 md:px-5 md:py-3.5 rounded-[1rem] md:rounded-2xl font-bold text-[11px] md:text-[11px] uppercase shadow-sm flex items-center gap-2 hover:bg-slate-50 transition-all flex-1 md:flex-none justify-center">
                 <Printer size={14}/> <span className="hidden sm:inline">Imprimir</span>
               </button>
-              <button onClick={() => setCorreoAbierto(true)} className="bg-[#142340] text-white px-4 py-3 md:px-5 md:py-3.5 rounded-[1rem] md:rounded-2xl font-bold text-[11px] md:text-[11px] uppercase shadow-sm flex items-center gap-2 hover:bg-slate-800 transition-all flex-1 md:flex-none justify-center">
+              <button onClick={() => setCorreoAbierto(true)} className="bg-[#071B39] text-white px-4 py-3 md:px-5 md:py-3.5 rounded-[1rem] md:rounded-2xl font-bold text-[11px] md:text-[11px] uppercase shadow-sm flex items-center gap-2 hover:bg-slate-800 transition-all flex-1 md:flex-none justify-center">
                 <Mail size={14}/> <span className="hidden sm:inline">Enviar por correo</span>
               </button>
               <EnviarCorreoModal

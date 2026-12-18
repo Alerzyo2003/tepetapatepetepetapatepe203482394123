@@ -117,9 +117,9 @@ export default function VistaMes({ paramsDoctor, promedios }: {
   return (
     <div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button onClick={() => mover(-1)} className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-500 hover:border-[#1290A5]"><ChevronLeft size={16} /></button>
-        <p className="min-w-[160px] text-center text-[14px] font-bold capitalize text-[#142340]"><CalendarRange size={14} className="mr-1 inline text-[#1290A5]" />{MESES[mes]} {anio}</p>
-        <button onClick={() => mover(1)} className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-500 hover:border-[#1290A5]"><ChevronRight size={16} /></button>
+        <button onClick={() => mover(-1)} className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-500 hover:border-[#0596AF]"><ChevronLeft size={16} /></button>
+        <p className="min-w-[160px] text-center text-[14px] font-bold capitalize text-[#071B39]"><CalendarRange size={14} className="mr-1 inline text-[#0596AF]" />{MESES[mes]} {anio}</p>
+        <button onClick={() => mover(1)} className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-500 hover:border-[#0596AF]"><ChevronRight size={16} /></button>
         {(anio !== hoyD.getFullYear() || mes !== hoyD.getMonth()) && <button onClick={() => { setAnio(hoyD.getFullYear()); setMes(hoyD.getMonth()) }} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[11px] font-bold tracking-wide text-slate-500">Este mes</button>}
       </div>
 
@@ -137,10 +137,10 @@ export default function VistaMes({ paramsDoctor, promedios }: {
             <div className="mt-4 rounded-2xl border border-slate-100 bg-white p-5">
               <div className="flex items-baseline justify-between text-[12px] font-bold text-slate-600">
                 <span>Avance del mes (venta)</span>
-                <span className="tabular-nums"><b className="text-[#142340]">{clp(tot.realV)}</b> de {clp(tot.proyV)} proyectado</span>
+                <span className="tabular-nums"><b className="text-[#071B39]">{clp(tot.realV)}</b> de {clp(tot.proyV)} proyectado</span>
               </div>
               <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100">
-                <div className="h-full rounded-full bg-[#1290A5]" style={{ width: `${Math.min(100, tot.proyV ? (tot.realV / tot.proyV) * 100 : 0)}%` }} />
+                <div className="h-full rounded-full bg-[#0596AF]" style={{ width: `${Math.min(100, tot.proyV ? (tot.realV / tot.proyV) * 100 : 0)}%` }} />
               </div>
             </div>
           )}
@@ -150,8 +150,8 @@ export default function VistaMes({ paramsDoctor, promedios }: {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-[11px] font-bold tracking-wide text-slate-400">Venta por día</p>
               <div className="flex gap-3 text-[11px] font-bold text-slate-500">
-                <span className="flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-[#142340]" /> Real</span>
-                <span className="flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-[#1290A5]/50" /> Estimado</span>
+                <span className="flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-[#071B39]" /> Real</span>
+                <span className="flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-[#0596AF]/50" /> Estimado</span>
               </div>
             </div>
             <div className="mt-4 flex h-44 items-end gap-[3px] overflow-x-auto">
@@ -159,8 +159,8 @@ export default function VistaMes({ paramsDoctor, promedios }: {
                 const v = d.tipo === 'real' ? d.realVenta : d.venta
                 return (
                   <div key={d.fecha} className="flex min-w-[14px] flex-1 flex-col items-center justify-end" title={`${d.fecha} · ${d.tipo === 'real' ? 'Real' : d.base}: ${clp(v)}${d.citas ? ` · ${d.citas} citas` : ''}`}>
-                    <div className={`w-full rounded-t ${d.tipo === 'real' ? 'bg-[#142340]' : d.tipo === 'hoy' ? 'bg-[#1290A5]' : 'bg-[#1290A5]/40'}`} style={{ height: `${Math.max(v ? 2 : 0, (v / maxBarra) * 100)}%` }} />
-                    <span className={`mt-1 text-[11px] font-bold ${d.fecha === hoy ? 'text-[#1290A5]' : 'text-slate-400'}`}>{Number(d.fecha.slice(8))}</span>
+                    <div className={`w-full rounded-t ${d.tipo === 'real' ? 'bg-[#071B39]' : d.tipo === 'hoy' ? 'bg-[#0596AF]' : 'bg-[#0596AF]/40'}`} style={{ height: `${Math.max(v ? 2 : 0, (v / maxBarra) * 100)}%` }} />
+                    <span className={`mt-1 text-[11px] font-bold ${d.fecha === hoy ? 'text-[#0596AF]' : 'text-slate-400'}`}>{Number(d.fecha.slice(8))}</span>
                   </div>
                 )
               })}
@@ -178,7 +178,7 @@ export default function VistaMes({ paramsDoctor, promedios }: {
                     <td className="px-5 py-2 capitalize">{DIAS_CORTOS[d.dow]} {Number(d.fecha.slice(8))}</td>
                     <td>{d.tipo === 'real' ? 'Real' : d.tipo === 'hoy' ? `Hoy (${d.base.toLowerCase()})` : d.base}</td>
                     <td className="text-right">{d.tipo === 'real' ? '—' : d.citas}</td>
-                    <td className="text-right font-bold tabular-nums text-[#142340]">{clp(d.tipo === 'real' ? d.realVenta : d.venta)}</td>
+                    <td className="text-right font-bold tabular-nums text-[#071B39]">{clp(d.tipo === 'real' ? d.realVenta : d.venta)}</td>
                     <td className="px-5 text-right tabular-nums">{clp(d.tipo === 'real' ? d.realCaja : d.caja)}</td>
                   </tr>
                 ))}
@@ -199,9 +199,9 @@ export default function VistaMes({ paramsDoctor, promedios }: {
 
 function Kpi({ icon: Icon, label, valor, nota, destacado }: any) {
   return (
-    <div className={`rounded-2xl border p-4 ${destacado ? 'border-[#142340] bg-[#142340] text-white' : 'border-slate-100 bg-white'}`}>
-      <p className={`flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide ${destacado ? 'text-[#1290A5]' : 'text-slate-400'}`}><Icon size={12} /> {label}</p>
-      <p className={`mt-1 text-2xl font-bold tabular-nums ${destacado ? 'text-white' : 'text-[#142340]'}`}>{valor}</p>
+    <div className={`rounded-2xl border p-4 ${destacado ? 'border-[#071B39] bg-[#071B39] text-white' : 'border-slate-100 bg-white'}`}>
+      <p className={`flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide ${destacado ? 'text-[#0596AF]' : 'text-slate-400'}`}><Icon size={12} /> {label}</p>
+      <p className={`mt-1 text-2xl font-bold tabular-nums ${destacado ? 'text-white' : 'text-[#071B39]'}`}>{valor}</p>
       <p className={`mt-0.5 text-[11px] font-semibold ${destacado ? 'text-slate-300' : 'text-slate-400'}`}>{nota}</p>
     </div>
   )

@@ -1977,7 +1977,7 @@ export default function DetalleTratamientoPage() {
             <button onClick={handleImprimirPresupuesto} className="px-4 sm:px-5 py-3 bg-white text-slate-900 border border-slate-200 rounded-xl text-[11px] font-bold hover:bg-slate-50 transition-all flex items-center justify-center gap-2 shadow-sm">
               <Printer size={16}/> Imprimir / PDF
             </button>
-            <button onClick={() => setCorreoAbierto(true)} className="px-4 sm:px-5 py-3 bg-[#142340] text-white rounded-xl text-[11px] font-bold hover:bg-slate-800 transition-all flex items-center justify-center gap-2 shadow-sm">
+            <button onClick={() => setCorreoAbierto(true)} className="px-4 sm:px-5 py-3 bg-[#071B39] text-white rounded-xl text-[11px] font-bold hover:bg-slate-800 transition-all flex items-center justify-center gap-2 shadow-sm">
               <Mail size={16}/> Enviar por correo
             </button>
           </div>

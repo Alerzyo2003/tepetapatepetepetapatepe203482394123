@@ -172,7 +172,7 @@ export default function NuevoPaciente() {
   // ── PANTALLA PRINCIPAL ──
   const seccion = "bg-white p-4 md:p-5 rounded-xl border border-slate-200"
   const tituloSeccion = "text-sm font-semibold text-slate-800 mb-3 flex items-center gap-2"
-  const selectClase = "w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 outline-none focus:border-[#1290A5] focus:ring-2 focus:ring-[#1290A5]/15 transition cursor-pointer"
+  const selectClase = "w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 outline-none focus:border-[#0596AF] focus:ring-2 focus:ring-[#0596AF]/15 transition cursor-pointer"
   const etiquetaClase = "block text-xs font-semibold text-slate-500 mb-1"
 
   return (
@@ -182,7 +182,7 @@ export default function NuevoPaciente() {
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <Link href="/pacientes" className="p-2 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-[#1290A5] hover:border-[#1290A5] transition" aria-label="Volver a pacientes">
+              <Link href="/pacientes" className="p-2 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-[#0596AF] hover:border-[#0596AF] transition" aria-label="Volver a pacientes">
                 <ArrowLeft size={18} />
               </Link>
               <div>
@@ -194,7 +194,7 @@ export default function NuevoPaciente() {
 
           {/* DATOS PRINCIPALES */}
           <section className={seccion}>
-            <h2 className={tituloSeccion}><User size={16} className="text-[#1290A5]" /> Datos principales</h2>
+            <h2 className={tituloSeccion}><User size={16} className="text-[#0596AF]" /> Datos principales</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <InputWithIcon icon={User} label="Nombre *" value={form.nombre} onChange={(v:any) => setForm({...form, nombre: v})} required placeholder="Juan Pablo" autoFocus />
               <InputWithIcon icon={User} label="Apellidos *" value={form.apellido} onChange={(v:any) => setForm({...form, apellido: v})} required placeholder="Pérez Silva" />
@@ -209,7 +209,7 @@ export default function NuevoPaciente() {
                         setEsOtroDocumento(e.target.checked);
                         setForm((prev: any) => ({...prev, rut: ''}));
                       }}/>
-                      <span className="w-7 h-4 bg-slate-200 rounded-full peer-checked:bg-[#1290A5] transition after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-3"></span>
+                      <span className="w-7 h-4 bg-slate-200 rounded-full peer-checked:bg-[#0596AF] transition after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-3"></span>
                     </span>
                   </label>
                 </div>
@@ -218,7 +218,7 @@ export default function NuevoPaciente() {
                   <input
                     required={!esOtroDocumento}
                     placeholder={esOtroDocumento ? "Pasaporte, DNI…" : "12.345.678-K"}
-                    className="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 outline-none focus:border-[#1290A5] focus:ring-2 focus:ring-[#1290A5]/15 transition placeholder:text-slate-300"
+                    className="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 outline-none focus:border-[#0596AF] focus:ring-2 focus:ring-[#0596AF]/15 transition placeholder:text-slate-300"
                     value={form.rut || ''}
                     onChange={(e) => setForm({...form, rut: e.target.value})}
                   />
@@ -254,7 +254,7 @@ export default function NuevoPaciente() {
           {/* DATOS OPCIONALES, PLEGADOS */}
           <details className={`${seccion} group`} open={!!(form.direccion || form.apoderado_nombre || form.observaciones_personales)}>
             <summary className="text-sm font-semibold text-slate-800 flex items-center gap-2 cursor-pointer list-none select-none">
-              <MapPin size={16} className="text-[#1290A5]" /> Dirección, apoderado y otros datos
+              <MapPin size={16} className="text-[#0596AF]" /> Dirección, apoderado y otros datos
               <span className="text-xs font-normal text-slate-400">(opcional)</span>
               <ChevronDown size={16} className="ml-auto text-slate-400 transition-transform group-open:rotate-180" />
             </summary>
@@ -270,7 +270,7 @@ export default function NuevoPaciente() {
               <InputWithIcon icon={Briefcase} label="Profesión" value={form.actividad_profesion} onChange={(v:any) => setForm({...form, actividad_profesion: v})} placeholder="Ocupación" />
               <div className="sm:col-span-2 text-left">
                 <label className={etiquetaClase}>Observaciones internas</label>
-                <textarea className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 outline-none focus:border-[#1290A5] focus:ring-2 focus:ring-[#1290A5]/15 transition resize-none placeholder:text-slate-300" rows={2} placeholder="Alertas, notas…"
+                <textarea className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 outline-none focus:border-[#0596AF] focus:ring-2 focus:ring-[#0596AF]/15 transition resize-none placeholder:text-slate-300" rows={2} placeholder="Alertas, notas…"
                   value={form.observaciones_personales || ''} onChange={(e) => setForm({...form, observaciones_personales: e.target.value})} />
               </div>
             </div>
@@ -282,7 +282,7 @@ export default function NuevoPaciente() {
             <button
               type="submit"
               disabled={cargando}
-              className="px-6 py-2.5 bg-[#1290A5] hover:bg-[#0E7A8C] text-white rounded-lg font-semibold text-sm shadow-sm transition flex justify-center items-center gap-2 disabled:opacity-50"
+              className="px-6 py-2.5 bg-[#FCB62C] hover:bg-[#F2A817] text-[#071B39] rounded-lg font-semibold text-sm shadow-sm transition flex justify-center items-center gap-2 disabled:opacity-50"
             >
               {cargando ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
               {cargando ? 'Guardando…' : 'Crear ficha'}
@@ -305,7 +305,7 @@ function InputWithIcon({ label, value, onChange, type = "text", required = false
           type={type}
           autoFocus={autoFocus}
           placeholder={placeholder}
-          className="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 outline-none focus:border-[#1290A5] focus:ring-2 focus:ring-[#1290A5]/15 transition placeholder:text-slate-300"
+          className="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 outline-none focus:border-[#0596AF] focus:ring-2 focus:ring-[#0596AF]/15 transition placeholder:text-slate-300"
           value={value || ''}
           onChange={(e) => onChange(e.target.value)}
         />
