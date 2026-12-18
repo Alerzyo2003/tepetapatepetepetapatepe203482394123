@@ -675,7 +675,7 @@ function PantallaCarga() {
       <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.5, ease: 'easeOut' }} className="flex flex-col items-center z-10">
         <div className="w-20 h-20 bg-[#142340] rounded-3xl flex items-center justify-center mb-6 shadow-2xl relative">
           <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 3, ease: 'linear' }} className="absolute inset-[-2px] rounded-3xl border border-transparent border-t-[#1290A5] border-b-[#1290A5]/30 opacity-70" />
-          <svg width="32" height="36" viewBox="0 0 24 24" fill="none" stroke="#C9A24B" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20.5C12 20.5 15 19 16 16C17.3333 12 18 8 16 5C15 3 13 3 12 5C11 3 9 3 8 5C6 8 6.66667 12 8 16C9 19 12 20.5 12 20.5Z" /></svg>
+          <svg width="32" height="36" viewBox="0 0 24 24" fill="none" stroke="#1290A5" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20.5C12 20.5 15 19 16 16C17.3333 12 18 8 16 5C15 3 13 3 12 5C11 3 9 3 8 5C6 8 6.66667 12 8 16C9 19 12 20.5 12 20.5Z" /></svg>
         </div>
         <h2 className="text-xl font-bold tracking-wide uppercase text-[#142340]">Cargando Agenda</h2>
         <p className="text-xs font-bold text-slate-400 mt-2">Sincronizando con la base de datos...</p>
