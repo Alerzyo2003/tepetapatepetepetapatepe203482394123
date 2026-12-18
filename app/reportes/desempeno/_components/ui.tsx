@@ -12,9 +12,9 @@ export function Seccion({ id, numero, titulo, subtitulo, children }: { id: strin
   return (
     <section id={id} className="scroll-mt-6 space-y-4">
       <div className="flex items-baseline gap-3 border-b border-slate-200 pb-2">
-        <span className="text-xs font-black text-teal-600 tabular-nums">{String(numero).padStart(2, '0')}</span>
+        <span className="text-xs font-bold text-teal-600 tabular-nums">{String(numero).padStart(2, '0')}</span>
         <div>
-          <h2 className="text-lg font-black tracking-tight text-slate-900">{titulo}</h2>
+          <h2 className="text-lg font-bold tracking-tight text-slate-900">{titulo}</h2>
           {subtitulo && <p className="text-xs text-slate-500">{subtitulo}</p>}
         </div>
       </div>
@@ -30,7 +30,7 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
 export function SectionTitle({ icon: Icon, label, extra }: { icon: any; label: string; extra?: ReactNode }) {
   return (
     <div className="mb-5 flex items-center justify-between gap-3">
-      <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2"><Icon size={16} /> {label}</h3>
+      <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wide flex items-center gap-2"><Icon size={16} /> {label}</h3>
       {extra}
     </div>
   )
@@ -44,10 +44,10 @@ export function Delta({ v, invertido, texto }: { v: number | null | undefined; i
   const textoContexto: string = useContext(TextoComparacion)
   texto = texto ?? textoContexto
   if (v === null || v === undefined || Number.isNaN(v)) return null
-  if (v === 0) return <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-slate-400"><Minus size={12} /> igual {texto}</span>
+  if (v === 0) return <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-slate-400"><Minus size={12} /> igual {texto}</span>
   const bueno = invertido ? v < 0 : v > 0
   return (
-    <span className={`inline-flex items-center gap-0.5 text-[10px] font-bold ${bueno ? 'text-teal-600' : 'text-rose-500'}`}>
+    <span className={`inline-flex items-center gap-0.5 text-[11px] font-bold ${bueno ? 'text-teal-600' : 'text-rose-500'}`}>
       {v > 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />} {Math.abs(v)}% {texto}
     </span>
   )
@@ -62,11 +62,11 @@ export function Kpi({ icon: Icon, label, value, delta, invertido, sub, accent, v
         <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: `${accent}1a` }}>
           <Icon size={14} style={{ color: accent }} />
         </div>
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-tight">{label}</span>
+        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wide leading-tight">{label}</span>
       </div>
-      <div className={`text-xl sm:text-2xl font-black tabular-nums truncate mt-1 ${valorClase}`}>{value}</div>
+      <div className={`text-xl sm:text-2xl font-bold tabular-nums truncate mt-1 ${valorClase}`}>{value}</div>
       <Delta v={delta} invertido={invertido} />
-      {sub && <div className="text-[10px] text-slate-400 leading-snug">{sub}</div>}
+      {sub && <div className="text-[11px] text-slate-400 leading-snug">{sub}</div>}
     </div>
   )
 }
@@ -76,7 +76,7 @@ export function MiniStat({ label, value, delta, invertido, negativo, hint, texto
     <div className="flex justify-between items-center gap-3 py-2 border-b border-slate-100 last:border-0" title={hint}>
       <span className="text-sm font-bold text-slate-600">{label}</span>
       <span className="text-right">
-        <span className={`block text-base font-black tabular-nums ${negativo ? 'text-rose-500' : 'text-slate-800'}`}>{value}</span>
+        <span className={`block text-base font-bold tabular-nums ${negativo ? 'text-rose-500' : 'text-slate-800'}`}>{value}</span>
         <Delta v={delta} invertido={invertido} texto={texto} />
       </span>
     </div>
@@ -127,7 +127,7 @@ export function EmptyState({ text }: { text: string }) {
 export function LegendItem({ title, text }: { title: string; text: string }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-      <p className="text-xs font-black text-slate-800">{title}</p>
+      <p className="text-xs font-bold text-slate-800">{title}</p>
       <p className="mt-1 text-xs leading-5 text-slate-600">{text}</p>
     </div>
   )
@@ -150,17 +150,17 @@ export function ListaContactos({ filas, vacio, total }: { filas: FilaContacto[];
           <div key={f.id} className="flex items-center justify-between gap-3 py-2.5">
             <div className="min-w-0">
               <p className="text-xs font-bold text-slate-800 truncate">{f.nombre}</p>
-              <p className="text-[10px] text-slate-400 truncate">{f.detalle}</p>
+              <p className="text-[11px] text-slate-400 truncate">{f.detalle}</p>
               {!!f.chips?.length && (
                 <div className="flex flex-wrap gap-1 mt-1">
                   {f.chips.map(c => (
-                    <span key={c.texto} title={c.titulo} className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${c.clase}`}>{c.texto}</span>
+                    <span key={c.texto} title={c.titulo} className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${c.clase}`}>{c.texto}</span>
                   ))}
                 </div>
               )}
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              {f.monto !== undefined && <span className="text-sm font-black text-amber-600 tabular-nums">{money(f.monto)}</span>}
+              {f.monto !== undefined && <span className="text-sm font-bold text-amber-600 tabular-nums">{money(f.monto)}</span>}
               <button type="button" title="Escribir por WhatsApp"
                 onClick={() => { if (!abrirWhatsApp(f.telefono, variarMensaje(f.mensaje))) toast.error('El paciente no tiene un teléfono válido') }}
                 className="rounded-lg p-2 text-emerald-600 hover:bg-emerald-50 disabled:opacity-30" disabled={!f.telefono}>
@@ -199,15 +199,15 @@ export function PanelDecisiones({ decisiones, onIr, onCerrar }: { decisiones: De
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center"><Lightbulb size={18} /></div>
           <div>
-            <h2 className="text-base font-black text-slate-900">Qué hacer este mes</h2>
+            <h2 className="text-base font-bold text-slate-900">Qué hacer este mes</h2>
             <p className="text-[11px] text-slate-500">Acciones ordenadas por urgencia y por cuánta plata pueden generar.</p>
           </div>
         </div>
         <div className="flex items-center gap-4">
           {potencial > 0 && (
             <div className="text-left sm:text-right">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Potencial estimado</p>
-              <p className="text-xl font-black text-teal-700 tabular-nums">{moneyCorto(potencial)}</p>
+              <p className="text-[11px] font-bold tracking-wide text-slate-400">Potencial estimado</p>
+              <p className="text-xl font-bold text-teal-700 tabular-nums">{moneyCorto(potencial)}</p>
             </div>
           )}
           {onCerrar && (
@@ -230,8 +230,8 @@ export function PanelDecisiones({ decisiones, onIr, onCerrar }: { decisiones: De
                   <span className="flex-1 min-w-0">
                     <span className="block text-sm font-bold text-slate-800">{d.titulo}</span>
                   </span>
-                  <span className={`hidden sm:inline shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${e.chip}`}>{e.texto}</span>
-                  {d.impacto ? <span className="shrink-0 text-xs font-black text-teal-700 tabular-nums">+{moneyCorto(d.impacto)}</span> : null}
+                  <span className={`hidden sm:inline shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold uppercase ${e.chip}`}>{e.texto}</span>
+                  {d.impacto ? <span className="shrink-0 text-xs font-bold text-teal-700 tabular-nums">+{moneyCorto(d.impacto)}</span> : null}
                   <ChevronDown size={16} className={`shrink-0 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
                 </button>
                 {open && (
@@ -239,7 +239,7 @@ export function PanelDecisiones({ decisiones, onIr, onCerrar }: { decisiones: De
                     {d.detalle && <p className="text-xs text-slate-600">{d.detalle}</p>}
                     <ul className="space-y-1">
                       {d.acciones.map((a, i) => (
-                        <li key={i} className="flex gap-2 text-xs text-slate-700"><span className="text-teal-600 font-black">→</span><span>{a}</span></li>
+                        <li key={i} className="flex gap-2 text-xs text-slate-700"><span className="text-teal-600 font-bold">→</span><span>{a}</span></li>
                       ))}
                     </ul>
                     {d.ancla && (
@@ -257,7 +257,7 @@ export function PanelDecisiones({ decisiones, onIr, onCerrar }: { decisiones: De
           {verTodas ? 'Ver menos' : `Ver las ${decisiones.length} recomendaciones`}
         </button>
       )}
-      <p className="border-t border-slate-100 px-5 py-2 text-[10px] text-slate-400">
+      <p className="border-t border-slate-100 px-5 py-2 text-[11px] text-slate-400">
         El potencial es una estimación para priorizar (ej. cerrar 30% de los presupuestos pendientes, llenar la mitad de las horas libres).
       </p>
     </div>
@@ -295,13 +295,13 @@ export function MetaVentas({ venta, proyeccion, metas, esMesActual, diasRestante
     <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-5">
         <div>
-          <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2"><Award size={16} /> Meta de ventas del mes</h3>
-          <p className="mt-2 text-3xl font-black tabular-nums text-slate-900">{money(venta)}</p>
+          <h3 className="text-xs font-bold text-slate-400 tracking-wide flex items-center gap-2"><Award size={16} /> Meta de ventas del mes</h3>
+          <p className="mt-2 text-3xl font-bold tabular-nums text-slate-900">{money(venta)}</p>
           <p className="text-[11px] text-slate-500">{baseLabel}</p>
         </div>
         <div className={`rounded-2xl px-4 py-3 text-left sm:text-right ${logrado ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-50 text-slate-500'}`}>
-          <p className="text-[10px] font-black uppercase tracking-widest">Bono asegurado</p>
-          <p className="text-2xl font-black tabular-nums">{logrado ? money(logrado.bono) : '$0'}</p>
+          <p className="text-[11px] font-bold tracking-wide">Bono asegurado</p>
+          <p className="text-2xl font-bold tabular-nums">{logrado ? money(logrado.bono) : '$0'}</p>
           {esMesActual && proyectado && proyectado !== logrado && (
             <p className="text-[11px] font-bold text-teal-700">A este ritmo: {money(proyectado.bono)}</p>
           )}
@@ -320,9 +320,9 @@ export function MetaVentas({ venta, proyeccion, metas, esMesActual, diasRestante
           const ok = venta >= x.monto
           return (
             <div key={x.monto} className="absolute top-0 bottom-0 flex flex-col items-center -translate-x-1/2" style={{ left: pos(x.monto) }}>
-              <span className={`text-[10px] font-black tabular-nums whitespace-nowrap ${ok ? 'text-emerald-600' : 'text-slate-500'}`}>{moneyCorto(x.monto)}</span>
+              <span className={`text-[11px] font-bold tabular-nums whitespace-nowrap ${ok ? 'text-emerald-600' : 'text-slate-500'}`}>{moneyCorto(x.monto)}</span>
               <span className={`my-1 w-0.5 flex-1 ${ok ? 'bg-emerald-500' : 'bg-slate-300'}`} />
-              <span className={`hidden sm:inline rounded-full px-1.5 py-0.5 text-[10px] font-black whitespace-nowrap ${ok ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+              <span className={`hidden sm:inline rounded-full px-1.5 py-0.5 text-[11px] font-bold whitespace-nowrap ${ok ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
                 {ok ? '✓ ' : ''}{moneyCorto(x.bono)}
               </span>
               <span className="sr-only">Meta {i + 1}</span>
@@ -340,10 +340,10 @@ export function MetaVentas({ venta, proyeccion, metas, esMesActual, diasRestante
           return (
             <div key={x.monto} className={`rounded-xl border p-3 ${ok ? 'border-emerald-200 bg-emerald-50/60' : x === siguiente ? 'border-teal-300 bg-teal-50/40' : 'border-slate-200'}`}>
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Meta {i + 1}</span>
-                <span className={`text-xs font-black ${ok ? 'text-emerald-700' : 'text-slate-700'}`}>Bono {money(x.bono)}</span>
+                <span className="text-[11px] font-bold tracking-wide text-slate-400">Meta {i + 1}</span>
+                <span className={`text-xs font-bold ${ok ? 'text-emerald-700' : 'text-slate-700'}`}>Bono {money(x.bono)}</span>
               </div>
-              <p className="mt-1 text-lg font-black tabular-nums text-slate-900">{money(x.monto)}</p>
+              <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">{money(x.monto)}</p>
               {ok ? (
                 <p className="text-[11px] font-bold text-emerald-700">✓ Lograda</p>
               ) : (

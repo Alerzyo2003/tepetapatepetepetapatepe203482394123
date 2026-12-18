@@ -1,4 +1,5 @@
 'use client'
+import { toast } from 'sonner'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { 
@@ -46,7 +47,7 @@ export default function ConsentimientosConfigPage() {
       setNombreCons('')
       setEditandoId(null)
       fetchConsentimientos()
-    } catch (err) { alert("Error al guardar") } finally { setGuardando(false) }
+    } catch (err) { toast.error("Error al guardar") } finally { setGuardando(false) }
   }
 
   const toggleEstado = async (id: string, estadoActual: string) => {
@@ -71,19 +72,19 @@ export default function ConsentimientosConfigPage() {
       <div className="max-w-5xl mx-auto space-y-6">
         
         {/* HEADER COMPACTO */}
-        <header className="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4">
+        <header className="bg-white p-6 rounded-[1.25rem] shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-4">
             <div className="bg-slate-900 p-3.5 rounded-2xl text-white shadow-lg">
               <FileCheck size={24} />
             </div>
             <div>
-              <h1 className="text-xl font-black text-slate-800 uppercase italic leading-none">Consentimientos</h1>
-              <p className="text-slate-400 text-[8px] font-bold uppercase tracking-widest mt-1.5">Gestión de Documentación Legal</p>
+              <h1 className="text-xl font-bold text-slate-800 uppercase leading-none">Consentimientos</h1>
+              <p className="text-slate-400 text-[11px] font-bold tracking-wide mt-1.5">Gestión de Documentación Legal</p>
             </div>
           </div>
           <button 
             onClick={() => { setEditandoId(null); setNombreCons(''); setModalAbierto(true); }}
-            className="bg-blue-600 text-white px-6 py-3 rounded-2xl font-black text-[10px] uppercase shadow-md hover:bg-slate-900 transition-all flex items-center gap-2 active:scale-95"
+            className="bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold text-[11px] shadow-md hover:bg-slate-900 transition-all flex items-center gap-2 active:scale-95"
           >
             <Plus size={14} /> Nuevo Consentimiento
           </button>
@@ -95,17 +96,17 @@ export default function ConsentimientosConfigPage() {
           <input 
             type="text"
             placeholder="Buscar..."
-            className="w-full bg-white p-3 pl-10 rounded-xl border border-slate-100 shadow-sm outline-none focus:ring-2 ring-blue-500/10 font-bold text-[10px] transition-all uppercase"
+            className="w-full bg-white p-3 pl-10 rounded-xl border border-slate-100 shadow-sm outline-none focus:ring-2 ring-blue-500/10 font-bold text-[11px] transition-all uppercase"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
           />
         </div>
 
         {/* TABLA REFINADA */}
-        <div className="bg-white rounded-[2rem] shadow-sm border border-slate-100 overflow-hidden">
+        <div className="bg-white rounded-[1.25rem] shadow-sm border border-slate-100 overflow-hidden">
           <table className="w-full text-left">
             <thead>
-              <tr className="bg-slate-50/50 text-slate-400 text-[8px] font-black uppercase tracking-widest">
+              <tr className="bg-slate-50/50 text-slate-400 text-[11px] font-bold uppercase tracking-wide">
                 <th className="px-8 py-4">Documento</th>
                 <th className="px-8 py-4 text-center">Estado</th>
                 <th className="px-8 py-4 text-right">Acciones</th>
@@ -121,7 +122,7 @@ export default function ConsentimientosConfigPage() {
                         <div className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${esSi ? 'bg-blue-50 text-blue-600' : 'bg-slate-100 text-slate-400'}`}>
                           <FileCheck size={16} />
                         </div>
-                        <span className="text-[11px] font-bold text-slate-700 uppercase italic group-hover:text-blue-600 transition-colors">
+                        <span className="text-[11px] font-bold text-slate-700 uppercase group-hover:text-blue-600 transition-colors">
                           {item.nombre}
                         </span>
                       </Link>
@@ -129,7 +130,7 @@ export default function ConsentimientosConfigPage() {
                     <td className="px-8 py-3 text-center">
                       <button 
                         onClick={() => toggleEstado(item.id, item.estado)}
-                        className={`px-4 py-1.5 rounded-xl font-black text-[8px] uppercase transition-all border
+                        className={`px-4 py-1.5 rounded-xl font-bold text-[11px] uppercase transition-all border
                           ${esSi 
                             ? 'bg-emerald-50 text-emerald-600 border-emerald-100 hover:bg-emerald-600 hover:text-white' 
                             : 'bg-red-50 text-red-500 border-red-100 hover:bg-red-500 hover:text-white'}`}
@@ -168,7 +169,7 @@ export default function ConsentimientosConfigPage() {
           {filtrados.length === 0 && (
             <div className="p-12 text-center flex flex-col items-center gap-2">
               <AlertCircle size={30} className="text-slate-200" />
-              <p className="text-slate-400 font-bold text-[10px] uppercase tracking-widest">Sin resultados</p>
+              <p className="text-slate-400 font-bold text-[11px] tracking-wide">Sin resultados</p>
             </div>
           )}
         </div>
@@ -179,17 +180,17 @@ export default function ConsentimientosConfigPage() {
         {modalAbierto && (
           <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[1000] flex items-center justify-center p-4">
             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white w-full max-w-[320px] rounded-[2rem] p-8 shadow-2xl relative border border-slate-100">
+              className="bg-white w-full max-w-[320px] rounded-[1.25rem] p-8 shadow-2xl relative border border-slate-100">
               <button onClick={() => setModalAbierto(false)} className="absolute top-6 right-6 text-slate-300 hover:text-red-500 transition-colors"><X size={20}/></button>
-              <h2 className="text-lg font-black text-slate-900 uppercase italic mb-6">
+              <h2 className="text-lg font-bold text-slate-900 uppercase mb-6">
                 {editandoId ? 'Editar' : 'Nuevo'}
               </h2>
               <div className="space-y-5">
                 <div className="space-y-1.5">
-                  <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1 block">Nombre</label>
+                  <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-1 block">Nombre</label>
                   <input 
                     autoFocus
-                    className="w-full p-4 bg-slate-50 rounded-xl font-bold border-none outline-none focus:ring-2 ring-blue-500/10 text-[10px] uppercase"
+                    className="w-full px-3 py-2.5 bg-slate-50 rounded-xl font-bold border-none outline-none focus:ring-2 ring-blue-500/10 text-[11px] uppercase"
                     placeholder="Ej: CIRUGÍA"
                     value={nombreCons}
                     onChange={(e) => setNombreCons(e.target.value)}
@@ -198,7 +199,7 @@ export default function ConsentimientosConfigPage() {
                 <button 
                   onClick={handleGuardar}
                   disabled={guardando || !nombreCons}
-                  className="w-full bg-slate-900 text-white py-4 rounded-xl font-black text-[9px] uppercase shadow-lg hover:bg-blue-600 transition-all flex items-center justify-center gap-2 disabled:bg-slate-200"
+                  className="w-full bg-slate-900 text-white py-3 rounded-xl font-bold text-[11px] uppercase shadow-lg hover:bg-blue-600 transition-all flex items-center justify-center gap-2 disabled:bg-slate-200"
                 >
                   {guardando ? <Loader2 className="animate-spin" size={12}/> : <Save size={14} />} 
                   Confirmar

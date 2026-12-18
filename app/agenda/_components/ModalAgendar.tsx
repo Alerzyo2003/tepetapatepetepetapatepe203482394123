@@ -61,16 +61,16 @@ export default function ModalAgendar(props: Props) {
         abierto={!!config}
         onClose={onClose}
         cerrarConEscape={!ticket}
-        ancho="max-w-4xl"
-        icono={<CalendarIcon size={24} className="text-[#C9A24B]" />}
+        ancho="max-w-6xl"
+        icono={<CalendarIcon size={20} className="text-[#0596AF]" />}
         colorIcono={{ bg: 'rgba(255,255,255,0.1)', border: 'rgba(255,255,255,0.2)' }}
-        titulo={esReprogramacion ? 'Reprogramar Cita' : 'Agendar Nueva Cita'}
+        titulo={esReprogramacion ? 'Reprogramar cita' : 'Agendar cita'}
         subtitulo={
           cfg?.citaReprogramar
             ? `Cita original: ${cfg.citaReprogramar.inicio.split('T')[0]} a las ${horaDeStr(cfg.citaReprogramar.inicio)}`
             : cfg?.diaSugerido
               ? `Día sugerido: ${fechaLarga(cfg.diaSugerido)}`
-              : 'Completa los datos de la atención'
+              : 'Busca al paciente, escribe el motivo y elige la hora'
         }
       >
         {cfg && (
@@ -324,6 +324,17 @@ function FormularioAgendar({
     if (modoNuevoPaciente && (!nuevoPaciente.nombre || !nuevoPaciente.apellido)) return toast.error("Faltan datos del nuevo paciente", { description: "Nombre y Apellido son obligatorios." });
     if (!modoNuevoPaciente && !pacienteSeleccionado) return toast.error("Selecciona un paciente");
 
+    // Hora propuesta al arrastrar en la semana: mismas reglas que al elegir un horario en el calendario
+    if (config.validarHoras) {
+      for (const h of horasSeleccionadas) {
+        const d = h.duracion || filtro.duracionDefault;
+        if (bloqueosSemana.some(b => b.fecha === h.fecha && (!b.hora_inicio || !b.hora_fin))) return toast.error("Ese día está completamente bloqueado.", { description: 'Elige otro horario en el calendario.' });
+        if (esHorarioBloqueado(h.fecha, h.hora, d)) return toast.error("El horario propuesto está bloqueado por el especialista.", { description: 'Elige otro horario en el calendario.' });
+        if (!esHorarioLaboral(h.fecha, h.hora, d)) return toast.error("El horario propuesto está fuera del horario laboral del especialista.", { description: 'Elige otro horario en el calendario.' });
+        if (esCitaOcupada(h.fecha, h.hora, d) && !window.confirm(`⚠️ El horario propuesto choca con otra cita existente. ¿Deseas forzar un SOBRECUPO?`)) return;
+      }
+    }
+
     setCargandoAccion(true);
     try {
       let pId = pacienteSeleccionado?.id;
@@ -412,6 +423,7 @@ function FormularioAgendar({
         }).catch(() => {});
       }
 
+      toast.success(citaEnReprogramacion ? 'Cita reprogramada' : (ordenadas.length > 1 ? `${ordenadas.length} citas agendadas` : 'Cita agendada'));
       onGuardadoOk({ paciente: pNombreFull.toUpperCase(), citas: ordenadas, telefono: pTelefono, citaId: citaIdConfirmacion, profesionalId: filtro.profesional_id });
     } catch (e: any) {
       console.error(e);
@@ -421,207 +433,241 @@ function FormularioAgendar({
   };
 
   const profesionalesVisibles = profesionales.filter(p => puedeVerAgendaCompleta || p.user_id === usuarioLogueado);
+  const MOTIVOS_RAPIDOS = ['Evaluación', 'Control', 'Limpieza', 'Urgencia'];
+  const campo = "w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:border-[#0596AF] focus:ring-2 focus:ring-[#0596AF]/15 transition";
+  const etiqueta = "block text-xs font-semibold text-slate-500 mb-1";
+  const horasOrdenadas = [...horasSeleccionadas].sort((a, b) => `${a.fecha}${a.hora}`.localeCompare(`${b.fecha}${b.hora}`));
 
   return (
     <>
-      <div className="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar bg-slate-50 flex flex-col gap-6">
+      <div className="flex-1 overflow-y-auto custom-scrollbar bg-slate-50">
+        <div className="grid lg:grid-cols-[360px_1fr] gap-4 p-4 md:p-5">
 
-        {/* 1. PACIENTE */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 className="text-sm font-black uppercase text-slate-800 mb-4 flex items-center gap-2"><User size={16} className="text-[#C9A24B]" /> 1. Datos del Paciente</h3>
+          {/* ── Columna izquierda: quién, por qué, con quién ── */}
+          <div className="flex flex-col gap-4">
+            <section className="bg-white p-4 rounded-xl border border-slate-200">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2"><User size={16} className="text-[#0596AF]" /> Paciente</h3>
+                {!citaEnReprogramacion && !pacienteSeleccionado && (
+                  modoNuevoPaciente
+                    ? <button onClick={() => setModoNuevoPaciente(false)} className="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1"><Search size={13} /> Buscar existente</button>
+                    : <button onClick={() => setModoNuevoPaciente(true)} className="text-xs font-semibold text-[#0596AF] hover:text-[#047C91] flex items-center gap-1"><Plus size={14} /> Paciente nuevo</button>
+                )}
+              </div>
 
-          {!modoNuevoPaciente ? (
-            <div className="space-y-4">
-              {!pacienteSeleccionado && (
-                <div className="relative">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                  <input autoFocus type="text" placeholder="Buscar por RUT o Nombre..." className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:border-[#C9A24B] outline-none transition-all" value={busqueda} onChange={(e) => onCambioBusqueda(e.target.value)} disabled={!!citaEnReprogramacion} />
-                </div>
-              )}
+              {!modoNuevoPaciente ? (
+                <div className="space-y-2">
+                  {!pacienteSeleccionado && (
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+                      <input
+                        autoFocus type="text" placeholder="Nombre o RUT…"
+                        className={`${campo} pl-9`}
+                        value={busqueda}
+                        onChange={(e) => onCambioBusqueda(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter' && pacientesEncontrados[0]) { e.preventDefault(); seleccionarPacienteExistente(pacientesEncontrados[0]); } }}
+                        disabled={!!citaEnReprogramacion}
+                      />
+                      {pacientesEncontrados.length > 0 && (
+                        <div className="absolute z-20 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-lg shadow-xl max-h-64 overflow-y-auto">
+                          {pacientesEncontrados.map((p, i) => (
+                            <button key={p.id} onClick={() => seleccionarPacienteExistente(p)} className={`w-full text-left px-3 py-2 border-b border-slate-100 last:border-0 hover:bg-[#E6F6F9] transition-colors ${i === 0 ? 'bg-slate-50' : ''} ${p.activo === false ? 'opacity-50' : ''}`}>
+                              <p className="text-sm font-semibold text-slate-800">{p.nombre} {p.apellido} {p.activo === false && <span className="ml-1 text-[11px] font-semibold text-red-500">Inhabilitado</span>}</p>
+                              <p className="text-xs text-slate-500">RUT {p.rut}{p.telefono ? ` · ${p.telefono}` : ''}</p>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {!pacienteSeleccionado && busqueda.trim() && pacientesEncontrados.length === 0 && (
+                    <p className="text-xs text-slate-400">Escribe al menos parte del nombre o el RUT. Enter elige el primero.</p>
+                  )}
 
-              {pacientesEncontrados.length > 0 && !pacienteSeleccionado && (
-                <div className="bg-white border border-slate-200 rounded-xl shadow-lg max-h-56 overflow-y-auto mt-2">
-                  {pacientesEncontrados.map(p => (
-                    <button key={p.id} onClick={() => seleccionarPacienteExistente(p)} className={`w-full text-left px-5 py-3 border-b border-slate-100 hover:bg-slate-50 transition-colors ${p.activo === false ? 'opacity-50' : ''}`}>
-                      <p className="font-black text-slate-800">{p.nombre} {p.apellido} {p.activo === false && <span className="ml-2 text-[9px] font-black text-red-500 uppercase">Inhabilitado</span>}</p>
-                      <p className="text-xs font-semibold text-slate-500 mt-1">RUT: {p.rut}{p.telefono ? ` · ${p.telefono}` : ''}</p>
-                    </button>
-                  ))}
-                </div>
-              )}
+                  {pacienteSeleccionado && (
+                    <div className="p-2.5 bg-[#E6F6F9] border border-[#0596AF]/20 rounded-lg flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-full bg-[#0596AF] text-white flex items-center justify-center text-sm font-bold shrink-0">{getInitials(pacienteSeleccionado.nombre, pacienteSeleccionado.apellido)}</div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-slate-800 text-sm truncate">{pacienteSeleccionado.nombre} {pacienteSeleccionado.apellido}</p>
+                        <p className="text-xs text-slate-500">RUT {pacienteSeleccionado.rut}{!pacienteSeleccionado.telefono && <span className="ml-1 text-amber-600">· Sin teléfono</span>}</p>
+                      </div>
+                      {!citaEnReprogramacion && (
+                        <button onClick={quitarPaciente} title="Cambiar paciente" className="ml-auto p-1.5 hover:bg-white rounded-md text-slate-500 transition-colors"><X size={16} /></button>
+                      )}
+                    </div>
+                  )}
 
-              {!citaEnReprogramacion && !pacienteSeleccionado && (
-                <button onClick={() => setModoNuevoPaciente(true)} className="text-xs font-black text-blue-600 hover:text-blue-800 flex items-center gap-1 uppercase tracking-widest mt-2"><Plus size={14} /> Registrar paciente nuevo</button>
-              )}
-
-              {pacienteSeleccionado && (
-                <div className="p-4 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center gap-4 mt-2">
-                  <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-black">{getInitials(pacienteSeleccionado.nombre, pacienteSeleccionado.apellido)}</div>
-                  <div>
-                    <p className="font-black text-emerald-900 text-sm uppercase">{pacienteSeleccionado.nombre} {pacienteSeleccionado.apellido}</p>
-                    <p className="text-xs font-bold text-emerald-600 uppercase tracking-widest mt-0.5">RUT: {pacienteSeleccionado.rut}{!pacienteSeleccionado.telefono && <span className="ml-2 text-amber-600">· Sin teléfono</span>}</p>
-                  </div>
-                  {!citaEnReprogramacion && (
-                    <button onClick={quitarPaciente} className="ml-auto p-2 hover:bg-emerald-200 rounded-lg text-emerald-700 transition-colors"><X size={16} /></button>
+                  {pacienteSeleccionado && inasistenciasPaciente > 0 && (
+                    <div className={`p-2.5 rounded-lg border flex items-start gap-2 text-xs ${inasistenciasPaciente >= 3 ? 'bg-red-50 border-red-200 text-red-800' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
+                      <Ban size={15} className="shrink-0 mt-0.5" />
+                      <p className="leading-snug">
+                        <span className="font-semibold">{inasistenciasPaciente} inasistencia{inasistenciasPaciente === 1 ? '' : 's'}</span> en los últimos {MESES_INASISTENCIAS} meses.
+                        {inasistenciasPaciente >= 3
+                          ? ' Se recomienda pedir confirmación obligatoria (o abono) antes de reservar la hora.'
+                          : ' Considera recordarle la cita con anticipación.'}
+                      </p>
+                    </div>
                   )}
                 </div>
+              ) : (
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <input autoFocus type="text" placeholder="Nombres *" className={campo} value={nuevoPaciente.nombre} onChange={e => setNuevoPaciente({ ...nuevoPaciente, nombre: e.target.value })} />
+                    <input type="text" placeholder="Apellidos *" className={campo} value={nuevoPaciente.apellido} onChange={e => setNuevoPaciente({ ...nuevoPaciente, apellido: e.target.value })} />
+                    <input type="text" placeholder={esOtroDocumento ? "Pasaporte / documento" : "RUT (con guión)"} className={campo} value={nuevoPaciente.rut} onChange={e => setNuevoPaciente({ ...nuevoPaciente, rut: e.target.value })} />
+                    <input type="tel" placeholder="Teléfono" className={campo} value={nuevoPaciente.telefono} onChange={e => setNuevoPaciente({ ...nuevoPaciente, telefono: e.target.value })} />
+                    <input type="email" placeholder="Email (opcional)" className={`${campo} col-span-2`} value={nuevoPaciente.email} onChange={e => setNuevoPaciente({ ...nuevoPaciente, email: e.target.value })} />
+                    <input type="date" title="Fecha de nacimiento (opcional)" className={campo} value={nuevoPaciente.fecha_nacimiento} onChange={e => setNuevoPaciente({ ...nuevoPaciente, fecha_nacimiento: e.target.value })} />
+                    <SelectorConvenio value={nuevoPaciente.prevision} onChange={v => setNuevoPaciente({ ...nuevoPaciente, prevision: v })} className={campo} />
+                  </div>
+                  <AvisoRutRepetido rut={nuevoPaciente.rut} esOtroDocumento={esOtroDocumento} onUsarPaciente={usarPacienteDelRut} />
+                  <label className="flex items-center gap-2 text-xs font-medium text-slate-500 cursor-pointer w-fit">
+                    <input type="checkbox" checked={esOtroDocumento} onChange={e => setEsOtroDocumento(e.target.checked)} className="accent-[#0596AF] w-4 h-4" /> Extranjero / otro documento
+                  </label>
+                </div>
               )}
+            </section>
 
-              {pacienteSeleccionado && inasistenciasPaciente > 0 && (
-                <div className={`p-3 rounded-xl border flex items-start gap-3 ${inasistenciasPaciente >= 3 ? 'bg-red-50 border-red-200 text-red-800' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
-                  <Ban size={18} className="shrink-0 mt-0.5" />
-                  <div className="text-xs font-bold leading-relaxed">
-                    <span className="font-black uppercase tracking-wide">{inasistenciasPaciente} inasistencia{inasistenciasPaciente === 1 ? '' : 's'}</span> en los últimos {MESES_INASISTENCIAS} meses.
-                    {inasistenciasPaciente >= 3
-                      ? ' Se recomienda pedir confirmación obligatoria (o abono) antes de reservar la hora.'
-                      : ' Considera recordarle la cita con anticipación.'}
+            <section className="bg-white p-4 rounded-xl border border-slate-200">
+              <h3 className="text-sm font-semibold text-slate-800 mb-2 flex items-center gap-2"><ClipboardList size={16} className="text-[#0596AF]" /> Motivo</h3>
+              {tratamientosPaciente.length > 0 && (
+                <div className="mb-2">
+                  <p className={etiqueta}>Tratamientos en curso</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {tratamientosPaciente.map(t => {
+                      const activo = tratamientoSeleccionadoId === t.id;
+                      return (
+                        <button key={t.id} type="button"
+                          onClick={() => {
+                            if (activo) { setTratamientoSeleccionadoId('MANUAL'); return; }
+                            setTratamientoSeleccionadoId(t.id);
+                            if (!motivo.trim()) setMotivo(t.nombre_tratamiento || '');
+                          }}
+                          className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${activo ? 'bg-[#0596AF] text-white border-[#0596AF]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#0596AF] hover:text-[#0596AF]'}`}>
+                          {t.nombre_tratamiento || 'Tratamiento sin nombre'}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
+              <input type="text" placeholder="Escribe el motivo o elige uno" className={campo} value={motivo} onChange={e => setMotivo(e.target.value)} />
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {MOTIVOS_RAPIDOS.map(m => (
+                  <button key={m} type="button" onClick={() => setMotivo(m)}
+                    className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${motivo.trim().toLowerCase() === m.toLowerCase() ? 'bg-[#071B39] text-white border-[#071B39]' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-400'}`}>
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section className="bg-white p-4 rounded-xl border border-slate-200 grid grid-cols-[1fr_110px] gap-2">
+              <div>
+                <label className={etiqueta}>Especialista</label>
+                <select
+                  className={`${campo} disabled:cursor-not-allowed disabled:bg-slate-100`}
+                  value={filtro.profesional_id}
+                  onChange={e => { setFiltro({ ...filtro, profesional_id: e.target.value }); setHorasSeleccionadas([]); }}
+                  disabled={!puedeVerAgendaCompleta}
+                >
+                  {!filtro.profesional_id && <option value="">Elegir…</option>}
+                  {profesionalesVisibles.map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className={etiqueta}>Duración</label>
+                <select className={campo} value={filtro.duracionDefault} onChange={e => cambiarDuracion(Number(e.target.value))}>
+                  {opcionesDuracion.map(d => <option key={d} value={d}>{d} min</option>)}
+                </select>
+              </div>
+            </section>
+          </div>
+
+          {/* ── Columna derecha: elegir la hora ── */}
+          <section className="bg-white p-4 rounded-xl border border-slate-200 flex flex-col min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2"><Clock size={16} className="text-[#0596AF]" /> Elige la hora</h3>
+              <div className="flex items-center gap-1 bg-slate-50 rounded-lg border border-slate-200 p-0.5">
+                <button onClick={() => navegarSemana(-7)} className="p-1.5 hover:bg-white rounded-md text-slate-500 transition-colors" aria-label="Semana anterior"><ChevronLeft size={16} /></button>
+                <span className="text-xs font-semibold text-slate-700 px-2 min-w-[120px] text-center">Semana del {getDiasLunesSabado(semanaInicio)[0].toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })}</span>
+                <button onClick={() => navegarSemana(7)} className="p-1.5 hover:bg-white rounded-md text-slate-500 transition-colors" aria-label="Semana siguiente"><ChevronRight size={16} /></button>
+              </div>
             </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <input type="text" placeholder="Nombres *" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.nombre} onChange={e => setNuevoPaciente({ ...nuevoPaciente, nombre: e.target.value })} />
-                <input type="text" placeholder="Apellidos *" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.apellido} onChange={e => setNuevoPaciente({ ...nuevoPaciente, apellido: e.target.value })} />
-                <input type="text" placeholder={esOtroDocumento ? "N° Pasaporte / Documento" : "RUT (Sin puntos, con guión)"} className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.rut} onChange={e => setNuevoPaciente({ ...nuevoPaciente, rut: e.target.value })} />
-                <input type="tel" placeholder="Teléfono (9 dígitos)" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.telefono} onChange={e => setNuevoPaciente({ ...nuevoPaciente, telefono: e.target.value })} />
-                <input type="email" placeholder="Email (opcional)" className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.email} onChange={e => setNuevoPaciente({ ...nuevoPaciente, email: e.target.value })} />
-                <div>
-                  <label className="ml-1 text-[9px] font-black uppercase tracking-widest text-slate-400">Fecha de nacimiento (opcional)</label>
-                  <input type="date" className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoPaciente.fecha_nacimiento} onChange={e => setNuevoPaciente({ ...nuevoPaciente, fecha_nacimiento: e.target.value })} />
+
+            <div className="flex items-center gap-3 mb-2 text-[11px] font-medium text-slate-500">
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-white border border-slate-300"></span> Libre</span>
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-red-50 border border-red-200"></span> Ocupado</span>
+              <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-[#0596AF]"></span> Elegido</span>
+            </div>
+
+            {!filtro.profesional_id ? (
+              <p className="text-center text-sm text-slate-400 py-10">Elige un especialista para ver sus horarios.</p>
+            ) : (
+              <div className="overflow-x-auto custom-scrollbar">
+                <div className="grid grid-cols-6 gap-1.5 min-w-[480px]">
+                  {getDiasLunesSabado(semanaInicio).map((dia, dIdx) => {
+                    const diaStr = getLocalDateISO(dia);
+                    const esPasado = diaStr < hoyISO;
+                    const sugerido = config.diaSugerido === diaStr;
+                    const slotsDia = SLOTS_HORARIOS.filter(hora => esHorarioLaboral(diaStr, hora, filtro.duracionDefault));
+                    return (
+                      <div key={dIdx} className={`text-center rounded-lg ${esPasado ? 'opacity-40' : ''} ${sugerido ? 'bg-emerald-50 ring-2 ring-emerald-300 p-1' : ''}`}>
+                        <div className={`mb-1.5 py-1 rounded-md ${diaStr === hoyISO ? 'bg-[#E6F6F9]' : ''}`}>
+                          {sugerido && <p className="text-[10px] font-semibold text-emerald-600">Sugerido</p>}
+                          <p className="text-[11px] font-medium text-slate-400 capitalize">{dia.toLocaleDateString('es-CL', { weekday: 'short' })}</p>
+                          <p className={`text-sm font-bold leading-tight ${diaStr === hoyISO ? 'text-[#0596AF]' : 'text-slate-800'}`}>{dia.getDate()}</p>
+                        </div>
+                        <div className="flex flex-col gap-1 max-h-[46vh] overflow-y-auto custom-scrollbar pr-0.5">
+                          {slotsDia.length === 0 && <span className="text-[11px] text-slate-300 py-4">Sin horario</span>}
+                          {slotsDia.map(hora => {
+                            const ocupado = esCitaOcupada(diaStr, hora, filtro.duracionDefault);
+                            const bloqueado = esHorarioBloqueado(diaStr, hora, filtro.duracionDefault);
+                            const seleccionado = horasSeleccionadas.some(s => s.fecha === diaStr && s.hora === hora);
+                            const clase = seleccionado
+                              ? 'bg-[#0596AF] text-white border-[#0596AF] shadow-sm'
+                              : ocupado || bloqueado
+                                ? 'bg-red-50 text-red-400 border-red-100'
+                                : 'bg-white text-slate-600 border-slate-200 hover:border-[#0596AF] hover:text-[#0596AF] hover:bg-[#E6F6F9]';
+                            return (
+                              <button key={hora} onClick={() => handleSlotClick(diaStr, hora)} className={`py-1.5 text-xs font-semibold rounded-md border transition ${clase}`} title={bloqueado ? 'Bloqueado' : ocupado ? 'Ocupado (sobrecupo)' : 'Disponible'}>
+                                {hora}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-                <SelectorConvenio value={nuevoPaciente.prevision} onChange={v => setNuevoPaciente({ ...nuevoPaciente, prevision: v })}
-                  className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" />
               </div>
-              <AvisoRutRepetido rut={nuevoPaciente.rut} esOtroDocumento={esOtroDocumento} onUsarPaciente={usarPacienteDelRut} />
-              <label className="flex items-center gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-widest cursor-pointer w-fit">
-                <input type="checkbox" checked={esOtroDocumento} onChange={e => setEsOtroDocumento(e.target.checked)} className="accent-[#C9A24B] w-4 h-4" /> Extranjero / otro documento
-              </label>
-              <button onClick={() => setModoNuevoPaciente(false)} className="text-xs font-black uppercase tracking-widest text-slate-500 hover:text-slate-700 mt-2 flex items-center gap-1"><ChevronLeft size={14} /> Volver a buscar</button>
-            </div>
-          )}
-        </div>
-
-        {/* 2. MOTIVO */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <h3 className="text-sm font-black uppercase text-slate-800 mb-4 flex items-center gap-2"><ClipboardList size={16} className="text-[#C9A24B]" /> 2. Motivo o Tratamiento</h3>
-          <div className="space-y-3">
-            {tratamientosPaciente.length > 0 && (
-              <select className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:border-[#C9A24B]" value={tratamientoSeleccionadoId || 'MANUAL'} onChange={e => {
-                const id = e.target.value;
-                setTratamientoSeleccionadoId(id);
-                const t = tratamientosPaciente.find(x => x.id === id);
-                if (t && !motivo.trim()) setMotivo(t.nombre_tratamiento || '');
-              }}>
-                <option value="MANUAL">-- Ingresar motivo manualmente --</option>
-                {tratamientosPaciente.map(t => <option key={t.id} value={t.id}>{t.nombre_tratamiento || 'Tratamiento sin nombre'}</option>)}
-              </select>
             )}
-            <input type="text" placeholder="Ej: Evaluación, Limpieza, Control..." className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={motivo} onChange={e => setMotivo(e.target.value)} />
-          </div>
-        </div>
-
-        {/* 3. FECHA Y HORA */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-4">
-            <h3 className="text-sm font-black uppercase text-slate-800 flex items-center gap-2"><Clock size={16} className="text-[#C9A24B]" /> 3. Fecha y Hora</h3>
-            <div className="flex items-center gap-2 w-full md:w-auto">
-              <select
-                className="w-full md:w-auto p-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg outline-none disabled:cursor-not-allowed disabled:bg-slate-100"
-                value={filtro.profesional_id}
-                onChange={e => { setFiltro({ ...filtro, profesional_id: e.target.value }); setHorasSeleccionadas([]); }}
-                disabled={!puedeVerAgendaCompleta}
-              >
-                {!filtro.profesional_id && <option value="">Seleccione especialista...</option>}
-                {profesionalesVisibles.map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
-              </select>
-              <select className="w-full md:w-auto p-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg outline-none" value={filtro.duracionDefault} onChange={e => cambiarDuracion(Number(e.target.value))}>
-                {opcionesDuracion.map(d => <option key={d} value={d}>{d} min</option>)}
-              </select>
-            </div>
-          </div>
-
-          <div className="mb-4 flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-100">
-            <button onClick={() => navegarSemana(-7)} className="p-2 hover:bg-slate-200 rounded-lg text-slate-500 transition-colors"><ChevronLeft size={18} /></button>
-            <span className="text-xs font-black uppercase tracking-widest text-slate-700">Semana del {getDiasLunesSabado(semanaInicio)[0].toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })}</span>
-            <button onClick={() => navegarSemana(7)} className="p-2 hover:bg-slate-200 rounded-lg text-slate-500 transition-colors"><ChevronRight size={18} /></button>
-          </div>
-
-          <div className="flex items-center gap-4 mb-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-            <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-white border border-slate-300"></span> Libre</span>
-            <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-red-50 border border-red-200"></span> Ocupado / Bloqueado</span>
-            <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-emerald-500"></span> Seleccionado</span>
-          </div>
-
-          {!filtro.profesional_id ? (
-            <p className="text-center text-xs font-bold text-slate-400 py-8">Selecciona un especialista para ver sus horarios.</p>
-          ) : (
-            <div className="overflow-x-auto custom-scrollbar">
-              <div className="grid grid-cols-6 gap-2 min-w-[540px]">
-                {getDiasLunesSabado(semanaInicio).map((dia, dIdx) => {
-                  const diaStr = getLocalDateISO(dia);
-                  const esPasado = diaStr < hoyISO;
-                  const sugerido = config.diaSugerido === diaStr;
-                  const slotsDia = SLOTS_HORARIOS.filter(hora => esHorarioLaboral(diaStr, hora, filtro.duracionDefault));
-                  return (
-                    <div key={dIdx} className={`text-center rounded-xl ${esPasado ? 'opacity-40' : ''} ${sugerido ? 'bg-emerald-50 ring-2 ring-emerald-300 p-1' : ''}`}>
-                      <div className="mb-3">
-                        {sugerido && <p className="text-[8px] font-black text-emerald-600 uppercase tracking-widest">Sugerido</p>}
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{dia.toLocaleDateString('es-CL', { weekday: 'short' })}</p>
-                        <p className={`text-base font-black ${diaStr === hoyISO ? 'text-[#C9A24B]' : 'text-slate-800'}`}>{dia.getDate()}</p>
-                      </div>
-                      <div className="flex flex-col gap-1.5 max-h-56 overflow-y-auto custom-scrollbar pr-1">
-                        {slotsDia.length === 0 && <span className="text-[10px] font-bold text-slate-300 italic py-4">Sin horario</span>}
-                        {slotsDia.map(hora => {
-                          const ocupado = esCitaOcupada(diaStr, hora, filtro.duracionDefault);
-                          const bloqueado = esHorarioBloqueado(diaStr, hora, filtro.duracionDefault);
-                          const seleccionado = horasSeleccionadas.some(s => s.fecha === diaStr && s.hora === hora);
-                          const clase = seleccionado
-                            ? 'bg-emerald-500 text-white border-emerald-600 shadow-md'
-                            : ocupado || bloqueado
-                              ? 'bg-red-50 text-red-500 border-red-200 opacity-60'
-                              : 'bg-white text-slate-600 border-slate-200 hover:border-[#C9A24B] hover:text-[#C9A24B] shadow-sm';
-                          return (
-                            <button key={hora} onClick={() => handleSlotClick(diaStr, hora)} className={`py-2 text-[11px] font-black rounded-lg border transition-all ${clase}`} title={bloqueado ? 'Bloqueado' : ocupado ? 'Ocupado (sobrecupo)' : 'Disponible'}>
-                              {hora}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+          </section>
         </div>
       </div>
 
       {/* PIE */}
-      <div className="p-6 md:p-8 border-t border-slate-100 bg-white shrink-0 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="text-xs font-black text-slate-500 uppercase tracking-widest w-full md:w-auto">
-          {horasSeleccionadas.length > 0 ? (
-            <div className="flex flex-col gap-2">
-              <span className="text-emerald-600 flex items-center gap-1"><CheckCircle2 size={16} /> {horasSeleccionadas.length} bloque(s) seleccionado(s)</span>
-              <div className="flex flex-wrap gap-1.5">
-                {[...horasSeleccionadas].sort((a, b) => `${a.fecha}${a.hora}`.localeCompare(`${b.fecha}${b.hora}`)).map(s => (
-                  <span key={`${s.fecha}-${s.hora}`} className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-100 rounded-md px-2 py-1 text-[10px] normal-case tracking-normal">
-                    {fechaLarga(s.fecha, { weekday: 'short', day: 'numeric', month: 'short' })} · {s.hora} ({s.duracion} min)
-                    <button onClick={() => toggleHora(s.fecha, s.hora)} className="hover:text-red-500"><X size={12} /></button>
-                  </span>
-                ))}
-              </div>
+      <div className="px-4 py-3 md:px-5 border-t border-slate-200 bg-white shrink-0 flex flex-col md:flex-row items-center justify-between gap-3">
+        <div className="text-sm text-slate-500 w-full md:w-auto min-w-0">
+          {horasOrdenadas.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <CheckCircle2 size={16} className="text-[#0596AF] shrink-0" />
+              {horasOrdenadas.map(s => (
+                <span key={`${s.fecha}-${s.hora}`} className="inline-flex items-center gap-1 bg-[#E6F6F9] text-[#047C91] border border-[#0596AF]/20 rounded-md px-2 py-1 text-xs font-medium">
+                  {fechaLarga(s.fecha, { weekday: 'short', day: 'numeric', month: 'short' })} · {s.hora} ({s.duracion} min)
+                  <button onClick={() => toggleHora(s.fecha, s.hora)} className="hover:text-red-500" aria-label="Quitar horario"><X size={12} /></button>
+                </span>
+              ))}
             </div>
-          ) : 'Selecciona un horario en el calendario'}
+          ) : <span>Elige un horario en el calendario</span>}
         </div>
         <button
           onClick={handleGuardar}
           disabled={cargandoAccion || horasSeleccionadas.length === 0 || (!pacienteSeleccionado && !modoNuevoPaciente)}
-          className="w-full md:w-auto px-8 py-4 bg-emerald-500 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all shadow-lg shrink-0"
+          className="w-full md:w-auto px-6 py-2.5 bg-[#FCB62C] hover:bg-[#F2A817] text-[#071B39] rounded-lg font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition shadow-sm shrink-0"
         >
-          {cargandoAccion ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
-          {citaEnReprogramacion ? 'Confirmar Reprogramación' : 'Confirmar y Agendar'}
+          {cargandoAccion ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
+          {citaEnReprogramacion ? 'Confirmar reprogramación' : (horasSeleccionadas.length > 1 ? `Agendar ${horasSeleccionadas.length} citas` : 'Agendar cita')}
         </button>
       </div>
     </>
@@ -672,28 +718,28 @@ function TicketCitaLista({ ticket, profesionales, onFinalizar }: { ticket: Ticke
 
   return (
     <ModalShell abierto={!!ticket} onClose={onFinalizar} sinEncabezado cerrarConEscape={false} ancho="max-w-sm" zIndex={1000000}>
-      <div className="bg-white rounded-[3rem] shadow-2xl p-8 md:p-10 text-center space-y-8">
+      <div className="bg-white rounded-3xl shadow-2xl p-5 md:p-6 text-center space-y-5">
         <CheckCircle2 className="mx-auto text-emerald-500 md:w-[64px] md:h-[64px]" size={80} />
-        <h2 className="text-3xl font-black uppercase tracking-tighter text-slate-800">¡Cita Lista!</h2>
+        <h2 className="text-3xl font-bold uppercase tracking-tight text-slate-800">¡Cita Lista!</h2>
         <div className="text-left bg-slate-50 p-6 rounded-3xl border border-slate-100 space-y-4">
           <div>
-            <p className="text-[11px] md:text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Paciente</p>
-            <p className="font-black text-lg md:text-base text-slate-800 uppercase mt-1 leading-tight md:leading-none">{t?.paciente}</p>
+            <p className="text-[11px] md:text-[10px] font-bold text-slate-400 tracking-wide">Paciente</p>
+            <p className="font-bold text-lg md:text-base text-slate-800 uppercase mt-1 leading-tight md:leading-none">{t?.paciente}</p>
           </div>
           <div>
-            <p className="text-[11px] md:text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Fecha y Hora</p>
+            <p className="text-[11px] md:text-[10px] font-bold text-slate-400 tracking-wide">Fecha y Hora</p>
             {(t?.citas || []).map(s => (
-              <p key={`${s.fecha}-${s.hora}`} className="font-black text-lg md:text-base text-slate-800 uppercase mt-1 leading-tight">
+              <p key={`${s.fecha}-${s.hora}`} className="font-bold text-lg md:text-base text-slate-800 uppercase mt-1 leading-tight">
                 {fechaLarga(s.fecha, { weekday: 'short', day: 'numeric', month: 'short' })} • {s.hora} hrs
               </p>
             ))}
           </div>
         </div>
         <div className="flex flex-col gap-3 md:gap-2">
-          <button onClick={enviarYFinalizar} className="w-full py-4 bg-emerald-500 rounded-2xl font-black text-xs md:text-[10px] uppercase tracking-widest text-white shadow-md hover:bg-emerald-600 transition-all flex items-center justify-center gap-2">
+          <button onClick={enviarYFinalizar} className="w-full py-3 bg-emerald-500 rounded-2xl font-bold text-xs md:text-[10px] tracking-wide text-white shadow-md hover:bg-emerald-600 transition-all flex items-center justify-center gap-2">
             <MessageCircle size={16} /> Confirmar y Enviar
           </button>
-          <button onClick={onFinalizar} className="w-full py-4 md:py-3 bg-slate-100 text-slate-600 rounded-2xl font-black text-xs md:text-[10px] uppercase tracking-widest hover:bg-slate-200 transition-all">
+          <button onClick={onFinalizar} className="w-full py-3 md:py-3 bg-slate-100 text-slate-600 rounded-2xl font-bold text-xs md:text-[10px] tracking-wide hover:bg-slate-200 transition-all">
             Finalizar sin enviar
           </button>
         </div>

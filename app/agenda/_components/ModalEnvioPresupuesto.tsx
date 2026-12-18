@@ -82,29 +82,29 @@ export default function ModalEnvioPresupuesto({ cita, onClose }: Props) {
       subtitulo={fase === 'elegir' ? 'Elige qué plan enviar' : 'Pre-armado automático'}
     >
       {fase === 'elegir' ? (
-        <div className="p-6 md:p-8 space-y-3 max-h-[60vh] overflow-y-auto custom-scrollbar">
+        <div className="p-4 md:p-6 space-y-3 max-h-[60vh] overflow-y-auto custom-scrollbar">
           <p className="text-sm md:text-xs font-bold text-slate-500 leading-relaxed">El paciente tiene varios planes de tratamiento. Selecciona cuál deseas enviar por WhatsApp.</p>
           {planes.map(p => (
-            <button key={p.id} onClick={() => generarResumen(p.id)} className="w-full p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#C9A24B] hover:bg-[#C9A24B]/5 transition-all flex items-center justify-between group text-left">
-              <span className="font-black text-sm uppercase text-slate-800 group-hover:text-[#8A6D2F]">{p.nombre_tratamiento || 'Tratamiento sin nombre'}</span>
-              <ChevronRight className="text-slate-300 group-hover:text-[#C9A24B] group-hover:translate-x-1 transition-transform" size={20} />
+            <button key={p.id} onClick={() => generarResumen(p.id)} className="w-full p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#0596AF] hover:bg-[#0596AF]/5 transition-all flex items-center justify-between group text-left">
+              <span className="font-bold text-sm uppercase text-slate-800 group-hover:text-[#047C91]">{p.nombre_tratamiento || 'Tratamiento sin nombre'}</span>
+              <ChevronRight className="text-slate-300 group-hover:text-[#0596AF] group-hover:translate-x-1 transition-transform" size={20} />
             </button>
           ))}
         </div>
       ) : (
         <>
-          <div className="p-6 md:p-8 space-y-4 overflow-y-auto">
+          <div className="p-4 md:p-6 space-y-4 overflow-y-auto">
             <p className="text-sm md:text-xs font-bold text-slate-500 leading-relaxed">
-              Puedes editar el texto antes de enviarlo. Se abrirá WhatsApp con este mensaje listo para <span className="font-black text-slate-800">{nombrePaciente(cita?.pacientes)}</span>.
+              Puedes editar el texto antes de enviarlo. Se abrirá WhatsApp con este mensaje listo para <span className="font-bold text-slate-800">{nombrePaciente(cita?.pacientes)}</span>.
             </p>
             <textarea
-              className="w-full h-64 p-4 bg-slate-50 border border-slate-200 rounded-xl font-medium text-base md:text-sm outline-none focus:border-[#C9A24B] transition-all shadow-inner resize-none custom-scrollbar"
+              className="w-full h-64 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-medium text-base md:text-sm outline-none focus:border-[#0596AF] transition-all shadow-inner resize-none custom-scrollbar"
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
             />
           </div>
-          <div className="p-6 md:p-8 border-t border-slate-100 bg-white shrink-0">
-            <button onClick={enviar} className="w-full py-4 bg-emerald-500 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-md hover:bg-emerald-600 transition-all flex items-center justify-center gap-2">
+          <div className="p-4 md:p-6 border-t border-slate-100 bg-white shrink-0">
+            <button onClick={enviar} className="w-full py-3 bg-emerald-500 text-white rounded-xl font-bold text-xs tracking-wide shadow-md hover:bg-emerald-600 transition-all flex items-center justify-center gap-2">
               <MessageCircle size={18} /> Abrir WhatsApp y Enviar
             </button>
           </div>

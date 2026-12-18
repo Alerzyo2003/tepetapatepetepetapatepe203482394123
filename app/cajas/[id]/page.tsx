@@ -125,19 +125,16 @@ export default function DetalleCajaPage() {
 
   if (cargando) return (
     <div className="h-screen flex flex-col items-center justify-center gap-4 bg-white">
-      <Loader2 className="animate-spin text-[#C49A5C]" size={40} />
-      <p className="font-bold text-xs uppercase tracking-widest text-slate-400">Generando reporte de caja...</p>
+      <Loader2 className="animate-spin text-[#047C91]" size={40} />
+      <p className="font-bold text-xs tracking-wide text-slate-400">Generando reporte de caja...</p>
     </div>
   )
 
-  if (!caja) return <div className="p-20 text-center font-black">CAJA NO ENCONTRADA</div>
+  if (!caja) return <div className="p-20 text-center font-bold">CAJA NO ENCONTRADA</div>
 
   return (
-    <main className="min-h-screen bg-white p-6 md:p-10 font-sans text-slate-900 text-left relative overflow-hidden z-0">
+    <main className="min-h-screen bg-white p-4 md:p-6 font-sans text-slate-900 text-left relative overflow-hidden z-0">
       
-      <div 
-        className="absolute top-0 right-0 w-[800px] h-[900px] bg-[url('/fondo-caja.png')] bg-contain bg-right-top bg-no-repeat -z-10 pointer-events-none opacity-50"
-      ></div>
 
       <div className="max-w-[1400px] mx-auto relative z-10">
         
@@ -145,14 +142,14 @@ export default function DetalleCajaPage() {
         <div className="flex justify-between items-center print:hidden mb-8">
           <button 
             onClick={() => router.push('/cajas')}
-            className="flex items-center gap-2 font-bold text-xs text-slate-500 uppercase hover:text-[#0B1527] transition-all bg-white px-5 py-2.5 rounded-xl shadow-sm border border-slate-200"
+            className="flex items-center gap-2 font-bold text-xs text-slate-500 hover:text-[#071B39] transition-all bg-white px-5 py-2.5 rounded-xl shadow-sm border border-slate-200"
           >
             <ArrowLeft size={16} /> Volver a gestión
           </button>
           <button 
             onClick={handlePrint}
             disabled={generandoPdf}
-            className="flex items-center gap-2 font-bold text-xs text-white uppercase bg-[#0B1527] px-6 py-2.5 rounded-xl shadow-lg hover:bg-slate-800 transition-all disabled:bg-slate-400"
+            className="flex items-center gap-2 font-bold text-xs text-white uppercase bg-[#071B39] px-6 py-2.5 rounded-xl shadow-lg hover:bg-slate-800 transition-all disabled:bg-slate-400"
           >
             {generandoPdf ? <Loader2 size={16} className="animate-spin" /> : <Printer size={16} />} 
             {generandoPdf ? 'Generando...' : 'Imprimir Cierre'}
@@ -167,10 +164,10 @@ export default function DetalleCajaPage() {
               <Receipt size={36} />
             </div>
             <div className="text-left">
-             <p className="text-[11px] font-bold text-[#C49A5C] uppercase tracking-[0.2em] text-left">
+             <p className="text-[11px] font-bold text-[#047C91] tracking-wide text-left">
                 Resumen de Caja {caja.numero_caja ? `#${caja.numero_caja}` : ''}
               </p>
-              <h1 className="text-3xl md:text-4xl font-black uppercase italic text-[#0B1527] tracking-tight text-left mt-1">
+              <h1 className="text-2xl md:text-3xl font-bold uppercase text-[#071B39] tracking-tight text-left mt-1">
                 {caja.nombre_responsable}
               </h1>
               <p className="text-xs font-medium text-slate-500 flex items-center gap-2 mt-2">
@@ -182,13 +179,13 @@ export default function DetalleCajaPage() {
 
           <div className="bg-white/95 backdrop-blur-sm rounded-3xl p-6 md:px-10 border border-slate-100 shadow-xl flex items-center gap-8 md:gap-12 shrink-0">
              <div className="text-center">
-               <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Fondo Inicial</p>
-               <p className="text-2xl font-black text-[#0B1527]">${Number(caja.monto_apertura || 0).toLocaleString('es-CL')}</p>
+               <p className="text-[11px] font-bold text-slate-400 tracking-wide mb-1.5">Fondo Inicial</p>
+               <p className="text-2xl font-bold text-[#071B39]">${Number(caja.monto_apertura || 0).toLocaleString('es-CL')}</p>
              </div>
              <div className="w-px h-12 bg-slate-200"></div>
              <div className="text-center">
-               <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Total Recaudado</p>
-               <p className="text-3xl font-black text-blue-600">${totalRecaudado.toLocaleString('es-CL')}</p>
+               <p className="text-[11px] font-bold text-slate-400 tracking-wide mb-1.5">Total Recaudado</p>
+               <p className="text-3xl font-bold text-blue-600">${totalRecaudado.toLocaleString('es-CL')}</p>
              </div>
           </div>
         </div>
@@ -196,19 +193,19 @@ export default function DetalleCajaPage() {
         {/* DESGLOSE DE MÉTODOS DE PAGO */}
         {resumenPagos && Object.keys(resumenPagos).length > 0 && (
           <div className="mb-12 max-w-[1000px]">
-            <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#C49A5C] mb-6 flex items-center gap-2">
+            <h3 className="text-[11px] font-bold tracking-wide text-[#047C91] mb-6 flex items-center gap-2">
               <PieChart size={18} /> Desglose por Medio de Pago
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
               {Object.entries(resumenPagos).map(([metodo, stats]) => (
-                <div key={metodo} className="bg-white/90 backdrop-blur-sm p-5 rounded-[2rem] border border-slate-100 shadow-sm flex items-center gap-5 transition-all hover:bg-slate-50">
+                <div key={metodo} className="bg-white/90 backdrop-blur-sm p-5 rounded-[1.25rem] border border-slate-100 shadow-sm flex items-center gap-5 transition-all hover:bg-slate-50">
                   <div className={`p-4 rounded-2xl flex-shrink-0 ${metodo.includes('EFECTIVO') ? 'bg-emerald-100/50 text-emerald-600' : 'bg-blue-100/50 text-blue-600'}`}>
                     {metodo.includes('EFECTIVO') ? <Banknote size={24} /> : <CreditCard size={24} />}
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest leading-tight">{metodo}</p>
-                    <p className="text-[10px] font-medium text-slate-400 mt-0.5">(CANT: {stats.count})</p>
-                    <p className="text-xl md:text-2xl font-black text-[#0B1527] tracking-tight mt-1">
+                    <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide leading-tight">{metodo}</p>
+                    <p className="text-[11px] font-medium text-slate-400 mt-0.5">(CANT: {stats.count})</p>
+                    <p className="text-xl md:text-2xl font-bold text-[#071B39] tracking-tight mt-1">
                       ${stats.total.toLocaleString('es-CL')}
                     </p>
                   </div>
@@ -223,7 +220,7 @@ export default function DetalleCajaPage() {
           <div className="overflow-x-auto text-left">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#0B1527] text-white uppercase font-bold text-[10px] tracking-[0.15em]">
+                <tr className="bg-[#071B39] text-white uppercase font-bold text-[11px] tracking-wide">
                   <th className="px-6 py-5 text-left">#</th>
                   <th className="px-6 py-5 text-left">Nombre Paciente</th>
                   <th className="px-6 py-5 text-left">Medio de Pago</th>
@@ -243,31 +240,31 @@ export default function DetalleCajaPage() {
                         {String(index + 1).padStart(2, '0')}
                       </td>
                       <td className="px-6 py-5 text-left">
-                        <p className="text-xs font-bold uppercase text-[#0B1527] text-left">
+                        <p className="text-xs font-bold uppercase text-[#071B39] text-left">
                           {pac ? `${pac.nombre} ${pac.apellido}` : 'Sin nombre'}
                         </p>
-                        {p.nota && <p className="text-[10px] italic text-amber-700 mt-1 max-w-[260px]">💬 {p.nota}</p>}
+                        {p.nota && <p className="text-[11px] italic text-amber-700 mt-1 max-w-[260px]">💬 {p.nota}</p>}
                       </td>
                       <td className="px-6 py-5 text-left">
                         <div className="flex items-center gap-2 text-left text-slate-500">
                           {p.metodo_pago.toLowerCase().includes('efectivo') ? <Banknote size={14} className="text-emerald-500"/> : <CreditCard size={14} className="text-blue-500"/>}
-                          <span className="text-[10px] font-bold uppercase">{p.metodo_pago}</span>
+                          <span className="text-[11px] font-bold uppercase">{p.metodo_pago}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-5 text-[10px] font-bold text-slate-500 uppercase text-left">
+                      <td className="px-6 py-5 text-[11px] font-bold text-slate-500 uppercase text-left">
                         {p.convenio || '—'}
                       </td>
-                      <td className="px-6 py-5 text-[10px] font-bold text-slate-500 text-left">
+                      <td className="px-6 py-5 text-[11px] font-bold text-slate-500 text-left">
                         {p.fecha_vencimiento ? new Date(p.fecha_vencimiento).toLocaleDateString('es-CL') : '—'}
                       </td>
-                      <td className="px-6 py-5 text-[10px] font-mono font-bold text-slate-500 text-left">
+                      <td className="px-6 py-5 text-[11px] font-mono font-bold text-slate-500 text-left">
                         {p.numero_referencia || '—'}
                       </td>
-                      <td className="px-6 py-5 text-[10px] font-bold text-slate-700 text-left">
+                      <td className="px-6 py-5 text-[11px] font-bold text-slate-700 text-left">
                         {p.numero_boleta || '—'}
                       </td>
                       <td className="px-6 py-5 text-right">
-                        <span className="text-sm font-black text-[#0B1527] text-right">
+                        <span className="text-sm font-bold text-[#071B39] text-right">
                           ${Number(p.monto || 0).toLocaleString('es-CL')}
                         </span>
                       </td>
@@ -277,7 +274,7 @@ export default function DetalleCajaPage() {
                 {pagos.length === 0 && (
                   <tr>
                     <td colSpan={8} className="px-6 py-20 text-center">
-                      <p className="text-slate-400 font-bold uppercase text-xs tracking-widest">No se registraron pagos en esta sesión</p>
+                      <p className="text-slate-400 font-bold text-xs tracking-wide">No se registraron pagos en esta sesión</p>
                     </td>
                   </tr>
                 )}

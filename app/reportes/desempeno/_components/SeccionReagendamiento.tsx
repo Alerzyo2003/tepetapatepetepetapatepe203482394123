@@ -65,7 +65,7 @@ export default function SeccionReagendamiento({ numero, anio, mes, filtroDoc, pr
             <Card className="lg:col-span-2">
               <SectionTitle icon={CalendarCheck2} label={`Quiénes se reagendaron (${d.lista.length})`}
                 extra={d.lista.length > 12 && (
-                  <button type="button" onClick={() => setVerTodos(v => !v)} className="text-[10px] font-black uppercase tracking-widest text-teal-600 hover:underline">
+                  <button type="button" onClick={() => setVerTodos(v => !v)} className="text-[11px] font-bold uppercase tracking-wide text-teal-600 hover:underline">
                     {verTodos ? 'Ver menos' : 'Ver todos'}
                   </button>
                 )} />
@@ -73,7 +73,7 @@ export default function SeccionReagendamiento({ numero, anio, mes, filtroDoc, pr
                 <div className="overflow-x-auto -mx-2">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400">
+                      <tr className="text-left text-[11px] font-bold uppercase tracking-wide text-slate-400">
                         <th className="px-2 py-2">Paciente</th>
                         <th className="px-2 py-2">Doctor</th>
                         <th className="px-2 py-2">Hora que perdió</th>
@@ -88,12 +88,12 @@ export default function SeccionReagendamiento({ numero, anio, mes, filtroDoc, pr
                           <tr key={r.id} className="border-t border-slate-100">
                             <td className="px-2 py-2 font-bold text-slate-700">
                               <a href={`/pacientes/${r.paciente_id}`} className="hover:text-teal-600 hover:underline">{r.paciente}</a>
-                              <span className="block text-[10px] font-semibold text-slate-400">Eligió el {fechaHora(r.usado_en, true)}</span>
+                              <span className="block text-[11px] font-semibold text-slate-400">Eligió el {fechaHora(r.usado_en, true)}</span>
                             </td>
                             <td className="px-2 py-2 text-slate-500">{doctor(r.profesional_id)}</td>
                             <td className="px-2 py-2 text-slate-500 whitespace-nowrap"><CalendarX size={11} className="inline mr-1 text-rose-400" />{fechaHora(r.inicio_original)}</td>
                             <td className="px-2 py-2 font-bold text-slate-700 whitespace-nowrap">{fechaHora(r.inicio_nuevo)}</td>
-                            <td className="px-2 py-2"><span className={`inline-block rounded-md border px-2 py-0.5 text-[10px] font-black ${e.clase}`}>{e.texto}</span></td>
+                            <td className="px-2 py-2"><span className={`inline-block rounded-md border px-2 py-0.5 text-[11px] font-bold ${e.clase}`}>{e.texto}</span></td>
                           </tr>
                         )
                       })}

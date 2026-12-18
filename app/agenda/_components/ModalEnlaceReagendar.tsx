@@ -74,15 +74,15 @@ export default function ModalEnlaceReagendar({ cita, onClose, profesionales }: P
       titulo="Enlace para reagendar"
       subtitulo={nombrePaciente(cita.pacientes)}
     >
-      <div className="p-6 md:p-8 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-4">
+      <div className="p-4 md:p-6 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-4">
         <p className="text-sm font-bold text-slate-700">
           Cita actual: {capitalizar(fechaLarga(fecha, { weekday: 'short', day: 'numeric', month: 'short' }))} a las {horaDeStr(cita.inicio)} · {duracionMinutos(cita)} min
         </p>
 
         {estado.tipo === 'cargando' && (
           <div className="py-8 flex flex-col items-center gap-3 text-slate-400">
-            <Loader2 className="animate-spin text-[#C9A24B]" size={28} />
-            <p className="text-xs font-black uppercase tracking-widest">Generando enlace...</p>
+            <Loader2 className="animate-spin text-[#0596AF]" size={28} />
+            <p className="text-xs font-bold tracking-wide">Generando enlace...</p>
           </div>
         )}
 
@@ -98,7 +98,7 @@ export default function ModalEnlaceReagendar({ cita, onClose, profesionales }: P
               Esta cita ya tiene un enlace activo, creado el {new Date(estado.desde).toLocaleString('es-CL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.
               Por seguridad no se puede volver a mostrar. Si generas uno nuevo, el anterior dejará de funcionar.
             </div>
-            <button onClick={generar} className="w-full py-3 bg-[#C9A24B] hover:bg-[#B38D3A] text-[#0A111F] rounded-xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-colors">
+            <button onClick={generar} className="w-full py-3 bg-[#0596AF] hover:bg-[#04869D] text-[#071B39] rounded-xl text-xs font-bold tracking-wide flex items-center justify-center gap-2 transition-colors">
               <RefreshCw size={16} /> Generar enlace nuevo
             </button>
           </>
@@ -111,13 +111,13 @@ export default function ModalEnlaceReagendar({ cita, onClose, profesionales }: P
               aria-label="Enlace para reagendar"
               value={estado.url}
               onFocus={(e) => e.target.select()}
-              className="w-full p-3 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-[#C9A24B]"
+              className="w-full p-3 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 outline-none focus:border-[#0596AF]"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button onClick={() => abrirWhatsApp(cita.pacientes?.telefono, construirMensajeReagendar(cita, estado.url, profesionales))} className="py-3 bg-[#C9A24B] hover:bg-[#B38D3A] text-[#0A111F] rounded-xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-colors">
+              <button onClick={() => abrirWhatsApp(cita.pacientes?.telefono, construirMensajeReagendar(cita, estado.url, profesionales))} className="py-3 bg-[#0596AF] hover:bg-[#04869D] text-[#071B39] rounded-xl text-xs font-bold tracking-wide flex items-center justify-center gap-2 transition-colors">
                 <MessageCircle size={16} /> Enviar por WhatsApp
               </button>
-              <button onClick={() => copiar(estado.url)} className="py-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 transition-colors">
+              <button onClick={() => copiar(estado.url)} className="py-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-2 transition-colors">
                 {copiado ? <Check size={16} className="text-emerald-600" /> : <Copy size={16} />} {copiado ? 'Copiado' : 'Copiar enlace'}
               </button>
             </div>

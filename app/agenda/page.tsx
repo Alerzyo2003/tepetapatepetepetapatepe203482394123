@@ -1,7 +1,7 @@
 'use client'
 // Agenda Clínica: carga de datos, filtros, lista de citas y conexión con los modales.
 // Cada modal vive en ./_components y maneja su propio estado.
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { Fragment, useState, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import {
   AlertTriangle, BellRing, Calendar as CalendarIcon, CalendarDays, CalendarPlus, CalendarX, ChevronLeft, ChevronRight, ClipboardList,
-  Globe, Hourglass, LayoutGrid, List, Loader2, Lock, MapPin, Plus, Search, Star, Users, X,
+  ChevronDown, Globe, Hourglass, LayoutGrid, List, Loader2, Lock, MapPin, MoreHorizontal, Plus, Search, Star, Users, X,
 } from 'lucide-react'
 
 import { contarInasistencias, enviarWhatsAppInasistencia, obtenerContinuidad, obtenerFinanzasPacientes, obtenerInasistencias, registrarAuditoria } from './_components/data'
@@ -18,7 +18,7 @@ import { useAgendaRealtime, useAvisoPacienteEspera, useReloj } from './_componen
 import AvisoPacienteEspera from './_components/AvisoPacienteEspera'
 import {
   abrirWhatsApp, calcularSinProximaHora, construirMensajeInasistencia, construirMensajeResena, duracionMinutos,
-  esWebPendiente, fechaISODeStr, getDiasLunesSabado, getLocalDateISO, GOLD, nombrePaciente,
+  esWebPendiente, ESTADOS_CITA, fechaISODeStr, getDiasLunesSabado, getLocalDateISO, getMinsFromDateStr, GOLD, horaDeStr, nombrePaciente,
 } from './_components/utils'
 import type { AgendarConfig, Hueco, Profesional } from './_components/types'
 import { TarjetaCitaDia, TarjetaCitaSemana, type AccionesCita } from './_components/TarjetaCita'
@@ -42,6 +42,8 @@ import { textoBox, useBoxDia } from './_components/boxes'
 const ROLES_AGENDA_COMPLETA = ['ADMIN', 'RECEPCIONISTA', 'ASISTENTE'];
 const ROLES_FINANZAS = ['ADMIN', 'RECEPCIONISTA'];
 const ROLES_RECORDATORIOS = ['ADMIN', 'RECEPCIONISTA', 'ASISTENTE']; // los doctores no envían recordatorios
+
+const ORDEN_LEYENDA = ['programada', 'confirmado_tel', 'en_espera', 'atendiendose', 'atendido', 'no_asiste'];
 
 export default function AgendaPage() {
   const router = useRouter();
@@ -74,6 +76,7 @@ export default function AgendaPage() {
   const [citaPresupuesto, setCitaPresupuesto] = useState<any>(null);
   const [modal, setModal] = useState<null | 'bloqueo' | 'huerfanas' | 'anuladas' | 'web' | 'recordatorios' | 'resenas' | 'buscarHora' | 'hojaRuta' | 'sinHora' | 'inasistencias' | 'listaEspera'>(null);
   const cerrarModal = () => setModal(null);
+  const [masAbierto, setMasAbierto] = useState(false);
   // Lista a la que se vuelve después de agendar desde ella (para seguir con el siguiente paciente)
   const [volverA, setVolverA] = useState<null | 'sinHora' | 'inasistencias' | 'buscarHora' | 'listaEspera'>(null);
   // Cita que se está reprogramando: "Buscar hora" se abre en modo reprogramar (todas las horas del mismo doctor y duración)
@@ -242,6 +245,30 @@ export default function AgendaPage() {
     return citasDia.filter(c => nombrePaciente(c.pacientes).toLowerCase().includes(term) || (c.pacientes?.rut || '').toLowerCase().includes(term));
   }, [citasDia, busquedaAgenda]);
 
+  // Línea de "ahora": en el día de hoy marca dónde va la hora actual entre las citas (sin mover la vista)
+  const minutoAhora = (() => { const d = new Date(ahoraMs); return d.getHours() * 60 + d.getMinutes(); })();
+  const indiceAhora = esHoySeleccionado
+    ? (() => { const i = citasFiltradas.findIndex(c => getMinsFromDateStr(c.inicio) > minutoAhora); return i === -1 ? citasFiltradas.length : i; })()
+    : -1;
+  const horaAhoraTexto = new Date(ahoraMs).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
+
+  // Reagendar arrastrando (vista semana): se abre el calendario con el nuevo día ya marcado y se confirma con Guardar
+  const [citaArrastrada, setCitaArrastrada] = useState<any>(null);
+  const [diaDestino, setDiaDestino] = useState<string | null>(null);
+  const ESTADOS_SIN_ARRASTRE = ['atendido', 'cancelada', 'no_asiste', 'atendiendose'];
+  const puedeArrastrar = (c: any) => !ESTADOS_SIN_ARRASTRE.includes(c.estado || 'programada');
+  const soltarEnDia = (diaISO: string) => {
+    const cita = citaArrastrada;
+    setCitaArrastrada(null); setDiaDestino(null);
+    if (!cita) return;
+    if (cita.inicio.startsWith(diaISO)) return;
+    if (diaISO < hoyISO) { toast.error('No se puede mover una cita a un día que ya pasó'); return; }
+    const hora = horaDeStr(cita.inicio);
+    const dur = duracionMinutos(cita) > 0 ? duracionMinutos(cita) : 30;
+    abrirAgendar({ ...configReprogramar(cita), duracion: dur, semanaInicio: diaISO, diaSugerido: diaISO, horas: [{ fecha: diaISO, hora, duracion: dur }], validarHoras: true });
+    toast.info(`Nueva hora propuesta: ${hora} hrs`, { description: 'Revisa el calendario y confirma con Guardar.' });
+  };
+
   // El sobrecupo se calcula sobre TODAS las citas (no depende del buscador)
   const sobrecupoIds = useMemo(() => {
     const ids = new Set<string>();
@@ -398,88 +425,79 @@ export default function AgendaPage() {
   // ─────────────────────────────────────────────────────────────
   if (cargandoPagina) return <PantallaCarga />;
 
-  const botonCabecera = "w-full lg:w-auto justify-center px-2 md:px-5 py-2.5 rounded-lg border text-[10px] md:text-[11px] font-bold uppercase tracking-wider transition-colors flex items-center gap-2 bg-white";
+  const botonCabecera = "justify-center px-3 md:px-4 h-10 rounded-lg border text-sm font-semibold transition-colors flex items-center gap-2 bg-white whitespace-nowrap";
+  const pendientesMas = citasOnlinePendientes.length + (puedeVerAgendaCompleta ? inasistenciasPorReagendar + citasSinProximaHora.length + enListaEspera : 0);
+  const itemMas = (abrir: () => void, icono: ReactNode, texto: string, cuenta: number, colorCuenta: string) => (
+    <button onClick={() => { setMasAbierto(false); abrir(); }} className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-slate-700 font-semibold hover:bg-[#F4F6F9]">
+      {icono} <span className="flex-1">{texto}</span>
+      {cuenta > 0 && <span className={`text-white text-[11px] min-w-[1.4rem] h-5 px-1.5 flex items-center justify-center rounded-full font-bold ${colorCuenta}`}>{cuenta}</span>}
+    </button>
+  );
 
   return (
-    <div className="min-h-full bg-[#FBF8F2] font-sans text-slate-800 pb-32 md:pb-24 text-left p-4 sm:p-6 md:p-10">
+    <div className="min-h-full bg-[#F4F6F9] font-sans text-slate-800 pb-32 md:pb-24 text-left p-4 sm:p-6 md:p-10">
 
-      {/* CABECERA */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 mb-8">
-        <h1 className="text-3xl font-bold tracking-tight text-[#0A111F]">
-          Agenda <span className="italic font-serif" style={{ color: GOLD }}>Clínica</span>
+      {/* CABECERA: solo las tres acciones de todos los días; el resto va en "Más" */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#071B39]">
+          Agenda <span className="font-bold" style={{ color: GOLD }}>Clínica</span>
         </h1>
 
-        <div className="grid grid-cols-2 lg:flex lg:flex-wrap items-center gap-2 sm:gap-3 w-full xl:w-auto mt-4 xl:mt-0">
-          <button onClick={() => setModal('web')} className={`relative ${botonCabecera} border-blue-200 text-blue-600 hover:bg-blue-50`}>
-            <Globe size={14} /> Validar Web
-            {citasOnlinePendientes.length > 0 && (
-              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full font-black animate-pulse shadow-md">{citasOnlinePendientes.length}</span>
-            )}
-          </button>
-          {puedeEnviarRecordatorios && (
-            <button onClick={() => setModal('recordatorios')} className={`${botonCabecera} border-emerald-200 text-emerald-600 hover:bg-emerald-50`}>
-              <BellRing size={14} /> Recordatorios
-            </button>
-          )}
-          {puedeEnviarRecordatorios && (
-            <button onClick={() => setModal('resenas')} className={`${botonCabecera} border-amber-200 text-amber-600 hover:bg-amber-50`}>
-              <Star size={14} /> Pedir Reseñas
-            </button>
-          )}
-          {puedeVerAgendaCompleta && (
-            <button onClick={() => setModal('inasistencias')} className={`relative ${botonCabecera} border-rose-200 text-rose-600 hover:bg-rose-50`} title="Pacientes que no asistieron: quiénes faltan por reagendar y quiénes ya tienen hora">
-              <CalendarX size={14} /> No Asistieron
-              {inasistenciasPorReagendar > 0 && (
-                <span className="absolute -top-2 -right-2 bg-rose-500 text-white text-[10px] min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full font-black shadow-md">{inasistenciasPorReagendar}</span>
-              )}
-            </button>
-          )}
-          {puedeVerAgendaCompleta && (
-            <button onClick={() => setModal('listaEspera')} className={`relative ${botonCabecera} border-sky-200 text-sky-700 hover:bg-sky-50`} title="Pacientes esperando que se libere una hora: a quién ofrecerle cada hora libre">
-              <Hourglass size={14} /> Lista de Espera
-              {enListaEspera > 0 && (
-                <span className="absolute -top-2 -right-2 bg-sky-500 text-white text-[10px] min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full font-black shadow-md">{enListaEspera}</span>
-              )}
-            </button>
-          )}
-          {puedeVerAgendaCompleta && (
-            <button onClick={() => setModal('sinHora')} className={`relative ${botonCabecera} border-amber-300 text-amber-700 hover:bg-amber-50`} title="Pacientes con tratamiento pendiente que no tienen otra hora agendada">
-              <CalendarPlus size={14} /> Sin Próxima Hora
-              {citasSinProximaHora.length > 0 && (
-                <span className="absolute -top-2 -right-2 bg-amber-500 text-white text-[10px] min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full font-black shadow-md">{citasSinProximaHora.length}</span>
-              )}
-            </button>
-          )}
-          <button onClick={() => setModal('hojaRuta')} className={`${botonCabecera} border-slate-200 text-slate-600 hover:bg-slate-50`}>
-            <ClipboardList className="text-[#C9A24B]" size={14} /> Hoja de Ruta
-          </button>
-          <button onClick={() => { setCitaReprogramar(null); setModal('buscarHora'); }} className={`${botonCabecera} border-[#C9A24B] text-[#8A6D2F] hover:bg-[#C9A24B]/10`}>
-            <Search size={14} /> Buscar Hora
-          </button>
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <Link prefetch={false} href="/diaria" className={`${botonCabecera} border-[#0596AF]/50 text-[#047C91] hover:bg-[#E6F6F9]`} title="Vista diaria: todos los doctores del día lado a lado">
+            <CalendarDays size={15} /> <span className="hidden sm:inline">Vista diaria</span>
+          </Link>
           {puedeVerFinanzas && (
-            <button onClick={() => setModal('bloqueo')} className={`${botonCabecera} border-red-200 text-red-500 hover:bg-red-50`}>
-              <Lock size={14} /> Bloquear
+            <button onClick={() => setModal('bloqueo')} className={`${botonCabecera} border-slate-200 text-slate-600 hover:bg-slate-50`}>
+              <Lock size={15} /> <span className="hidden sm:inline">Bloquear</span>
             </button>
           )}
-          <Link prefetch={false} href="/agenda/mapa" className={`${botonCabecera} border-slate-300 text-[#0A111F] hover:bg-slate-50`} title="Plano de la clínica: qué doctor está en cada box">
-            <MapPin className="text-[#C9A24B]" size={14} /> Mapa de Box
-          </Link>
-          <Link prefetch={false} href="/diaria" className={`${botonCabecera} border-[#C9A24B]/30 text-slate-600 hover:bg-[#C9A24B]/5`}>
-            <CalendarDays className="text-[#C9A24B]" size={14} /> <span className="truncate">Vista Diaria</span>
-          </Link>
-          <button onClick={() => setModal('huerfanas')} className={`${botonCabecera} border-amber-200 text-slate-600 hover:bg-amber-50`}>
-            <AlertTriangle className="text-amber-500" size={14} /> Huérfanas
-          </button>
-          <button onClick={() => abrirAgendar()} className="w-full lg:w-auto justify-center px-2 md:px-6 py-2.5 rounded-lg font-bold text-[10px] md:text-[11px] uppercase tracking-wider shadow-md transition-all flex items-center gap-2 text-[#0A111F] bg-[#C9A24B] hover:bg-[#B38D3A]">
-            <Plus size={14} strokeWidth={3} /> Agendar
+
+          <div className="relative flex-1 sm:flex-none">
+            <button onClick={() => setMasAbierto(v => !v)} aria-expanded={masAbierto} className={`relative w-full ${botonCabecera} border-slate-200 text-slate-600 hover:bg-slate-50 ${masAbierto ? 'bg-slate-50' : ''}`}>
+              <MoreHorizontal size={15} /> <span>Más</span> <ChevronDown size={13} className={`transition-transform ${masAbierto ? 'rotate-180' : ''}`} />
+              {pendientesMas > 0 && (
+                <span className={`absolute -top-2 -right-2 text-white text-[10px] min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full font-bold shadow-md ${citasOnlinePendientes.length > 0 ? 'bg-[#B01B48] animate-pulse' : 'bg-[#0596AF]'}`}>{pendientesMas}</span>
+              )}
+            </button>
+            {masAbierto && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setMasAbierto(false)} />
+                <div className="fixed inset-x-4 top-[10.5rem] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-72 max-h-[70vh] overflow-y-auto bg-white border border-[#E3E8EF] rounded-xl shadow-xl z-50 p-1.5 text-sm">
+                  {itemMas(() => { setCitaReprogramar(null); setModal('buscarHora'); }, <Search size={16} className="text-[#0596AF]" />, 'Buscar hora libre', 0, '')}
+                  <div className="my-1 border-t border-slate-100" />
+                  <p className="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Por revisar</p>
+                  {itemMas(() => setModal('web'), <Globe size={16} className="text-[#0596AF]" />, 'Validar citas web', citasOnlinePendientes.length, 'bg-[#B01B48]')}
+                  {puedeVerAgendaCompleta && itemMas(() => setModal('inasistencias'), <CalendarX size={16} className="text-[#B01B48]" />, 'No asistieron', inasistenciasPorReagendar, 'bg-[#B01B48]')}
+                  {puedeVerAgendaCompleta && itemMas(() => setModal('sinHora'), <CalendarPlus size={16} className="text-[#B7790A]" />, 'Sin próxima hora', citasSinProximaHora.length, 'bg-[#FCB62C] !text-[#071B39]')}
+                  {puedeVerAgendaCompleta && itemMas(() => setModal('listaEspera'), <Hourglass size={16} className="text-[#0596AF]" />, 'Lista de espera', enListaEspera, 'bg-[#0596AF]')}
+                  {itemMas(() => setModal('huerfanas'), <AlertTriangle size={16} className="text-[#B7790A]" />, 'Citas huérfanas', 0, '')}
+                  {puedeEnviarRecordatorios && (
+                    <>
+                      <div className="my-1 border-t border-slate-100" />
+                      <p className="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Mensajes a pacientes</p>
+                      {itemMas(() => setModal('recordatorios'), <BellRing size={16} className="text-[#66932D]" />, 'Recordatorios', 0, '')}
+                      {itemMas(() => setModal('resenas'), <Star size={16} className="text-[#FCB62C]" />, 'Pedir reseñas', 0, '')}
+                    </>
+                  )}
+                  <div className="my-1 border-t border-slate-100" />
+                  <p className="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Ver</p>
+                  {itemMas(() => setModal('hojaRuta'), <ClipboardList size={16} className="text-[#0596AF]" />, 'Hoja de ruta', 0, '')}
+                </div>
+              </>
+            )}
+          </div>
+
+          <button onClick={() => abrirAgendar()} className="flex-1 sm:flex-none justify-center px-4 md:px-5 h-10 rounded-lg font-bold text-sm shadow-sm transition-colors flex items-center gap-2 text-[#071B39] bg-[#FCB62C] hover:bg-[#F2A817]">
+            <Plus size={16} strokeWidth={3} /> Agendar
           </button>
         </div>
       </div>
 
       {/* FILTROS */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-start gap-3 md:gap-4 mb-8">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-start gap-3 md:gap-4 mb-4">
         <div className="bg-white border border-slate-200 rounded-full px-4 md:px-5 py-3 md:py-2 shadow-sm flex items-center gap-2 w-full md:w-auto">
-          <Users size={16} className="text-[#C9A24B] shrink-0" />
+          <Users size={16} className="text-[#0596AF] shrink-0" />
           <select className="text-base sm:text-sm md:text-[11px] font-bold uppercase text-slate-600 bg-transparent outline-none cursor-pointer pr-4 w-full disabled:cursor-not-allowed disabled:opacity-80" value={filtroEspecialista} onChange={(e) => setFiltroEspecialista(e.target.value)} disabled={!puedeVerAgendaCompleta}>
             {puedeVerAgendaCompleta && <option value="Todos">Todos los especialistas</option>}
             {profesionales.filter(p => puedeVerAgendaCompleta || p.user_id === usuarioLogueado).map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
@@ -488,7 +506,7 @@ export default function AgendaPage() {
 
         <div className="flex items-center justify-between bg-white rounded-full p-1 border border-slate-200 shadow-sm w-full md:w-auto">
           {([['dia', List, 'Día'], ['semana', LayoutGrid, 'Semana']] as const).map(([v, Icono, txt]) => (
-            <button key={v} onClick={() => setVistaAgenda(v)} className={`flex-1 justify-center px-4 md:px-6 py-2.5 md:py-2 rounded-full text-sm md:text-[11px] font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${vistaAgenda === v ? 'bg-[#C9A24B] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
+            <button key={v} onClick={() => setVistaAgenda(v)} className={`flex-1 justify-center px-4 md:px-6 py-2.5 md:py-2 rounded-full text-sm md:text-[11px] font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${vistaAgenda === v ? 'bg-[#0596AF] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
               <Icono size={15} /> {txt}
             </button>
           ))}
@@ -496,22 +514,22 @@ export default function AgendaPage() {
 
         <div className="flex items-center gap-2 w-full md:w-auto">
           <div className="flex-1 flex items-center justify-between bg-white rounded-full px-2 md:px-4 py-2 md:py-1.5 border border-slate-200 shadow-sm">
-            <button onClick={() => moverFecha(-1)} className="p-2 text-slate-400 hover:text-[#0A111F] transition-colors" title={vistaAgenda === 'semana' ? 'Semana anterior' : 'Día anterior'}><ChevronLeft size={18} /></button>
+            <button onClick={() => moverFecha(-1)} className="p-2 text-slate-400 hover:text-[#071B39] transition-colors" title={vistaAgenda === 'semana' ? 'Semana anterior' : 'Día anterior'}><ChevronLeft size={18} /></button>
             <div className="flex-1 relative flex items-center justify-center px-4 md:px-6 cursor-pointer" onClick={() => { try { dateInputRef.current?.showPicker(); } catch { dateInputRef.current?.focus(); } }}>
               <CalendarIcon size={16} className="mr-2 text-slate-400 shrink-0" />
               <span className="text-[13px] md:text-[12px] font-bold text-slate-700 capitalize min-w-[120px] text-center">{etiquetaFecha}</span>
               <input ref={dateInputRef} type="date" className="sr-only" value={getLocalDateISO(selectedDate)} onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setSelectedDate(new Date(Number(y), Number(m) - 1, Number(d))); } }} />
             </div>
-            <button onClick={() => moverFecha(1)} className="p-2 text-slate-400 hover:text-[#0A111F] transition-colors" title={vistaAgenda === 'semana' ? 'Semana siguiente' : 'Día siguiente'}><ChevronRight size={18} /></button>
+            <button onClick={() => moverFecha(1)} className="p-2 text-slate-400 hover:text-[#071B39] transition-colors" title={vistaAgenda === 'semana' ? 'Semana siguiente' : 'Día siguiente'}><ChevronRight size={18} /></button>
           </div>
           {!esHoySeleccionado && (
-            <button onClick={() => setSelectedDate(new Date())} className="px-4 py-3 md:py-2.5 rounded-full bg-white border border-[#C9A24B]/40 text-[#8A6D2F] text-[11px] md:text-[10px] font-black uppercase tracking-widest shadow-sm hover:bg-[#C9A24B]/10 transition-colors shrink-0">Hoy</button>
+            <button onClick={() => setSelectedDate(new Date())} className="px-4 py-3 md:py-2.5 rounded-full bg-white border border-[#0596AF]/40 text-[#047C91] text-[11px] md:text-[10px] font-bold tracking-wide shadow-sm hover:bg-[#0596AF]/10 transition-colors shrink-0">Hoy</button>
           )}
         </div>
 
         {vistaAgenda === 'dia' && filtroEspecialista !== 'Todos' && textoBox(boxDelDia, filtroEspecialista) && (
-          <Link prefetch={false} href="/agenda/mapa" className={`px-4 py-3 md:py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest shadow-sm flex items-center justify-center gap-2 shrink-0 ${textoBox(boxDelDia, filtroEspecialista) === 'Sin box' ? 'bg-amber-50 border border-amber-200 text-amber-700' : 'bg-[#0A111F] text-white'}`} title="Box asignado por el sorteo del día">
-            <MapPin size={14} className="text-[#C9A24B]" />
+          <Link prefetch={false} href="/agenda/mapa" className={`px-4 py-3 md:py-2.5 rounded-full text-[11px] font-bold uppercase tracking-wide shadow-sm flex items-center justify-center gap-2 shrink-0 ${textoBox(boxDelDia, filtroEspecialista) === 'Sin box' ? 'bg-amber-50 border border-amber-200 text-amber-700' : 'bg-[#071B39] text-white'}`} title="Box asignado por el sorteo del día">
+            <MapPin size={14} className="text-[#0596AF]" />
             {textoBox(boxDelDia, filtroEspecialista) === 'Sin box'
               ? 'Sin box asignado'
               : `${filtroEspecialista === usuarioLogueado ? (esHoySeleccionado ? 'Hoy estás en el ' : 'Estás en el ') : ''}${textoBox(boxDelDia, filtroEspecialista)}`}
@@ -520,46 +538,67 @@ export default function AgendaPage() {
       </div>
 
       {/* BUSCADOR + CONTADOR */}
-      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 mb-8">
+      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 mb-3">
         <div className="relative w-full sm:max-w-lg">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-          <input type="text" placeholder="Buscar por paciente o RUT..." className="w-full pl-12 pr-10 py-3.5 bg-white border border-slate-200 rounded-full text-base md:text-sm outline-none shadow-sm focus:border-[#C9A24B] transition-all" value={busquedaAgenda} onChange={(e) => setBusquedaAgenda(e.target.value)} />
+          <input type="text" placeholder="Buscar por paciente o RUT..." className="w-full pl-12 pr-10 py-2.5 bg-white border border-slate-200 rounded-full text-base md:text-sm outline-none shadow-sm focus:border-[#0596AF] transition-all" value={busquedaAgenda} onChange={(e) => setBusquedaAgenda(e.target.value)} />
           {busquedaAgenda && (
             <button onClick={() => setBusquedaAgenda('')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Limpiar búsqueda"><X size={16} /></button>
           )}
         </div>
         <div className="bg-white text-slate-700 px-6 py-3.5 md:py-3 rounded-full border border-slate-200 shadow-sm flex items-center justify-center gap-2 shrink-0">
-          <CalendarDays className="text-[#C9A24B]" size={17} />
-          <span className="font-bold text-sm md:text-xs uppercase tracking-widest">
+          <CalendarDays className="text-[#0596AF]" size={17} />
+          <span className="font-bold text-sm md:text-xs uppercase tracking-wide">
             {citasFiltradas.length} {vistaAgenda === 'dia' ? (esHoySeleccionado ? 'Citas hoy' : 'Citas del día') : 'Citas en la semana'}
           </span>
           {citasAnuladas.length > 0 && (
             <>
               <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-slate-300 mx-1"></span>
-              <button onClick={() => setModal('anuladas')} className="font-bold text-sm md:text-xs uppercase tracking-widest text-red-500 hover:text-red-700 transition-colors">{citasAnuladas.length} Anuladas</button>
+              <button onClick={() => setModal('anuladas')} className="font-bold text-sm md:text-xs uppercase tracking-wide text-red-500 hover:text-red-700 transition-colors">{citasAnuladas.length} Anuladas</button>
             </>
           )}
         </div>
       </div>
 
+      {/* LEYENDA DE ESTADOS: cuántas citas hay en cada estado, con el mismo color de las tarjetas */}
+      {citasFiltradas.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 mb-6">
+          {ORDEN_LEYENDA.map((clave) => {
+            const est = ESTADOS_CITA[clave];
+            const n = citasFiltradas.filter(c => (c.estado || 'programada') === clave).length;
+            return (
+              <span key={clave} className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold [&_svg]:w-3 [&_svg]:h-3 ${n > 0 ? `${est.bg} ${est.border} ${est.text}` : 'bg-white border-slate-200 text-slate-400'}`}>
+                {est.icon} {est.label} <span className={n > 0 ? '' : 'font-semibold'}>{n}</span>
+              </span>
+            );
+          })}
+        </div>
+      )}
+
       {/* VISTA DÍA */}
       {vistaAgenda === 'dia' && (
-        <div className="relative pl-0 md:pl-[140px] pt-4 pb-20 mt-4 md:mt-0">
-          {citasFiltradas.length > 0 && !cambiandoFecha && (
-            <motion.div initial={{ height: 0 }} animate={{ height: '100%' }} transition={{ duration: 0.8, ease: 'easeOut' }} className="absolute left-[70px] md:left-[100px] top-8 bottom-0 w-[2px] bg-gradient-to-b from-[#C9A24B]/60 to-[#C9A24B]/10 z-0 hidden md:block origin-top" />
-          )}
+        <div className="relative pb-20">
 
           {cambiandoFecha ? (
-            <div className="flex flex-col items-center justify-center py-24 text-slate-400 gap-3 md:-ml-[140px]">
-              <Loader2 className="animate-spin text-[#C9A24B]" size={32} />
-              <p className="text-[11px] font-black uppercase tracking-widest">Cargando citas...</p>
+            <div className="flex flex-col gap-3" aria-busy="true" aria-label="Cargando citas">
+              {[0, 1, 2, 3].map(k => (
+                <div key={k} className="flex gap-3 p-2 rounded-2xl bg-white border border-[#E3E8EF] animate-pulse">
+                  <div className="w-[76px] h-20 rounded-xl bg-slate-200 shrink-0" />
+                  <div className="flex-1 flex flex-col justify-center gap-2.5 py-2">
+                    <div className="h-4 w-2/5 rounded bg-slate-200" />
+                    <div className="h-3 w-3/5 rounded bg-slate-100" />
+                    <div className="h-3 w-1/4 rounded bg-slate-100" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : (
             <AnimatePresence mode="wait">
-              <motion.div key={selectedDate.toISOString() + filtroEspecialista} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
+              <motion.div key={selectedDate.toISOString() + filtroEspecialista} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="flex flex-col gap-3">
                 {citasFiltradas.length > 0 ? citasFiltradas.map((c, i) => (
+                  <Fragment key={c.id}>
+                  {i === indiceAhora && <LineaAhora hora={horaAhoraTexto} />}
                   <TarjetaCitaDia
-                    key={c.id}
                     cita={c}
                     index={i}
                     esSobrecupo={sobrecupoIds.has(c.id)}
@@ -569,11 +608,22 @@ export default function AgendaPage() {
                     profesionales={profesionales}
                     usuariosMap={usuariosMap}
                   />
+                  {i === citasFiltradas.length - 1 && indiceAhora === citasFiltradas.length && <LineaAhora hora={horaAhoraTexto} final />}
+                  </Fragment>
                 )) : (
-                  <div className="flex flex-col items-center justify-center opacity-40 py-24 text-center text-slate-500 rounded-3xl border-2 border-dashed border-slate-200 md:-ml-[140px]">
-                    <CalendarIcon size={48} className="mb-3 text-slate-300" />
-                    <h3 className="font-black uppercase text-base tracking-widest text-slate-700">{busquedaAgenda ? 'Sin resultados' : 'Agenda Libre'}</h3>
-                    <p className="mt-1 font-bold text-xs tracking-wide">{busquedaAgenda ? 'Ningún paciente coincide con la búsqueda.' : 'No hay citas programadas para este día.'}</p>
+                  <div className="flex flex-col items-center justify-center py-16 px-6 text-center rounded-2xl border-2 border-dashed border-slate-200 bg-white/60">
+                    <div className="w-14 h-14 rounded-2xl bg-[#E6F6F9] flex items-center justify-center mb-3">
+                      {busquedaAgenda ? <Search size={26} className="text-[#0596AF]" /> : <CalendarIcon size={26} className="text-[#0596AF]" />}
+                    </div>
+                    <h3 className="font-bold text-base text-[#071B39]">{busquedaAgenda ? 'Sin resultados' : 'No hay citas este día'}</h3>
+                    <p className="mt-1 text-sm text-slate-500 max-w-xs">{busquedaAgenda ? 'Ningún paciente coincide con la búsqueda.' : 'La agenda está libre. Puedes agendar una cita ahora.'}</p>
+                    {busquedaAgenda ? (
+                      <button onClick={() => setBusquedaAgenda('')} className="mt-4 px-4 h-10 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:border-[#0596AF]">Limpiar búsqueda</button>
+                    ) : (
+                      <button onClick={() => abrirAgendar({ semanaInicio: getLocalDateISO(selectedDate), diaSugerido: getLocalDateISO(selectedDate) })} className="mt-4 px-4 h-10 rounded-lg font-bold text-sm flex items-center gap-2 text-[#071B39] bg-[#FCB62C] hover:bg-[#F2A817]">
+                        <Plus size={16} strokeWidth={3} /> Agendar cita
+                      </button>
+                    )}
                   </div>
                 )}
               </motion.div>
@@ -590,20 +640,33 @@ export default function AgendaPage() {
             const esHoyCol = diaISO === hoyISO;
             const citasEsteDia = citasFiltradas.filter(c => c.inicio.startsWith(diaISO));
             return (
-              <motion.div key={diaISO} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: diaIndex * 0.05 }} className="flex flex-col gap-3 md:gap-2">
+              <motion.div
+                key={diaISO}
+                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: diaIndex * 0.05 }}
+                onDragOver={(e) => { if (!citaArrastrada) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; if (diaDestino !== diaISO) setDiaDestino(diaISO); }}
+                onDrop={(e) => { e.preventDefault(); soltarEnDia(diaISO); }}
+                className={`flex flex-col gap-3 md:gap-2 rounded-xl transition-colors ${citaArrastrada && diaDestino === diaISO && !citaArrastrada.inicio.startsWith(diaISO) ? 'bg-[#E6F6F9] ring-2 ring-[#0596AF]' : ''}`}
+              >
                 <button
                   onClick={() => { setSelectedDate(new Date(dia)); setVistaAgenda('dia'); }}
                   title="Ver este día"
-                  className={`rounded-xl p-3 md:p-2.5 text-center sticky top-24 md:top-28 z-10 border shadow-sm transition-colors ${esHoyCol ? 'bg-[#C9A24B] border-[#B38D3A]' : 'bg-white border-slate-200 hover:border-[#C9A24B]'}`}
+                  className={`rounded-xl p-3 md:p-2.5 text-center sticky top-24 md:top-28 z-10 border shadow-sm transition-colors ${esHoyCol ? 'bg-[#0596AF] border-[#04869D]' : 'bg-white border-slate-200 hover:border-[#0596AF]'}`}
                 >
-                  <p className={`text-[10px] md:text-[9px] font-black uppercase ${esHoyCol ? 'text-white/80' : 'text-slate-500'}`}>{dia.toLocaleDateString('es-CL', { weekday: 'long' })}</p>
-                  <p className={`text-lg md:text-base font-black ${esHoyCol ? 'text-white' : 'text-[#0A111F]'}`}>{dia.getDate()}</p>
+                  <p className={`text-[10px] md:text-[9px] font-bold uppercase ${esHoyCol ? 'text-white/80' : 'text-slate-500'}`}>{dia.toLocaleDateString('es-CL', { weekday: 'long' })}</p>
+                  <p className={`text-lg md:text-base font-bold ${esHoyCol ? 'text-white' : 'text-[#071B39]'}`}>{dia.getDate()}</p>
                   <p className={`text-[9px] font-bold ${esHoyCol ? 'text-white/80' : 'text-slate-400'}`}>{citasEsteDia.length} cita{citasEsteDia.length === 1 ? '' : 's'}</p>
                 </button>
                 <div className="flex flex-col gap-3 md:gap-2.5">
                   {citasEsteDia.length > 0 ? citasEsteDia.map((c, i) => (
-                    <TarjetaCitaSemana
+                    <div
                       key={c.id}
+                      draggable={puedeArrastrar(c)}
+                      onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(c.id)); setCitaArrastrada(c); }}
+                      onDragEnd={() => { setCitaArrastrada(null); setDiaDestino(null); }}
+                      title={puedeArrastrar(c) ? 'Arrastra a otro día para reagendar' : undefined}
+                      className={`${puedeArrastrar(c) ? 'cursor-grab active:cursor-grabbing' : ''} ${citaArrastrada?.id === c.id ? 'opacity-50' : ''}`}
+                    >
+                    <TarjetaCitaSemana
                       cita={c}
                       delay={diaIndex * 0.05 + Math.min(i, 8) * 0.05}
                       esSobrecupo={sobrecupoIds.has(c.id)}
@@ -611,9 +674,10 @@ export default function AgendaPage() {
                       puedeVerFinanzas={puedeVerFinanzas}
                       acciones={acciones}
                     />
+                    </div>
                   )) : (
-                    <div className="h-24 md:h-20 flex items-center justify-center border-2 border-dashed border-slate-200 rounded-xl opacity-40">
-                      <span className="text-[10px] md:text-[9px] font-black text-slate-400 uppercase tracking-widest">Sin citas</span>
+                    <div className={`h-24 md:h-20 flex items-center justify-center border-2 border-dashed rounded-xl ${citaArrastrada ? 'border-[#0596AF]/50 opacity-100' : 'border-slate-200 opacity-40'}`}>
+                      <span className="text-[10px] md:text-[9px] font-bold text-slate-400 tracking-wide">{citaArrastrada ? 'Suelta aquí' : 'Sin citas'}</span>
                     </div>
                   )}
                 </div>
@@ -669,18 +733,28 @@ export default function AgendaPage() {
   );
 }
 
+function LineaAhora({ hora, final }: { hora: string; final?: boolean }) {
+  return (
+    <div id="linea-ahora" className={`scroll-mt-32 flex items-center gap-2 ${final ? 'mt-1' : '-my-0.5'}`} aria-label={`Hora actual ${hora}`}>
+      <span className="w-2.5 h-2.5 rounded-full bg-[#B01B48] ring-4 ring-[#B01B48]/15 shrink-0" />
+      <span className="text-[11px] font-extrabold text-[#B01B48] whitespace-nowrap">Ahora · {hora}</span>
+      <span className="flex-1 h-[2px] bg-[#B01B48]/70 rounded-full" />
+    </div>
+  );
+}
+
 function PantallaCarga() {
   return (
-    <div className="h-full flex flex-col items-center justify-center bg-[#FBF8F2] relative overflow-hidden">
+    <div className="h-full flex flex-col items-center justify-center bg-[#F4F6F9] relative overflow-hidden">
       <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.5, ease: 'easeOut' }} className="flex flex-col items-center z-10">
-        <div className="w-20 h-20 bg-[#0A111F] rounded-3xl flex items-center justify-center mb-6 shadow-2xl relative">
-          <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 3, ease: 'linear' }} className="absolute inset-[-2px] rounded-3xl border border-transparent border-t-[#C9A24B] border-b-[#C9A24B]/30 opacity-70" />
-          <svg width="32" height="36" viewBox="0 0 24 24" fill="none" stroke="#C9A24B" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20.5C12 20.5 15 19 16 16C17.3333 12 18 8 16 5C15 3 13 3 12 5C11 3 9 3 8 5C6 8 6.66667 12 8 16C9 19 12 20.5 12 20.5Z" /></svg>
+        <div className="w-20 h-20 bg-[#071B39] rounded-3xl flex items-center justify-center mb-6 shadow-2xl relative">
+          <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 3, ease: 'linear' }} className="absolute inset-[-2px] rounded-3xl border border-transparent border-t-[#0596AF] border-b-[#0596AF]/30 opacity-70" />
+          <svg width="32" height="36" viewBox="0 0 24 24" fill="none" stroke="#0596AF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20.5C12 20.5 15 19 16 16C17.3333 12 18 8 16 5C15 3 13 3 12 5C11 3 9 3 8 5C6 8 6.66667 12 8 16C9 19 12 20.5 12 20.5Z" /></svg>
         </div>
-        <h2 className="text-xl font-black tracking-widest uppercase text-[#0A111F]">Cargando Agenda</h2>
+        <h2 className="text-xl font-bold tracking-wide uppercase text-[#071B39]">Cargando Agenda</h2>
         <p className="text-xs font-bold text-slate-400 mt-2">Sincronizando con la base de datos...</p>
         <div className="w-48 h-1 bg-slate-200 rounded-full mt-6 overflow-hidden">
-          <motion.div initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }} className="h-full bg-[#C9A24B] rounded-full" />
+          <motion.div initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }} className="h-full bg-[#0596AF] rounded-full" />
         </div>
       </motion.div>
     </div>

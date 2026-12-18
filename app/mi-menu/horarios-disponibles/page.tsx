@@ -58,9 +58,9 @@ export default function HorariosDisponiblesPage() {
   const dias = Object.keys(porDia).sort()
 
   return (
-    <div className="mx-auto max-w-4xl p-6 md:p-10">
-      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[#C9A24B]">Mi menú</p>
-      <h1 className="font-serif text-3xl font-black text-[#0A111F]">Horarios disponibles</h1>
+    <div className="mx-auto max-w-4xl p-4 md:p-6">
+      <p className="text-[11px] font-bold tracking-wide text-[#0596AF]">Mi menú</p>
+      <h1 className="text-2xl md:text-3xl font-bold text-[#071B39]">Horarios disponibles</h1>
       <p className="mt-1 max-w-2xl text-[12px] font-semibold text-slate-500">
         Cuando un doctor no puede venir, su horario queda libre. Aquí puedes reclamarlo: el primero que lo toma se lo queda y se agrega de inmediato a su agenda.
         {!puedeReclamar && !esAdmin && ' Solo los doctores pueden reclamar horarios.'}
@@ -68,12 +68,12 @@ export default function HorariosDisponiblesPage() {
 
       {mios.length > 0 && (
         <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
-          <p className="text-[10px] font-black uppercase tracking-widest text-emerald-700">Tus horarios reclamados</p>
+          <p className="text-[11px] font-bold tracking-wide text-emerald-700">Tus horarios reclamados</p>
           <ul className="mt-2 space-y-1.5">
             {mios.map(f => (
               <li key={clave(f)} className="flex items-center justify-between gap-3 text-[12px] font-bold text-slate-700">
                 <span className="capitalize">{etiquetaDia(f.fecha)} · {hhmm(f.hora_inicio)}–{hhmm(f.hora_fin)} <span className="font-semibold text-slate-400">(de {nombreCorto(f.origen_nombre)})</span></span>
-                <button onClick={() => liberar(f)} disabled={trabajando === clave(f)} className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-rose-600 hover:underline"><Undo2 size={12} /> Liberar</button>
+                <button onClick={() => liberar(f)} disabled={trabajando === clave(f)} className="inline-flex items-center gap-1 text-[11px] font-bold tracking-wide text-rose-600 hover:underline"><Undo2 size={12} /> Liberar</button>
               </li>
             ))}
           </ul>
@@ -85,27 +85,27 @@ export default function HorariosDisponiblesPage() {
         <div className="mt-5 space-y-3">
           {dias.map(d => (
             <div key={d} className="rounded-2xl border border-slate-100 bg-white p-4">
-              <p className="text-[12px] font-black capitalize text-[#0A111F]">{etiquetaDia(d)}</p>
+              <p className="text-[12px] font-bold capitalize text-[#071B39]">{etiquetaDia(d)}</p>
               <div className="mt-2 space-y-2">
                 {porDia[d].map((f: any) => (
-                  <div key={clave(f)} className="flex flex-wrap items-center gap-3 rounded-xl bg-[#FBF8F2] px-3 py-2.5">
-                    <span className="flex items-center gap-1.5 text-[12px] font-black text-slate-700">
-                      {esAM(f.hora_inicio) ? <Sun size={13} className="text-[#C9A24B]" /> : <Sunset size={13} className="text-[#C9A24B]" />}
+                  <div key={clave(f)} className="flex flex-wrap items-center gap-3 rounded-xl bg-[#F4F6F9] px-3 py-2.5">
+                    <span className="flex items-center gap-1.5 text-[12px] font-bold text-slate-700">
+                      {esAM(f.hora_inicio) ? <Sun size={13} className="text-[#0596AF]" /> : <Sunset size={13} className="text-[#0596AF]" />}
                       {esAM(f.hora_inicio) ? 'AM' : 'PM'} · {hhmm(f.hora_inicio)}–{hhmm(f.hora_fin)}
                     </span>
                     <span className="flex-1 text-[11px] font-semibold text-slate-500">
                       Libera: {nombreCorto(f.origen_nombre)}{esAdmin && f.motivo ? ` (${f.motivo})` : ''}
                     </span>
                     {f.reclamado ? (
-                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                      <span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
                         {f.es_mio ? 'Es tuyo' : `Reclamado por ${nombreCorto(f.reclamado_por)}`}
                         {(f.es_mio || esAdmin) && <button onClick={() => liberar(f)} disabled={trabajando === clave(f)} className="ml-3 text-rose-600 hover:underline">Liberar</button>}
                       </span>
                     ) : f.cubierto_por ? (
-                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Ya cubierto por {nombreCorto(f.cubierto_por)}</span>
+                      <span className="text-[11px] font-bold tracking-wide text-slate-400">Ya cubierto por {nombreCorto(f.cubierto_por)}</span>
                     ) : puedeReclamar && f.origen_user_id !== undefined ? (
                       <button onClick={() => reclamar(f)} disabled={trabajando === clave(f)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#0A111F] px-4 py-2 text-[10px] font-black uppercase tracking-widest text-white disabled:opacity-40">
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#071B39] px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-white disabled:opacity-40">
                         {trabajando === clave(f) ? <Loader2 size={12} className="animate-spin" /> : <CalendarCheck2 size={12} />} Reclamar
                       </button>
                     ) : null}

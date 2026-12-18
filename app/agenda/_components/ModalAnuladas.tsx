@@ -27,7 +27,7 @@ export default function ModalAnuladas({ abierto, onClose, citas, profesionales, 
       titulo="Citas Anuladas"
       subtitulo="Pacientes que cancelaron"
     >
-      <div className="flex-1 p-6 md:p-8 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-4">
+      <div className="flex-1 p-4 md:p-6 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-4">
         {citas.length === 0 && <p className="text-center text-sm font-bold text-slate-400 py-10">No hay citas anuladas.</p>}
         {citas.map(cita => {
           const doctor = buscarDoctor(profesionales, cita.profesional_id);
@@ -35,18 +35,18 @@ export default function ModalAnuladas({ abierto, onClose, citas, profesionales, 
           return (
             <div key={cita.id} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 opacity-75 hover:opacity-100 transition-opacity">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-12 rounded-xl bg-red-50 text-red-500 flex flex-col items-center justify-center font-black shrink-0 border border-red-100 text-sm leading-tight">
+                <div className="w-14 h-12 rounded-xl bg-red-50 text-red-500 flex flex-col items-center justify-center font-bold shrink-0 border border-red-100 text-sm leading-tight">
                   {mostrarFecha && <span className="text-[9px] uppercase">{fechaLarga(fechaISODeStr(cita.inicio), { weekday: 'short', day: 'numeric' })}</span>}
                   {horaDeStr(cita.inicio)}
                 </div>
                 <div>
-                  <h4 className="font-black text-sm text-slate-800 uppercase leading-none">{nombrePaciente(cita.pacientes)}</h4>
-                  <div className="flex flex-wrap items-center gap-2 mt-2 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                  <h4 className="font-bold text-sm text-slate-800 uppercase leading-none">{nombrePaciente(cita.pacientes)}</h4>
+                  <div className="flex flex-wrap items-center gap-2 mt-2 text-[10px] font-bold text-slate-500 uppercase tracking-wide">
                     <span>RUT: {cita.pacientes?.rut || 'S/N'}</span>
                     <span>•</span>
                     <span>Tel: {cita.pacientes?.telefono || 'N/A'}</span>
                   </div>
-                  <div className="mt-1 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                  <div className="mt-1 text-[10px] font-bold text-slate-500 uppercase tracking-wide">
                     <span>Dr(a). {doctor?.apellido || 'S/A'}</span>
                     {canceladoPor && <span className="ml-2 text-red-400">· Anulada por {canceladoPor.split(' ')[0]}</span>}
                   </div>

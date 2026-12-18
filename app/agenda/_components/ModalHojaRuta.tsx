@@ -153,38 +153,38 @@ export default function ModalHojaRuta({ abierto, onClose, fechaInicial, especial
     >
       <div className="px-6 md:px-8 py-4 border-b border-slate-100 bg-white flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
         <div className="flex flex-wrap items-center gap-2">
-          <input type="date" className="p-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-bold outline-none focus:border-[#C9A24B]" value={fecha} onChange={e => { if (e.target.value) { setFecha(e.target.value); cargar(e.target.value, profesional); } }} />
-          <select className="p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold outline-none focus:border-[#C9A24B] disabled:opacity-70" value={profesional} disabled={!puedeVerAgendaCompleta} onChange={e => { setProfesional(e.target.value); cargar(fecha, e.target.value); }}>
+          <input type="date" className="p-2 bg-slate-50 border border-slate-200 rounded-lg text-sm font-bold outline-none focus:border-[#0596AF]" value={fecha} onChange={e => { if (e.target.value) { setFecha(e.target.value); cargar(e.target.value, profesional); } }} />
+          <select className="p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold outline-none focus:border-[#0596AF] disabled:opacity-70" value={profesional} disabled={!puedeVerAgendaCompleta} onChange={e => { setProfesional(e.target.value); cargar(fecha, e.target.value); }}>
             {puedeVerAgendaCompleta && <option value="Todos">Todos los especialistas</option>}
             {profesionales.filter(p => puedeVerAgendaCompleta || p.user_id === usuarioLogueado).map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
           </select>
         </div>
-        <button onClick={imprimir} disabled={cargando || filas.length === 0} className="px-4 py-2.5 bg-[#0A111F] text-[#E8CD8A] rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 hover:brightness-125 disabled:opacity-40 transition-all">
+        <button onClick={imprimir} disabled={cargando || filas.length === 0} className="px-4 py-2.5 bg-[#071B39] text-[#FCB62C] rounded-xl text-[10px] font-bold tracking-wide flex items-center justify-center gap-1.5 hover:brightness-125 disabled:opacity-40 transition-all">
           <Printer size={14} /> Imprimir
         </button>
       </div>
 
-      <div className="flex-1 p-6 md:p-8 overflow-y-auto bg-slate-50/50 custom-scrollbar">
+      <div className="flex-1 p-4 md:p-6 overflow-y-auto bg-slate-50/50 custom-scrollbar">
         {cargando ? (
           <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-3">
-            <Loader2 className="animate-spin text-[#C9A24B]" size={32} />
-            <p className="text-xs font-black uppercase tracking-widest">Preparando hoja de ruta...</p>
+            <Loader2 className="animate-spin text-[#0596AF]" size={32} />
+            <p className="text-xs font-bold tracking-wide">Preparando hoja de ruta...</p>
           </div>
         ) : filas.length === 0 ? (
           <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-3 opacity-70">
             <CalendarIcon size={44} className="text-slate-300" />
-            <p className="text-sm font-black uppercase tracking-widest text-slate-600">Sin citas este día</p>
+            <p className="text-sm font-bold tracking-wide text-slate-600">Sin citas este día</p>
           </div>
         ) : (
-          <div className="space-y-8">
+          <div className="space-y-5">
             {porDoctor.map(([doctor, fs]) => {
               const conAlertas = fs.filter(f => f.alertas.length > 0).length;
               const primeras = fs.filter(f => f.primeraVez).length;
               return (
                 <div key={doctor}>
-                  <div className="flex flex-wrap items-end justify-between gap-2 mb-3 pb-2 border-b-2 border-[#C9A24B]/40">
-                    <h3 className="font-black text-base text-[#0A111F] uppercase tracking-wide">Dr(a). {doctor}</h3>
-                    <div className="flex flex-wrap gap-1.5 text-[9px] font-black uppercase tracking-widest">
+                  <div className="flex flex-wrap items-end justify-between gap-2 mb-3 pb-2 border-b-2 border-[#0596AF]/40">
+                    <h3 className="font-bold text-base text-[#071B39] tracking-wide">Dr(a). {doctor}</h3>
+                    <div className="flex flex-wrap gap-1.5 text-[9px] font-bold uppercase tracking-wide">
                       <span className="px-2 py-1 rounded-full bg-slate-100 text-slate-600">{fs.length} pacientes</span>
                       {primeras > 0 && <span className="px-2 py-1 rounded-full bg-blue-50 text-blue-700">{primeras} primera vez</span>}
                       {conAlertas > 0 && <span className="px-2 py-1 rounded-full bg-red-50 text-red-600">{conAlertas} con alerta médica</span>}
@@ -208,25 +208,25 @@ function FilaHojaRuta({ f, onAbrirFicha }: { f: Fila; onAbrirFicha: () => void }
   return (
     <div className={`bg-white rounded-2xl border p-4 shadow-sm flex flex-col md:flex-row gap-4 ${f.alertas.length ? 'border-red-200' : 'border-slate-200'}`}>
       <div className="flex md:flex-col items-center md:items-start gap-2 md:w-16 shrink-0">
-        <span className="text-lg font-black text-[#0A111F] leading-none">{horaDeStr(f.cita.inicio)}</span>
+        <span className="text-lg font-bold text-[#071B39] leading-none">{horaDeStr(f.cita.inicio)}</span>
         <span className="text-[10px] font-bold text-slate-400">{horaDeStr(f.cita.fin)}</span>
       </div>
       <div className="flex-1 min-w-0 space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <Link prefetch={false} href={`/pacientes/${f.cita.paciente_id}`} onClick={onAbrirFicha} className="font-black text-sm text-slate-800 uppercase hover:text-[#8A6D2F]">
+          <Link prefetch={false} href={`/pacientes/${f.cita.paciente_id}`} onClick={onAbrirFicha} className="font-bold text-sm text-slate-800 uppercase hover:text-[#047C91]">
             {f.paciente.nombre} {f.paciente.apellido}
           </Link>
           {f.edad !== null && <span className="text-[10px] font-bold text-slate-500">{f.edad} años</span>}
-          {f.primeraVez && <span className="text-[9px] font-black uppercase tracking-widest bg-blue-50 text-blue-700 border border-blue-100 px-1.5 py-0.5 rounded">Primera visita</span>}
-          <span className={`text-[9px] font-black uppercase tracking-widest ${est.circleText}`}>{est.label}</span>
+          {f.primeraVez && <span className="text-[9px] font-bold tracking-wide bg-blue-50 text-blue-700 border border-blue-100 px-1.5 py-0.5 rounded">Primera visita</span>}
+          <span className={`text-[9px] font-bold uppercase tracking-wide ${est.circleText}`}>{est.label}</span>
         </div>
-        <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide text-slate-600">
-          <MessageSquareText size={13} className="text-[#C9A24B] shrink-0" /> {f.cita.motivo || 'Sin motivo registrado'}
+        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-600">
+          <MessageSquareText size={13} className="text-[#0596AF] shrink-0" /> {f.cita.motivo || 'Sin motivo registrado'}
         </div>
         {f.alertas.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {f.alertas.map((a, i) => (
-              <span key={i} className="inline-flex items-center gap-1 text-[10px] font-black bg-red-50 text-red-700 border border-red-200 px-2 py-1 rounded-lg"><HeartPulse size={12} /> {a}</span>
+              <span key={i} className="inline-flex items-center gap-1 text-[10px] font-bold bg-red-50 text-red-700 border border-red-200 px-2 py-1 rounded-lg"><HeartPulse size={12} /> {a}</span>
             ))}
           </div>
         )}
@@ -235,13 +235,13 @@ function FilaHojaRuta({ f, onAbrirFicha }: { f: Fila; onAbrirFicha: () => void }
       </div>
       <div className="md:w-40 shrink-0 flex md:flex-col md:items-end gap-2 text-right">
         {f.finanzas && f.finanzas.deuda_realizada > 0 ? (
-          <span className="text-[10px] font-black uppercase tracking-wider bg-red-500 text-white px-2.5 py-1 rounded-lg">Por cobrar ${Number(f.finanzas.deuda_realizada).toLocaleString('es-CL')}</span>
+          <span className="text-[10px] font-bold tracking-wider bg-red-500 text-white px-2.5 py-1 rounded-lg">Por cobrar ${Number(f.finanzas.deuda_realizada).toLocaleString('es-CL')}</span>
         ) : f.finanzas && f.finanzas.deuda > 0 ? (
-          <span className="text-[10px] font-black uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-lg">Saldo plan ${Number(f.finanzas.deuda).toLocaleString('es-CL')}</span>
+          <span className="text-[10px] font-bold tracking-wider bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-lg">Saldo plan ${Number(f.finanzas.deuda).toLocaleString('es-CL')}</span>
         ) : f.finanzas && f.finanzas.total > 0 ? (
-          <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg">Al día</span>
+          <span className="text-[10px] font-bold tracking-wider bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg">Al día</span>
         ) : (
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sin plan</span>
+          <span className="text-[10px] font-bold tracking-wider text-slate-400">Sin plan</span>
         )}
       </div>
     </div>

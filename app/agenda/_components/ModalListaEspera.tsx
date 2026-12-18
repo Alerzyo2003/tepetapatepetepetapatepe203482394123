@@ -57,8 +57,8 @@ interface Formulario {
   nota: string;
 }
 
-const boton = 'px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50';
-const chip = (activo: boolean) => `px-3 py-2 rounded-xl border text-[11px] font-bold transition-colors ${activo ? 'bg-[#0E1B2E] text-white border-[#0E1B2E]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#C9A24B]'}`;
+const boton = 'px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50';
+const chip = (activo: boolean) => `px-3 py-2 rounded-xl border text-[11px] font-bold transition-colors ${activo ? 'bg-[#071B39] text-white border-[#071B39]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#0596AF]'}`;
 
 export default function ModalListaEspera({ abierto, onClose, profesionales, usuarioLogueado, filtroEspecialista, onAgendar, onCambio }: Props) {
   const [pestana, setPestana] = useState<Pestana>('horas');
@@ -274,7 +274,7 @@ export default function ModalListaEspera({ abierto, onClose, profesionales, usua
   // Piezas de la vista
   // ─────────────────────────────────────────────────────────────
   const badge = (tipo: TipoEspera) => (
-    <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full border ${TIPOS[tipo].clases}`}>{TIPOS[tipo].emoji} {TIPOS[tipo].corto}</span>
+    <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full border ${TIPOS[tipo].clases}`}>{TIPOS[tipo].emoji} {TIPOS[tipo].corto}</span>
   );
 
   const estadoOferta = (e: EntradaEspera) => {
@@ -292,9 +292,9 @@ export default function ModalListaEspera({ abierto, onClose, profesionales, usua
     return (
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <Link prefetch={false} href={`/pacientes/${e.paciente_id}`} className="font-black text-sm text-slate-800 uppercase leading-none hover:text-[#8A6D2F]">{nombrePaciente(e.pacientes)}</Link>
+          <Link prefetch={false} href={`/pacientes/${e.paciente_id}`} className="font-bold text-sm text-slate-800 uppercase leading-none hover:text-[#047C91]">{nombrePaciente(e.pacientes)}</Link>
           {badge(e.tipo)}
-          {e.aviso_corto && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200">Con poco aviso</span>}
+          {e.aviso_corto && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200">Con poco aviso</span>}
         </div>
         <p className="text-[11px] font-bold text-slate-600 mt-1.5">{e.motivo || 'Sin motivo'} · {e.duracion} min · {textoDoctorEntrada(e, profesionales, especialidades)}</p>
         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">
@@ -304,7 +304,7 @@ export default function ModalListaEspera({ abierto, onClose, profesionales, usua
         {e.tipo === 'adelantar' && e.cita_actual?.inicio && (
           <p className="text-[10px] font-bold text-amber-700 mt-0.5">Tiene hora el {fechaLarga(fechaISODeStr(e.cita_actual.inicio), { weekday: 'short', day: 'numeric', month: 'short' })} a las {horaDeStr(e.cita_actual.inicio)}</p>
         )}
-        {tiene && <p className="text-[10px] font-black text-emerald-700 mt-0.5">✓ Ya tiene hora el {fechaLarga(fechaISODeStr(tiene.inicio), { weekday: 'short', day: 'numeric', month: 'short' })} a las {horaDeStr(tiene.inicio)}{tiene.profesional_id ? ` con ${nombreDr(tiene.profesional_id)}` : ''}</p>}
+        {tiene && <p className="text-[10px] font-bold text-emerald-700 mt-0.5">✓ Ya tiene hora el {fechaLarga(fechaISODeStr(tiene.inicio), { weekday: 'short', day: 'numeric', month: 'short' })} a las {horaDeStr(tiene.inicio)}{tiene.profesional_id ? ` con ${nombreDr(tiene.profesional_id)}` : ''}</p>}
         {e.nota && <p className="text-[10px] italic text-slate-500 mt-0.5">“{e.nota}”</p>}
         <div className="mt-0.5">{estadoOferta(e)}</div>
       </div>
@@ -329,7 +329,7 @@ export default function ModalListaEspera({ abierto, onClose, profesionales, usua
     let diaAnterior = '';
     return ventanasMostradas.map(({ v, calces }) => {
       const cabecera = v.fecha !== diaAnterior ? (diaAnterior = v.fecha, (
-        <h3 key={`d-${v.fecha}`} className="text-[11px] font-black uppercase tracking-widest text-slate-500 pt-2">{capitalizar(fechaLarga(v.fecha))}</h3>
+        <h3 key={`d-${v.fecha}`} className="text-[11px] font-bold uppercase tracking-wide text-slate-500 pt-2">{capitalizar(fechaLarga(v.fecha))}</h3>
       )) : null;
       const desplegada = abierta === v.clave;
       return (
@@ -338,14 +338,14 @@ export default function ModalListaEspera({ abierto, onClose, profesionales, usua
           <div className={`bg-white rounded-2xl border shadow-sm ${calces.length ? 'border-emerald-200' : 'border-slate-200'}`}>
             <button onClick={() => setAbierta(desplegada ? null : v.clave)} disabled={calces.length === 0} className="w-full p-4 flex items-center justify-between gap-3 text-left disabled:cursor-default">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-16 h-12 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex flex-col items-center justify-center font-black text-sm leading-tight shrink-0">
+                <div className="w-16 h-12 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex flex-col items-center justify-center font-bold text-sm leading-tight shrink-0">
                   {minsToT(v.inicio)}<span className="text-[9px] font-bold">{v.fin - v.inicio} min</span>
                 </div>
                 <div className="min-w-0">
-                  <p className="font-black text-sm text-slate-800 leading-tight">{minsToT(v.inicio)} – {minsToT(v.fin)} · {nombreDr(v.profesional_id)}</p>
+                  <p className="font-bold text-sm text-slate-800 leading-tight">{minsToT(v.inicio)} – {minsToT(v.fin)} · {nombreDr(v.profesional_id)}</p>
                   <div className="flex flex-wrap items-center gap-2 mt-1">
-                    {v.liberada && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border bg-rose-50 text-rose-600 border-rose-200">Se liberó (cita anulada)</span>}
-                    <span className={`text-[10px] font-black uppercase tracking-wider ${calces.length ? 'text-emerald-700' : 'text-slate-400'}`}>
+                    {v.liberada && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full border bg-rose-50 text-rose-600 border-rose-200">Se liberó (cita anulada)</span>}
+                    <span className={`text-[10px] font-bold uppercase tracking-wider ${calces.length ? 'text-emerald-700' : 'text-slate-400'}`}>
                       {calces.length ? `${calces.length} paciente${calces.length === 1 ? '' : 's'} en espera calza${calces.length === 1 ? '' : 'n'}` : 'Nadie de la lista calza'}
                     </span>
                   </div>
@@ -358,13 +358,13 @@ export default function ModalListaEspera({ abierto, onClose, profesionales, usua
                 {calces.map(({ entrada: e, inicio }, i) => (
                   <div key={e.id} className="bg-white p-3 rounded-xl border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div className="flex items-start gap-3 min-w-0 flex-1">
-                      <span className="w-6 h-6 rounded-full bg-[#0E1B2E] text-white text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
+                      <span className="w-6 h-6 rounded-full bg-[#071B39] text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
                       {detallePaciente(e)}
                     </div>
                     <div className="flex flex-wrap gap-2 lg:justify-end lg:max-w-[50%]">
                       <button disabled={ocupado === e.id} onClick={() => ofrecerHora(e, v.fecha, inicio, v.profesional_id)} className={`${boton} bg-emerald-500 text-white hover:bg-emerald-600`}><MessageCircle size={13} /> Ofrecer {minsToT(inicio)}</button>
                       <button disabled={ocupado === e.id} onClick={() => enviarEnlace(e)} className={`${boton} bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50`} title={enlaceUsaReagendar(e) ? 'Enlace para que mueva su hora a una anterior' : 'Enlace a la agenda online'}><Link2 size={13} /> Enlace</button>
-                      <button onClick={() => agendar(e, v.fecha, inicio, v.profesional_id)} className={`${boton} bg-[#C9A24B] text-[#0A111F] hover:bg-[#B38D3A]`}><CalendarPlus size={13} /> Agendar</button>
+                      <button onClick={() => agendar(e, v.fecha, inicio, v.profesional_id)} className={`${boton} bg-[#0596AF] text-[#071B39] hover:bg-[#04869D]`}><CalendarPlus size={13} /> Agendar</button>
                       {botonesRespuesta(e)}
                     </div>
                   </div>
@@ -386,7 +386,7 @@ export default function ModalListaEspera({ abierto, onClose, profesionales, usua
       if (grupo.length === 0) return null;
       return (
         <section key={t} className="space-y-2">
-          <h3 className="text-[11px] font-black uppercase tracking-widest text-slate-500">{TIPOS[t].emoji} {TIPOS[t].label} ({grupo.length}) · <span className="normal-case font-bold tracking-normal">{TIPOS[t].ayuda}</span></h3>
+          <h3 className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{TIPOS[t].emoji} {TIPOS[t].label} ({grupo.length}) · <span className="normal-case font-bold tracking-normal">{TIPOS[t].ayuda}</span></h3>
           {grupo.map(e => {
             const desplegada = abierta === e.id;
             const opciones = desplegada ? ventanasDeEntrada(e, ventanas).slice(0, 8) : [];
@@ -402,7 +402,7 @@ export default function ModalListaEspera({ abierto, onClose, profesionales, usua
                       <button onClick={() => setAbierta(desplegada ? null : e.id)} className={`${boton} bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100`}><CalendarClock size={13} /> Horas que calzan {desplegada ? <ChevronUp size={12} /> : <ChevronDown size={12} />}</button>
                     )}
                     <button disabled={ocupado === e.id} onClick={() => enviarEnlace(e)} className={`${boton} bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50`}><Link2 size={13} /> Enlace</button>
-                    <button onClick={() => agendar(e)} className={`${boton} bg-[#C9A24B] text-[#0A111F] hover:bg-[#B38D3A]`}><CalendarPlus size={13} /> Agendar</button>
+                    <button onClick={() => agendar(e)} className={`${boton} bg-[#0596AF] text-[#071B39] hover:bg-[#04869D]`}><CalendarPlus size={13} /> Agendar</button>
                     {botonesRespuesta(e)}
                     <button onClick={() => editar(e)} className={`${boton} bg-white border border-slate-200 text-slate-500 hover:bg-slate-50`} title="Editar"><Pencil size={13} /></button>
                     <button disabled={ocupado === e.id} onClick={() => quitar(e, 'ya no necesita')} className={`${boton} bg-white border border-slate-200 text-slate-400 hover:text-red-500 hover:bg-red-50`} title="Sacar de la lista"><Trash2 size={13} /></button>
@@ -420,12 +420,12 @@ export default function ModalListaEspera({ abierto, onClose, profesionales, usua
                         {opciones.map(({ ventana: v, inicio }) => (
                           <div key={v.clave} className="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
                             <div className="min-w-0">
-                              <p className="text-[12px] font-black text-slate-800">{capitalizar(fechaLarga(v.fecha, { weekday: 'short', day: 'numeric', month: 'short' }))} · {minsToT(inicio)}</p>
+                              <p className="text-[12px] font-bold text-slate-800">{capitalizar(fechaLarga(v.fecha, { weekday: 'short', day: 'numeric', month: 'short' }))} · {minsToT(inicio)}</p>
                               <p className="text-[10px] font-bold text-slate-400 truncate">{nombreDr(v.profesional_id)}{v.liberada ? ' · se liberó' : ''}</p>
                             </div>
                             <div className="flex gap-1.5 shrink-0">
                               <button disabled={ocupado === e.id} onClick={() => ofrecerHora(e, v.fecha, inicio, v.profesional_id)} className={`${boton} bg-emerald-500 text-white hover:bg-emerald-600`} title="Ofrecer esta hora por WhatsApp"><MessageCircle size={13} /></button>
-                              <button onClick={() => agendar(e, v.fecha, inicio, v.profesional_id)} className={`${boton} bg-[#C9A24B] text-[#0A111F] hover:bg-[#B38D3A]`} title="Agendar en esta hora"><CalendarPlus size={13} /></button>
+                              <button onClick={() => agendar(e, v.fecha, inicio, v.profesional_id)} className={`${boton} bg-[#0596AF] text-[#071B39] hover:bg-[#04869D]`} title="Agendar en esta hora"><CalendarPlus size={13} /></button>
                             </div>
                           </div>
                         ))}
@@ -452,11 +452,11 @@ export default function ModalListaEspera({ abierto, onClose, profesionales, usua
         {sugeridos.map(s => (
           <div key={s.paciente.id} className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="min-w-0">
-              <Link prefetch={false} href={`/pacientes/${s.paciente.id}`} className="font-black text-sm text-slate-800 uppercase leading-none hover:text-[#8A6D2F]">{nombrePaciente(s.paciente)}</Link>
+              <Link prefetch={false} href={`/pacientes/${s.paciente.id}`} className="font-bold text-sm text-slate-800 uppercase leading-none hover:text-[#047C91]">{nombrePaciente(s.paciente)}</Link>
               <p className={`text-[11px] font-bold mt-1.5 ${s.motivo === 'pendiente' ? 'text-amber-700' : 'text-rose-600'}`}>{s.texto}</p>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Última cita con el doctor: {s.ultima.split('-').reverse().join('-')}{s.paciente.telefono ? ` · Tel: ${s.paciente.telefono}` : ' · sin teléfono'}</p>
+              <p className="text-[10px] font-bold text-slate-400 tracking-wider mt-0.5">Última cita con el doctor: {s.ultima.split('-').reverse().join('-')}{s.paciente.telefono ? ` · Tel: ${s.paciente.telefono}` : ' · sin teléfono'}</p>
             </div>
-            <button onClick={() => setForm(nuevoFormulario({ paciente: s.paciente, doctor: `doc:${doctor}`, motivo: s.motivoCita, duracion: s.duracion }))} className={`${boton} bg-[#0E1B2E] text-white hover:bg-[#1a2d47] shrink-0`}><UserPlus size={13} /> Agregar a la lista</button>
+            <button onClick={() => setForm(nuevoFormulario({ paciente: s.paciente, doctor: `doc:${doctor}`, motivo: s.motivoCita, duracion: s.duracion }))} className={`${boton} bg-[#071B39] text-white hover:bg-[#12294F] shrink-0`}><UserPlus size={13} /> Agregar a la lista</button>
           </div>
         ))}
       </>
@@ -487,23 +487,23 @@ export default function ModalListaEspera({ abierto, onClose, profesionales, usua
           <div className="px-4 md:px-8 pt-4 pb-3 border-b border-slate-100 bg-white flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
             <div className="flex bg-slate-100 rounded-xl p-1 gap-1 overflow-x-auto">
               {([['horas', `Horas libres${cuentaHoras ? ` (${cuentaHoras})` : ''}`], ['lista', `En espera (${visibles.length})`], ['sugeridos', 'Sugeridos']] as [Pestana, string][]).map(([p, t]) => (
-                <button key={p} onClick={() => cambiarPestana(p)} className={`px-2.5 md:px-4 py-2 rounded-lg text-[10px] md:text-[11px] font-black uppercase tracking-wider whitespace-nowrap transition-colors ${pestana === p ? 'bg-white text-[#0E1B2E] shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>{t}</button>
+                <button key={p} onClick={() => cambiarPestana(p)} className={`px-2.5 md:px-4 py-2 rounded-lg text-[10px] md:text-[11px] font-bold uppercase tracking-wider whitespace-nowrap transition-colors ${pestana === p ? 'bg-white text-[#071B39] shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>{t}</button>
               ))}
             </div>
             <div className="flex items-center gap-2 w-full md:w-auto">
-              <select value={doctor} onChange={e => cambiarDoctor(e.target.value)} className="min-w-0 flex-1 md:flex-none md:w-60 text-base md:text-[11px] font-bold uppercase text-slate-600 bg-white border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#C9A24B]">
+              <select value={doctor} onChange={e => cambiarDoctor(e.target.value)} className="min-w-0 flex-1 md:flex-none md:w-60 text-base md:text-[11px] font-bold uppercase text-slate-600 bg-white border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-[#0596AF]">
                 <option value="Todos">Todos los doctores</option>
                 {profesionales.map(p => <option key={p.user_id} value={p.user_id}>Dr(a). {formatNombreDoctor(p.nombre, p.apellido)}</option>)}
               </select>
               <button onClick={() => { cargarEntradas(); cargarVentanas(doctor); if (pestana === 'sugeridos') cargarListaSugeridos(doctor); }} className="shrink-0 p-2 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-50" title="Actualizar"><RefreshCw size={15} /></button>
-              <button onClick={() => setForm(nuevoFormulario())} className={`${boton} bg-[#C9A24B] text-[#0A111F] hover:bg-[#B38D3A] py-2.5 whitespace-nowrap shrink-0`}><Plus size={14} strokeWidth={3} /> Agregar</button>
+              <button onClick={() => setForm(nuevoFormulario())} className={`${boton} bg-[#0596AF] text-[#071B39] hover:bg-[#04869D] py-2.5 whitespace-nowrap shrink-0`}><Plus size={14} strokeWidth={3} /> Agregar</button>
             </div>
           </div>
           {pestana === 'horas' && (
             <div className="px-4 md:px-8 py-2 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold text-slate-500 shrink-0">
               <span>Próximos {DIAS_HORAS_LIBRES} días · primero urgencias, después quienes adelantan su hora, y luego por antigüedad.</span>
               <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" checked={soloConPacientes} onChange={e => setSoloConPacientes(e.target.checked)} className="accent-[#C9A24B]" />
+                <input type="checkbox" checked={soloConPacientes} onChange={e => setSoloConPacientes(e.target.checked)} className="accent-[#0596AF]" />
                 Solo horas con pacientes que calzan
               </label>
             </div>
@@ -522,8 +522,8 @@ export default function ModalListaEspera({ abierto, onClose, profesionales, usua
 function Cargando({ texto }: { texto: string }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 text-slate-400 gap-3">
-      <Loader2 className="animate-spin text-[#C9A24B]" size={28} />
-      <p className="text-[11px] font-black uppercase tracking-widest">{texto}</p>
+      <Loader2 className="animate-spin text-[#0596AF]" size={28} />
+      <p className="text-[11px] font-bold uppercase tracking-wide">{texto}</p>
     </div>
   );
 }
@@ -570,13 +570,13 @@ function FormularioEspera({ form, setForm, profesionales, especialidades, guarda
     ...Object.entries(especialidades).map(([id, nombre]) => ({ v: `esp:${id}`, t: `Cualquier doctor de ${nombre}` })),
     { v: 'cualquiera', t: 'Cualquier doctor' },
   ];
-  const etiqueta = 'text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2 block';
+  const etiqueta = 'text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-2 block';
 
   return (
     <div className="flex-1 overflow-y-auto custom-scrollbar">
       <div className="p-5 md:p-8 space-y-6">
         <div className="flex items-center justify-between">
-          <h3 className="font-black text-base text-[#0E1B2E]">{form.id ? 'Editar paciente en espera' : 'Agregar a la lista de espera'}</h3>
+          <h3 className="font-bold text-base text-[#071B39]">{form.id ? 'Editar paciente en espera' : 'Agregar a la lista de espera'}</h3>
           <button onClick={onCancelar} className="p-2 rounded-full text-slate-400 hover:bg-slate-100" aria-label="Volver"><X size={18} /></button>
         </div>
 
@@ -586,23 +586,23 @@ function FormularioEspera({ form, setForm, profesionales, especialidades, guarda
           {form.paciente ? (
             <div className="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
               <div className="flex items-center gap-3 min-w-0">
-                <User size={16} className="text-[#C9A24B] shrink-0" />
+                <User size={16} className="text-[#0596AF] shrink-0" />
                 <div className="min-w-0">
-                  <p className="font-black text-sm uppercase text-slate-800 truncate">{nombrePaciente(form.paciente)}</p>
+                  <p className="font-bold text-sm uppercase text-slate-800 truncate">{nombrePaciente(form.paciente)}</p>
                   <p className="text-[10px] font-bold text-slate-400">{form.paciente.rut || 'Sin RUT'} · {form.paciente.telefono || 'sin teléfono'}</p>
                 </div>
               </div>
-              {!form.id && <button onClick={() => set({ paciente: null, cita_actual_id: null })} className="text-[10px] font-black uppercase text-slate-500 hover:text-[#8A6D2F]">Cambiar</button>}
+              {!form.id && <button onClick={() => set({ paciente: null, cita_actual_id: null })} className="text-[10px] font-bold text-slate-500 hover:text-[#047C91]">Cambiar</button>}
             </div>
           ) : (
             <div className="relative">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input autoFocus value={busqueda} onChange={e => buscar(e.target.value)} placeholder="Buscar por nombre o RUT..." className="w-full pl-10 pr-3 py-3 border border-slate-200 rounded-xl text-base md:text-sm outline-none focus:border-[#C9A24B]" />
+              <input autoFocus value={busqueda} onChange={e => buscar(e.target.value)} placeholder="Buscar por nombre o RUT..." className="w-full pl-10 pr-3 py-3 border border-slate-200 rounded-xl text-base md:text-sm outline-none focus:border-[#0596AF]" />
               {resultados.length > 0 && (
                 <div className="mt-2 border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
                   {resultados.map(p => (
-                    <button key={p.id} disabled={p.activo === false} onClick={() => { set({ paciente: p }); setResultados([]); setBusqueda(''); }} className="w-full text-left px-4 py-2.5 hover:bg-[#C9A24B]/10 disabled:opacity-40">
-                      <span className="font-black text-xs uppercase text-slate-800">{nombrePaciente(p)}</span>
+                    <button key={p.id} disabled={p.activo === false} onClick={() => { set({ paciente: p }); setResultados([]); setBusqueda(''); }} className="w-full text-left px-4 py-2.5 hover:bg-[#0596AF]/10 disabled:opacity-40">
+                      <span className="font-bold text-xs uppercase text-slate-800">{nombrePaciente(p)}</span>
                       <span className="text-[10px] font-bold text-slate-400 ml-2">{p.rut || ''}{p.activo === false ? ' · inhabilitado' : ''}</span>
                     </button>
                   ))}
@@ -617,15 +617,15 @@ function FormularioEspera({ form, setForm, profesionales, especialidades, guarda
           <span className={etiqueta}>Tipo de espera</span>
           <div className="grid sm:grid-cols-3 gap-2">
             {(Object.keys(TIPOS) as TipoEspera[]).map(t => (
-              <button key={t} onClick={() => set({ tipo: t })} className={`text-left px-4 py-3 rounded-xl border transition-colors ${form.tipo === t ? 'border-[#0E1B2E] bg-[#0E1B2E] text-white' : 'border-slate-200 bg-white hover:border-[#C9A24B]'}`}>
-                <p className="text-xs font-black">{TIPOS[t].emoji} {TIPOS[t].label}</p>
+              <button key={t} onClick={() => set({ tipo: t })} className={`text-left px-4 py-3 rounded-xl border transition-colors ${form.tipo === t ? 'border-[#071B39] bg-[#071B39] text-white' : 'border-slate-200 bg-white hover:border-[#0596AF]'}`}>
+                <p className="text-xs font-bold">{TIPOS[t].emoji} {TIPOS[t].label}</p>
                 <p className={`text-[10px] font-bold mt-0.5 ${form.tipo === t ? 'text-white/70' : 'text-slate-400'}`}>{TIPOS[t].ayuda}</p>
               </button>
             ))}
           </div>
           {form.tipo === 'adelantar' && (
             <div className="mt-3 bg-amber-50 border border-amber-200 rounded-xl p-3">
-              <p className="text-[10px] font-black uppercase tracking-widest text-amber-700 mb-2">¿Qué hora quiere adelantar?</p>
+              <p className="text-[10px] font-bold tracking-wide text-amber-700 mb-2">¿Qué hora quiere adelantar?</p>
               {!form.paciente ? <p className="text-[11px] font-bold text-amber-700">Primero elige al paciente.</p>
                 : citasPaciente === null ? <p className="text-[11px] font-bold text-amber-700">Cargando sus horas...</p>
                 : citasPaciente.length === 0 ? <p className="text-[11px] font-bold text-amber-700">No tiene horas futuras: usa "Sin hora".</p>
@@ -638,7 +638,7 @@ function FormularioEspera({ form, setForm, profesionales, especialidades, guarda
                           doctor: c.profesional_id ? `doc:${c.profesional_id}` : form.doctor,
                           motivo: form.motivo || c.motivo || '',
                           duracion: Math.max(15, Math.round((new Date(String(c.fin).replace(' ', 'T')).getTime() - new Date(String(c.inicio).replace(' ', 'T')).getTime()) / 60000)) || form.duracion,
-                        })} className="accent-[#C9A24B]" />
+                        })} className="accent-[#0596AF]" />
                         {capitalizar(fechaLarga(fechaISODeStr(c.inicio), { weekday: 'long', day: 'numeric', month: 'short' }))} a las {horaDeStr(c.inicio)} · {nombreDoctorCompleto(profesionales, c.profesional_id)}{c.motivo ? ` · ${c.motivo}` : ''}
                       </label>
                     ))}
@@ -652,17 +652,17 @@ function FormularioEspera({ form, setForm, profesionales, especialidades, guarda
         <div className="grid md:grid-cols-[1.2fr_1.5fr_0.6fr] gap-4">
           <label className="block">
             <span className={etiqueta}>Doctor</span>
-            <select value={form.doctor} onChange={e => set({ doctor: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-3 text-base md:text-sm font-bold text-slate-700 outline-none focus:border-[#C9A24B] bg-white">
+            <select value={form.doctor} onChange={e => set({ doctor: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-3 text-base md:text-sm font-bold text-slate-700 outline-none focus:border-[#0596AF] bg-white">
               {opcionesDoctor.map(o => <option key={o.v} value={o.v}>{o.t}</option>)}
             </select>
           </label>
           <label className="block">
             <span className={etiqueta}>Qué necesita</span>
-            <input value={form.motivo} onChange={e => set({ motivo: e.target.value })} placeholder="Ej: endodoncia, control, urgencia por dolor..." className="w-full border border-slate-200 rounded-xl px-3 py-3 text-base md:text-sm outline-none focus:border-[#C9A24B]" />
+            <input value={form.motivo} onChange={e => set({ motivo: e.target.value })} placeholder="Ej: endodoncia, control, urgencia por dolor..." className="w-full border border-slate-200 rounded-xl px-3 py-3 text-base md:text-sm outline-none focus:border-[#0596AF]" />
           </label>
           <label className="block">
             <span className={etiqueta}>Duración</span>
-            <select value={form.duracion} onChange={e => set({ duracion: Number(e.target.value) })} className="w-full border border-slate-200 rounded-xl px-3 py-3 text-base md:text-sm font-bold text-slate-700 outline-none focus:border-[#C9A24B] bg-white">
+            <select value={form.duracion} onChange={e => set({ duracion: Number(e.target.value) })} className="w-full border border-slate-200 rounded-xl px-3 py-3 text-base md:text-sm font-bold text-slate-700 outline-none focus:border-[#0596AF] bg-white">
               {DURACIONES_DISPONIBLES.map(d => <option key={d} value={d}>{d} min</option>)}
             </select>
           </label>
@@ -676,7 +676,7 @@ function FormularioEspera({ form, setForm, profesionales, especialidades, guarda
               {DIAS_SEMANA.map(d => (
                 <button key={d.n} title={d.largo} onClick={() => set({ dias: form.dias.includes(d.n) ? form.dias.filter(x => x !== d.n) : [...form.dias, d.n] })} className={`w-10 ${chip(form.dias.includes(d.n))}`}>{d.corto}</button>
               ))}
-              <button onClick={() => set({ dias: [1, 2, 3, 4, 5, 6] })} className="px-2 text-[10px] font-black uppercase text-slate-400 hover:text-[#8A6D2F]">Todos</button>
+              <button onClick={() => set({ dias: [1, 2, 3, 4, 5, 6] })} className="px-2 text-[10px] font-bold text-slate-400 hover:text-[#047C91]">Todos</button>
             </div>
           </div>
           <div>
@@ -692,19 +692,19 @@ function FormularioEspera({ form, setForm, profesionales, especialidades, guarda
         <label className="flex items-start gap-3 cursor-pointer select-none bg-emerald-50/60 border border-emerald-100 rounded-xl px-4 py-3">
           <input type="checkbox" checked={form.aviso_corto} onChange={e => set({ aviso_corto: e.target.checked })} className="mt-0.5 accent-emerald-600" />
           <span>
-            <span className="block text-xs font-black text-slate-700">Puede venir con poco aviso</span>
+            <span className="block text-xs font-bold text-slate-700">Puede venir con poco aviso</span>
             <span className="block text-[10px] font-bold text-slate-500">Se le pueden ofrecer horas para hoy o mañana. Si no se marca, solo horas con más de 24 horas de anticipación.</span>
           </span>
         </label>
 
         <label className="block">
           <span className={etiqueta}>Nota (opcional)</span>
-          <textarea value={form.nota} onChange={e => set({ nota: e.target.value })} rows={2} placeholder="Ej: prefiere que la llamen después de las 18:00" className="w-full border border-slate-200 rounded-xl px-3 py-3 text-base md:text-sm outline-none focus:border-[#C9A24B] resize-none" />
+          <textarea value={form.nota} onChange={e => set({ nota: e.target.value })} rows={2} placeholder="Ej: prefiere que la llamen después de las 18:00" className="w-full border border-slate-200 rounded-xl px-3 py-3 text-base md:text-sm outline-none focus:border-[#0596AF] resize-none" />
         </label>
       </div>
       <div className="sticky bottom-0 bg-white border-t border-slate-100 px-5 md:px-8 py-4 flex justify-end gap-2">
         <button onClick={onCancelar} className={`${boton} bg-white border border-slate-200 text-slate-500 hover:bg-slate-50 px-5 py-3`}>Cancelar</button>
-        <button disabled={guardando} onClick={() => onGuardar(form)} className={`${boton} bg-[#C9A24B] text-[#0A111F] hover:bg-[#B38D3A] px-6 py-3`}>
+        <button disabled={guardando} onClick={() => onGuardar(form)} className={`${boton} bg-[#0596AF] text-[#071B39] hover:bg-[#04869D] px-6 py-3`}>
           {guardando ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} {form.id ? 'Guardar cambios' : 'Agregar a la lista'}
         </button>
       </div>

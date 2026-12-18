@@ -26,7 +26,7 @@ export default function Odontograma() {
 
   const Diente = ({ id }: { id: number }) => (
     <div className="flex flex-col items-center gap-1">
-      <span className="text-[10px] font-bold text-gray-400">{id}</span>
+      <span className="text-[11px] font-bold text-gray-400">{id}</span>
       <button
         onClick={() => cambiarEstadoDiente(id)}
         className={`w-8 h-10 md:w-10 md:h-12 rounded-b-lg border-2 shadow-sm transition-all flex items-center justify-center font-bold text-xs ${getColor(dentadura[id] || 'sano')}`}

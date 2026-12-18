@@ -75,7 +75,7 @@ export default function BotonDictar({ onTexto, textoActual = '', className = '' 
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <button type="button" onMouseDown={e => e.preventDefault()} onClick={alternar}
         title={escuchando ? 'Detener dictado' : 'Dictar con la voz (di "punto", "coma" o "punto aparte")'}
-        className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-colors ${escuchando ? 'bg-red-500 text-white animate-pulse' : 'bg-blue-50 text-blue-600 hover:bg-blue-100'}`}>
+        className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-[11px] font-bold uppercase tracking-wide transition-colors ${escuchando ? 'bg-red-500 text-white animate-pulse' : 'bg-blue-50 text-blue-600 hover:bg-blue-100'}`}>
         {escuchando ? <MicOff size={14} /> : <Mic size={14} />} {escuchando ? 'Detener' : 'Dictar'}
       </button>
       {escuchando && <span className="text-[11px] italic text-slate-400 truncate max-w-[220px]">{parcial || 'Escuchando…'}</span>}
