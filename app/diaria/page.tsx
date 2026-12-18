@@ -39,7 +39,8 @@ const ROLES_FINANZAS = ['ADMIN', 'RECEPCIONISTA'];
 const INICIO_DIA = 8 * 60;           // 08:00
 const FIN_DIA = 21 * 60;             // 21:00
 const DURACION_SLOT = 15;
-const DURACION_DESDE_SLOT = 15;      // duración inicial al hacer clic en un horario libre
+const DURACION_DESDE_SLOT = 15;
+const FRANJA_LIBERADA = 34;           // % del ancho de la columna que usa una cita "No asistió" (el resto queda libre para agendar)      // duración inicial al hacer clic en un horario libre
 const ESTADOS_NO_MOVIBLES = ['atendido', 'no_asiste'];
 const ESTADOS_PRESENTE = ['en_espera', 'atendiendose', 'atendido'];
 
@@ -174,9 +175,9 @@ export default function VistaDiariaPage() {
     bloquesLaborales(userId).some(b => ini >= tToMins(b.hora_inicio.substring(0, 5)) && fin <= tToMins(b.hora_fin.substring(0, 5)));
   const bloqueoEn = (p: Profesional, ini: number, fin: number) =>
     bloqueos.find(b => b.profesional_id === p.id && (!b.hora_inicio || !b.hora_fin || (ini < tToMins(b.hora_fin.substring(0, 5)) && fin > tToMins(b.hora_inicio.substring(0, 5)))));
-  // Las solicitudes web sin validar no ocupan horario (igual que en la Agenda)
+  // Las solicitudes web sin validar y las citas "No asistió" no ocupan horario (igual que en la Agenda)
   const citaQueOcupa = (userId: string, ini: number, fin: number, excluirId?: string) =>
-    citas.find(c => c.profesional_id === userId && c.id !== excluirId && !esWebPendiente(c) && ini < getMinsFromDateStr(c.fin) && fin > getMinsFromDateStr(c.inicio));
+    citas.find(c => c.profesional_id === userId && c.id !== excluirId && !esWebPendiente(c) && c.estado !== 'no_asiste' && ini < getMinsFromDateStr(c.fin) && fin > getMinsFromDateStr(c.inicio));
 
   const profesionalesDelDia = useMemo(() => profesionales.filter(p => {
     if (!puedeVerAgendaCompleta && p.user_id !== usuarioLogueado) return false;
@@ -187,7 +188,7 @@ export default function VistaDiariaPage() {
   // La cita agendada después es la de sobrecupo
   const sobrecupoIds = useMemo(() => {
     const ids = new Set<string>();
-    const validas = citas.filter(c => !esWebPendiente(c));
+    const validas = citas.filter(c => !esWebPendiente(c) && c.estado !== 'no_asiste');
     validas.forEach(c => {
       if (normalizar(c.motivo).includes('SOBRECUPO')) { ids.add(c.id); return; }
       const cIni = getMinsFromDateStr(c.inicio); const cFin = getMinsFromDateStr(c.fin);
@@ -447,7 +448,10 @@ export default function VistaDiariaPage() {
                 {/* Columnas de doctores */}
                 {profesionalesDelDia.map(p => {
                   const citasDoc = citas.filter(c => c.profesional_id === p.user_id);
-                  const carriles = calcularCarriles(citasDoc);
+                  // "No asistió" no ocupa carril: se muestra en una franja angosta a la derecha y deja libre el horario
+                  const carriles = calcularCarriles(citasDoc.filter(c => c.estado !== 'no_asiste'));
+                  const liberadas = citasDoc.filter(c => c.estado === 'no_asiste');
+                  const cruzaLiberada = (c: any) => c.estado !== 'no_asiste' && liberadas.some(l => getMinsFromDateStr(c.inicio) < getMinsFromDateStr(l.fin) && getMinsFromDateStr(c.fin) > getMinsFromDateStr(l.inicio));
                   const unico = profesionalesDelDia.length === 1;
                   const res = resumenDoctor(p);
                   const fantasma = citaArrastrada && destino?.profId === p.user_id ? (() => {
@@ -554,6 +558,7 @@ export default function VistaDiariaPage() {
                             esSobrecupo={sobrecupoIds.has(cita.id)}
                             carril={carriles.get(cita.id)?.carril ?? 0}
                             totalCarriles={carriles.get(cita.id)?.total ?? 1}
+                            dejaFranja={cruzaLiberada(cita)}
                             ahoraMs={ahoraMs}
                             menuAbierto={menuAbiertoId === cita.id}
                             arrastrando={!!arrastrandoId}
@@ -718,6 +723,7 @@ interface TarjetaProps {
   esSobrecupo: boolean;
   carril: number;          // posición lado a lado cuando hay citas que se cruzan
   totalCarriles: number;
+  dejaFranja: boolean;     // se cruza con un "No asistió": deja a la derecha la franja donde se ve esa cita
   ahoraMs: number;
   menuAbierto: boolean;
   arrastrando: boolean;
@@ -737,11 +743,12 @@ interface TarjetaProps {
 }
 
 function TarjetaCitaGrilla({
-  cita, unico: unicoDoctor, esSobrecupo, carril, totalCarriles, ahoraMs, menuAbierto, arrastrando, esLaArrastrada, puedeVerFinanzas,
+  cita, unico: unicoDoctor, esSobrecupo, carril, totalCarriles, dejaFranja, ahoraMs, menuAbierto, arrastrando, esLaArrastrada, puedeVerFinanzas,
   onToggleMenu, onDragStart, onDragEnd, onReagendar, onEnlaceReagendar, onRxTomada, onComentario, onRecordatorio, onInasistencia, onControl, onCambiarEstado,
 }: TarjetaProps) {
   // Si comparte espacio con otra cita, usa el diseño compacto aunque sea el único doctor
-  const unico = unicoDoctor && totalCarriles === 1;
+  const liberada = cita.estado === 'no_asiste'; // no asistió: su hora quedó libre, la cita se ve translúcida
+  const unico = unicoDoctor && totalCarriles === 1 && !liberada && !dejaFranja;
   const ini = getMinsFromDateStr(cita.inicio);
   const fin = getMinsFromDateStr(cita.fin);
   const dur = Math.max(DURACION_SLOT, fin - ini);
@@ -756,18 +763,24 @@ function TarjetaCitaGrilla({
   const pApellido = cita.pacientes?.apellido || '';
   const nombreMostrar = unico ? `${pNombre} ${pApellido}` : `${pNombre.split(' ')[0]} ${pApellido.split(' ')[0]}`;
 
-  const fondo = web ? 'bg-blue-50' : esSobrecupo ? 'bg-rose-100' : estado.bg;
-  const borde = web
+  const fondo = liberada ? 'bg-rose-500/20 backdrop-blur-[1px]' : web ? 'bg-blue-50' : esSobrecupo ? 'bg-rose-100' : estado.bg;
+  const borde = liberada
+    ? 'border border-dashed border-rose-400/70'
+    : web
     ? 'border-2 border-dashed border-blue-300'
     : esSobrecupo
       ? 'border-rose-400 border-dashed border-2 shadow-[0_0_15px_rgba(244,63,94,0.4)]'
       : `border-b-[3px] border-r-[3px] border-t border-l ${estado.border} shadow-sm`;
-  const texto = web ? 'text-blue-800' : esSobrecupo ? 'text-rose-900' : estado.text;
+  const texto = liberada ? 'text-rose-700' : web ? 'text-blue-800' : esSobrecupo ? 'text-rose-900' : estado.text;
   const anilloSemaforo = semaforo === 'rojo' ? 'ring-2 ring-red-500' : semaforo === 'naranja' ? 'ring-2 ring-orange-400' : '';
-  const z = menuAbierto ? 'z-[50] shadow-xl ring-2 ring-[#1290A5]/30' : 'z-10 hover:z-30';
-  // Carriles lado a lado: cada cita ocupa su fracción del ancho, con 2px de separación
-  const anchoPct = 100 / totalCarriles;
-  const posicionLateral = { left: `calc(${carril * anchoPct}% + 2px)`, width: `calc(${anchoPct}% - 4px)` };
+  const z = menuAbierto ? 'z-[50] shadow-xl ring-2 ring-[#1290A5]/30' : liberada ? 'z-[5] hover:z-30 opacity-80 hover:opacity-100' : 'z-10 hover:z-30';
+  // Carriles lado a lado: cada cita ocupa su fracción del ancho, con 2px de separación.
+  // Un "No asistió" va en la franja derecha (FRANJA_LIBERADA %); lo que se cruce con él usa el resto.
+  const anchoUtil = dejaFranja ? 100 - FRANJA_LIBERADA : 100;
+  const anchoPct = anchoUtil / totalCarriles;
+  const posicionLateral = liberada
+    ? { left: `calc(${100 - FRANJA_LIBERADA}% + 1px)`, width: `calc(${FRANJA_LIBERADA}% - 3px)` }
+    : { left: `calc(${carril * anchoPct}% + 2px)`, width: `calc(${anchoPct}% - 4px)` };
 
   const tooltip = [
     `${pNombre} ${pApellido}`,
@@ -796,7 +809,7 @@ function TarjetaCitaGrilla({
           <div className={`w-4 h-4 md:w-6 md:h-6 rounded-full bg-white flex items-center justify-center text-[9px] md:text-[10px] font-bold shadow-md shrink-0 ${web ? 'text-blue-600' : esSobrecupo ? 'text-rose-600' : estado.circleText}`}>
             {getInitials(pNombre, pApellido)}
           </div>
-          <span className={`text-[9px] md:text-[12px] font-bold truncate uppercase ${texto}`}>{nombreMostrar}</span>
+          <span className={`text-[9px] md:text-[12px] font-bold truncate uppercase ${texto} ${liberada ? "line-through decoration-rose-400/70" : ""}`}>{nombreMostrar}</span>
           {confirmoLink && <CheckCircle2 className="shrink-0 text-emerald-600 bg-white rounded-full w-[10px] h-[10px] md:w-[14px] md:h-[14px]" />}
           {web && <Globe className="shrink-0 text-blue-500 w-[10px] h-[10px] md:w-[13px] md:h-[13px]" />}
           {minEspera !== null && (

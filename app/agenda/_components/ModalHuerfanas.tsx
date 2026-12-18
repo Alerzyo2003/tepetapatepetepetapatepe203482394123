@@ -139,7 +139,7 @@ export default function ModalHuerfanas({ abierto, onClose, onCambio, filtroEspec
       const [bloqRes, dispoRes, citasRes] = await Promise.all([
         prof ? supabase.from('bloqueos_agenda').select('fecha, hora_inicio, hora_fin').eq('profesional_id', prof.id).gte('fecha', ini).lte('fecha', fin) : Promise.resolve({ data: [] as any[] }),
         supabase.from('disponibilidad_profesional').select('*').eq('profesional_id', nuevoEspecialista),
-        supabase.from('citas').select('inicio, fin, estado_confirmacion, motivo').eq('profesional_id', nuevoEspecialista).gte('inicio', `${ini}T00:00:00`).lte('inicio', `${fin}T23:59:59`).neq('estado', 'cancelada'),
+        supabase.from('citas').select('inicio, fin, estado_confirmacion, motivo').eq('profesional_id', nuevoEspecialista).gte('inicio', `${ini}T00:00:00`).lte('inicio', `${fin}T23:59:59`).not('estado', 'in', '(cancelada,no_asiste)'),
       ]);
 
       setDispoSemana(dias.map(dateObj => {

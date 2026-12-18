@@ -189,7 +189,7 @@ export async function buscarVentanasLibres(pros: Profesional[], dias = DIAS_HORA
   ]);
   if (dispoRes.error) throw dispoRes.error;
   if (bloqRes.error) throw bloqRes.error;
-  const ocupan = citas.filter((c: any) => c.estado !== 'cancelada' && !esWebPendiente(c));
+  const ocupan = citas.filter((c: any) => c.estado !== 'cancelada' && c.estado !== 'no_asiste' && !esWebPendiente(c)); // "No asistió" libera la hora
   const anuladas = citas.filter((c: any) => c.estado === 'cancelada');
   const minAhora = Math.ceil((hoy.getHours() * 60 + hoy.getMinutes() + 1) / 15) * 15;
 

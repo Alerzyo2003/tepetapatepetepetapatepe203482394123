@@ -178,7 +178,7 @@ export default function DoctorSemanaPage() {
     const dias = getDiasLunesSabado(new Date(semanaInicio));
     const inicioSemana = getLocalDateISO(dias[0]);
     const finSemana = getLocalDateISO(dias[5]);
-    const { data } = await supabase.from('citas').select('id, inicio, fin').eq('profesional_id', doctorId).gte('inicio', `${inicioSemana}T00:00:00`).lte('inicio', `${finSemana}T23:59:59`).neq('estado', 'cancelada');
+    const { data } = await supabase.from('citas').select('id, inicio, fin').eq('profesional_id', doctorId).gte('inicio', `${inicioSemana}T00:00:00`).lte('inicio', `${finSemana}T23:59:59`).not('estado', 'in', '(cancelada,no_asiste)');
     setCitasOcupadas(citaEnReprogramacion ? (data || []).filter((c:any) => c.id !== citaEnReprogramacion.id) : (data || []));
   }
 
@@ -290,7 +290,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
 
       const { data: b } = await supabase.from('bloqueos_agenda').select('fecha').eq('profesional_id', reagendaProps.especialistaId).gte('fecha', inicioSemanaStr).lte('fecha', finSemanaStr);
       const { data: d } = await supabase.from('disponibilidad_profesional').select('*').eq('profesional_id', reagendaProps.especialistaId);
-      const { data: c } = await supabase.from('citas').select('inicio, fin').eq('profesional_id', reagendaProps.especialistaId).gte('inicio', `${inicioSemanaStr}T00:00:00`).lte('inicio', `${finSemanaStr}T23:59:59`).neq('estado', 'cancelada');
+      const { data: c } = await supabase.from('citas').select('inicio, fin').eq('profesional_id', reagendaProps.especialistaId).gte('inicio', `${inicioSemanaStr}T00:00:00`).lte('inicio', `${finSemanaStr}T23:59:59`).not('estado', 'in', '(cancelada,no_asiste)');
 
       const semanaProcesada = dias.map(dateObj => {
         const dateStr = getLocalDateISO(dateObj);
@@ -660,7 +660,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
                           initial={{ opacity: 0, scale: 0.9 }}
                           animate={{ opacity: 1, scale: 1 }}
                           onClick={() => iniciarReprogramacion(cita)}
-                          className={`absolute z-10 w-[calc(100%-8px)] left-1 ${estadoStyle.bg} border ${estadoStyle.bg.replace('bg-', 'border-')} rounded-2xl p-3 cursor-pointer hover:shadow-lg transition-all duration-200 flex flex-col justify-center overflow-hidden`}
+                          className={`absolute ${cita.estado === 'no_asiste' ? 'z-[5] w-[34%] right-1 opacity-70 hover:opacity-100 border-dashed' : 'z-10 w-[calc(100%-8px)] left-1'} ${estadoStyle.bg} border ${estadoStyle.bg.replace('bg-', 'border-')} rounded-2xl p-3 cursor-pointer hover:shadow-lg transition-all duration-200 flex flex-col justify-center overflow-hidden`}
                           style={{ top: `${top}rem`, height: `${height}rem` }}
                           title={`${cita.pacientes?.nombre} ${cita.pacientes?.apellido} (${ini} - ${fin})`}
                         >

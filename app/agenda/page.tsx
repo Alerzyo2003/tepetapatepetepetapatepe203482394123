@@ -245,7 +245,7 @@ export default function AgendaPage() {
   // El sobrecupo se calcula sobre TODAS las citas (no depende del buscador)
   const sobrecupoIds = useMemo(() => {
     const ids = new Set<string>();
-    const validas = citasDia.filter(c => c.profesional_id && !esWebPendiente(c));
+    const validas = citasDia.filter(c => c.profesional_id && !esWebPendiente(c) && c.estado !== 'no_asiste'); // "No asistió" ya no ocupa la hora
     const ms = (s: string) => new Date(s.replace(' ', 'T')).getTime();
     validas.forEach(c => {
       const cIni = ms(c.inicio); const cFin = ms(c.fin);

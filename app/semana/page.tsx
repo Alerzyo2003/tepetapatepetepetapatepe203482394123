@@ -299,7 +299,7 @@ useEffect(() => {
     const dias = getDiasLunesSabado(semanaAgendamiento);
     const inicioSemana = new Date(dias[0].getFullYear(), dias[0].getMonth(), dias[0].getDate(), 0, 0, 0).toISOString();
     const finSemana = new Date(dias[5].getFullYear(), dias[5].getMonth(), dias[5].getDate(), 23, 59, 59).toISOString();
-    const { data } = await supabase.from('citas').select('id, inicio, fin').eq('profesional_id', filtro.profesional_id).gte('inicio', inicioSemana).lte('inicio', finSemana).neq('estado', 'cancelada');
+    const { data } = await supabase.from('citas').select('id, inicio, fin').eq('profesional_id', filtro.profesional_id).gte('inicio', inicioSemana).lte('inicio', finSemana).not('estado', 'in', '(cancelada,no_asiste)');
     setCitasOcupadas(citaEnReprogramacion ? (data || []).filter(c => c.id !== citaEnReprogramacion.id) : (data || []));
   }
   const esDropValido = (profId: string, fecha: string, hora: string, citaObj: any) => {
@@ -481,7 +481,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
       const [bloqueosRes, dispoRes, citasRes] = await Promise.all([
         supabase.from('bloqueos_agenda').select('fecha, hora_inicio, hora_fin').eq('profesional_id', profNuevo?.id).gte('fecha', inicioSemanaStr).lte('fecha', finSemanaStr),
         supabase.from('disponibilidad_profesional').select('*').eq('profesional_id', reagendaProps.especialistaId),
-        supabase.from('citas').select('inicio, fin').eq('profesional_id', reagendaProps.especialistaId).gte('inicio', `${inicioSemanaStr}T00:00:00`).lte('inicio', `${finSemanaStr}T23:59:59`).neq('estado', 'cancelada')
+        supabase.from('citas').select('inicio, fin').eq('profesional_id', reagendaProps.especialistaId).gte('inicio', `${inicioSemanaStr}T00:00:00`).lte('inicio', `${finSemanaStr}T23:59:59`).not('estado', 'in', '(cancelada,no_asiste)')
       ]);
 
       const semanaProcesada = dias.map(dateObj => {
@@ -861,7 +861,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: citaArrastrada?.id === cita.id ? 0.4 : 1, scale: 1 }} // ACTUALIZADO
       onClick={() => iniciarReprogramacion(cita)}
-      className={`absolute z-10 w-[calc(100%-8px)] left-1 ${estadoStyle.bg} border ${estadoStyle.bg.replace('bg-', 'border-')} rounded-lg p-2 ${citaArrastrada ? 'cursor-grabbing' : 'cursor-pointer'} hover:shadow-lg transition-all duration-200 flex flex-col justify-center overflow-hidden`} // ACTUALIZADO EL CURSOR
+      className={`absolute ${cita.estado === 'no_asiste' ? 'z-[5] w-[34%] right-1 opacity-70 hover:opacity-100 border-dashed' : 'z-10 w-[calc(100%-8px)] left-1'} ${estadoStyle.bg} border ${estadoStyle.bg.replace('bg-', 'border-')} rounded-lg p-2 ${citaArrastrada ? 'cursor-grabbing' : 'cursor-pointer'} hover:shadow-lg transition-all duration-200 flex flex-col justify-center overflow-hidden`} // ACTUALIZADO EL CURSOR
                                     style={{ top: `${top}rem`, height: `${height}rem` }}
                                     title={`${cita.pacientes?.nombre} ${cita.pacientes?.apellido} (${ini} - ${fin})`}
                                   >

@@ -148,7 +148,7 @@ function FormularioAgendar({
       .select('id, inicio, fin, estado_confirmacion, motivo')
       .eq('profesional_id', filtro.profesional_id)
       .gte('inicio', `${getLocalDateISO(dias[0])}T00:00:00`).lte('inicio', `${getLocalDateISO(dias[5])}T23:59:59`)
-      .neq('estado', 'cancelada');
+      .not('estado', 'in', '(cancelada,no_asiste)'); // "No asistió" libera la hora
     setCitasOcupadas((data || []).filter((c: any) => c.id !== citaEnReprogramacion?.id && !esWebPendiente(c)));
   }
 
