@@ -93,10 +93,10 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
       <div className="flex flex-col sm:flex-row gap-3 p-2">
 
         {/* Hora, con el color del estado */}
-        <div className={`sm:w-[112px] shrink-0 rounded-xl ${estado.bg} ${estado.text} flex sm:flex-col items-center justify-between sm:justify-center gap-1 px-4 sm:px-2 py-2.5 sm:py-3 shadow-sm`}>
-          <p className="text-2xl sm:text-[28px] font-extrabold leading-none tabular-nums">{horaDeStr(c.inicio)}</p>
-          <p className="text-sm font-semibold opacity-80 tabular-nums">{horaDeStr(c.fin)}</p>
-          {duracion > 0 && <p className={`text-xs font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 mt-0.5 ${tinte.pastilla}`}><Timer size={12} /> {duracion} min</p>}
+        <div className={`sm:w-[76px] shrink-0 rounded-xl ${estado.bg} ${estado.text} flex sm:flex-col items-center sm:justify-center gap-x-3 gap-y-0.5 px-3 sm:px-1.5 py-1.5 sm:py-2 shadow-sm`}>
+          <p className="text-lg sm:text-xl font-extrabold leading-none tabular-nums">{horaDeStr(c.inicio)}</p>
+          <p className="text-[11px] font-semibold opacity-80 tabular-nums leading-tight">{horaDeStr(c.fin)}</p>
+          {duracion > 0 && <p className={`text-[10px] font-bold px-1.5 py-px rounded-full flex items-center gap-0.5 sm:mt-0.5 ${tinte.pastilla}`}><Timer size={10} /> {duracion}&apos;</p>}
         </div>
 
         {/* Paciente */}
