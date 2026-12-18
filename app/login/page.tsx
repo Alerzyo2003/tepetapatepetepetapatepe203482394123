@@ -58,7 +58,7 @@ export default function LoginPage() {
     <main className="min-h-screen w-full flex flex-col lg:flex-row bg-[#F4F6F9]">
 
       {/* ── PANEL IZQUIERDO: marca AureoDent ── */}
-      <div className="hidden lg:flex lg:w-[44%] xl:w-[42%] relative flex-col overflow-hidden bg-gradient-to-b from-[#0A1F3F] to-[#071B39] px-12 xl:px-16 py-12 text-white">
+      <div className="hidden lg:flex lg:w-[42%] xl:w-[40%] lg:h-screen lg:sticky lg:top-0 relative flex-col justify-center overflow-hidden bg-gradient-to-b from-[#0A1F3F] to-[#071B39] px-10 xl:px-14 py-8 text-white">
         <div className="pointer-events-none absolute -top-40 -right-32 w-[30rem] h-[30rem] rounded-full bg-[#0596AF]/15 blur-3xl" />
 
         <motion.div
@@ -68,7 +68,7 @@ export default function LoginPage() {
           className="relative z-10 w-fit max-w-full"
         >
           <MarcaAureodent tema="oscuro" />
-          <div className="mt-6 grid grid-cols-4 gap-1.5 w-full">
+          <div className="mt-4 grid grid-cols-4 gap-1.5 w-full">
             <span className="h-1 rounded-full bg-[#0596AF]" />
             <span className="h-1 rounded-full bg-[#FCB62C]" />
             <span className="h-1 rounded-full bg-[#66932D]" />
@@ -80,49 +80,52 @@ export default function LoginPage() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.15 }}
-          className="relative z-10 mt-12 max-w-lg"
+          className="relative z-10 mt-8 max-w-md"
         >
-          <h1 className="text-5xl xl:text-6xl font-extrabold leading-[1.05] tracking-tight">
+          <h1 className="text-4xl xl:text-[44px] font-extrabold leading-[1.05] tracking-tight">
             Agenda <span className="text-[#19B5C9]">Clínica</span>
           </h1>
-          <p className="mt-5 text-lg text-white/80 leading-snug">
+          <p className="mt-3 text-[15px] text-white/80 leading-snug">
             Gestiona tus citas, pacientes y atenciones de la clínica en un solo lugar.
           </p>
 
-          <div className="mt-10 space-y-3">
-            <Feature icon={<CalendarDays size={22} />} title="Agenda al día" desc="Citas, confirmaciones y llegadas en tiempo real." />
-            <Feature icon={<Users size={22} />} title="Pacientes" desc="Fichas clínicas y seguimiento de tratamientos." />
-            <Feature icon={<BarChart3 size={22} />} title="Reportes" desc="Control y gestión de la clínica." />
+          <div className="mt-6 space-y-2.5">
+            <Feature icon={<CalendarDays size={19} />} title="Agenda al día" desc="Citas, confirmaciones y llegadas en tiempo real." />
+            <Feature icon={<Users size={19} />} title="Pacientes" desc="Fichas clínicas y seguimiento de tratamientos." />
+            <Feature icon={<BarChart3 size={19} />} title="Reportes" desc="Control y gestión de la clínica." />
           </div>
         </motion.div>
 
-        <p className="relative z-10 mt-auto pt-10 text-xs text-white/40">
+        <p className="absolute z-10 bottom-5 left-10 xl:left-14 text-[11px] text-white/40">
           © {new Date().getFullYear()} AureoDent · Clínica Odontológica Dignidad
         </p>
       </div>
 
       {/* ── PANEL DERECHO: formulario ── */}
-      <div className="flex-1 flex items-center justify-center p-5 sm:p-12 bg-gradient-to-br from-[#F7F9FC] to-[#EEF2F7]">
+      <div className="flex-1 min-h-screen flex items-center justify-center p-5 sm:p-8 bg-gradient-to-br from-[#F7F9FC] to-[#EEF2F7]">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: 'easeOut' }}
-          className="relative w-full max-w-[520px] bg-white rounded-[28px] shadow-[0_20px_60px_-15px_rgba(7,27,57,0.18)] ring-1 ring-[#E3E8EF] overflow-hidden px-6 py-8 sm:px-12 sm:py-12"
+          className="relative w-full max-w-[540px] bg-white rounded-[28px] shadow-[0_20px_60px_-15px_rgba(7,27,57,0.18)] ring-1 ring-[#E3E8EF] overflow-hidden px-6 py-7 sm:px-10 sm:py-9"
         >
           {/* Esquina decorativa */}
-          <div className="pointer-events-none absolute -top-px -right-px w-24 h-24 sm:w-32 sm:h-32 bg-gradient-to-br from-[#0596AF] to-[#047C91] rounded-bl-[100%]" />
+          <svg className="pointer-events-none absolute top-0 right-0 w-20 h-20 sm:w-28 sm:h-28" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="esquina" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#0596AF" /><stop offset="1" stopColor="#047C91" /></linearGradient></defs>
+            <path d="M22 0 H100 V78 C96 36 70 6 22 0 Z" fill="url(#esquina)" />
+          </svg>
 
           {/* Logo en celular */}
-          <div className="lg:hidden mb-8 flex justify-center">
+          <div className="lg:hidden mb-6 flex justify-center">
             <MarcaAureodent tema="claro" />
           </div>
 
-          <h2 className="relative text-3xl sm:text-4xl font-extrabold tracking-tight text-[#071B39] pr-16 sm:pr-20">
+          <h2 className="relative text-[26px] sm:text-[32px] leading-tight font-extrabold tracking-tight text-[#071B39] pr-10 sm:pr-12 sm:whitespace-nowrap">
             Bienvenido a <span className="text-[#0596AF]">Aureodent</span>
           </h2>
-          <p className="mt-2 text-base text-slate-500">Ingresa con tu usuario para continuar.</p>
+          <p className="mt-1.5 text-[15px] text-slate-500">Ingresa con tu usuario para continuar.</p>
 
-          <form onSubmit={handleLogin} className="mt-8 space-y-5 text-left">
+          <form onSubmit={handleLogin} className="mt-6 space-y-4 text-left">
             {/* Campo: Usuario */}
             <div className="space-y-2">
               <label htmlFor="username" className="flex items-center gap-2 text-sm font-bold text-[#071B39]">
@@ -135,7 +138,7 @@ export default function LoginPage() {
                   type="text"
                   autoComplete="username"
                   placeholder="ej: dr.vargas"
-                  className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-white border border-[#D8DFE8] text-base text-slate-800 placeholder:text-slate-400 font-medium outline-none transition focus:border-[#0596AF] focus:ring-4 focus:ring-[#0596AF]/15"
+                  className="w-full pl-12 pr-4 py-3 rounded-xl bg-white border border-[#D8DFE8] text-[15px] text-slate-800 placeholder:text-slate-400 font-medium outline-none transition focus:border-[#0596AF] focus:ring-4 focus:ring-[#0596AF]/15"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
@@ -155,7 +158,7 @@ export default function LoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   placeholder="••••••••"
-                  className="w-full pl-12 pr-12 py-3.5 rounded-xl bg-white border border-[#D8DFE8] text-base text-slate-800 placeholder:text-slate-400 font-medium outline-none transition focus:border-[#0596AF] focus:ring-4 focus:ring-[#0596AF]/15"
+                  className="w-full pl-12 pr-12 py-3 rounded-xl bg-white border border-[#D8DFE8] text-[15px] text-slate-800 placeholder:text-slate-400 font-medium outline-none transition focus:border-[#0596AF] focus:ring-4 focus:ring-[#0596AF]/15"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -188,7 +191,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={cargando}
-              className="w-full py-4 rounded-xl font-extrabold text-lg bg-[#FCB62C] hover:bg-[#F2A817] text-[#071B39] active:scale-[0.99] shadow-lg shadow-[#FCB62C]/30 flex justify-center items-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full py-3.5 rounded-xl font-extrabold text-base bg-[#FCB62C] hover:bg-[#F2A817] text-[#071B39] active:scale-[0.99] shadow-lg shadow-[#FCB62C]/30 flex justify-center items-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {cargando ? (
                 <>
@@ -204,7 +207,7 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <p className="mt-6 flex items-center justify-center gap-2 text-sm text-slate-500">
+          <p className="mt-5 flex items-center justify-center gap-2 text-[13px] text-slate-500">
             <ShieldCheck size={18} /> Conexión segura · Solo personal autorizado
           </p>
         </motion.div>
@@ -220,15 +223,15 @@ function MarcaAureodent({ tema }: { tema: 'oscuro' | 'claro' }) {
       <img
         src={oscuro ? '/marca/aureodent-simbolo-claro.png' : '/marca/aureodent-simbolo.png'}
         alt="AureoDent"
-        className={oscuro ? 'w-24 xl:w-28 h-auto' : 'w-16 h-auto'}
+        className={oscuro ? 'w-16 xl:w-[72px] h-auto' : 'w-14 h-auto'}
       />
-      <p className={`mt-3 font-light tracking-[0.45em] pl-[0.45em] ${oscuro ? 'text-3xl xl:text-4xl' : 'text-xl'}`}>
+      <p className={`mt-2 font-light tracking-[0.42em] pl-[0.42em] ${oscuro ? 'text-2xl xl:text-[26px]' : 'text-lg'}`}>
         <span className={oscuro ? 'text-white' : 'text-[#071B39]'}>AUREO</span>
         <span className={oscuro ? 'text-[#5AA9EC]' : 'text-[#4A7FB8]'}>DENT</span>
       </p>
       <div className={`mt-2 flex items-center gap-3 ${oscuro ? 'text-white/85' : 'text-slate-500'}`}>
         <span className={`h-px w-8 ${oscuro ? 'bg-white/60' : 'bg-slate-300'}`} />
-        <span className={`font-semibold tracking-[0.18em] ${oscuro ? 'text-xs' : 'text-[10px]'}`}>GESTIÓN DENTAL INTELIGENTE</span>
+        <span className={`font-semibold tracking-[0.18em] ${oscuro ? 'text-[10px]' : 'text-[9px]'}`}>GESTIÓN DENTAL INTELIGENTE</span>
         <span className={`h-px w-8 ${oscuro ? 'bg-white/60' : 'bg-slate-300'}`} />
       </div>
     </div>
@@ -237,13 +240,13 @@ function MarcaAureodent({ tema }: { tema: 'oscuro' | 'claro' }) {
 
 function Feature({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl bg-white/[0.05] ring-1 ring-white/10 p-3.5">
-      <div className="w-14 h-14 shrink-0 rounded-xl bg-gradient-to-br from-[#0596AF] to-[#046E80] text-white flex items-center justify-center shadow-lg shadow-black/20">
+    <div className="flex items-center gap-3.5 rounded-2xl bg-white/[0.05] ring-1 ring-white/10 p-2.5">
+      <div className="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-[#0596AF] to-[#046E80] text-white flex items-center justify-center shadow-lg shadow-black/20">
         {icon}
       </div>
       <div>
-        <p className="text-base font-bold">{title}</p>
-        <p className="text-sm text-white/75 mt-0.5">{desc}</p>
+        <p className="text-sm font-bold">{title}</p>
+        <p className="text-[13px] text-white/75">{desc}</p>
       </div>
     </div>
   )
