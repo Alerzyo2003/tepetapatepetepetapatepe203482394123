@@ -109,7 +109,7 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
     try {
       const hoy = new Date().toISOString();
       const [resPac, resAnt, resCitasProx, resCitasAnt, resProfs] = await Promise.all([
-        supabase.from('pacientes').select('id, nombre, apellido, rut, sexo, fecha_nacimiento, prevision, telefono, activo').eq('id', id).maybeSingle(),
+        supabase.from('pacientes').select('id, nombre, apellido, rut, sexo, fecha_nacimiento, prevision, tramo_fonasa, telefono, activo').eq('id', id).maybeSingle(),
         supabase.from('antecedentes').select('id, categoria, contenido').eq('paciente_id', id),
         supabase.from('citas').select('id, inicio, fin, estado, estado_confirmacion, motivo, profesional_id')
           .eq('paciente_id', id).gte('inicio', hoy).neq('estado', 'cancelada').order('inicio', { ascending: true }).limit(3),
@@ -211,6 +211,12 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
                 <span className="whitespace-nowrap">Edad: {calcularEdad(paciente.fecha_nacimiento)}</span> 
                 <span className="hidden sm:inline text-slate-300">|</span> 
                 <span className="text-purple-600 font-bold truncate">Convenio: {paciente.prevision || 'Ninguno'}</span>
+                {paciente.tramo_fonasa && (
+                  <>
+                    <span className="hidden sm:inline text-slate-300">|</span>
+                    <span className="whitespace-nowrap font-bold text-sky-700" title="Tramo de Fonasa (se cambia en Perfil)">Fonasa {paciente.tramo_fonasa}</span>
+                  </>
+                )}
               </div>
             </div>
           </div>
