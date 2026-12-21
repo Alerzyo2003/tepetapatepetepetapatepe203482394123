@@ -30,6 +30,7 @@ export default function NuevoPaciente() {
     nombre_social: '',
     email: '',
     prevision: 'Sin convenio',
+    tramo_fonasa: '',
     numero_interno: '',
     sexo: '',
     genero: '',
@@ -118,6 +119,7 @@ export default function NuevoPaciente() {
         .insert([{ 
           ...form, 
           rut: rutFinal,
+          tramo_fonasa: form.tramo_fonasa || null,
           fecha_nacimiento: form.fecha_nacimiento || null,
           email: form.email.trim().toLowerCase() || null,
           nombre: form.nombre.toUpperCase().trim(),
@@ -327,6 +329,20 @@ export default function NuevoPaciente() {
                     <select className="w-full pl-4 pr-10 py-4 bg-white/50 hover:bg-white focus:bg-white rounded-2xl font-bold text-slate-700 outline-none focus:ring-4 focus:ring-amber-500/10 border border-slate-200/60 focus:border-amber-500/50 transition-all shadow-sm cursor-pointer appearance-none"
                       value={form.prevision} onChange={(e) => setForm({...form, prevision: e.target.value})}>
                       {listaConvenios.map(conv => <option key={conv} value={conv}>{conv}</option>)}
+                    </select>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none group-focus-within:text-amber-500">
+                      <ChevronDown size={18} />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 text-left group">
+                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 block group-focus-within:text-amber-500 transition-colors">Tramo Fonasa</label>
+                  <div className="relative">
+                    <select className="w-full pl-4 pr-10 py-4 bg-white/50 hover:bg-white focus:bg-white rounded-2xl font-bold text-slate-700 outline-none focus:ring-4 focus:ring-amber-500/10 border border-slate-200/60 focus:border-amber-500/50 transition-all shadow-sm cursor-pointer appearance-none"
+                      value={form.tramo_fonasa} onChange={(e) => setForm({...form, tramo_fonasa: e.target.value})}>
+                      <option value="">No informado / no es Fonasa</option>
+                      {['A', 'B', 'C', 'D'].map(t => <option key={t} value={t}>Fonasa {t}</option>)}
                     </select>
                     <div className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none group-focus-within:text-amber-500">
                       <ChevronDown size={18} />
