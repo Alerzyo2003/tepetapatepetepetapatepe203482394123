@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { CalendarCheck2, CalendarPlus, CalendarSync, CalendarX, Loader2, Mail, MessageCircle, Phone, User } from 'lucide-react'
+import { CalendarCheck2, CalendarPlus, CalendarSync, CalendarX, CheckCircle2, ChevronRight, Loader2, Mail, MessageCircle, Phone, RefreshCcw, Send, SkipForward, User, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { cargarReagendamiento } from '@/lib/reagendamientoEnlaces'
 import ModalShell from './ModalShell'
@@ -37,6 +37,9 @@ const tieneCorreo = (f: Inasistencia) => EMAIL_VALIDO.test(String(f.cita.pacient
 // Ya se le mandó correo hace poco (no repetir en el envío masivo)
 const correoReciente = (f: Inasistencia) => f.contacto?.resultado === 'correo' && Date.now() - new Date(f.contacto.created_at).getTime() < DIAS_SIN_REPETIR_WHATSAPP * 86400000;
 
+// Ya se le mandó WhatsApp hace poco: no entra en la fila de "Siguiente" (igual se puede mandar desde su tarjeta)
+const whatsappReciente = (f: Inasistencia) => f.contacto?.resultado === 'whatsapp' && Date.now() - new Date(f.contacto.created_at).getTime() < DIAS_SIN_REPETIR_WHATSAPP * 86400000;
+
 const fechaCorta = (s: string) => fechaLarga(fechaISODeStr(s), { weekday: 'short', day: 'numeric', month: 'short' });
 
 export default function ModalInasistencias({ abierto, onClose, profesionales, usuarioLogueado, filtroEspecialista, onReagendar }: Props) {
@@ -53,6 +56,10 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
   const [enviandoCorreo, setEnviandoCorreo] = useState<string | null>(null); // cita a la que se le está mandando el correo
   const [masivo, setMasivo] = useState<{ hechos: number; total: number } | null>(null);
   const [filtroCorreo, setFiltroCorreo] = useState<'todos' | 'sin_correo' | 'sin_respuesta'>('todos');
+  // Envío uno a uno: el WhatsApp abierto que falta confirmar, y lo que ya se marcó en esta ventana
+  const [enCurso, setEnCurso] = useState<{ id: string; conEnlace: boolean } | null>(null);
+  const [marcados, setMarcados] = useState<Record<string, 'enviado' | 'no_enviado' | 'saltado'>>({});
+  const listaRef = useRef<HTMLDivElement>(null);
 
   // La misma preferencia vale para todos los WhatsApp de inasistencia (tarjeta de la cita, Vista Diaria, etc.)
   useEffect(() => { setIncluirEnlace(leerIncluirEnlaceInasistencia()); }, []);
@@ -62,6 +69,8 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
     if (!abierto) return;
     const n = ++req.current;
     setCargando(true);
+    setEnCurso(null);
+    setMarcados({});
     obtenerInasistencias(dias, filtroEspecialista !== 'Todos' ? filtroEspecialista : null)
       .then(r => { if (n === req.current) setFilas(r); })
       .catch(e => { console.error(e); if (n === req.current) toast.error('No se pudieron cargar las inasistencias'); })
@@ -89,30 +98,59 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
     : filtroCorreo === 'sin_respuesta' ? sinRespuesta
     : pendientes;
 
-  // WhatsApp: se abre con el mensaje listo y, si recepción confirma que salió, queda en el historial de contactos.
+  // Fila del "Siguiente": los por reagendar de la lista que se ve, con teléfono, sin WhatsApp reciente y sin marcar aún
+  const porEnviar = pestana === 'pendientes'
+    ? lista.filter(f => !!f.cita.pacientes?.telefono && !whatsappReciente(f) && !marcados[f.cita.id])
+    : [];
+  const siguiente = !enCurso ? porEnviar[0] : undefined;
+  const filaEnCurso = enCurso ? filas.find(f => f.cita.id === enCurso.id) : undefined;
+  const cuentaMarcados = Object.values(marcados);
+  const enviadosAhora = cuentaMarcados.filter(v => v === 'enviado').length;
+  const noEnviadosAhora = cuentaMarcados.filter(v => v === 'no_enviado').length;
+
+  // Mantiene a la vista la tarjeta del paciente que va
+  const idVisible = enCurso?.id || siguiente?.cita.id;
+  useEffect(() => {
+    if (!idVisible) return;
+    listaRef.current?.querySelector(`[data-cita="${idVisible}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [idVisible]);
+
+  // WhatsApp: se abre con el mensaje listo y, en la misma ventana, recepción marca si salió o no.
+  // Solo si salió queda en el historial de contactos.
   // Con "Incluir enlace" se crea un enlace nuevo para esa cita (el anterior, si había, deja de funcionar).
   const enviarWhatsApp = async (f: Inasistencia) => {
     const c = f.cita;
+    if (enCurso || generando) return;
     setGenerando(c.id);
     const r = await enviarWhatsAppInasistencia(c, profesionales, incluirEnlace);
     setGenerando(null);
-    if (!r.enviado) return;
-    toast(`¿Se envió el WhatsApp a ${nombrePaciente(c.pacientes)}?`, {
-      description: 'Confírmalo solo si el mensaje salió.', duration: 30000,
-      action: { label: 'Sí, se envió', onClick: () => registrarWhatsApp(f, r.conEnlace) },
-    });
+    if (!r.enviado) { setMarcados(m => ({ ...m, [c.id]: 'no_enviado' })); return; }
+    setEnCurso({ id: c.id, conEnlace: r.conEnlace });
   };
+
+  // Paso 2: ¿salió el mensaje?
+  const marcarWhatsApp = (f: Inasistencia, salio: boolean) => {
+    const conEnlace = enCurso && enCurso.id === f.cita.id ? enCurso.conEnlace : false;
+    setEnCurso(null);
+    setMarcados(m => ({ ...m, [f.cita.id]: salio ? 'enviado' : 'no_enviado' }));
+    if (salio) registrarWhatsApp(f, conEnlace);
+  };
+
+  const saltar = (f: Inasistencia) => setMarcados(m => ({ ...m, [f.cita.id]: 'saltado' }));
 
   async function registrarWhatsApp(f: Inasistencia, conEnlace = false) {
     const ahora = new Date().toISOString();
-    setFilas(prev => prev.map(x => (x === f ? { ...x, contacto: { resultado: 'whatsapp', created_at: ahora } } : x)));
+    setFilas(prev => prev.map(x => (x.cita.id === f.cita.id ? { ...x, contacto: { resultado: 'whatsapp', created_at: ahora } } : x)));
     const volver = new Date(); volver.setDate(volver.getDate() + DIAS_SIN_REPETIR_WHATSAPP);
     const { error } = await supabase.from('seguimiento_contactos').insert([{
       paciente_id: f.cita.paciente_id, lista: 'no_asistio', resultado: 'whatsapp',
       volver_a_contactar: getLocalDateISO(volver), usuario_id: usuarioLogueado,
       nota: conEnlace ? 'Con enlace para reagendar' : null,
     }]);
-    if (error) console.error('No se pudo guardar el contacto en el historial', error);
+    if (error) {
+      console.error('No se pudo guardar el contacto en el historial', error);
+      toast.warning('El WhatsApp se envió, pero no quedó en el historial', { description: 'Puede que tu usuario no tenga permiso para el historial de contactos.' });
+    }
   }
 
   // Correo con el enlace para que el paciente elija su nueva hora (se crea un enlace nuevo; el anterior deja de funcionar)
@@ -168,8 +206,15 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
     const s = f.siguiente;
     const docSig = s ? buscarDoctor(profesionales, s.profesional_id) : null;
     const futura = !!s && s.inicio > horaLocalAhoraISO().slice(0, 19);
+    const esEnCurso = enCurso?.id === c.id;
+    const esSiguiente = siguiente?.cita.id === c.id;
+    const marca = marcados[c.id];
+    const borde = esEnCurso ? 'border-violet-400 ring-2 ring-violet-100'
+      : esSiguiente ? 'border-amber-400 ring-2 ring-amber-100'
+      : marca === 'no_enviado' ? 'border-rose-200'
+      : 'border-slate-200';
     return (
-      <div key={c.id} className="bg-white p-4 md:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div key={c.id} data-cita={c.id} className={`bg-white p-4 md:p-5 rounded-2xl border shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all ${borde} ${marca === 'enviado' || marca === 'saltado' ? 'opacity-60' : ''}`}>
         <div className="flex items-center gap-4 min-w-0">
           <div className={`w-16 h-12 rounded-xl flex flex-col items-center justify-center font-bold shrink-0 border text-sm leading-tight ${s ? 'bg-slate-50 text-slate-500 border-slate-200' : 'bg-rose-50 text-rose-600 border-rose-100'}`}>
             <span className="text-[9px] uppercase">{fechaCorta(c.inicio)}</span>
@@ -179,6 +224,11 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
             <div className="flex flex-wrap items-center gap-2">
               <h4 className="font-bold text-sm text-slate-800 uppercase leading-none">{nombrePaciente(c.pacientes)}</h4>
               {f.veces > 1 && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200">Faltó {f.veces} veces</span>}
+              {esEnCurso && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">Abierto en WhatsApp</span>}
+              {!esEnCurso && esSiguiente && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Siguiente</span>}
+              {marca === 'enviado' && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">WhatsApp enviado</span>}
+              {marca === 'no_enviado' && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">No se envió</span>}
+              {marca === 'saltado' && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Saltado</span>}
             </div>
             <p className="text-[11px] font-bold text-slate-500 mt-1.5">
               Faltó a: {c.motivo || 'Cita'} · Dr(a). {formatNombreDoctor(doctor?.nombre, doctor?.apellido)}
@@ -213,6 +263,12 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
             )}
           </div>
         </div>
+        {esEnCurso ? (
+          <div className="flex gap-2 w-full sm:w-auto shrink-0">
+            <button onClick={() => marcarWhatsApp(f, false)} className="flex-1 sm:flex-none px-3 py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-[10px] font-bold tracking-wide flex items-center justify-center gap-1.5"><X size={15} /> No se envió</button>
+            <button onClick={() => marcarWhatsApp(f, true)} className="flex-1 sm:flex-none px-3 py-2.5 rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 text-[10px] font-bold tracking-wide flex items-center justify-center gap-1.5 shadow-sm"><CheckCircle2 size={15} /> Sí, se envió</button>
+          </div>
+        ) : (
         <div className="flex gap-2 w-full sm:w-auto shrink-0">
           {!s && (
             <button onClick={() => onReagendar(c)} className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#0596AF] text-[#071B39] hover:bg-[#04869D] text-[10px] font-bold tracking-wide flex items-center justify-center gap-1.5 shadow-sm">
@@ -220,8 +276,8 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
             </button>
           )}
           {!s && c.pacientes?.telefono && (
-            <button onClick={() => enviarWhatsApp(f)} disabled={generando === c.id} className="p-3 sm:p-2.5 bg-slate-50 text-slate-600 hover:text-emerald-600 rounded-xl border border-slate-200 transition-colors flex justify-center items-center disabled:opacity-50" title={incluirEnlace ? 'WhatsApp para reagendar (con enlace)' : 'WhatsApp para reagendar'}>
-              {generando === c.id ? <Loader2 size={17} className="animate-spin" /> : <MessageCircle size={17} />}
+            <button onClick={() => enviarWhatsApp(f)} disabled={!!generando || !!enCurso} className={`p-3 sm:p-2.5 rounded-xl border transition-colors flex justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed ${esSiguiente ? 'bg-emerald-500 text-white border-emerald-500 hover:bg-emerald-600' : 'bg-slate-50 text-slate-600 hover:text-emerald-600 border-slate-200'}`} title={enCurso ? 'Primero marca si se envió el WhatsApp abierto' : marca === 'no_enviado' ? 'Reintentar WhatsApp' : incluirEnlace ? 'WhatsApp para reagendar (con enlace)' : 'WhatsApp para reagendar'}>
+              {generando === c.id ? <Loader2 size={17} className="animate-spin" /> : marca === 'no_enviado' ? <RefreshCcw size={17} /> : <MessageCircle size={17} />}
             </button>
           )}
           {!s && tieneCorreo(f) && (
@@ -238,6 +294,7 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
             <User size={17} />
           </Link>
         </div>
+        )}
       </div>
     );
   };
@@ -316,7 +373,7 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
           </span>
         </label>
       )}
-      <div className="flex-1 p-4 md:p-6 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-3">
+      <div ref={listaRef} className="flex-1 p-4 md:p-6 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-3">
         {cargando ? (
           <div className="flex flex-col items-center justify-center py-16 text-slate-400 gap-3">
             <Loader2 className="animate-spin text-[#0596AF]" size={28} />
@@ -328,6 +385,42 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
           </p>
         ) : lista.map(fila)}
       </div>
+      {pestana === 'pendientes' && !cargando && pendientes.length > 0 && (
+        <div className="px-6 md:px-8 py-4 border-t border-slate-100 bg-white shrink-0">
+          {filaEnCurso ? (
+            <div className="rounded-2xl border-2 border-violet-200 bg-violet-50 p-3 md:p-4">
+              <p className="text-center text-xs font-bold tracking-wide text-violet-800 mb-3">¿Se envió el WhatsApp a {nombrePaciente(filaEnCurso.cita.pacientes)}?</p>
+              <div className="grid grid-cols-2 gap-3">
+                <button onClick={() => marcarWhatsApp(filaEnCurso, false)} className="py-3.5 rounded-xl border border-rose-200 bg-white text-rose-600 font-bold text-[11px] tracking-wide hover:bg-rose-50 flex items-center justify-center gap-2"><X size={16} /> No se envió</button>
+                <button onClick={() => marcarWhatsApp(filaEnCurso, true)} className="py-3.5 rounded-xl bg-emerald-500 text-white font-bold text-[11px] tracking-wide hover:bg-emerald-600 shadow-md flex items-center justify-center gap-2"><CheckCircle2 size={16} /> Sí, se envió</button>
+              </div>
+            </div>
+          ) : siguiente ? (
+            <div className="flex gap-2">
+              <button onClick={() => enviarWhatsApp(siguiente)} disabled={!!generando}
+                className="flex-1 min-w-0 py-3.5 md:py-4 px-3 bg-emerald-500 text-white rounded-2xl font-bold text-[11px] md:text-xs tracking-wide shadow-md hover:bg-emerald-600 transition-all flex items-center justify-center gap-2 disabled:opacity-60">
+                {generando ? <Loader2 size={16} className="animate-spin shrink-0" /> : <Send size={16} className="shrink-0" />}
+                <span className="truncate">Siguiente: {nombrePaciente(siguiente.cita.pacientes)}</span>
+                <span className="shrink-0 px-2 py-0.5 rounded-full bg-white/20 text-[10px]">{porEnviar.length} {porEnviar.length === 1 ? 'queda' : 'quedan'}</span>
+                <ChevronRight size={16} className="shrink-0" />
+              </button>
+              <button onClick={() => saltar(siguiente)} disabled={!!generando} title="Saltar a este paciente por ahora"
+                className="shrink-0 px-4 rounded-2xl border border-slate-200 text-slate-500 hover:bg-slate-50 font-bold text-[10px] tracking-wide flex items-center gap-1.5 disabled:opacity-60">
+                <SkipForward size={15} /> Saltar
+              </button>
+            </div>
+          ) : (
+            <div className="w-full py-3.5 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-700 font-bold text-[11px] tracking-wide flex items-center justify-center gap-2 text-center px-3">
+              <CheckCircle2 size={16} className="shrink-0" />
+              {noEnviadosAhora > 0 ? `Listo · ${noEnviadosAhora} no se pudieron enviar (puedes reintentar en su tarjeta)` : 'No quedan WhatsApp por enviar en esta lista'}
+            </div>
+          )}
+          <p className="text-[10px] font-bold text-slate-400 text-center mt-2.5">
+            {enviadosAhora > 0 && <span className="text-emerald-600">{enviadosAhora} enviado{enviadosAhora === 1 ? '' : 's'} ahora · </span>}
+            Abre WhatsApp con el mensaje listo; al volver, marca si salió. Los que ya recibieron WhatsApp en los últimos {DIAS_SIN_REPETIR_WHATSAPP} días no entran en la fila.
+          </p>
+        </div>
+      )}
     </ModalShell>
   );
 }
