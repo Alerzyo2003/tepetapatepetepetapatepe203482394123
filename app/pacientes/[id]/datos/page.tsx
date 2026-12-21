@@ -7,10 +7,13 @@ import { buscarPacientesMismoRut, esRutChileno, rutParaGuardar, rutParaMostrar }
 import { 
   Save, Loader2, Info, User, FileDigit, CalendarDays, 
   Building2, MapPin, Map, Smartphone, Phone, Mail, 
-  Briefcase, Users, UserCircle2, ChevronDown, CheckCircle2 
+  Briefcase, Users, UserCircle2, ChevronDown, CheckCircle2, HeartPulse
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { toast } from 'sonner'
+
+// Tramo de Fonasa (vacío = no informado o no es Fonasa)
+const TRAMOS_FONASA = ['A', 'B', 'C', 'D']
 
 export default function DatosPersonalesPage() {
   const { id } = useParams()
@@ -33,6 +36,7 @@ export default function DatosPersonalesPage() {
     nombre_social: '',
     email: '',
     prevision: 'Sin convenio',
+    tramo_fonasa: '',
     numero_interno: '',
     sexo: '',
     genero: '',
@@ -140,6 +144,7 @@ export default function DatosPersonalesPage() {
       telefono: datos.telefono || null,
       email: datos.email || null,
       prevision: datos.prevision || 'Sin convenio',
+      tramo_fonasa: datos.tramo_fonasa || null,
       direccion: datos.direccion || null,
       nombre_social: datos.nombre_social || null,
       tipo_paciente: datos.tipo_paciente || null,
@@ -267,6 +272,15 @@ export default function DatosPersonalesPage() {
             onChange={(v:any) => setDatos({...datos, prevision: v})} 
             options={listaConvenios} 
             icon={Building2}
+          />
+
+          <InputGroup 
+            label="Tramo Fonasa" 
+            type="select" 
+            value={datos.tramo_fonasa} 
+            onChange={(v:any) => setDatos({...datos, tramo_fonasa: v})} 
+            options={TRAMOS_FONASA} 
+            icon={HeartPulse}
           />
 
           <InputGroup label="Nombre Social" value={datos.nombre_social} onChange={(v:any) => setDatos({...datos, nombre_social: v})} icon={UserCircle2} />

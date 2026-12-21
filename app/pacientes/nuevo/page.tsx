@@ -30,6 +30,7 @@ export default function NuevoPaciente() {
     nombre_social: '',
     email: '',
     prevision: 'Sin convenio',
+    tramo_fonasa: '',
     numero_interno: '',
     sexo: '',
     genero: '',
@@ -118,6 +119,7 @@ export default function NuevoPaciente() {
         .insert([{ 
           ...form, 
           rut: rutFinal,
+          tramo_fonasa: form.tramo_fonasa || null,
           fecha_nacimiento: form.fecha_nacimiento || null,
           email: form.email.trim().toLowerCase() || null,
           nombre: form.nombre.toUpperCase().trim(),
@@ -234,6 +236,14 @@ export default function NuevoPaciente() {
                 <label className={etiquetaClase}>Convenio</label>
                 <select className={selectClase} value={form.prevision} onChange={(e) => setForm({...form, prevision: e.target.value})}>
                   {listaConvenios.map(conv => <option key={conv} value={conv}>{conv}</option>)}
+                </select>
+              </div>
+
+              <div className="text-left">
+                <label className={etiquetaClase}>Tramo Fonasa</label>
+                <select className={selectClase} value={form.tramo_fonasa} onChange={(e) => setForm({...form, tramo_fonasa: e.target.value})}>
+                  <option value="">No informado / no es Fonasa</option>
+                  {['A', 'B', 'C', 'D'].map(t => <option key={t} value={t}>Fonasa {t}</option>)}
                 </select>
               </div>
 
