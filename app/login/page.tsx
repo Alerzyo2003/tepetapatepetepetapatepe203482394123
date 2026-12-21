@@ -55,59 +55,81 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen w-full flex flex-col lg:flex-row bg-[#F4F6F9]">
+    <main className="relative min-h-screen lg:h-screen lg:overflow-hidden w-full flex bg-gradient-to-br from-[#F7F9FC] via-[#F1F5FA] to-[#E8EEF6]">
 
-      {/* ── PANEL IZQUIERDO: marca AureoDent ── */}
-      <div className="hidden lg:flex lg:w-[42%] xl:w-[40%] lg:h-screen lg:sticky lg:top-0 relative flex-col justify-center overflow-hidden bg-gradient-to-b from-[#0A1F3F] to-[#071B39] px-10 xl:px-14 py-8 text-white">
-        <div className="pointer-events-none absolute -top-40 -right-32 w-[30rem] h-[30rem] rounded-full bg-[#0596AF]/15 blur-3xl" />
+      {/* ── PANEL IZQUIERDO: marca AureoDent sobre fondo azul con curva ── */}
+      <div className="hidden lg:block relative lg:w-[50%] xl:w-[48%] h-screen shrink-0 text-white">
+        {/* Fondo con borde curvo */}
+        <svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="lg-fondo" x1="0" y1="0" x2="0.4" y2="1">
+              <stop offset="0" stopColor="#0B2448" />
+              <stop offset="0.6" stopColor="#071B39" />
+              <stop offset="1" stopColor="#06172F" />
+            </linearGradient>
+            <linearGradient id="lg-borde" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#1F63B8" />
+              <stop offset="0.5" stopColor="#164C93" />
+              <stop offset="1" stopColor="#0E3768" />
+            </linearGradient>
+            <linearGradient id="lg-ola" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#1A5BB0" />
+              <stop offset="1" stopColor="#0F3E7C" />
+            </linearGradient>
+          </defs>
+          <path d="M0 0 H100 C88 16 83 32 86 50 C89 68 86 84 93 100 H0 Z" fill="url(#lg-borde)" />
+          <path d="M0 0 H92 C80 16 75 32 78 50 C81 68 78 84 85 100 H0 Z" fill="url(#lg-fondo)" />
+          <path d="M0 77 C22 73 44 78 62 90 C68 94 72 97 76 100 H0 Z" fill="url(#lg-ola)" opacity="0.55" />
+          <path d="M0 84 C24 80 46 86 64 97 L66 100 H0 Z" fill="#071B39" opacity="0.35" />
+        </svg>
+        <div className="pointer-events-none absolute top-[-12%] left-[10%] w-[60%] aspect-square rounded-full bg-[#0596AF]/10 blur-3xl" />
 
+        {/* Franja de colores */}
+        <div className="absolute top-8 left-10 xl:left-12 z-10 flex gap-1.5" aria-hidden="true">
+          <span className="h-1 w-12 xl:w-14 rounded-full bg-[#19B5C9]" />
+          <span className="h-1 w-12 xl:w-14 rounded-full bg-[#FCB62C]" />
+          <span className="h-1 w-12 xl:w-14 rounded-full bg-[#66932D]" />
+          <span className="h-1 w-12 xl:w-14 rounded-full bg-[#E0476F]" />
+        </div>
+
+        {/* Marca centrada */}
         <motion.div
-          initial={{ opacity: 0, y: -12 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="relative z-10 w-fit max-w-full"
+          transition={{ duration: 0.7 }}
+          className="relative z-10 h-full flex flex-col items-center justify-center pr-[16%] pl-6"
         >
-          <MarcaAureodent tema="oscuro" />
-          <div className="mt-4 grid grid-cols-4 gap-1.5 w-full">
-            <span className="h-1 rounded-full bg-[#0596AF]" />
-            <span className="h-1 rounded-full bg-[#FCB62C]" />
-            <span className="h-1 rounded-full bg-[#66932D]" />
-            <span className="h-1 rounded-full bg-[#B01B48]" />
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.15 }}
-          className="relative z-10 mt-8 max-w-md"
-        >
-          <h1 className="text-4xl xl:text-[44px] font-extrabold leading-[1.05] tracking-tight">
-            Agenda <span className="text-[#19B5C9]">Clínica</span>
-          </h1>
-          <p className="mt-3 text-[15px] text-white/80 leading-snug">
-            Gestiona tus citas, pacientes y atenciones de la clínica en un solo lugar.
+          <img
+            src="/marca/aureodent-simbolo-claro.png"
+            alt="AureoDent"
+            className="h-auto drop-shadow-[0_8px_24px_rgba(25,120,220,0.35)]"
+            style={{ width: 'clamp(84px, 17vh, 150px)' }}
+          />
+          <p className="mt-[2.5vh] font-light tracking-[0.34em] pl-[0.34em] whitespace-nowrap" style={{ fontSize: 'clamp(26px, 5vh, 46px)' }}>
+            <span className="text-white">AUREO</span><span className="text-[#BFD8F5]">DENT</span>
           </p>
+          <div className="mt-[1.6vh] flex items-center gap-3 text-white/90">
+            <span className="h-px w-10 xl:w-14 bg-white/70" />
+            <span className="font-medium tracking-[0.2em] text-[11px] xl:text-[13px] whitespace-nowrap">GESTIÓN DENTAL INTELIGENTE</span>
+            <span className="h-px w-10 xl:w-14 bg-white/70" />
+          </div>
 
-          <div className="mt-6 space-y-2.5">
-            <Feature icon={<CalendarDays size={19} />} title="Agenda al día" desc="Citas, confirmaciones y llegadas en tiempo real." />
-            <Feature icon={<Users size={19} />} title="Pacientes" desc="Fichas clínicas y seguimiento de tratamientos." />
-            <Feature icon={<BarChart3 size={19} />} title="Reportes" desc="Control y gestión de la clínica." />
+          <div className="mt-[5vh] flex items-center gap-4 xl:gap-5">
+            <Mosaico titulo="Agenda"><CalendarDays className="text-[#19B5C9]" strokeWidth={1.9} /></Mosaico>
+            <Mosaico titulo="Pacientes"><Users className="text-white" strokeWidth={1.9} /></Mosaico>
+            <Mosaico titulo="Tratamientos"><Diente /></Mosaico>
+            <Mosaico titulo="Reportes"><BarChart3 className="text-white" strokeWidth={2.4} /></Mosaico>
           </div>
         </motion.div>
-
-        <p className="absolute z-10 bottom-5 left-10 xl:left-14 text-[11px] text-white/40">
-          © {new Date().getFullYear()} AureoDent · Clínica Odontológica Dignidad
-        </p>
       </div>
 
       {/* ── PANEL DERECHO: formulario ── */}
-      <div className="flex-1 min-h-screen flex items-center justify-center p-5 sm:p-8 bg-gradient-to-br from-[#F7F9FC] to-[#EEF2F7]">
+      <div className="flex-1 min-h-screen lg:min-h-0 lg:h-screen flex items-center justify-center p-5 sm:p-8 lg:-ml-[3%]">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: 'easeOut' }}
-          className="relative w-full max-w-[540px] bg-white rounded-[28px] shadow-[0_20px_60px_-15px_rgba(7,27,57,0.18)] ring-1 ring-[#E3E8EF] overflow-hidden px-6 py-7 sm:px-10 sm:py-9"
+          className="relative z-10 w-full max-w-[540px] bg-white rounded-[28px] shadow-[0_24px_70px_-18px_rgba(7,27,57,0.22)] ring-1 ring-[#E3E8EF] overflow-hidden px-6 py-7 sm:px-10 sm:py-9 [@media(max-height:700px)]:py-6"
         >
           {/* Esquina decorativa */}
           <svg className="pointer-events-none absolute top-0 right-0 w-20 h-20 sm:w-28 sm:h-28" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -117,13 +139,13 @@ export default function LoginPage() {
 
           {/* Logo en celular */}
           <div className="lg:hidden mb-6 flex justify-center">
-            <MarcaAureodent tema="claro" />
+            <MarcaAureodent />
           </div>
 
-          <h2 className="relative text-[26px] sm:text-[32px] leading-tight font-extrabold tracking-tight text-[#071B39] pr-10 sm:pr-12 sm:whitespace-nowrap">
+          <h2 className="relative text-[26px] sm:text-[34px] leading-tight font-extrabold tracking-tight text-[#071B39] pr-10 sm:pr-12 sm:whitespace-nowrap">
             Bienvenido a <span className="text-[#0596AF]">Aureodent</span>
           </h2>
-          <p className="mt-1.5 text-[15px] text-slate-500">Ingresa con tu usuario para continuar.</p>
+          <p className="mt-1 text-base sm:text-[17px] font-medium text-slate-500">Gestión Dental Inteligente</p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4 text-left">
             {/* Campo: Usuario */}
@@ -191,7 +213,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={cargando}
-              className="w-full py-3.5 rounded-xl font-extrabold text-base bg-[#FCB62C] hover:bg-[#F2A817] text-[#071B39] active:scale-[0.99] shadow-lg shadow-[#FCB62C]/30 flex justify-center items-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full py-3.5 rounded-xl font-extrabold text-lg bg-[#FCB62C] hover:bg-[#F2A817] text-[#071B39] active:scale-[0.99] shadow-lg shadow-[#FCB62C]/30 flex justify-center items-center gap-2 transition disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {cargando ? (
                 <>
@@ -201,14 +223,14 @@ export default function LoginPage() {
               ) : (
                 <>
                   <span>Entrar</span>
-                  <ArrowRight size={20} strokeWidth={2.5} />
+                  <ArrowRight size={22} strokeWidth={2.5} />
                 </>
               )}
             </button>
           </form>
 
           <p className="mt-5 flex items-center justify-center gap-2 text-[13px] text-slate-500">
-            <ShieldCheck size={18} /> Conexión segura · Solo personal autorizado
+            <ShieldCheck size={18} className="text-[#0596AF]" /> Conexión segura · Solo personal autorizado
           </p>
         </motion.div>
       </div>
@@ -216,38 +238,40 @@ export default function LoginPage() {
   )
 }
 
-function MarcaAureodent({ tema }: { tema: 'oscuro' | 'claro' }) {
-  const oscuro = tema === 'oscuro'
+function MarcaAureodent() {
   return (
     <div className="flex flex-col items-center text-center">
-      <img
-        src={oscuro ? '/marca/aureodent-simbolo-claro.png' : '/marca/aureodent-simbolo.png'}
-        alt="AureoDent"
-        className={oscuro ? 'w-16 xl:w-[72px] h-auto' : 'w-14 h-auto'}
-      />
-      <p className={`mt-2 font-light tracking-[0.42em] pl-[0.42em] ${oscuro ? 'text-2xl xl:text-[26px]' : 'text-lg'}`}>
-        <span className={oscuro ? 'text-white' : 'text-[#071B39]'}>AUREO</span>
-        <span className={oscuro ? 'text-[#5AA9EC]' : 'text-[#4A7FB8]'}>DENT</span>
+      <img src="/marca/aureodent-simbolo.png" alt="AureoDent" className="w-14 h-auto" />
+      <p className="mt-2 font-light tracking-[0.42em] pl-[0.42em] text-lg">
+        <span className="text-[#071B39]">AUREO</span>
+        <span className="text-[#4A7FB8]">DENT</span>
       </p>
-      <div className={`mt-2 flex items-center gap-3 ${oscuro ? 'text-white/85' : 'text-slate-500'}`}>
-        <span className={`h-px w-8 ${oscuro ? 'bg-white/60' : 'bg-slate-300'}`} />
-        <span className={`font-semibold tracking-[0.18em] ${oscuro ? 'text-[10px]' : 'text-[9px]'}`}>GESTIÓN DENTAL INTELIGENTE</span>
-        <span className={`h-px w-8 ${oscuro ? 'bg-white/60' : 'bg-slate-300'}`} />
+      <div className="mt-2 flex items-center gap-3 text-slate-500">
+        <span className="h-px w-8 bg-slate-300" />
+        <span className="font-semibold tracking-[0.18em] text-[9px]">GESTIÓN DENTAL INTELIGENTE</span>
+        <span className="h-px w-8 bg-slate-300" />
       </div>
     </div>
   )
 }
 
-function Feature({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
+function Mosaico({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-3.5 rounded-2xl bg-white/[0.05] ring-1 ring-white/10 p-2.5">
-      <div className="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-[#0596AF] to-[#046E80] text-white flex items-center justify-center shadow-lg shadow-black/20">
-        {icon}
-      </div>
-      <div>
-        <p className="text-sm font-bold">{title}</p>
-        <p className="text-[13px] text-white/75">{desc}</p>
-      </div>
+    <div
+      title={titulo}
+      aria-label={titulo}
+      className="rounded-2xl bg-white/[0.06] ring-1 ring-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_10px_24px_-10px_rgba(0,0,0,0.5)] flex items-center justify-center [&_svg]:w-[46%] [&_svg]:h-[46%]"
+      style={{ width: 'clamp(52px, 8.5vh, 76px)', height: 'clamp(52px, 8.5vh, 76px)' }}
+    >
+      {children}
     </div>
+  )
+}
+
+function Diente() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7.5 3.5c-2.4 0-4 1.9-4 4.4 0 2.1.9 3.4 1.6 5 .7 1.6.8 3.3 1.2 5.1.3 1.4.8 2.5 1.9 2.5 1.3 0 1.6-1.6 1.9-3.2.3-1.5.7-2.8 1.9-2.8s1.6 1.3 1.9 2.8c.3 1.6.6 3.2 1.9 3.2 1.1 0 1.6-1.1 1.9-2.5.4-1.8.5-3.5 1.2-5.1.7-1.6 1.6-2.9 1.6-5 0-2.5-1.6-4.4-4-4.4-1.8 0-2.7 1-4.5 1s-2.7-1-4.5-1Z" />
+    </svg>
   )
 }
