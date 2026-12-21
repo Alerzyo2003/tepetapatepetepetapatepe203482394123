@@ -506,7 +506,7 @@ if (tipoReparto === 'doctor') {
       {isMounted && typeof document !== 'undefined' ? createPortal(
         <AnimatePresence>
           {modalContrato.abierto && (
-            <div className="fixed inset-0 z-[999999] bg-[#071B39]/60 backdrop-blur-sm flex items-center justify-center p-4 text-left">
+            <div className="fixed inset-0 [&>*]:max-h-[calc(100dvh-2rem)] [&>*]:overflow-y-auto z-[999999] bg-[#071B39]/60 backdrop-blur-sm flex items-center justify-center p-4 text-left">
               <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden text-left border border-slate-100">
                 <div className="p-8 bg-[#F4F6F9] flex justify-between items-center text-left border-b border-slate-100">
                   <h3 className="text-xl font-bold text-[#071B39] uppercase tracking-tight text-left">Editar Contrato</h3>

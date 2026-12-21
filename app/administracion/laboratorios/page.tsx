@@ -178,7 +178,7 @@ export default function LaboratoriosPage() {
       {isMounted && typeof document !== 'undefined' ? createPortal(
         <AnimatePresence>
           {modalCrear && (
-            <div className="fixed inset-0 bg-[#071B39]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4">
+            <div className="fixed inset-0 [&>*]:max-h-[calc(100dvh-2rem)] [&>*]:overflow-y-auto bg-[#071B39]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4">
               <motion.div 
                 initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }}
                 className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden text-left"

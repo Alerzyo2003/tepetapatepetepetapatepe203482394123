@@ -103,7 +103,7 @@ export default function ConsentimientosConfigPage() {
         </div>
 
         {/* TABLA REFINADA */}
-        <div className="bg-white rounded-[1.25rem] shadow-sm border border-slate-100 overflow-hidden">
+        <div className="bg-white rounded-[1.25rem] shadow-sm border border-slate-100 overflow-x-auto">
           <table className="w-full text-left">
             <thead>
               <tr className="bg-slate-50/50 text-slate-400 text-[11px] font-bold uppercase tracking-wide">
@@ -178,7 +178,7 @@ export default function ConsentimientosConfigPage() {
       {/* MODAL MÁS PEQUEÑO */}
       <AnimatePresence>
         {modalAbierto && (
-          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[1000] flex items-center justify-center p-4">
+          <div className="fixed inset-0 [&>*]:max-h-[calc(100dvh-2rem)] [&>*]:overflow-y-auto bg-slate-900/40 backdrop-blur-sm z-[1000] flex items-center justify-center p-4">
             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
               className="bg-white w-full max-w-[320px] rounded-[1.25rem] p-8 shadow-2xl relative border border-slate-100">
               <button onClick={() => setModalAbierto(false)} className="absolute top-6 right-6 text-slate-300 hover:text-red-500 transition-colors"><X size={20}/></button>

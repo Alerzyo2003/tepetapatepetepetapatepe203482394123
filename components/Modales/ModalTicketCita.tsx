@@ -63,7 +63,7 @@ export default function ModalTicketCita({ isOpen, data, onClose }: any) {
   };
 
   return (
-    <div className="fixed inset-0 z-[100000] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+    <div className="fixed inset-0 [&>*]:max-h-[calc(100dvh-2rem)] [&>*]:overflow-y-auto z-[100000] flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
       <motion.div initial={{ scale: 0.95 }} animate={{ scale: 1 }} className="bg-white rounded-3xl p-8 text-center max-w-sm w-full">
         <CheckCircle2 className="mx-auto text-emerald-500 mb-4" size={60} />
         <h2 className="text-2xl font-bold uppercase text-slate-800 mb-6">¡Cita Lista!</h2>

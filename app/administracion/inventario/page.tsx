@@ -136,7 +136,7 @@ export default function InventarioPage() {
         </div>
 
         {/* TABLA */}
-        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden text-left">
+        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-x-auto text-left">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50/50">
@@ -177,7 +177,7 @@ export default function InventarioPage() {
       {/* MODAL CREAR PRODUCTO */}
       <AnimatePresence>
         {modalCrear && (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
+          <div className="fixed inset-0 [&>*]:max-h-[calc(100dvh-2rem)] [&>*]:overflow-y-auto bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
             <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden text-left">
               <div className="px-5 py-4 border-b border-slate-50 flex justify-between items-center bg-slate-50/50">
                 <h2 className="text-xl font-bold text-slate-800 uppercase text-left">Nuevo Insumo</h2>
@@ -203,7 +203,7 @@ export default function InventarioPage() {
       {/* MODAL EGRESO */}
       <AnimatePresence>
         {modalEgreso && (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
+          <div className="fixed inset-0 [&>*]:max-h-[calc(100dvh-2rem)] [&>*]:overflow-y-auto bg-slate-900/60 backdrop-blur-md z-[500] flex items-center justify-center p-4">
             <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="bg-white w-full max-w-md rounded-3xl shadow-2xl p-10 text-left">
               <h2 className="text-xl font-bold text-slate-800 uppercase mb-8 flex items-center gap-2 text-left"><ArrowDownLeft className="text-red-500" /> Salida de Insumo</h2>
               <div className="space-y-6 text-left">

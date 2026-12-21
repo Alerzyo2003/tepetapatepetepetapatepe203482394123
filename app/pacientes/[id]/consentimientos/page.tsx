@@ -284,7 +284,7 @@ export default function ConsentimientosPacientePage() {
       </header>
 
       {/* Tabla Responsiva adaptada a Cards en Mobile */}
-      <div className="bg-white rounded-[1.25rem] md:rounded-3xl shadow-xl border border-slate-100 w-full overflow-hidden">
+      <div className="bg-white rounded-[1.25rem] md:rounded-3xl shadow-xl border border-slate-100 w-full overflow-x-auto">
         <table className="w-full text-left">
           <thead className="hidden md:table-header-group bg-slate-900 text-white text-[11px] font-bold uppercase tracking-wide">
             <tr>
@@ -358,7 +358,7 @@ export default function ConsentimientosPacientePage() {
           {modalAbierto && (
             <div className="fixed inset-0 flex items-center justify-center p-4 md:p-6" style={{ zIndex: 999999 }}>
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setModalAbierto(false)} className="absolute inset-0 bg-slate-900/60 backdrop-blur-md" />
-              <motion.div initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }} className="bg-white w-full max-w-lg rounded-3xl md:rounded-3xl shadow-2xl relative overflow-hidden p-4 md:p-6 space-y-6 md:space-y-8 text-left">
+              <motion.div initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }} className="bg-white w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl md:rounded-3xl shadow-2xl relative overflow-hidden p-4 md:p-6 space-y-6 md:space-y-8 text-left">
                   <div className="flex justify-between items-start text-left">
                     <div className="text-left pr-4">
                       <h3 className="text-lg md:text-xl font-bold text-slate-800 uppercase leading-tight">Nuevo Registro</h3>

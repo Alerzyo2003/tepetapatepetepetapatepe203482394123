@@ -257,7 +257,7 @@ function PagoCuota({ paciente, doctores, bancos, user, convenio, onListo }: any)
                     {ver === g.id ? 'Ocultar reparto' : 'Ver reparto por prestación'}
                   </button>
                   {ver === g.id && (
-                    <table className="mt-2 w-full text-left">
+                    <div className="mt-2 overflow-x-auto"><table className="w-full text-left">
                       <thead><tr className="text-[11px] font-bold uppercase tracking-wide text-slate-400"><th className="py-1">Prestación</th><th>Doctor</th><th className="text-right">Deuda</th><th className="text-right">Recibirá</th></tr></thead>
                       <tbody>
                         {g.items.map((i: any, k: number) => (
@@ -269,7 +269,7 @@ function PagoCuota({ paciente, doctores, bancos, user, convenio, onListo }: any)
                           </tr>
                         ))}
                       </tbody>
-                    </table>
+                    </table></div>
                   )}
                 </div>
               )

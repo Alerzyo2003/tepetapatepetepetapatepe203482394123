@@ -121,7 +121,7 @@ export default function BancosPage() {
         </div>
 
         {/* TABLA */}
-        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50/50 text-slate-400 text-[11px] font-bold uppercase tracking-wide">
@@ -179,7 +179,7 @@ export default function BancosPage() {
       {/* MODAL CREAR/EDITAR */}
       <AnimatePresence>
         {modalAbierto && (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-[1000] flex items-center justify-center p-4">
+          <div className="fixed inset-0 [&>*]:max-h-[calc(100dvh-2rem)] [&>*]:overflow-y-auto bg-slate-900/60 backdrop-blur-md z-[1000] flex items-center justify-center p-4">
             <motion.div 
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}

@@ -1,6 +1,6 @@
 'use client'
 import { toast } from 'sonner'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, usePathname, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { User, ClipboardList, Activity, Wallet, ArrowLeft, UserCircle, Loader2, Coins, Lock, Spline, CalendarClock, ImageIcon, History, CalendarDays, ScanLine, AlertTriangle, ShieldCheck } from 'lucide-react'
@@ -41,6 +41,13 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
   const [citaConfirmadaData, setCitaConfirmadaData] = useState<any>(null)
   const [modalEdicionAntecedentes, setModalEdicionAntecedentes] = useState(false)
   const [categoriaActiva, setCategoriaActiva] = useState<'alerta' | 'enfermedad' | 'medicamento'>('alerta')
+  // En celular las pestañas se desplazan de lado: deja la pestaña activa a la vista
+  const barraPestanasRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const barra = barraPestanasRef.current
+    const activa = barra?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (barra && activa && barra.scrollWidth > barra.clientWidth) barra.scrollTo({ left: Math.max(0, activa.offsetLeft - 16), behavior: 'smooth' })
+  }, [pathname, !!paciente])
 
   const actualizarMotivoCita = async (citaId: string, nuevoMotivo: string) => {
     try {
@@ -264,10 +271,11 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
         </div>
 
         {/* SECCIÓN INFERIOR: Tabs y Botones de Acción */}
-        <div className="bg-[#F4F6F9]/70 border-t border-slate-100 px-4 py-2 flex flex-col xl:flex-row items-center justify-between gap-3 w-full">
+        <div className="bg-[#F4F6F9]/70 border-t border-slate-100 px-3 sm:px-4 py-2 flex flex-col md:flex-row md:flex-wrap md:items-center gap-2 w-full">
           
           {/* IZQUIERDA: Menú de Navegación */}
-          <div className="flex flex-wrap xl:flex-nowrap items-center gap-1 w-full xl:w-auto xl:overflow-x-auto scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+          <div className="relative w-full md:w-auto min-w-0">
+          <div ref={barraPestanasRef} className="flex items-center gap-1 overflow-x-auto md:overflow-visible md:flex-wrap scroll-smooth snap-x pr-8 md:pr-0 pb-1 md:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <a href="/agenda" className="flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 text-slate-500 rounded-xl text-[13px] font-semibold hover:text-[#047C91] hover:border-[#0596AF]/50 transition-all shadow-sm mr-2 shrink-0" title="Volver a la Agenda">
                <ArrowLeft size={16} strokeWidth={2.25}/> <span className="hidden sm:inline">Agenda</span>
             </a>
@@ -279,9 +287,12 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
             <TabLink href={`/pacientes/${id}/archivos`} active={pathname.includes('/archivos')} icon={<ImageIcon size={16}/>} label="Archivos" />
             <TabLink href={`/pacientes/${id}/odontograma`} active={pathname.includes('/odontograma')} icon={<Spline size={16}/>} label="Odontograma" />
           </div>
+          {/* En celular: degradado que indica que hay más pestañas a la derecha */}
+          <div className="pointer-events-none absolute right-0 top-0 bottom-1 w-10 bg-gradient-to-l from-[#F4F6F9] to-transparent md:hidden" aria-hidden="true" />
+          </div>
 
           {/* DERECHA: Botones Funcionales */}
-          <div className="grid grid-cols-2 sm:flex items-center sm:justify-end gap-2 w-full xl:w-auto shrink-0 border-t border-slate-100 xl:border-0 pt-2 xl:pt-0">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center sm:justify-end gap-2 w-full md:w-auto md:ml-auto shrink-0 border-t border-slate-100 md:border-0 pt-2 md:pt-0">
               
              <div className="contents sm:flex sm:gap-2">
                {/* BOTÓN PARA ABRIR HISTORIAL */}
@@ -342,7 +353,7 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
       >
       <main className={`w-full mx-auto flex-1 overflow-hidden ${esTratamientos ? '' : 'p-4 lg:p-6 max-w-6xl'}`}>
         {esFicha && (
-          <nav className="bg-white p-1.5 rounded-2xl mb-4 border border-[#E3E8EF] shadow-sm flex flex-wrap md:flex-nowrap gap-1 md:overflow-x-auto max-w-full scroll-smooth">
+          <nav className="bg-white p-1.5 rounded-2xl mb-4 border border-[#E3E8EF] shadow-sm flex flex-wrap gap-1 max-w-full">
             <SubTabLink href={`/pacientes/${id}`} active={pathname === `/pacientes/${id}`} label="Resumen" />
             <SubTabLink href={`/pacientes/${id}/evoluciones`} active={pathname.includes('/evoluciones')} label="Evoluciones" />
             <SubTabLink href={`/pacientes/${id}/antecedentes`} active={pathname.includes('/antecedentes')} label="Ant. Médicos" />
@@ -409,7 +420,8 @@ function TabLink({ href, active, icon, label }: any) {
     <Link
       href={href}
       prefetch={false}
-      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl font-semibold text-[13px] transition-all shrink-0 ${active ? 'bg-white text-[#047C91] shadow-sm ring-1 ring-[#0596AF]/30' : 'text-slate-500 hover:text-slate-800 hover:bg-white/70'}`}
+      aria-current={active ? 'page' : undefined}
+      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl font-semibold text-[13px] transition-all shrink-0 snap-start ${active ? 'bg-white text-[#047C91] shadow-sm ring-1 ring-[#0596AF]/30' : 'text-slate-500 hover:text-slate-800 hover:bg-white/70'}`}
     >
       {icon} <span className="whitespace-nowrap">{label}</span>
     </Link>
@@ -421,6 +433,7 @@ function SubTabLink({ href, active, label }: any) {
     <Link
       href={href}
       prefetch={false}
+      aria-current={active ? 'page' : undefined}
       className={`px-3.5 py-2 rounded-lg font-semibold text-[13px] transition-all whitespace-nowrap shrink-0 ${active ? 'bg-[#071B39] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'}`}
     >
       {label}

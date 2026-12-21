@@ -197,7 +197,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <title>AureoDent</title>
       </head>
-      <body className="bg-[#F4F6F9] h-screen w-screen font-sans antialiased text-slate-800 overflow-hidden flex">
+      <body className="bg-[#F4F6F9] h-dvh w-full font-sans antialiased text-slate-800 overflow-hidden flex">
         <Toaster richColors position="bottom-center" />
         
         {!isAuthPage && session && (
