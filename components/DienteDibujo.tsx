@@ -71,15 +71,19 @@ const FORMA: Record<TipoPieza, { contorno: string; detalles: string[]; conductos
   },
 }
 
-const etiquetaCorta = (nombre: string): string => {
-  const n = nombre.toLowerCase()
+const etiquetaCorta = (nombre: string, icono: string | null = null): string => {
+  const n = ((icono || '') + ' ' + nombre).toLowerCase()
+  if (n.includes('ortodon') || n.includes('bracket')) return 'OR'
+  if (n.includes('fija') || n.includes('puente')) return 'PF'
+  if (n.includes('carilla')) return 'CA'
+  if (n.includes('cirug')) return 'CX'
+  if (/\botro\b/.test(n)) return 'OT'
   if (n.includes('protesis') || n.includes('prótesis') || n.includes('removible')) return 'PR'
   if (n.includes('residuo radicular') || n === 'rr') return 'RR'
   if (n.includes('limpieza') || n.includes('pulido') || n.includes('destartraje') || n.includes('profilaxis')) return 'LP'
   if (n.includes('rayos') || n.includes('radiograf') || n.includes('scanner') || n.includes('panoram')) return 'RX'
   if (n.includes('blanque')) return 'BL'
-  if (n.includes('movilidad')) return 'MV'
-  const palabras = nombre.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g, ' ').trim().split(/\s+/).filter(Boolean)
+    const palabras = nombre.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g, ' ').trim().split(/\s+/).filter(Boolean)
   if (palabras.length >= 2) return (palabras[0][0] + palabras[1][0]).toUpperCase()
   return (palabras[0] || '?').slice(0, 2).toUpperCase()
 }
@@ -101,8 +105,9 @@ const marcaDe = (nombre: string, icono: string | null, color: string): Marca | n
   if (n.includes('infecci')) return { tipo: 'infeccion', color }
   if (n.includes('erosi') || n.includes('abfrac')) return { tipo: 'erosion', color }
   if (n.includes('atrici')) return { tipo: 'atricion', color }
-  if (n.includes('caries') || n.includes('restaura') || n.includes('amalgama') || n.includes('resina') || n.includes('ionomero') || n.includes('obturac')) return { tipo: 'restauracion', color, malEstado }
-  return { tipo: 'etiqueta', color, texto: etiquetaCorta(nombre) }
+  if (n.includes('movilidad')) return { tipo: 'movilidad', color }
+  if (n.includes('caries') || n.includes('restaura') || n.includes('amalgama') || n.includes('resina') || n.includes('ionomero') || n.includes('obturac') || n.includes('incrust')) return { tipo: 'restauracion', color, malEstado }
+  return { tipo: 'etiqueta', color, texto: etiquetaCorta(nombre, icono) }
 }
 
 function DibujoMarca({ marca, forma, idx }: { marca: Marca; forma: typeof FORMA[TipoPieza]; idx: number }) {
@@ -146,7 +151,7 @@ function DibujoMarca({ marca, forma, idx }: { marca: Marca; forma: typeof FORMA[
 export type ElementoPieza = { nombre: string; icono?: string | null; color: string }
 
 // Pieza dibujada con sus marcas. invert: pieza inferior (raíz hacia abajo).
-export function DienteDibujo({ id, invert = false, elementos = [], ausente = false, colorAusente = '#0f172a', className = '' }: { id: number; invert?: boolean; elementos?: ElementoPieza[]; ausente?: boolean; colorAusente?: string; className?: string }) {
+export function DienteDibujo({ id, invert = false, elementos = [], ausente = false, colorAusente = '#0f172a', className = '', anidado = false, sobreOscuro = false }: { id: number; invert?: boolean; elementos?: ElementoPieza[]; ausente?: boolean; colorAusente?: string; className?: string; anidado?: boolean; sobreOscuro?: boolean }) {
   const forma = FORMA[tipoDePieza(Number(id))]
   const marcas = ausente ? [] : elementos.map(el => marcaDe(el.nombre, el.icono || null, el.color)).filter(Boolean) as Marca[]
   const dibujos = marcas.filter(m => m.tipo !== 'etiqueta')
@@ -154,10 +159,10 @@ export function DienteDibujo({ id, invert = false, elementos = [], ausente = fal
   const voltear = invert ? 'translate(0 120) scale(1 -1)' : undefined
   const yCorona = invert ? 26 : 94
   return (
-    <svg viewBox="0 0 60 120" className={`w-full h-full overflow-visible ${className}`}>
+    <svg viewBox="0 0 60 120" overflow="visible" {...(anidado ? { x: -10, y: -10, width: 120, height: 140 } : { className: `w-full h-full overflow-visible ${className}` })}>
       <g transform={voltear}>
-        <path d={forma.contorno} fill={ausente ? '#F1F5F9' : '#FFFFFF'} stroke={ausente ? '#CBD5E1' : '#94A3B8'} strokeWidth={1.3} strokeLinejoin="round" className="transition-colors group-hover:stroke-[#0596AF]" />
-        {!ausente && forma.detalles.map((d, i) => <path key={i} d={d} fill="none" stroke="#CBD5E1" strokeWidth={1} strokeLinecap="round" />)}
+        <path d={forma.contorno} fill={sobreOscuro ? 'none' : ausente ? '#F1F5F9' : '#FFFFFF'} stroke={sobreOscuro ? 'rgba(255,255,255,0.75)' : ausente ? '#CBD5E1' : '#94A3B8'} strokeWidth={1.3} strokeLinejoin="round" className="transition-colors group-hover:stroke-[#0596AF]" />
+        {!ausente && forma.detalles.map((d, i) => <path key={i} d={d} fill="none" stroke={sobreOscuro ? 'rgba(255,255,255,0.4)' : '#CBD5E1'} strokeWidth={1} strokeLinecap="round" />)}
         {dibujos.map((m, i) => <DibujoMarca key={i} marca={m} forma={forma} idx={i} />)}
       </g>
       {ausente && (
@@ -169,7 +174,7 @@ export function DienteDibujo({ id, invert = false, elementos = [], ausente = fal
       {etiquetas.map((m, i) => (
         <g key={i} transform={`translate(30 ${yCorona + (i - (etiquetas.length - 1) / 2) * 16})`}>
           <rect x={-11} y={-7} width={22} height={14} rx={3} fill={m.color} />
-          <text x={0} y={3.6} textAnchor="middle" fontSize={9.5} fontWeight={800} fill="#FFFFFF" style={{ fontFamily: 'inherit' }}>{m.texto}</text>
+          <text x={0} y={3.6} textAnchor="middle" fontSize={9.5} fontWeight={800} fill={sobreOscuro ? '#071B39' : '#FFFFFF'} style={{ fontFamily: 'inherit' }}>{m.texto}</text>
         </g>
       ))}
     </svg>
@@ -192,5 +197,24 @@ export function IconoZona({ zona }: { zona: string }) {
         ))}
       </g>
     </svg>
+  )
+}
+
+// Ícono de un tratamiento o hallazgo para menús y listas: la misma marca que se dibuja en el diente,
+// sobre una pieza de una sola raíz. Va dentro de un <svg viewBox="-10 -10 120 140">.
+const ES_LESION = /caries|infecci|fractu|movilidad|residuo radicular|erosi|atrici|abfrac|mal estado/
+export function LogoTratamiento({ hallazgo, iconoKey, colorOverride, isRealizado, isPendiente }: { hallazgo?: string; iconoKey?: string; colorOverride?: string; isRealizado?: boolean; isPendiente?: boolean }) {
+  const nombre = String(hallazgo || '')
+  const ico = String(iconoKey || '').toLowerCase()
+  const texto = (ico + ' ' + nombre).toLowerCase()
+  const color = colorOverride || (isRealizado ? '#059669' : isPendiente ? '#dc2626' : ES_LESION.test(nombre.toLowerCase()) ? '#0f172a' : '#2563eb')
+  const sobreOscuro = /^#f{3}(f{3})?$/i.test(color)
+  if (/\bsano\b/.test(texto)) {
+    return <path d="M 25 60 L 45 80 L 80 35" stroke={color} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+  }
+  const ausente = /extrac|exodoncia|ausente/.test(texto)
+  return (
+    <DienteDibujo id={15} anidado sobreOscuro={sobreOscuro} ausente={ausente} colorAusente={color}
+      elementos={ausente ? [] : [{ nombre: nombre || ico, icono: ico || null, color }]} />
   )
 }

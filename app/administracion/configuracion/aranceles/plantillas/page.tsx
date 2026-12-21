@@ -1,4 +1,5 @@
 'use client'
+import { LogoTratamiento } from '@/components/DienteDibujo'
 import { useState, useEffect, useMemo, Suspense } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -716,43 +717,5 @@ function PlantillasContenido() {
   )
 }
 
-function LogoRender({ hallazgo, iconoKey, colorOverride, isRealizado, isPendiente }: { hallazgo?: string, iconoKey?: string, colorOverride?: string, isRealizado?: boolean, isPendiente?: boolean }) {
-  const originalName = (hallazgo || "").toLowerCase();
-  const explicitIcon = (iconoKey || "").toLowerCase();
-  const h = explicitIcon || originalName; 
-  
-  const isLesion = LESIONES_LISTA.some(l => l.toLowerCase() === originalName);
-  const isMalEstado = originalName.includes("mal estado") || originalName.includes("fractu") || originalName.includes("infec");
-  
-  let color = "#2563eb"; 
-  if (colorOverride) color = colorOverride;
-  else if (isRealizado) color = "#059669"; 
-  else if (isPendiente) color = "#ef4444"; 
-  else if (isLesion) color = "#0f172a"; 
-
-  const patternId = `hash-${Math.random().toString(36).substr(2, 9)}`;
-  const pattern = isMalEstado ? (<defs><pattern id={patternId} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke={color} strokeWidth="3" /></pattern></defs>) : null;
-  const fill = isMalEstado ? `url(#${patternId})` : color;
-  
-  if (h.includes("caries") || h.includes("restauraci") || h.includes("amalgama")) return <g>{pattern}<path d="M 35 75 Q 50 60 65 75 Q 75 90 50 100 Q 25 90 35 75 Z" fill={fill} /></g>;
-  if (h.includes("corona provisoria")) return <g><circle cx="50" cy="80" r="30" fill={isMalEstado ? fill : "none"} stroke={color} strokeWidth="4" /><text x="50" y="88" textAnchor="middle" fontSize="24" fontWeight="900" fill={isMalEstado ? "#fff" : color}>P</text></g>;
-  if (h.includes("corona")) return <circle cx="50" cy="80" r="30" fill={isMalEstado ? fill : "none"} stroke={color} strokeWidth="4" />;
-  if (h.includes("endo") || h.includes("infec")) return <path d="M 40 15 L 40 45 A 10 10 0 0 0 60 45 L 60 15" fill={isMalEstado ? fill : "none"} stroke={color} strokeWidth="8" strokeLinecap="round" />;
-  if (h.includes("impla")) return <g fill={fill}><path d="M 45 15 L 55 15 L 55 50 L 50 60 L 45 50 Z" /><line x1="38" y1="25" x2="62" y2="25" stroke={color} strokeWidth="4" /><line x1="38" y1="35" x2="62" y2="35" stroke={color} strokeWidth="4" /></g>;
-  if (h.includes("perno") || h.includes("muñón") || h.includes("munon")) return <path d="M 45 15 L 55 15 L 55 60 L 65 85 L 35 85 L 45 60 Z" fill={fill} stroke={color} strokeWidth="2" />;
-  if (h.includes("fractu")) return <path d="M 60 10 L 40 60 L 60 60 L 40 110" stroke={color} strokeWidth="6" fill="none" />;
-  if (h.includes("protesis") || h.includes("removible")) return <g stroke={color} strokeWidth="4"><line x1="30" y1="110" x2="70" y2="110" /><line x1="30" y1="118" x2="70" y2="118" /></g>;
-  if (h.includes("sellante")) return <path d="M 25 95 Q 37 85 50 95 T 75 95" fill="none" stroke={color} strokeWidth="6" />;
-  if (h.includes("movilidad")) return <g stroke={color} strokeWidth="4" fill="none"><path d="M 15 50 Q 0 75 15 100" /><path d="M 85 50 Q 100 75 85 100" /></g>;
-  if (h.includes("rr") || h.includes("residuo radicular")) return <g><rect x="30" y="65" width="40" height="25" rx="6" fill={color} /><text x="50" y="83" fill="#fff" fontSize="16" fontWeight="900" textAnchor="middle">RR</text></g>;
-  
-  // 🔥 NUEVOS ICONOS AÑADIDOS PARA SOPORTAR TODO EL MENÚ 🔥
-  if (h.includes("extrac") || h.includes("exodoncia")) return <g stroke={color} strokeWidth="12" strokeLinecap="round" opacity="0.8"><line x1="20" y1="20" x2="80" y2="80" /><line x1="80" y1="20" x2="20" y2="80" /></g>;
-  if (h.includes("limpieza") || h.includes("pulido") || h.includes("destartraje") || h.includes("profilaxis")) return <g fill={fill}><circle cx="30" cy="30" r="10"/><circle cx="70" cy="40" r="8"/><circle cx="40" cy="70" r="12"/></g>;
-  if (h.includes("rayos") || h.includes("radiografia") || h.includes("scanner") || h.includes("panoramica")) return <g stroke={color} strokeWidth="6" fill="none"><rect x="20" y="20" width="60" height="60" rx="4" /><circle cx="50" cy="50" r="15"/></g>;
-  if (h.includes("sano")) return <path d="M 25 50 L 45 70 L 80 30" stroke={color} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" fill="none" />;
-  
-  if (h === "default" || h.includes("otro")) return <circle cx="50" cy="50" r="20" fill={fill} opacity="0.8" />;
-  
-  return <circle cx="50" cy="50" r="20" fill={fill} opacity="0.8" />;
-}
+// Mismo dibujo que la marca en el diente (components/DienteDibujo.tsx)
+const LogoRender = LogoTratamiento
