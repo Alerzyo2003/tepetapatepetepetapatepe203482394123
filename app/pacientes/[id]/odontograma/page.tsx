@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect, useMemo, useId } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { 
@@ -9,6 +9,7 @@ import {
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
+import { DienteDibujo, IconoZona, type ElementoPieza } from '@/components/DienteDibujo'
 
 // DENTICIÓN PERMANENTE
 const c1 = [18, 17, 16, 15, 14, 13, 12, 11];
@@ -548,211 +549,41 @@ function CarasDentales({ id, itemsDiente = [], estado, onFaceClick, invert }: an
   )
 }
 
-// ── Dibujo de cada pieza: corona y raíces en línea gris fina (estilo odontograma clásico) ──
-// Coordenadas de la pieza superior: raíz hacia arriba (y=0) y corona hacia abajo (y=120).
-// Las piezas inferiores usan el mismo dibujo volteado en vertical.
-type TipoPieza = 'central' | 'lateral' | 'canino' | 'premolar' | 'premolar2' | 'molarSup' | 'molarInf'
-
-const tipoDePieza = (id: number): TipoPieza => {
-  const cuadrante = Math.floor(id / 10)
-  const d = id % 10
-  const inferior = [3, 4, 7, 8].includes(cuadrante)
-  const temporal = cuadrante >= 5
-  if (temporal) {
-    if (d === 1) return 'central'
-    if (d === 2) return 'lateral'
-    if (d === 3) return 'canino'
-    return inferior ? 'molarInf' : 'molarSup'
-  }
-  if (d === 1) return inferior ? 'lateral' : 'central'
-  if (d === 2) return 'lateral'
-  if (d === 3) return 'canino'
-  if (d === 4) return inferior ? 'premolar' : 'premolar2'
-  if (d === 5) return 'premolar'
-  return inferior ? 'molarInf' : 'molarSup'
-}
-
-const FORMA: Record<TipoPieza, { contorno: string; detalles: string[]; conductos: string[]; anchoCorona: number }> = {
-  central: {
-    contorno: 'M30 6 C24 8 21 30 20 58 C19 66 15 72 14 82 C13 96 16 110 22 114 C26 116 34 116 38 114 C44 110 47 96 46 82 C45 72 41 66 40 58 C39 30 36 8 30 6 Z',
-    detalles: ['M17 74 Q30 80 43 74'],
-    conductos: ['M30 12 L30 70'],
-    anchoCorona: 16,
-  },
-  lateral: {
-    contorno: 'M30 10 C25 12 23 32 22 58 C21 66 18 72 17 82 C16 96 19 108 24 112 C28 114 32 114 36 112 C41 108 44 96 43 82 C42 72 39 66 38 58 C37 32 35 12 30 10 Z',
-    detalles: ['M19 74 Q30 79 41 74'],
-    conductos: ['M30 16 L30 70'],
-    anchoCorona: 13,
-  },
-  canino: {
-    contorno: 'M30 2 C24 4 21 30 20 60 C19 68 15 74 15 86 C15 98 22 108 30 116 C38 108 45 98 45 86 C45 74 41 68 40 60 C39 30 36 4 30 2 Z',
-    detalles: ['M17 76 Q30 82 43 76'],
-    conductos: ['M30 8 L30 72'],
-    anchoCorona: 15,
-  },
-  premolar: {
-    contorno: 'M30 10 C24 12 22 34 21 60 C20 68 13 74 13 86 C13 100 18 112 30 114 C42 112 47 100 47 86 C47 74 40 68 39 60 C38 34 36 12 30 10 Z',
-    detalles: ['M15 76 Q30 82 45 76', 'M21 106 Q30 101 39 106'],
-    conductos: ['M30 16 L30 72'],
-    anchoCorona: 17,
-  },
-  premolar2: {
-    contorno: 'M24 12 C20 14 20 36 21 60 C20 68 13 74 13 86 C13 100 18 112 30 114 C42 112 47 100 47 86 C47 74 40 68 39 60 C40 36 40 14 36 12 C34 11 31 14 30 24 C29 14 26 11 24 12 Z',
-    detalles: ['M15 76 Q30 82 45 76', 'M21 106 Q30 101 39 106'],
-    conductos: ['M25 18 L27 70', 'M35 18 L33 70'],
-    anchoCorona: 17,
-  },
-  molarSup: {
-    contorno: 'M8 74 C6 60 6 40 10 18 C11 12 16 12 17 18 C19 34 22 50 26 62 C28 50 29 34 30 20 C31 13 35 13 36 20 C37 34 37 50 37 62 C40 50 43 34 45 18 C46 12 51 12 52 18 C55 40 55 60 52 74 C56 82 56 100 50 110 C44 116 16 116 10 110 C4 100 4 82 8 74 Z',
-    detalles: ['M9 76 Q30 82 51 76', 'M14 106 Q22 100 30 104 Q38 100 46 106'],
-    conductos: ['M13 20 L19 68', 'M33 20 L32 68', 'M48 20 L42 68'],
-    anchoCorona: 22,
-  },
-  molarInf: {
-    contorno: 'M8 74 C7 56 9 36 12 16 C13 10 19 10 20 16 C22 34 25 50 30 60 C35 50 38 34 40 16 C41 10 47 10 48 16 C51 36 53 56 52 74 C56 82 56 100 50 110 C44 116 16 116 10 110 C4 100 4 82 8 74 Z',
-    detalles: ['M9 76 Q30 82 51 76', 'M14 106 Q22 100 30 104 Q38 100 46 106'],
-    conductos: ['M16 18 L22 68', 'M44 18 L38 68'],
-    anchoCorona: 22,
-  },
-}
-
 const COLOR_REALIZADO = '#059669'
 const COLOR_PENDIENTE = '#dc2626'
 const COLOR_MANUAL = '#2563eb'
 const COLOR_LESION = '#0f172a'
 
-const colorDeElemento = (el: { nombre: string; isManual: boolean; realizado?: boolean }) => {
-  if (!el.isManual) return el.realizado ? COLOR_REALIZADO : COLOR_PENDIENTE
-  const n = el.nombre.toLowerCase()
-  const lesion = LESIONES_LISTA.some(l => l.toLowerCase() === n) || n.includes('mal estado')
-  return lesion ? COLOR_LESION : COLOR_MANUAL
-}
-
-const etiquetaCorta = (nombre: string): string => {
-  const n = nombre.toLowerCase()
-  if (n.includes('protesis') || n.includes('prótesis') || n.includes('removible')) return 'PR'
-  if (n.includes('residuo radicular') || n === 'rr') return 'RR'
-  if (n.includes('limpieza') || n.includes('pulido') || n.includes('destartraje') || n.includes('profilaxis')) return 'LP'
-  if (n.includes('rayos') || n.includes('radiograf') || n.includes('scanner') || n.includes('panoram')) return 'RX'
-  if (n.includes('blanque')) return 'BL'
-  if (n.includes('movilidad')) return 'MV'
-  const palabras = nombre.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g, ' ').trim().split(/\s+/).filter(Boolean)
-  if (palabras.length >= 2) return (palabras[0][0] + palabras[1][0]).toUpperCase()
-  return (palabras[0] || '?').slice(0, 2).toUpperCase()
-}
-
-// Qué se dibuja para cada hallazgo o tratamiento
-type Marca = { tipo: 'endo' | 'restauracion' | 'corona' | 'provisoria' | 'implante' | 'perno' | 'sellante' | 'fractura' | 'infeccion' | 'erosion' | 'atricion' | 'movilidad' | 'etiqueta'; color: string; texto?: string; malEstado?: boolean }
-
-const marcaDe = (nombre: string, icono: string | null, color: string): Marca | null => {
-  const n = (icono || '').toLowerCase() + ' ' + nombre.toLowerCase()
-  const malEstado = n.includes('mal estado')
-  if (n.includes('extrac') || n.includes('exodoncia') || n.includes('ausente') || n.includes('sano')) return null
-  if (n.includes('endo')) return { tipo: 'endo', color, malEstado }
-  if (n.includes('impla')) return { tipo: 'implante', color, malEstado }
-  if (n.includes('perno') || n.includes('muñ') || n.includes('munon')) return { tipo: 'perno', color, malEstado }
-  if (n.includes('provisoria')) return { tipo: 'provisoria', color, malEstado }
-  if (n.includes('corona')) return { tipo: 'corona', color, malEstado }
-  if (n.includes('sellante')) return { tipo: 'sellante', color }
-  if (n.includes('fractu')) return { tipo: 'fractura', color }
-  if (n.includes('infecci')) return { tipo: 'infeccion', color }
-  if (n.includes('erosi') || n.includes('abfrac')) return { tipo: 'erosion', color }
-  if (n.includes('atrici')) return { tipo: 'atricion', color }
-  if (n.includes('caries') || n.includes('restaura') || n.includes('amalgama') || n.includes('resina') || n.includes('ionomero') || n.includes('obturac')) return { tipo: 'restauracion', color, malEstado }
-  return { tipo: 'etiqueta', color, texto: etiquetaCorta(nombre) }
-}
-
-function DibujoMarca({ marca, forma, idx }: { marca: Marca; forma: typeof FORMA[TipoPieza]; idx: number }) {
-  const c = marca.color
-  const uid = useId().replace(/:/g, '')
-  const rayado = marca.malEstado ? `rayado-${idx}-${uid}` : null
-  const relleno = rayado ? `url(#${rayado})` : c
-  const defs = rayado ? (<defs><pattern id={rayado} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke={c} strokeWidth="2" /></pattern></defs>) : null
-  const w = forma.anchoCorona
-  switch (marca.tipo) {
-    case 'endo':
-      return <g>{defs}{forma.conductos.map((d, i) => <path key={i} d={d} stroke={relleno} strokeWidth={3.2} strokeLinecap="round" fill="none" />)}</g>
-    case 'restauracion':
-      return <g>{defs}<path d={`M${30 - w * 0.55} 86 L${30 - w * 0.55} 100 Q30 ${110} ${30 + w * 0.55} 100 L${30 + w * 0.55} 86`} fill="none" stroke={relleno} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" /></g>
-    case 'corona':
-      return <g>{defs}<circle cx={30} cy={94} r={w + 6} fill={c} fillOpacity={0.08} stroke={relleno} strokeWidth={2.6} /></g>
-    case 'provisoria':
-      return <g>{defs}<circle cx={30} cy={94} r={w + 6} fill={c} fillOpacity={0.08} stroke={relleno} strokeWidth={2.6} strokeDasharray="5 3" /></g>
-    case 'implante':
-      return <g stroke={c} strokeWidth={2} fill="none" strokeLinecap="round">{defs}<rect x={25} y={14} width={10} height={56} rx={3} fill={c} fillOpacity={0.15} />{[24, 34, 44, 54, 64].map(y => <line key={y} x1={22} y1={y} x2={38} y2={y - 3} />)}</g>
-    case 'perno':
-      return <g>{defs}<path d="M23 76 L37 76 L30 32 Z" fill={relleno} fillOpacity={rayado ? 1 : 0.85} stroke={c} strokeWidth={1.5} strokeLinejoin="round" /></g>
-    case 'sellante':
-      return <path d={`M${30 - w * 0.6} 108 Q30 100 ${30 + w * 0.6} 108`} fill="none" stroke={c} strokeWidth={3.5} strokeLinecap="round" />
-    case 'fractura':
-      return <path d="M38 80 L27 92 L35 94 L23 110" fill="none" stroke={c} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
-    case 'infeccion':
-      return <circle cx={30} cy={10} r={7} fill={c} fillOpacity={0.85} />
-    case 'erosion':
-      return <path d={`M${30 - w * 0.7} 80 Q30 88 ${30 + w * 0.7} 80`} fill="none" stroke={c} strokeWidth={3} strokeLinecap="round" />
-    case 'atricion':
-      return <line x1={30 - w * 0.6} y1={113} x2={30 + w * 0.6} y2={113} stroke={c} strokeWidth={3.5} strokeLinecap="round" />
-    case 'movilidad':
-      return <g stroke={c} strokeWidth={2.4} fill="none" strokeLinecap="round"><path d="M4 80 Q0 94 4 108" /><path d="M56 80 Q60 94 56 108" /></g>
-    default:
-      return null
-  }
-}
-
 function DienteVisual({ id, invert = false, estadoDiente, onContextMenu, onFaceClick, itemsDiente = [] }: any) {
   const hallazgos: string[] = estadoDiente?.hallazgos || []
-  const forma = FORMA[tipoDePieza(Number(id))]
-
+  const items: any[] = Array.isArray(itemsDiente) ? itemsDiente : []
   const isAusenteManual = hallazgos.includes('Ausente')
-  const exodoncia = itemsDiente.find((i: any) => {
+  const exodoncia = items.find((i: any) => {
     const n = String(i.display_nombre).toLowerCase()
     const ico = String(i.icono_tipo || i.prestaciones?.icono_tipo || '').toLowerCase()
     return n.includes('extrac') || n.includes('exodoncia') || ico.includes('extrac')
   })
   const isAusente = isAusenteManual || !!exodoncia
-  const colorX = exodoncia ? (exodoncia.estado === 'realizado' ? COLOR_REALIZADO : COLOR_PENDIENTE) : COLOR_LESION
-
-  // Hallazgos manuales de la pieza + tratamientos que no son de una cara (o que van en la raíz)
-  const elementos: { nombre: string; icono: string | null; isManual: boolean; realizado?: boolean }[] = hallazgos.map(h => ({ nombre: h, icono: null, isManual: true }))
-  itemsDiente.forEach((t: any) => {
+  const colorAusente = exodoncia ? (exodoncia.estado === 'realizado' ? COLOR_REALIZADO : COLOR_PENDIENTE) : COLOR_LESION
+  // Hallazgos de la pieza y tratamientos que no son de una sola cara (o que van en la raíz o la corona entera)
+  const elementos: ElementoPieza[] = hallazgos.map(h => {
+    const n = h.toLowerCase()
+    const lesion = LESIONES_LISTA.some(l => l.toLowerCase() === n) || n.includes('mal estado')
+    return { nombre: h, icono: null, color: lesion ? COLOR_LESION : COLOR_MANUAL }
+  })
+  items.forEach((t: any) => {
     const n = String(t.display_nombre).toLowerCase()
     const ico = String(t.icono_tipo || t.prestaciones?.icono_tipo || '').toLowerCase()
-    const esPieza = ['endo', 'impla', 'perno', 'corona', 'extra', 'exodoncia', 'protesis', 'prótesis'].some(k => n.includes(k) || ico.includes(k)) || ico === 'default' || ico === 'otro'
-    if ((!t.cara || esPieza) && !elementos.some(e => e.nombre === t.display_nombre)) {
-      elementos.push({ nombre: t.display_nombre, icono: ico || null, isManual: false, realizado: t.estado === 'realizado' })
+    const dePieza = ['endo', 'impla', 'perno', 'corona', 'extra', 'exodoncia', 'protesis', 'prótesis', 'restauraci', 'resina', 'amalgama'].some(k => n.includes(k) || ico.includes(k)) || ico === 'default' || ico === 'otro'
+    if ((!t.cara || dePieza) && !elementos.some(e => e.nombre === t.display_nombre)) {
+      elementos.push({ nombre: t.display_nombre, icono: ico || null, color: t.estado === 'realizado' ? COLOR_REALIZADO : COLOR_PENDIENTE })
     }
   })
-
-  const marcas = isAusente ? [] : elementos.map(el => marcaDe(el.nombre, el.icono, colorDeElemento(el))).filter(Boolean) as Marca[]
-  const dibujos = marcas.filter(m => m.tipo !== 'etiqueta')
-  const etiquetas = marcas.filter(m => m.tipo === 'etiqueta').slice(0, 2)
-  const voltear = invert ? 'translate(0 120) scale(1 -1)' : undefined
-  // Centro de la corona en pantalla (arriba para las inferiores)
-  const yCorona = invert ? 26 : 94
 
   return (
     <div className={`flex flex-col items-center gap-1 group ${invert ? 'flex-col-reverse' : ''}`}>
       <div onClick={onContextMenu} onContextMenu={onContextMenu} title={`Pieza ${id}`} className="relative w-[42px] sm:w-[46px] h-[84px] sm:h-[92px] cursor-pointer transition-transform duration-200 hover:scale-[1.06]">
-        <svg viewBox="0 0 60 120" className="w-full h-full overflow-visible">
-          <g transform={voltear}>
-            <path d={forma.contorno} fill={isAusente ? '#F1F5F9' : '#FFFFFF'} stroke={isAusente ? '#CBD5E1' : '#94A3B8'} strokeWidth={1.3} strokeLinejoin="round" className="transition-colors group-hover:stroke-[#0596AF]" />
-            {!isAusente && forma.detalles.map((d, i) => <path key={i} d={d} fill="none" stroke="#CBD5E1" strokeWidth={1} strokeLinecap="round" />)}
-            {dibujos.map((m, i) => <DibujoMarca key={i} marca={m} forma={forma} idx={i} />)}
-          </g>
-          {isAusente && (
-            <g stroke={colorX} strokeWidth={3.5} strokeLinecap="round" opacity={0.85}>
-              <line x1={10} y1={12} x2={50} y2={108} />
-              <line x1={50} y1={12} x2={10} y2={108} />
-            </g>
-          )}
-          {etiquetas.map((m, i) => (
-            <g key={i} transform={`translate(30 ${yCorona + (i - (etiquetas.length - 1) / 2) * 16})`}>
-              <rect x={-11} y={-7} width={22} height={14} rx={3} fill={m.color} />
-              <text x={0} y={3.6} textAnchor="middle" fontSize={9.5} fontWeight={800} fill="#FFFFFF" style={{ fontFamily: 'inherit' }}>{m.texto}</text>
-            </g>
-          ))}
-        </svg>
+        <DienteDibujo id={Number(id)} invert={invert} elementos={elementos} ausente={isAusente} colorAusente={colorAusente} />
       </div>
       <span className="text-[11px] font-semibold text-slate-500 tabular-nums group-hover:text-[#047C91] transition-colors cursor-pointer" onClick={onContextMenu} onContextMenu={onContextMenu}>{id}</span>
       <div>
@@ -761,26 +592,6 @@ function DienteVisual({ id, invert = false, estadoDiente, onContextMenu, onFaceC
     </div>
   )
 }
-
-// Ícono de sextante o arcada: el arco completo en gris y la parte elegida destacada
-function IconoZona({ zona }: { zona: string }) {
-  const tramos = { izq: 'M6 34 Q6 18 17 11', centro: 'M17 11 Q30 2 43 11', der: 'M43 11 Q54 18 54 34' }
-  const sup = ['Sextante 1', 'Sextante 2', 'Sextante 3', 'Arcada Superior'].includes(zona)
-  const destacado: string[] =
-    zona.startsWith('Arcada') ? ['izq', 'centro', 'der'] :
-    zona === 'Sextante 1' || zona === 'Sextante 6' ? ['izq'] :
-    zona === 'Sextante 2' || zona === 'Sextante 5' ? ['centro'] : ['der']
-  return (
-    <svg viewBox="0 0 60 40" className="w-12 h-8" aria-hidden="true">
-      <g transform={sup ? undefined : 'translate(0 40) scale(1 -1)'}>
-        {Object.entries(tramos).map(([k, d]) => (
-          <path key={k} d={d} fill="none" stroke={destacado.includes(k) ? '#071B39' : '#D5DCE5'} strokeWidth={destacado.includes(k) ? 3.5 : 2.5} strokeLinecap="round" />
-        ))}
-      </g>
-    </svg>
-  )
-}
-
 
 function LogoRender({ hallazgo, iconoKey, colorOverride, isRealizado, isPendiente }: { hallazgo?: string, iconoKey?: string, colorOverride?: string, isRealizado?: boolean, isPendiente?: boolean }) {
   const originalName = (hallazgo || "").toLowerCase();

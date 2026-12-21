@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
+import { DienteDibujo, IconoZona, type ElementoPieza } from '@/components/DienteDibujo'
 import BotonDictar from '@/components/Voz/BotonDictar'
 import { numerarPaginas, pdfDeElementoAncho } from '@/lib/correo/pdfCliente'
 
@@ -2017,15 +2018,15 @@ export default function DetalleTratamientoPage() {
           </div>
           <div className="w-full overflow-x-auto pb-4">
             <div className="flex flex-wrap sm:flex-nowrap justify-center gap-x-5 gap-y-1 mb-6 sm:mb-8 bg-slate-50 py-2 px-4 sm:px-6 rounded-2xl sm:rounded-full border border-slate-200 shadow-sm sm:min-w-max mx-auto ocultar-en-impresion">
-              <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-sm"></div><span className="text-[11px] font-bold text-slate-500 tracking-wide">Realizado / Preexistencia</span></div>
+              <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-[#059669] shadow-sm"></div><span className="text-[11px] font-bold text-slate-500 tracking-wide">Realizado</span></div><div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-[#2563eb] shadow-sm"></div><span className="text-[11px] font-bold text-slate-500 tracking-wide">Preexistencia</span></div>
               <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-sm"></div><span className="text-[11px] font-bold text-slate-500 tracking-wide">Pendiente</span></div>
               <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-slate-900 shadow-sm"></div><span className="text-[11px] font-bold text-slate-500 tracking-wide">Lesión</span></div>
             </div>
 
             <div className="flex flex-col items-center gap-6 min-w-max">
                 {/* ARCADA SUPERIOR */}
-                <div className="flex gap-2">
-                  <div className="flex gap-0.5 border-r-2 border-slate-100 pr-2">
+                <div className="flex gap-3">
+                  <div className="flex gap-0.5 border-r border-slate-200 pr-3">
                     {(!vistaTemporal ? c1 : t1).map(id => (
                       <DienteVisual key={id} id={id} seleccionado={dientesSeleccionados.includes(id)} onSelect={handleDienteClick} onContextMenu={(e:any) => handleContextMenu(e, id)} itemsDiente={obtenerItemsDelDiente(id)} estadoDiente={odontogramaEstado[id.toString()]} abrirPanelAgregar={abrirPanelAgregar} onFaceClick={(e:any, cara:string) => handleContextMenu(e, id, cara)} />
                     ))}
@@ -2038,8 +2039,8 @@ export default function DetalleTratamientoPage() {
                 </div>
 
                 {/* ARCADA INFERIOR (invertida) */}
-                <div className="flex gap-4 mt-8">
-                  <div className="flex gap-0.5 border-r-2 border-slate-100 pr-4">
+                <div className="flex gap-3 mt-4">
+                  <div className="flex gap-0.5 border-r border-slate-200 pr-3">
                     {(!vistaTemporal ? c3 : t3).map(id => (
                       <DienteVisual key={id} id={id} invert seleccionado={dientesSeleccionados.includes(id)} onSelect={handleDienteClick} onContextMenu={(e:any) => handleContextMenu(e, id)} itemsDiente={obtenerItemsDelDiente(id)} estadoDiente={odontogramaEstado[id.toString()]} abrirPanelAgregar={abrirPanelAgregar} onFaceClick={(e:any, cara:string) => handleContextMenu(e, id, cara)} />
                     ))}
@@ -3475,123 +3476,65 @@ function CarasDentales({ id, itemsDiente = [], estado, abrirPanelAgregar, onFace
   };
 
   return (
-    <svg viewBox="0 0 100 100" className={`w-7 h-7 drop-shadow-sm ${invert ? 'rotate-180' : ''}`}>
-       <path d={paths.V} fill={getFill('V')} stroke="#cbd5e1" strokeWidth="3" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, 'V'); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, 'V')} >
+    <svg viewBox="-2 -2 104 104" className={`w-7 h-7 sm:w-8 sm:h-8 ${invert ? 'rotate-180' : ''}`}>
+       <path d={paths.V} fill={getFill('V')} stroke="#475569" strokeWidth="2.6" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, 'V'); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, 'V')} >
            <title>Cara Vestibular</title>
        </path>
-       <path d={paths.L} fill={getFill('L')} stroke="#cbd5e1" strokeWidth="3" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, 'L'); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, 'L')} >
+       <path d={paths.L} fill={getFill('L')} stroke="#475569" strokeWidth="2.6" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, 'L'); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, 'L')} >
            <title>Cara Palatina / Lingual</title>
        </path>
-       <path d={paths.FL} fill={getFill(faceLeft)} stroke="#cbd5e1" strokeWidth="3" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, faceLeft); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, faceLeft)} >
+       <path d={paths.FL} fill={getFill(faceLeft)} stroke="#475569" strokeWidth="2.6" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, faceLeft); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, faceLeft)} >
            <title>Cara {faceLeft === 'M' ? 'Mesial' : 'Distal'}</title>
        </path>
-       <path d={paths.FR} fill={getFill(faceRight)} stroke="#cbd5e1" strokeWidth="3" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, faceRight); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, faceRight)} >
+       <path d={paths.FR} fill={getFill(faceRight)} stroke="#475569" strokeWidth="2.6" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, faceRight); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, faceRight)} >
            <title>Cara {faceRight === 'M' ? 'Mesial' : 'Distal'}</title>
        </path>
-       <circle cx="50" cy="50" r="20" fill={getFill('O')} stroke="#cbd5e1" strokeWidth="3" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, 'O'); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, 'O')} >
+       <circle cx="50" cy="50" r="20" fill={getFill('O')} stroke="#475569" strokeWidth="2.6" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, 'O'); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, 'O')} >
            <title>Cara Oclusal / Incisal</title>
        </circle>
     </svg>
   )
 }
 
-function DienteVisual({ id, seleccionado, onSelect, onContextMenu, onFaceClick, invert = false, itemsDiente = [], estadoDiente, abrirPanelAgregar }: any) {
-  const hallazgos = estadoDiente?.hallazgos || [];
-  
-  const tratamientosEnPieza = Array.isArray(itemsDiente) ? itemsDiente.filter((i:any) => !i.zona) : [];
-  const todosRealizados = tratamientosEnPieza.length > 0 && tratamientosEnPieza.every((i:any) => i.estado === 'realizado');
-  const tienePendientes = tratamientosEnPieza.some((i:any) => i.estado !== 'realizado');
-  
-  const isAusenteManual = hallazgos.includes('Ausente');
-  const exodonciaItem = Array.isArray(itemsDiente) ? itemsDiente.find((i:any) => {
-    const n = String(i.display_nombre).toLowerCase();
-    const ico = String(i.icono_tipo || "").toLowerCase();
-    return n.includes('extrac') || n.includes('exodoncia') || ico.includes('extrac');
-  }) : null;
-  const isAusente = isAusenteManual || !!exodonciaItem;
-  let strokeExodoncia = "#0f172a";
-  if (exodonciaItem) {
-    strokeExodoncia = exodonciaItem.estado === 'realizado' ? "#059669" : "#ef4444";
-  }
-  
-  let elementosRaiz: any[] = hallazgos.map((h: string) => ({ nombre: h, icono: null, isManual: true }));
-  
-  if (Array.isArray(itemsDiente)) {
-    itemsDiente.forEach((t:any) => {
-      const n = String(t.display_nombre).toLowerCase();
-      const ico = String(t.icono_tipo || "").toLowerCase();
-      const esRaiz = n.includes("endo") || ico.includes("endo") || 
-             n.includes("impla") || ico.includes("impla") || 
-             n.includes("perno") || ico.includes("perno") || 
-             n.includes("corona") || ico.includes("corona") || 
-             n.includes("extra") || ico.includes("extra") || 
-             n.includes("exodoncia") ||
-             n.includes("restauraci") || ico.includes("restauraci") ||
-             n.includes("resina") || ico.includes("resina") ||
-             n.includes("amalgama") || ico.includes("amalgama") ||
-             ico === "default" || 
-             ico === "otro";
-      
-      if (!t.cara || esRaiz) {
-        if (!elementosRaiz.some(e => e.nombre === t.display_nombre)) {
-          elementosRaiz.push({ nombre: t.display_nombre, icono: t.icono_tipo, isManual: false });
-        }
-      }
-    });
-  }
+const COLOR_REALIZADO = '#059669'
+const COLOR_PENDIENTE = '#ef4444'
+const COLOR_MANUAL = '#2563eb'
+const COLOR_LESION = '#0f172a'
 
-  let start = "#ffffff", end = "#f1f5f9", stroke = "#cbd5e1";
-  
-  if (isAusente) { 
-    start = "#f8fafc"; end = "#f1f5f9"; stroke = "#e2e8f0"; 
-  } else if (elementosRaiz.length > 0 || tienePendientes || todosRealizados) { 
-    if (todosRealizados && !isAusente) { 
-      start = "#ecfdf5"; end = "#d1fae5"; stroke = "#10b981"; 
-    } else if (tienePendientes || hallazgos.some((h:string) => LESIONES_LISTA.includes(h))) { 
-      start = "#fef2f2"; end = "#fecaca"; stroke = "#f87171"; 
-    } else { 
-      start = "#eff6ff"; end = "#dbeafe"; stroke = "#93c5fd"; 
+function DienteVisual({ id, seleccionado, onSelect, onContextMenu, onFaceClick, invert = false, itemsDiente = [], estadoDiente, abrirPanelAgregar }: any) {
+  const hallazgos: string[] = estadoDiente?.hallazgos || []
+  const items: any[] = Array.isArray(itemsDiente) ? itemsDiente : []
+  const isAusenteManual = hallazgos.includes('Ausente')
+  const exodoncia = items.find((i: any) => {
+    const n = String(i.display_nombre).toLowerCase()
+    const ico = String(i.icono_tipo || i.prestaciones?.icono_tipo || '').toLowerCase()
+    return n.includes('extrac') || n.includes('exodoncia') || ico.includes('extrac')
+  })
+  const isAusente = isAusenteManual || !!exodoncia
+  const colorAusente = exodoncia ? (exodoncia.estado === 'realizado' ? COLOR_REALIZADO : COLOR_PENDIENTE) : COLOR_LESION
+  // Hallazgos de la pieza y tratamientos que no son de una sola cara (o que van en la raíz o la corona entera)
+  const elementos: ElementoPieza[] = hallazgos.map(h => {
+    const n = h.toLowerCase()
+    const lesion = LESIONES_LISTA.some(l => l.toLowerCase() === n) || n.includes('mal estado')
+    return { nombre: h, icono: null, color: lesion ? COLOR_LESION : COLOR_MANUAL }
+  })
+  items.forEach((t: any) => {
+    const n = String(t.display_nombre).toLowerCase()
+    const ico = String(t.icono_tipo || t.prestaciones?.icono_tipo || '').toLowerCase()
+    const dePieza = ['endo', 'impla', 'perno', 'corona', 'extra', 'exodoncia', 'protesis', 'prótesis', 'restauraci', 'resina', 'amalgama'].some(k => n.includes(k) || ico.includes(k)) || ico === 'default' || ico === 'otro'
+    if ((!t.cara || dePieza) && !elementos.some(e => e.nombre === t.display_nombre)) {
+      elementos.push({ nombre: t.display_nombre, icono: ico || null, color: t.estado === 'realizado' ? COLOR_REALIZADO : COLOR_PENDIENTE })
     }
-  } 
-  
-  const getP = (n: number) => {
-    const x = n % 10;
-    if (x < 3) return "M 35 15 Q 50 5 65 15 L 75 60 Q 80 90 75 105 L 25 105 Q 20 90 25 60 Z"; 
-    if (x === 3) return "M 35 15 Q 50 5 65 15 L 75 50 Q 80 75 50 95 Q 20 75 25 50 Z"; 
-    return "M 20 15 Q 30 0 45 15 L 50 45 L 55 15 Q 70 0 80 15 L 85 60 Q 95 90 80 110 Q 50 115 20 110 Q 5 90 15 60 Z"; 
-  }
+  })
 
   return (
-    <div className={`flex flex-col items-center gap-1 group ${invert ? 'flex-col-reverse' : ''} ${seleccionado ? 'ring-4 ring-blue-400 bg-blue-50 rounded-xl pb-1 px-1' : ''} ${isAusenteManual ? 'opacity-40' : ''}`}>
-      <div onClick={(e) => onSelect && onSelect(id, e)} onContextMenu={onContextMenu} className="relative w-9 h-11 cursor-pointer transition-all duration-300 drop-shadow-sm hover:scale-105">
-        <svg viewBox="-10 -10 120 140" className={`w-full h-full overflow-visible ${invert ? 'rotate-180' : ''}`}>
-          <defs>
-            <linearGradient id={`g-${id}`} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={start} />
-              <stop offset="100%" stopColor={end} />
-            </linearGradient>
-          </defs>
-          
-          <path d={getP(id)} fill={`url(#g-${id})`} stroke={stroke} strokeWidth="4" strokeLinejoin="round" />
-          
-          {isAusente ? (
-             <g stroke={strokeExodoncia} strokeWidth="12" strokeLinecap="round" opacity="0.8">
-               <line x1="10" y1="20" x2="90" y2="100" />
-               <line x1="90" y1="20" x2="10" y2="100" />
-             </g>
-          ) : (
-             elementosRaiz.map((el, i) => {
-               const isTtoRealizado = !el.isManual && Array.isArray(itemsDiente) && itemsDiente.some((t:any) => t.display_nombre === el.nombre && t.estado === 'realizado');
-               const isTtoPendiente = !el.isManual && Array.isArray(itemsDiente) && itemsDiente.some((t:any) => t.display_nombre === el.nombre && t.estado !== 'realizado');
-               return <LogoRender key={`h-${i}`} hallazgo={el.nombre} iconoKey={el.icono} isRealizado={isTtoRealizado} isPendiente={isTtoPendiente} />
-             })
-          )}
-        </svg>
+    <div className={`flex flex-col items-center gap-1 group rounded-xl ${invert ? 'flex-col-reverse' : ''} ${seleccionado ? 'ring-2 ring-[#0596AF] bg-[#E6F6F9] px-0.5 py-1' : ''} ${isAusenteManual ? 'opacity-50' : ''}`}>
+      <div onClick={(e) => onSelect && onSelect(id, e)} onContextMenu={onContextMenu} title={`Pieza ${id}`} className="relative w-[38px] sm:w-[42px] h-[76px] sm:h-[84px] cursor-pointer transition-transform duration-200 hover:scale-[1.06]">
+        <DienteDibujo id={Number(id)} invert={invert} elementos={elementos} ausente={isAusente} colorAusente={colorAusente} />
       </div>
-      <span className="text-[11px] font-bold text-slate-400 italic group-hover:text-blue-500 cursor-pointer" onClick={(e) => onSelect && onSelect(id, e)} onContextMenu={onContextMenu}>{id}</span>
-      
+      <span className="text-[11px] font-semibold text-slate-500 tabular-nums group-hover:text-[#047C91] cursor-pointer" onClick={(e) => onSelect && onSelect(id, e)} onContextMenu={onContextMenu}>{id}</span>
       <div className={isAusente ? 'pointer-events-none' : ''}>
-         <CarasDentales id={id} estado={estadoDiente} itemsDiente={Array.isArray(itemsDiente) ? itemsDiente : []} onFaceClick={onFaceClick} abrirPanelAgregar={abrirPanelAgregar} invert={invert} />
+        <CarasDentales id={id} estado={estadoDiente} itemsDiente={items} onFaceClick={onFaceClick} abrirPanelAgregar={abrirPanelAgregar} invert={invert} />
       </div>
     </div>
   )
@@ -3656,11 +3599,11 @@ function LogoRender({ hallazgo, iconoKey, colorOverride, isRealizado, isPendient
 }
 const commonSvgProps = { viewBox: "0 0 100 100", className: "w-4 h-4 text-slate-400 group-hover:text-blue-500", stroke: "currentColor", fill: "none", strokeWidth: "10" };
 
-function LogoSextante1() { return <svg {...commonSvgProps}><polyline points="10,0 100,100 0,100"/></svg>; }
-function LogoSextante2() { return <svg {...commonSvgProps}><polyline points="10,20 50,100 90,20"/></svg>; }
-function LogoSextante3() { return <svg {...commonSvgProps}><polyline points="90,0 0,100 100,100"/></svg>; }
-function LogoSextante4() { return <svg {...commonSvgProps}><polyline points="10,0 100,0 20,100"/></svg>; }
-function LogoSextante5() { return <svg {...commonSvgProps}><polyline points="10,80 50,0 90,80"/></svg>; }
-function LogoSextante6() { return <svg {...commonSvgProps}><polyline points="90,0 0,0 80,100"/></svg>; }
-function LogoArcadaSup() { return <svg viewBox="0 0 100 100" className="w-5 h-5 text-slate-400 group-hover:text-blue-500"><path d="M10,80 Q50,0 90,80" stroke="currentColor" fill="none" strokeWidth="12" /></svg>; }
-function LogoArcadaInf() { return <svg viewBox="0 0 100 100" className="w-5 h-5 text-slate-400 group-hover:text-blue-500 rotate-180"><path d="M10,80 Q50,0 90,80" stroke="currentColor" fill="none" strokeWidth="12" /></svg>; }
+function LogoSextante1() { return <span className="w-10 h-7 inline-flex"><IconoZona zona="Sextante 1" /></span>; }
+function LogoSextante2() { return <span className="w-10 h-7 inline-flex"><IconoZona zona="Sextante 2" /></span>; }
+function LogoSextante3() { return <span className="w-10 h-7 inline-flex"><IconoZona zona="Sextante 3" /></span>; }
+function LogoSextante4() { return <span className="w-10 h-7 inline-flex"><IconoZona zona="Sextante 4" /></span>; }
+function LogoSextante5() { return <span className="w-10 h-7 inline-flex"><IconoZona zona="Sextante 5" /></span>; }
+function LogoSextante6() { return <span className="w-10 h-7 inline-flex"><IconoZona zona="Sextante 6" /></span>; }
+function LogoArcadaSup() { return <span className="w-10 h-7 inline-flex"><IconoZona zona="Arcada Superior" /></span>; }
+function LogoArcadaInf() { return <span className="w-10 h-7 inline-flex"><IconoZona zona="Arcada Inferior" /></span>; }
