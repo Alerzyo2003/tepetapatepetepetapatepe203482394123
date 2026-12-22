@@ -334,3 +334,25 @@ export const nombrePropio = (texto?: string | null) => {
     return fuera ? minus : minus.charAt(0).toLocaleUpperCase('es-CL') + minus.slice(1);
   });
 };
+
+// Convenio y tramo Fonasa del paciente, para destacarlos en las tarjetas de la agenda
+export const convenioDe = (p: any): string | null => {
+  const v = String(p?.prevision || '').trim()
+  return v && !/^(sin convenio|particular|ninguno|ninguna|-|no informado)$/i.test(v) ? v : null
+}
+export const tramoFonasaDe = (p: any): string | null => (p?.tramo_fonasa ? String(p.tramo_fonasa).toUpperCase() : null)
+
+export function ChipsPrevision({ paciente, compacto = false }: { paciente: any; compacto?: boolean }) {
+  const convenio = convenioDe(paciente)
+  const tramo = tramoFonasaDe(paciente)
+  if (!convenio && !tramo) return null
+  const base = compacto
+    ? 'inline-flex items-center gap-0.5 rounded px-1 py-px text-[9px] md:text-[10px] font-bold leading-none whitespace-nowrap'
+    : 'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[12px] font-bold whitespace-nowrap shadow-sm'
+  return (
+    <>
+      {tramo && <span className={`${base} bg-sky-600 text-white`} title={`Fonasa tramo ${tramo}`}>{compacto ? `F-${tramo}` : `Fonasa ${tramo}`}</span>}
+      {convenio && <span className={`${base} bg-violet-600 text-white max-w-full`} title={`Convenio: ${convenio}`}><span className="truncate">{compacto ? (convenio.length > 14 ? convenio.slice(0, 13) + '…' : convenio) : `Convenio: ${convenio}`}</span></span>}
+    </>
+  )
+}
