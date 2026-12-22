@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '@/lib/supabase'
 import { conveniosEnCuotas, esConvenioEnCuotas } from '@/lib/convenios'
-import { liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion, detalleDeCierres } from '@/lib/liquidacion'
+import { montoClinica, liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion, detalleDeCierres } from '@/lib/liquidacion'
 import { descargarExcel } from '@/lib/excel'
 import { xmlLiquidacion, porcentajePagado, textoConvenio } from '@/lib/liquidacionExcel'
 import { ChevronLeft, Printer, DollarSign, Loader2, FlaskConical, CheckCircle2, History, AlertCircle, Download, Eye, X, Wallet } from 'lucide-react'
@@ -129,7 +129,7 @@ export default function DetalleLiquidacionPage() {
             presupuesto_items ( 
               id, presupuesto_id, profesional_id, nombre_prestacion, precio_pactado, 
               abonado, costo_laboratorio, lab_pagado_por_dr, 
-              estado, tipo_reparto, porcentaje_forzado, diente_id, cara, observacion, progreso
+              estado, tipo_reparto, porcentaje_forzado, monto_clinica, diente_id, cara, observacion, progreso
             )
           `)
           // Ojo: .not('estado','eq','Anulado') también descartaba los pagos con estado vacío (NULL)
@@ -209,7 +209,8 @@ export default function DetalleLiquidacionPage() {
         if (fraccionPago > 1) fraccionPago = 1;
 
         const labAplicado = costoLab * fraccionPago;
-        let montoImponible = montoPago;
+        // Lo que se queda la clínica (ej: Rx de Fonasa) no entra al % del doctor
+        let montoImponible = montoPago * (1 - Math.min(1, montoClinica(pItem) / precioPactado));
         if (montoImponible < 0) montoImponible = 0;
 
         const tipoReparto = pItem.tipo_reparto || 'general';

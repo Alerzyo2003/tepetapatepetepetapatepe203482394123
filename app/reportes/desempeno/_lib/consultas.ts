@@ -80,7 +80,7 @@ export async function cargarPeriodo(r: Rango): Promise<DatosPeriodo> {
   if (nuevos.error) throw new Error(nuevos.error.message)
 
   const itemsLista = await fetchPorIds('presupuesto_items',
-    'id, profesional_id, prestacion_id, nombre_prestacion, diente_id, precio_pactado, abonado, costo_laboratorio, lab_pagado_por_dr, estado, tipo_reparto, porcentaje_forzado',
+    'id, profesional_id, prestacion_id, nombre_prestacion, diente_id, precio_pactado, abonado, costo_laboratorio, lab_pagado_por_dr, estado, tipo_reparto, porcentaje_forzado, monto_clinica',
     pagos.map(p => p.item_id))
   const items = Object.fromEntries(itemsLista.map(i => [i.id, i]))
 

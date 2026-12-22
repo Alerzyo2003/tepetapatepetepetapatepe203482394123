@@ -163,7 +163,13 @@ export function calcularMetricas(d: DatosPeriodo, fijos: DatosFijos, pacientesPo
   const profPorUser = new Map<string, any>(fijos.profesionales.filter(p => p.user_id).map(p => [p.user_id, p]))
   const profFiltro = filtroDoc ? profPorUser.get(filtroDoc) : null
 
+  // Lo que se queda la clínica (monto_clinica, ej: Rx de Fonasa) no entra al % del doctor
   const porcentajeDoctor = (prof: any, item?: any) => {
+    const precio = Number(item?.precio_pactado || 0)
+    const fraccion = precio > 0 ? 1 - Math.min(1, Math.max(0, Number(item?.monto_clinica || 0)) / precio) : 1
+    return porcentajeBase(prof, item) * fraccion
+  }
+  const porcentajeBase = (prof: any, item?: any) => {
     if (item?.tipo_reparto === 'doctor') return 1
     if (item?.tipo_reparto === 'clinica') return 0
     if (item?.tipo_reparto === 'forzado') return Number(item?.porcentaje_forzado || 0) / 100

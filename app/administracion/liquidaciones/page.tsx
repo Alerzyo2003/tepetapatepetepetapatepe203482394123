@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { conveniosEnCuotas, esConvenioEnCuotas } from '@/lib/convenios'
-import { liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion } from '@/lib/liquidacion'
+import { montoClinica, liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion } from '@/lib/liquidacion'
 // 1. IMPORTAMOS CREATEPORTAL
 import { createPortal } from 'react-dom'
 import { 
@@ -115,7 +115,7 @@ export default function LiquidacionesPage() {
         .select(`
           id, monto, fecha_pago, profesional_id, item_id,
           pacientes ( prevision ),
-          presupuesto_items ( profesional_id, precio_pactado, costo_laboratorio, lab_pagado_por_dr, estado, tipo_reparto, porcentaje_forzado )
+          presupuesto_items ( profesional_id, precio_pactado, costo_laboratorio, lab_pagado_por_dr, estado, tipo_reparto, porcentaje_forzado, monto_clinica )
         `)
         .gte('fecha_pago', inicioRango)
         .lte('fecha_pago', finRango)
@@ -135,7 +135,7 @@ export default function LiquidacionesPage() {
       const [pagosHistoricos, atencionesHistoricas, cierresHistoricos] = await Promise.all([
         traerTodo((a, b) => supabase
           .from('pagos')
-          .select('id, monto, fecha_pago, profesional_id, item_id, pacientes ( prevision ), presupuesto_items ( id, nombre_prestacion, profesional_id, precio_pactado, abonado, costo_laboratorio, lab_pagado_por_dr, estado, tipo_reparto, porcentaje_forzado )')
+          .select('id, monto, fecha_pago, profesional_id, item_id, pacientes ( prevision ), presupuesto_items ( id, nombre_prestacion, profesional_id, precio_pactado, abonado, costo_laboratorio, lab_pagado_por_dr, estado, tipo_reparto, porcentaje_forzado, monto_clinica )')
           .not('item_id', 'is', null)
           .lte('fecha_pago', finRango)
           .or('estado.is.null,estado.neq.Anulado')
@@ -224,7 +224,8 @@ if (tipoReparto === 'doctor') {
             if (fraccionPago > 1) fraccionPago = 1;
 
             const labADescontar = costoLab * fraccionPago;
-            let montoImponible = montoPago;
+            // Lo que se queda la clínica (ej: Rx de Fonasa) no entra al % del doctor
+        let montoImponible = montoPago * (1 - Math.min(1, montoClinica(pago.presupuesto_items) / precioPactado));
             if (montoImponible < 0) montoImponible = 0;
 
             if (estaTerminado) {
