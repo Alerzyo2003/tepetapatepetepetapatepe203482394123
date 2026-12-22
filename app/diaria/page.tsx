@@ -31,7 +31,7 @@ import {
   esWebPendiente, ESTADOS_CITA, estiloInasistencias, fechaISODeStr, getInitials, getLocalDateISO, getMinsFromDateStr,
   horaDeStr, horaLocalAhoraISO, MESES_INASISTENCIAS, minsToT, minutosDesde, nivelSemaforo, nombrePaciente,
   puedeEnviarEnlaceReagendar, rangoCita, requiereControl, SLOTS_HORARIOS, tToMins,
-  nombrePropio,
+  nombrePropio, ChipsPrevision,
 } from '../agenda/_components/utils'
 import type { AgendarConfig, Hueco, Profesional } from '../agenda/_components/types'
 
@@ -828,6 +828,9 @@ function TarjetaCitaGrilla({
             </div>
             <span className={`text-[9px] md:text-[10px] font-bold shrink-0 opacity-80 ${texto}`}>{horaDeStr(cita.inicio)}</span>
           </div>
+        )}
+        {(slots >= 2 || unico) && (cita.pacientes?.tramo_fonasa || cita.pacientes?.prevision) && (
+          <div className="hidden md:flex flex-wrap gap-1 mt-0.5 min-w-0 overflow-hidden max-h-[16px]"><ChipsPrevision paciente={cita.pacientes} compacto /></div>
         )}
       </div>
 

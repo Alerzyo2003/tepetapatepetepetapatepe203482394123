@@ -1,4 +1,5 @@
 'use client'
+import { ChipsPrevision } from '@/app/agenda/_components/utils'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import SelectorConvenio from '@/components/SelectorConvenio'
@@ -194,7 +195,7 @@ useEffect(() => {
 
       if (dentistas.length > 0) {
         const [citasRes, dispoRes, bloqueosRes] = await Promise.all([
-          supabase.from('citas').select('id, inicio, fin, estado, pacientes(nombre, apellido, rut, prevision), profesional_id, motivo')
+          supabase.from('citas').select('id, inicio, fin, estado, pacientes(nombre, apellido, rut, prevision, tramo_fonasa), profesional_id, motivo')
             .in('profesional_id', idsDentistasUserId)
             .gte('inicio', `${inicioSemana}T00:00:00`)
             .lte('inicio', `${finSemana}T23:59:59`)
@@ -947,6 +948,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                               </div>
                               <div>
                                 <h4 className="font-bold text-sm text-slate-800 uppercase leading-none">{cita.pacientes?.nombre} {cita.pacientes?.apellido}</h4>
+                                <div className="mt-1 flex flex-wrap gap-1"><ChipsPrevision paciente={cita.pacientes} compacto /></div>
                                 <div className="flex items-center gap-3 mt-2">
                                   <span className="text-[9px] font-bold text-slate-400 tracking-wide bg-slate-50 px-2 py-1 rounded-md border border-slate-100 flex items-center gap-1"><Clock size={10}/> {durationStr}</span>
                                   <span className="text-[9px] font-bold text-slate-400 tracking-wide bg-slate-50 px-2 py-1 rounded-md border border-slate-100">RUT: {cita.pacientes?.rut || 'S/R'}</span>
