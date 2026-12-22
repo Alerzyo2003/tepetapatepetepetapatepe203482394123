@@ -6,12 +6,31 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import EmojiPicker, { Theme, EmojiStyle } from 'emoji-picker-react'
 import { sonidoEnviar, sonidoRecibir } from '@/lib/sonidos'
+import { firmarArchivos } from '@/lib/archivosPrivados'
 
 // --- Función auxiliar para fechas amigables ---
 const formatFechaAmigable = (fechaIso: string) => {
   const fecha = new Date(fechaIso);
   const horaStr = fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   return horaStr; 
+}
+
+// Imagen de un mensaje: la carpeta del chat es privada, así que se pide un link temporal para mostrarla
+function ImagenChat({ archivo, onCargada }: { archivo: string; onCargada: () => void }) {
+  const [url, setUrl] = useState<string | null>(null)
+  const [fallo, setFallo] = useState(false)
+  useEffect(() => {
+    let vigente = true
+    firmarArchivos(supabase, [archivo], 'chat')
+      .then(link => { if (vigente) { setUrl(link(archivo)); setFallo(!link(archivo)) } })
+      .catch(() => { if (vigente) setFallo(true) })
+    return () => { vigente = false }
+  }, [archivo])
+
+  if (fallo) return <span className="px-4 py-3 text-xs opacity-70">No se pudo cargar la imagen</span>
+  if (!url) return <span className="block h-32 w-48 animate-pulse bg-black/10" aria-label="Cargando imagen" />
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img onLoad={onCargada} src={url} alt="Adjunto" className="max-w-full h-auto object-cover cursor-pointer transition-opacity duration-300 hover:opacity-90" onClick={() => window.open(url, '_blank')} />
 }
 
 export default function ChatGlobal({ session }: { session: any }) {
@@ -202,13 +221,12 @@ export default function ChatGlobal({ session }: { session: any }) {
       try {
           const { error: uploadError } = await supabase.storage.from('chat').upload(filePath, file);
           if (uploadError) throw uploadError;
-          const { data: { publicUrl } } = supabase.storage.from('chat').getPublicUrl(filePath);
 
           const { data, error: dbError } = await supabase.from('mensajes').insert([{ 
             conversacion_id: chatActivo.id, 
             emisor_id: miUsuario.id, 
             contenido: '📷 Imagen adjunta',
-            imagen_url: publicUrl
+            imagen_url: filePath // solo la ruta: la carpeta es privada y se ve con un link temporal
           }]).select().single();
 
           if (dbError) throw dbError;
@@ -386,7 +404,7 @@ export default function ChatGlobal({ session }: { session: any }) {
                           
                           {m.imagen_url && (
                               <div className="mb-2 overflow-hidden rounded-xl bg-black/5 flex justify-center border border-white/10">
-                                 <img onLoad={() => scrollRef.current?.scrollIntoView({ block: 'end' })} src={m.imagen_url} alt="Adjunto" className="max-w-full h-auto object-cover cursor-pointer transition-opacity duration-300 hover:opacity-90" onClick={() => window.open(m.imagen_url, '_blank')} />
+                                 <ImagenChat archivo={m.imagen_url} onCargada={() => scrollRef.current?.scrollIntoView({ block: 'end' })} />
                               </div>
                           )}
 
