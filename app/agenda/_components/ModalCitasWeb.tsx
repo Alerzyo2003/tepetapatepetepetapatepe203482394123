@@ -19,8 +19,13 @@ interface Props {
   usuarioLogueado: string | null;
 }
 
+// Correo escrito al pedir la hora que la ficha todavía no tiene (cualquiera pudo pedirla con el RUT del paciente)
+const correoPorGuardar = (cita: any) => !!cita.correo_web && !String(cita.pacientes?.email || '').trim();
+
 export default function ModalCitasWeb({ abierto, onClose, onCambio, citas, profesionales, usuarioLogueado }: Props) {
   const [procesando, setProcesando] = useState<string | null>(null);
+  // Correos que recepción decidió no guardar en la ficha
+  const [sinGuardar, setSinGuardar] = useState<Record<string, boolean>>({});
 
   const validar = async (cita: any) => {
     setProcesando(cita.id);
@@ -28,13 +33,19 @@ export default function ModalCitasWeb({ abierto, onClose, onCambio, citas, profe
       const { error } = await supabase.from('citas').update({ estado_confirmacion: 'enviado', estado: 'programada' }).eq('id', cita.id);
       if (error) throw error;
       toast.success('Cita web aprobada');
+      // El correo que escribió por la web pasa a la ficha recién ahora, y solo si la ficha no tenía uno
+      const correoNuevo = correoPorGuardar(cita) && !sinGuardar[cita.id] ? cita.correo_web : null;
+      if (correoNuevo) {
+        const { error: errCorreo } = await supabase.from('pacientes').update({ email: correoNuevo }).eq('id', cita.paciente_id);
+        if (errCorreo) toast.warning('La cita se aprobó, pero no se pudo guardar el correo en la ficha');
+      }
       // Correo al paciente: su hora quedó agendada (con botón para confirmar asistencia)
       enviarConfirmacionCita([cita.id]).then(r => {
         if (r?.enviado) toast.success('Se envió la confirmación por correo', { description: (r as any).para });
         else if (r?.motivo === 'error') toast.warning('No se pudo enviar el correo de confirmación', { description: (r as any).error });
       }).catch(() => {});
       if (cita.pacientes?.telefono) {
-        const mensaje = `Hola ${nombrePaciente(cita.pacientes)}, tu solicitud de hora para el día ${fechaLarga(fechaISODeStr(cita.inicio))} a las ${horaDeStr(cita.inicio)} hrs ha sido validada y agendada con éxito.\n\nPor favor confirma tu asistencia haciendo clic en el siguiente enlace:\n${URL_CONFIRMAR}/${cita.id}?via=whatsapp\n\n¡Te esperamos en Clínica Dignidad!`;
+        const mensaje = `Hola ${nombrePaciente(cita.pacientes)}, tu solicitud de hora para el día ${fechaLarga(fechaISODeStr(cita.inicio))} a las ${horaDeStr(cita.inicio)} hrs ha sido validada y agendada con éxito.\n\nPor favor confirma tu asistencia haciendo clic en el siguiente enlace:\n${URL_CONFIRMAR}/${cita.id}?via=whatsapp${correoNuevo ? `\n\nTus avisos llegarán también al correo ${correoNuevo}. Si no es tuyo, respóndenos este mensaje.` : ''}\n\n¡Te esperamos en Clínica Dignidad!`;
         abrirWhatsApp(cita.pacientes.telefono, mensaje);
       } else {
         toast.warning('La cita fue aprobada, pero el paciente no tiene teléfono registrado.');
@@ -95,11 +106,11 @@ export default function ModalCitasWeb({ abierto, onClose, onCambio, citas, profe
           const ocupado = procesando === cita.id;
           return (
             <div key={cita.id} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 transition-all hover:border-blue-300 hover:shadow-md">
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 min-w-0">
                 <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex flex-col items-center justify-center font-bold shrink-0 border border-blue-100">
                   <span className="text-sm">{horaDeStr(cita.inicio)}</span>
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h4 className="font-bold text-sm text-slate-800 uppercase leading-none">{nombrePaciente(cita.pacientes)}</h4>
                   <div className="flex flex-wrap items-center gap-2 mt-2 text-[10px] font-bold text-slate-500 uppercase tracking-wide">
                     <span className="text-slate-700">{fechaLarga(fechaISODeStr(cita.inicio), { weekday: 'long', day: 'numeric', month: 'short' })}</span>
@@ -109,9 +120,15 @@ export default function ModalCitasWeb({ abierto, onClose, onCambio, citas, profe
                   <div className="mt-1.5 text-[10px] font-bold text-slate-500 tracking-wide flex items-center gap-1">
                     <Stethoscope size={12} /> Dr(a). {doctor?.apellido || 'S/A'}
                   </div>
+                  {correoPorGuardar(cita) && (
+                    <label className="mt-2.5 flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
+                      <input type="checkbox" checked={!sinGuardar[cita.id]} onChange={e => setSinGuardar(prev => ({ ...prev, [cita.id]: !e.target.checked }))} className="mt-0.5 w-4 h-4 shrink-0 accent-[#0596AF]" />
+                      <span>Guardar <b className="text-slate-800 break-all">{cita.correo_web}</b> en su ficha. Se le avisa por WhatsApp, por si no es suyo.</span>
+                    </label>
+                  )}
                 </div>
               </div>
-              <div className="flex gap-2 w-full md:w-auto mt-2 md:mt-0">
+              <div className="flex gap-2 w-full md:w-auto md:shrink-0 mt-2 md:mt-0">
                 <button onClick={() => rechazar(cita.id)} disabled={!!procesando} className="flex-1 md:flex-none p-3 bg-red-50 text-red-600 hover:bg-red-500 hover:text-white rounded-xl border border-red-100 transition-all font-bold text-[10px] tracking-wide flex items-center justify-center gap-2 disabled:opacity-50">
                   <Ban size={16} /> Rechazar
                 </button>
