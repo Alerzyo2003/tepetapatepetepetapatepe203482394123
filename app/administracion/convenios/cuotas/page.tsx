@@ -4,10 +4,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { ChevronDown, ChevronLeft, Loader2, Search, Users, Wallet } from 'lucide-react'
+import { ChevronDown, ChevronLeft, Download, Loader2, Search, Users, Wallet } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useRole } from '@/app/hooks/useRole'
 import { asegurarMiCaja } from '@/lib/cajas'
+import { descargarExcel } from '@/lib/excel'
+import { xmlCuotasConvenio } from '@/lib/cuotasExcel'
 
 const clp = (n: number) => `$${Math.round(n || 0).toLocaleString('es-CL')}`
 const METODOS = ['Transferencia', 'Efectivo', 'Tarjeta de Débito', 'Tarjeta de Crédito']
@@ -79,6 +81,44 @@ export default function CuotasConveniosPage() {
   }, [pacientes, items, buscar, soloDeuda])
 
   const totalDeuda = filas.reduce((a, p) => a + p.deuda, 0)
+  const [exportando, setExportando] = useState(false)
+
+  // Excel para enviar al convenio: todos sus pacientes con tratamientos iniciados (sin importar los filtros de la pantalla)
+  const exportarExcel = async () => {
+    setExportando(true)
+    try {
+      const ids = items.map(i => i.id)
+      const pagos: any[] = []
+      for (let k = 0; k < ids.length; k += 150) {
+        const { data, error } = await supabase.from('pagos')
+          .select('id, paciente_id, item_id, monto, fecha_pago, numero_boleta, metodo_pago, estado')
+          .in('item_id', ids.slice(k, k + 150))
+          .or('estado.is.null,estado.neq.Anulado')
+        if (error) throw error
+        pagos.push(...(data || []))
+      }
+      const itemPorId = new Map(items.map(i => [i.id, i]))
+      const limpio = (s: any) => String(s || '').split(' | ')[0].trim()
+      const datos = pacientes.map(p => ({
+        nombre: `${p.nombre} ${p.apellido}`.trim(),
+        rut: p.rut || null,
+        items: items.filter(i => i.presupuestos?.paciente_id === p.id).map(i => ({
+          presupuesto_id: i.presupuesto_id, tratamiento: limpio(i.presupuestos?.nombre_tratamiento) || 'Tratamiento',
+          prestacion: limpio(i.nombre_prestacion) || 'Prestación', pieza: i.diente_id ? String(i.diente_id) : null,
+          precio: Number(i.precio_pactado || 0), abonado: Number(i.abonado || 0),
+        })),
+        pagos: pagos.filter(pg => itemPorId.get(pg.item_id)?.presupuestos?.paciente_id === p.id).map(pg => ({
+          fecha: pg.fecha_pago, monto: Number(pg.monto || 0), boleta: pg.numero_boleta || null, metodo: pg.metodo_pago || null,
+          tratamiento: limpio(itemPorId.get(pg.item_id)?.presupuestos?.nombre_tratamiento) || 'Tratamiento',
+        })),
+      }))
+      const xml = xmlCuotasConvenio({ convenio: convenioSel, maxCuotas: convActual?.max_cuotas ?? null, pacientes: datos })
+      const hoy = new Date(); const f = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`
+      descargarExcel(xml, `Cuotas_${convenioSel.trim().replace(/\s+/g, '_')}_${f}`)
+    } catch (e: any) {
+      toast.error('No se pudo generar el Excel', { description: e?.message })
+    } finally { setExportando(false) }
+  }
   const convActual = convenios.find(c => c.nombre_convenio === convenioSel)
 
   if (rol && rol !== 'ADMIN') return <div className="p-10 text-sm font-bold text-slate-500">Solo administración puede ver esta página.</div>
@@ -115,6 +155,9 @@ export default function CuotasConveniosPage() {
           <input value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Buscar paciente o RUT" className={`${inputCls} pl-9`} />
         </div>
         <label className="flex items-center gap-2 text-[11px] font-bold text-slate-500"><input type="checkbox" checked={soloDeuda} onChange={e => setSoloDeuda(e.target.checked)} /> Solo con deuda</label>
+        <button onClick={exportarExcel} disabled={exportando || cargando || !items.length} title="Resumen por paciente, cuotas pagadas y detalle por prestación de todo el convenio" className="inline-flex items-center gap-2 rounded-xl bg-[#FCB62C] px-4 py-2 text-[12px] font-bold text-[#071B39] shadow-sm hover:bg-[#F2A817] disabled:opacity-40">
+          {exportando ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />} Descargar Excel
+        </button>
       </div>
 
       <div className="mt-4 space-y-3">
