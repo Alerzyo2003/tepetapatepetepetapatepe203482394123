@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { useEffect, useRef, useState } from 'react'
 import { useParams, usePathname, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import { User, ClipboardList, Activity, Wallet, ArrowLeft, UserCircle, Loader2, Coins, Lock, Spline, CalendarClock, ImageIcon, History, CalendarDays, ScanLine, AlertTriangle, ShieldCheck } from 'lucide-react'
+import { User, ClipboardList, Activity, Wallet, UserCircle, Loader2, Coins, Lock, Spline, CalendarClock, ImageIcon, History, CalendarDays, ScanLine, AlertTriangle, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import dynamic from 'next/dynamic'
@@ -224,7 +224,7 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
                 <span className="hidden sm:inline text-slate-300">|</span> 
                 <span className="whitespace-nowrap">Edad: {calcularEdad(paciente.fecha_nacimiento)}</span> 
                 <span className="hidden sm:inline text-slate-300">|</span> 
-                <span className="text-purple-600 font-semibold truncate">Convenio: {paciente.prevision || 'Ninguno'}</span>
+                <span className="font-semibold text-slate-600 truncate">{paciente.prevision ? `Convenio: ${paciente.prevision}` : 'Sin convenio'}</span>
                 {paciente.tramo_fonasa && (
                   <>
                     <span className="hidden sm:inline text-slate-300">|</span>
@@ -240,11 +240,11 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
                     </Link>
                   )}
                   {finanzas.deuda > 0 ? (
-                    <Link href={`/pacientes/${id}/pagos`} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFF4DB] text-[#8A5A00] border border-[#FCB62C]/50 text-[11px] font-bold hover:border-[#FCB62C]" title="Saldo pendiente de los presupuestos aprobados">
-                      <Wallet size={12} /> Saldo pendiente {pesos(finanzas.deuda)}
+                    <Link href={`/pacientes/${id}/pagos`} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFF4DB] text-[#8A5A00] border border-[#FCB62C]/50 text-[11px] font-bold hover:border-[#FCB62C]" title="Lo que falta pagar del plan completo (incluye prestaciones que aún no se realizan). Lo ya realizado y sin pagar aparece como Por cobrar.">
+                      <Wallet size={12} /> Plan por pagar {pesos(finanzas.deuda)}
                     </Link>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EEF5E6] text-[#4E7322] text-[11px] font-bold"><ShieldCheck size={12} /> Sin saldo pendiente</span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EEF5E6] text-[#4E7322] text-[11px] font-bold"><ShieldCheck size={12} /> Plan al día</span>
                   )}
                 </div>
               )}
@@ -277,39 +277,34 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
         </div>
 
         {/* SECCIÓN INFERIOR: Tabs y Botones de Acción */}
-        <div className="bg-[#F4F6F9]/70 border-t border-slate-100 px-3 sm:px-4 py-2 flex flex-col md:flex-row md:flex-wrap md:items-center gap-2 w-full">
+        <div className="bg-[#F4F6F9]/70 border-t border-slate-100 px-3 sm:px-4 py-2 flex flex-col lg:flex-row lg:items-center gap-2 w-full">
           
           {/* IZQUIERDA: Menú de Navegación */}
-          <div className="relative w-full md:w-auto min-w-0">
-          <div ref={barraPestanasRef} className="flex items-center gap-1 overflow-x-auto md:overflow-visible md:flex-wrap scroll-smooth snap-x pr-8 md:pr-0 pb-1 md:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <a href="/agenda" className="flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 text-slate-500 rounded-xl text-[13px] font-semibold hover:text-[#047C91] hover:border-[#0596AF]/50 transition-all shadow-sm mr-2 shrink-0" title="Volver a la Agenda">
-               <ArrowLeft size={16} strokeWidth={2.25}/> <span className="hidden sm:inline">Agenda</span>
-            </a>
+          <div className="relative w-full lg:w-auto min-w-0">
+          <div ref={barraPestanasRef} className="grid grid-cols-4 gap-1 sm:flex sm:items-center sm:flex-wrap lg:flex-nowrap">
             <TabLink href={`/pacientes/${id}`} active={esFicha} icon={<ClipboardList size={16}/>} label="Ficha" />
             <TabLink href={`/pacientes/${id}/datos`} active={pathname.includes('/datos')} icon={<UserCircle size={16}/>} label="Perfil" />
             {puedeVerFinanzas && <TabLink href={`/pacientes/${id}/pagos`} active={pathname.includes('/pagos')} icon={<Coins size={16}/>} label="Pagos" />}
-            <TabLink href={`/pacientes/${id}/tratamientos`} active={pathname.includes('/tratamientos')} icon={<Wallet size={16}/>} label="Tratamientos" />
-            <TabLink href={`/pacientes/${id}/periodontograma`} active={pathname.includes('/periodontograma')} icon={<Activity size={16}/>} label="Periodontograma" />
+            <TabLink href={`/pacientes/${id}/tratamientos`} active={pathname.includes('/tratamientos')} icon={<Wallet size={16}/>} label="Tratamientos" corto="Tratam." />
+            <TabLink href={`/pacientes/${id}/periodontograma`} active={pathname.includes('/periodontograma')} icon={<Activity size={16}/>} label="Periodontograma" corto="Perio" />
             <TabLink href={`/pacientes/${id}/archivos`} active={pathname.includes('/archivos')} icon={<ImageIcon size={16}/>} label="Archivos" />
-            <TabLink href={`/pacientes/${id}/odontograma`} active={pathname.includes('/odontograma')} icon={<Spline size={16}/>} label="Odontograma" />
+            <TabLink href={`/pacientes/${id}/odontograma`} active={pathname.includes('/odontograma')} icon={<Spline size={16}/>} label="Odontograma" corto="Odonto" />
           </div>
-          {/* En celular: degradado que indica que hay más pestañas a la derecha */}
-          <div className="pointer-events-none absolute right-0 top-0 bottom-1 w-10 bg-gradient-to-l from-[#F4F6F9] to-transparent md:hidden" aria-hidden="true" />
           </div>
 
           {/* DERECHA: Botones Funcionales */}
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center sm:justify-end gap-2 w-full md:w-auto md:ml-auto shrink-0 border-t border-slate-100 md:border-0 pt-2 md:pt-0">
+          <div className="grid grid-cols-4 sm:flex sm:flex-wrap items-center sm:justify-end gap-1.5 w-full lg:w-auto lg:ml-auto shrink-0 border-t border-slate-200/70 lg:border-0 pt-2 lg:pt-0">
               
              <div className="contents sm:flex sm:gap-2">
                {/* BOTÓN PARA ABRIR HISTORIAL */}
                <button 
                  onClick={() => setModalHistorialAbierto(true)} 
-                 className="bg-white border border-slate-200 flex items-center justify-center gap-1 text-slate-600 px-3.5 py-2 rounded-xl text-[13px] font-semibold hover:bg-slate-50 shadow-sm transition-colors"
+                 title="Citas anteriores" className="bg-white border border-slate-200 flex items-center justify-center gap-1 text-slate-600 px-2 sm:px-3 py-2 rounded-lg text-[12px] sm:text-[13px] font-semibold hover:bg-slate-50 transition-colors"
                >
-                 <History size={16} /> 
-                 <span className="whitespace-nowrap">Historial</span>
+                 <History size={15} className="shrink-0" />
+                 <span className="whitespace-nowrap hidden sm:inline lg:hidden 2xl:inline">Historial</span>
                  {/* Indicador de cantidad */}
-                 <span className="bg-slate-100 px-1.5 rounded-md text-[11px] font-bold text-slate-500 border border-slate-200/50">
+                 <span className="bg-slate-100 px-1.5 rounded-md text-[11px] font-bold text-slate-500">
                    {citasAnteriores.length}
                  </span>
                </button>
@@ -317,25 +312,25 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
                {/* BOTÓN PARA ABRIR PRÓXIMAS CITAS */}
                <button 
                  onClick={() => setModalCitasAbierto(true)} 
-                 className="bg-blue-50 border border-blue-100 flex items-center justify-center gap-1 text-blue-600 px-3.5 py-2 rounded-xl text-[13px] font-semibold hover:bg-blue-100 shadow-sm transition-colors"
+                 title="Próximas citas" className="bg-white border border-slate-200 flex items-center justify-center gap-1 text-slate-600 px-2 sm:px-3 py-2 rounded-lg text-[12px] sm:text-[13px] font-semibold hover:bg-slate-50 transition-colors"
                >
-                 <CalendarDays size={16} /> 
-                 <span className="whitespace-nowrap">Próximas</span>
+                 <CalendarDays size={15} className="shrink-0 text-[#0596AF]" />
+                 <span className="whitespace-nowrap hidden sm:inline lg:hidden 2xl:inline">Próximas</span>
                  {/* Indicador de cantidad */}
-                 <span className="bg-blue-200/50 px-1.5 rounded-md text-[11px] font-bold text-blue-700 border border-blue-200/50">
+                 <span className="bg-[#E6F6F9] px-1.5 rounded-md text-[11px] font-bold text-[#047C91]">
                    {proximasCitas.length}
                  </span>
                </button>
              </div>
               
              {puedeMarcarRx && (
-               <button onClick={() => setModalRxAbierto(true)} title="Marcar radiografías tomadas hoy para que queden por cobrar" className="bg-white border border-[#0596AF]/60 flex items-center justify-center gap-1 text-[#047C91] px-3.5 py-2 rounded-xl text-[13px] font-semibold hover:bg-[#0596AF]/10 shadow-sm transition-colors">
-                 <ScanLine size={16} /> <span className="whitespace-nowrap">Rx tomada</span>
+               <button onClick={() => setModalRxAbierto(true)} title="Marcar radiografías tomadas hoy para que queden por cobrar" className="bg-white border border-[#0596AF]/60 flex items-center justify-center gap-1 text-[#047C91] px-2 sm:px-3 py-2 rounded-lg text-[12px] sm:text-[13px] font-semibold hover:bg-[#0596AF]/10 transition-colors">
+                 <ScanLine size={15} className="shrink-0" /> <span className="whitespace-nowrap"><span className="sm:hidden">Rx</span><span className="hidden sm:inline">Rx tomada</span></span>
                </button>
              )}
 
-             <button onClick={() => setModalAgendarAbierto(true)} className="bg-[#0596AF] flex items-center justify-center gap-1 text-white px-3.5 py-2 rounded-xl text-[13px] font-semibold hover:bg-[#04869D] shadow-sm transition-colors sm:flex-none">
-                <CalendarClock size={16} /> <span className="whitespace-nowrap">Agendar Cita</span>
+             <button onClick={() => setModalAgendarAbierto(true)} className={`${puedeMarcarRx ? '' : 'col-span-2'} bg-[#FCB62C] flex items-center justify-center gap-1 text-[#071B39] px-2 sm:px-3.5 py-2 rounded-lg text-[12px] sm:text-[13px] font-semibold hover:bg-[#F2A817] shadow-sm transition-colors sm:flex-none`}>
+                <CalendarClock size={15} className="shrink-0" /> <span className="whitespace-nowrap">Agendar<span className="hidden sm:inline"> cita</span></span>
              </button>
               
           </div>
@@ -359,7 +354,7 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
       >
       <main className={`w-full mx-auto flex-1 overflow-hidden ${esTratamientos ? '' : 'p-4 lg:p-6 max-w-6xl'}`}>
         {esFicha && (
-          <nav className="bg-white p-1.5 rounded-2xl mb-4 border border-[#E3E8EF] shadow-sm flex flex-wrap gap-1 max-w-full">
+          <nav className="bg-white p-1 rounded-xl mb-4 border border-[#E3E8EF] flex gap-1 max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap">
             <SubTabLink href={`/pacientes/${id}`} active={pathname === `/pacientes/${id}`} label="Resumen" />
             <SubTabLink href={`/pacientes/${id}/evoluciones`} active={pathname.includes('/evoluciones')} label="Evoluciones" />
             <SubTabLink href={`/pacientes/${id}/antecedentes`} active={pathname.includes('/antecedentes')} label="Ant. Médicos" />
@@ -421,15 +416,15 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
 }
 const pesos = (n: number) => `$${Math.round(n).toLocaleString('es-CL')}`
 
-function TabLink({ href, active, icon, label }: any) {
+function TabLink({ href, active, icon, label, corto }: any) {
   return (
     <Link
       href={href}
       prefetch={false}
       aria-current={active ? 'page' : undefined}
-      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl font-semibold text-[13px] transition-all shrink-0 snap-start ${active ? 'bg-white text-[#047C91] shadow-sm ring-1 ring-[#0596AF]/30' : 'text-slate-500 hover:text-slate-800 hover:bg-white/70'}`}
+      className={`flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1 sm:px-2.5 py-1.5 sm:py-2 rounded-lg font-semibold text-[11px] sm:text-[13px] transition-all min-w-0 ${active ? 'bg-white text-[#047C91] shadow-sm ring-1 ring-[#0596AF]/30' : 'text-slate-500 hover:text-slate-800 hover:bg-white/70'}`}
     >
-      {icon} <span className="whitespace-nowrap">{label}</span>
+      {icon} <span className="whitespace-nowrap truncate max-w-full">{corto ? <><span className="sm:hidden">{corto}</span><span className="hidden sm:inline">{label}</span></> : label}</span>
     </Link>
   )
 }
@@ -440,7 +435,7 @@ function SubTabLink({ href, active, label }: any) {
       href={href}
       prefetch={false}
       aria-current={active ? 'page' : undefined}
-      className={`px-3.5 py-2 rounded-lg font-semibold text-[13px] transition-all whitespace-nowrap shrink-0 ${active ? 'bg-[#071B39] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'}`}
+      className={`px-3 py-1.5 rounded-lg font-semibold text-[13px] transition-all whitespace-nowrap shrink-0 ${active ? 'bg-[#071B39] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'}`}
     >
       {label}
     </Link>

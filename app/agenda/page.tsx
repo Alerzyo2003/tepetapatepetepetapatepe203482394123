@@ -19,6 +19,7 @@ import AvisoPacienteEspera from './_components/AvisoPacienteEspera'
 import {
   abrirWhatsApp, calcularSinProximaHora, construirMensajeInasistencia, construirMensajeResena, duracionMinutos,
   esWebPendiente, ESTADOS_CITA, fechaISODeStr, getDiasLunesSabado, getLocalDateISO, getMinsFromDateStr, GOLD, horaDeStr, nombrePaciente,
+  nombrePropio,
 } from './_components/utils'
 import type { AgendarConfig, Hueco, Profesional } from './_components/types'
 import { TarjetaCitaDia, TarjetaCitaSemana, type AccionesCita } from './_components/TarjetaCita'
@@ -435,7 +436,7 @@ export default function AgendaPage() {
   );
 
   return (
-    <div className="min-h-full bg-[#F4F6F9] font-sans text-slate-800 pb-32 md:pb-24 text-left p-4 sm:p-6 md:p-10">
+    <div className="min-h-full bg-[#F4F6F9] font-sans text-slate-800 pb-32 md:pb-24 text-left p-3 sm:p-6 md:p-8">
 
       {/* CABECERA: solo las tres acciones de todos los días; el resto va en "Más" */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
@@ -466,7 +467,7 @@ export default function AgendaPage() {
                 <div className="fixed inset-x-4 top-[10.5rem] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-72 max-h-[70vh] overflow-y-auto bg-white border border-[#E3E8EF] rounded-xl shadow-xl z-50 p-1.5 text-sm">
                   {itemMas(() => { setCitaReprogramar(null); setModal('buscarHora'); }, <Search size={16} className="text-[#0596AF]" />, 'Buscar hora libre', 0, '')}
                   <div className="my-1 border-t border-slate-100" />
-                  <p className="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Por revisar</p>
+                  <p className="px-3 pt-1.5 pb-1 text-xs font-semibold text-slate-400">Por revisar</p>
                   {itemMas(() => setModal('web'), <Globe size={16} className="text-[#0596AF]" />, 'Validar citas web', citasOnlinePendientes.length, 'bg-[#B01B48]')}
                   {puedeVerAgendaCompleta && itemMas(() => setModal('inasistencias'), <CalendarX size={16} className="text-[#B01B48]" />, 'No asistieron', inasistenciasPorReagendar, 'bg-[#B01B48]')}
                   {puedeVerAgendaCompleta && itemMas(() => setModal('sinHora'), <CalendarPlus size={16} className="text-[#B7790A]" />, 'Sin próxima hora', citasSinProximaHora.length, 'bg-[#FCB62C] !text-[#071B39]')}
@@ -475,13 +476,13 @@ export default function AgendaPage() {
                   {puedeEnviarRecordatorios && (
                     <>
                       <div className="my-1 border-t border-slate-100" />
-                      <p className="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Mensajes a pacientes</p>
+                      <p className="px-3 pt-1.5 pb-1 text-xs font-semibold text-slate-400">Mensajes a pacientes</p>
                       {itemMas(() => setModal('recordatorios'), <BellRing size={16} className="text-[#66932D]" />, 'Recordatorios', 0, '')}
                       {itemMas(() => setModal('resenas'), <Star size={16} className="text-[#FCB62C]" />, 'Pedir reseñas', 0, '')}
                     </>
                   )}
                   <div className="my-1 border-t border-slate-100" />
-                  <p className="px-3 pt-1.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Ver</p>
+                  <p className="px-3 pt-1.5 pb-1 text-xs font-semibold text-slate-400">Ver</p>
                   {itemMas(() => setModal('hojaRuta'), <ClipboardList size={16} className="text-[#0596AF]" />, 'Hoja de ruta', 0, '')}
                 </div>
               </>
@@ -495,40 +496,40 @@ export default function AgendaPage() {
       </div>
 
       {/* FILTROS */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-start gap-3 md:gap-4 mb-4">
-        <div className="bg-white border border-slate-200 rounded-full px-4 md:px-5 py-3 md:py-2 shadow-sm flex items-center gap-2 w-full md:w-auto">
+      <div className="flex flex-wrap md:flex-nowrap items-center justify-start gap-2 md:gap-3 mb-3">
+        <div className="bg-white border border-slate-200 rounded-full px-4 py-2 shadow-sm flex items-center gap-2 flex-1 min-w-0 md:flex-none md:w-auto">
           <Users size={16} className="text-[#0596AF] shrink-0" />
-          <select className="text-base sm:text-sm md:text-[11px] font-bold uppercase text-slate-600 bg-transparent outline-none cursor-pointer pr-4 w-full disabled:cursor-not-allowed disabled:opacity-80" value={filtroEspecialista} onChange={(e) => setFiltroEspecialista(e.target.value)} disabled={!puedeVerAgendaCompleta}>
+          <select className="text-base sm:text-sm font-semibold text-slate-700 bg-transparent outline-none cursor-pointer pr-4 w-full disabled:cursor-not-allowed disabled:opacity-80" value={filtroEspecialista} onChange={(e) => setFiltroEspecialista(e.target.value)} disabled={!puedeVerAgendaCompleta}>
             {puedeVerAgendaCompleta && <option value="Todos">Todos los especialistas</option>}
-            {profesionales.filter(p => puedeVerAgendaCompleta || p.user_id === usuarioLogueado).map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
+            {profesionales.filter(p => puedeVerAgendaCompleta || p.user_id === usuarioLogueado).map(p => <option key={p.user_id} value={p.user_id}>Dr. {nombrePropio(`${p.nombre} ${p.apellido}`)}</option>)}
           </select>
         </div>
 
-        <div className="flex items-center justify-between bg-white rounded-full p-1 border border-slate-200 shadow-sm w-full md:w-auto">
+        <div className="flex items-center justify-between bg-white rounded-full p-1 border border-slate-200 shadow-sm shrink-0">
           {([['dia', List, 'Día'], ['semana', LayoutGrid, 'Semana']] as const).map(([v, Icono, txt]) => (
-            <button key={v} onClick={() => setVistaAgenda(v)} className={`flex-1 justify-center px-4 md:px-6 py-2.5 md:py-2 rounded-full text-sm md:text-[11px] font-bold uppercase tracking-wider transition-all flex items-center gap-2 ${vistaAgenda === v ? 'bg-[#0596AF] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
-              <Icono size={15} /> {txt}
+            <button key={v} onClick={() => setVistaAgenda(v)} title={txt} className={`flex-1 justify-center px-3 md:px-5 py-1.5 rounded-full text-sm font-semibold transition-all flex items-center gap-2 ${vistaAgenda === v ? 'bg-[#0596AF] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
+              <Icono size={15} /> <span className="hidden sm:inline">{txt}</span>
             </button>
           ))}
         </div>
 
         <div className="flex items-center gap-2 w-full md:w-auto">
-          <div className="flex-1 flex items-center justify-between bg-white rounded-full px-2 md:px-4 py-2 md:py-1.5 border border-slate-200 shadow-sm">
+          <div className="flex-1 flex items-center justify-between bg-white rounded-full px-2 md:px-4 py-0.5 md:py-1 border border-slate-200 shadow-sm">
             <button onClick={() => moverFecha(-1)} className="p-2 text-slate-400 hover:text-[#071B39] transition-colors" title={vistaAgenda === 'semana' ? 'Semana anterior' : 'Día anterior'}><ChevronLeft size={18} /></button>
             <div className="flex-1 relative flex items-center justify-center px-4 md:px-6 cursor-pointer" onClick={() => { try { dateInputRef.current?.showPicker(); } catch { dateInputRef.current?.focus(); } }}>
               <CalendarIcon size={16} className="mr-2 text-slate-400 shrink-0" />
-              <span className="text-[13px] md:text-[12px] font-bold text-slate-700 capitalize min-w-[120px] text-center">{etiquetaFecha}</span>
+              <span className="text-sm font-semibold text-slate-700 capitalize min-w-[120px] text-center">{etiquetaFecha}</span>
               <input ref={dateInputRef} type="date" className="sr-only" value={getLocalDateISO(selectedDate)} onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setSelectedDate(new Date(Number(y), Number(m) - 1, Number(d))); } }} />
             </div>
             <button onClick={() => moverFecha(1)} className="p-2 text-slate-400 hover:text-[#071B39] transition-colors" title={vistaAgenda === 'semana' ? 'Semana siguiente' : 'Día siguiente'}><ChevronRight size={18} /></button>
           </div>
           {!esHoySeleccionado && (
-            <button onClick={() => setSelectedDate(new Date())} className="px-4 py-3 md:py-2.5 rounded-full bg-white border border-[#0596AF]/40 text-[#047C91] text-[11px] md:text-[10px] font-bold tracking-wide shadow-sm hover:bg-[#0596AF]/10 transition-colors shrink-0">Hoy</button>
+            <button onClick={() => setSelectedDate(new Date())} className="px-4 py-2 rounded-full bg-white border border-[#0596AF]/40 text-[#047C91] text-sm font-semibold shadow-sm hover:bg-[#0596AF]/10 transition-colors shrink-0">Hoy</button>
           )}
         </div>
 
         {vistaAgenda === 'dia' && filtroEspecialista !== 'Todos' && textoBox(boxDelDia, filtroEspecialista) && (
-          <Link prefetch={false} href="/agenda/mapa" className={`px-4 py-3 md:py-2.5 rounded-full text-[11px] font-bold uppercase tracking-wide shadow-sm flex items-center justify-center gap-2 shrink-0 ${textoBox(boxDelDia, filtroEspecialista) === 'Sin box' ? 'bg-amber-50 border border-amber-200 text-amber-700' : 'bg-[#071B39] text-white'}`} title="Box asignado por el sorteo del día">
+          <Link prefetch={false} href="/agenda/mapa" className={`w-full md:w-auto px-4 py-2 rounded-full text-sm font-semibold shadow-sm flex items-center justify-center gap-2 shrink-0 ${textoBox(boxDelDia, filtroEspecialista) === 'Sin box' ? 'bg-amber-50 border border-amber-200 text-amber-700' : 'bg-[#071B39] text-white'}`} title="Box asignado por el sorteo del día">
             <MapPin size={14} className="text-[#0596AF]" />
             {textoBox(boxDelDia, filtroEspecialista) === 'Sin box'
               ? 'Sin box asignado'
@@ -538,23 +539,23 @@ export default function AgendaPage() {
       </div>
 
       {/* BUSCADOR + CONTADOR */}
-      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 mb-3">
-        <div className="relative w-full sm:max-w-lg">
+      <div className="flex flex-row justify-between items-center gap-2 sm:gap-3 mb-3">
+        <div className="relative flex-1 min-w-0 sm:max-w-lg">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
           <input type="text" placeholder="Buscar por paciente o RUT..." className="w-full pl-12 pr-10 py-2.5 bg-white border border-slate-200 rounded-full text-base md:text-sm outline-none shadow-sm focus:border-[#0596AF] transition-all" value={busquedaAgenda} onChange={(e) => setBusquedaAgenda(e.target.value)} />
           {busquedaAgenda && (
             <button onClick={() => setBusquedaAgenda('')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100" title="Limpiar búsqueda"><X size={16} /></button>
           )}
         </div>
-        <div className="bg-white text-slate-700 px-6 py-3.5 md:py-3 rounded-full border border-slate-200 shadow-sm flex items-center justify-center gap-2 shrink-0">
+        <div className="bg-white text-slate-700 px-3 sm:px-5 py-2.5 rounded-full border border-slate-200 shadow-sm flex items-center justify-center gap-2 shrink-0">
           <CalendarDays className="text-[#0596AF]" size={17} />
-          <span className="font-bold text-sm md:text-xs uppercase tracking-wide">
-            {citasFiltradas.length} {vistaAgenda === 'dia' ? (esHoySeleccionado ? 'Citas hoy' : 'Citas del día') : 'Citas en la semana'}
+          <span className="font-semibold text-sm whitespace-nowrap">
+            {citasFiltradas.length} <span className="hidden sm:inline">{vistaAgenda === 'dia' ? (esHoySeleccionado ? 'citas hoy' : 'citas del día') : 'citas en la semana'}</span><span className="sm:hidden">citas</span>
           </span>
           {citasAnuladas.length > 0 && (
             <>
               <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-slate-300 mx-1"></span>
-              <button onClick={() => setModal('anuladas')} className="font-bold text-sm md:text-xs uppercase tracking-wide text-red-500 hover:text-red-700 transition-colors">{citasAnuladas.length} Anuladas</button>
+              <button onClick={() => setModal('anuladas')} className="font-semibold text-sm text-red-500 hover:text-red-700 transition-colors whitespace-nowrap">{citasAnuladas.length} <span className="hidden sm:inline">anuladas</span><span className="sm:hidden">anul.</span></button>
             </>
           )}
         </div>
@@ -751,7 +752,7 @@ function PantallaCarga() {
           <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 3, ease: 'linear' }} className="absolute inset-[-2px] rounded-3xl border border-transparent border-t-[#0596AF] border-b-[#0596AF]/30 opacity-70" />
           <svg width="32" height="36" viewBox="0 0 24 24" fill="none" stroke="#0596AF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20.5C12 20.5 15 19 16 16C17.3333 12 18 8 16 5C15 3 13 3 12 5C11 3 9 3 8 5C6 8 6.66667 12 8 16C9 19 12 20.5 12 20.5Z" /></svg>
         </div>
-        <h2 className="text-xl font-bold tracking-wide uppercase text-[#071B39]">Cargando Agenda</h2>
+        <h2 className="text-xl font-bold tracking-tight text-[#071B39]">Cargando agenda</h2>
         <p className="text-xs font-bold text-slate-400 mt-2">Sincronizando con la base de datos...</p>
         <div className="w-48 h-1 bg-slate-200 rounded-full mt-6 overflow-hidden">
           <motion.div initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }} className="h-full bg-[#0596AF] rounded-full" />

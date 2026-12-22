@@ -31,6 +31,7 @@ import {
   esWebPendiente, ESTADOS_CITA, estiloInasistencias, fechaISODeStr, getInitials, getLocalDateISO, getMinsFromDateStr,
   horaDeStr, horaLocalAhoraISO, MESES_INASISTENCIAS, minsToT, minutosDesde, nivelSemaforo, nombrePaciente,
   puedeEnviarEnlaceReagendar, rangoCita, requiereControl, SLOTS_HORARIOS, tToMins,
+  nombrePropio,
 } from '../agenda/_components/utils'
 import type { AgendarConfig, Hueco, Profesional } from '../agenda/_components/types'
 
@@ -345,7 +346,7 @@ export default function VistaDiariaPage() {
   const mostrarLineaTiempo = esHoy && minutosDesdeInicio >= 0 && minutosDesdeInicio <= FIN_DIA - INICIO_DIA;
 
   const citaArrastrada = arrastrandoId ? citas.find(c => c.id === arrastrandoId) : null;
-  const botonHeader = "flex-1 lg:flex-none justify-center px-3 md:px-4 py-2 md:py-2.5 rounded-lg md:rounded-xl text-[9px] md:text-[10px] font-bold uppercase tracking-wide shadow-sm transition-all flex items-center gap-1.5 border";
+  const botonHeader = "flex-1 lg:flex-none justify-center px-3 py-2 rounded-lg text-xs md:text-sm font-semibold transition flex items-center gap-1.5 border";
 
   // ─────────────────────────────────────────────────────────────
   // Render
@@ -356,24 +357,21 @@ export default function VistaDiariaPage() {
       <div className="max-w-[1600px] mx-auto space-y-3 md:space-y-4 relative z-10 text-left">
 
         {/* CABECERA */}
-        <header className="bg-white/90 backdrop-blur-md p-3 md:p-4 rounded-xl md:rounded-2xl shadow-sm border border-slate-100 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3 md:gap-4">
+        <header className="bg-white p-3 md:p-4 rounded-xl border border-slate-200 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3 md:gap-4">
           <div className="flex items-center gap-3 w-full xl:w-auto">
-            <div className="bg-[#071B39] w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-[#0596AF] shadow-sm shrink-0"><LayoutGrid size={17} /></div>
             <div>
-              <h1 className="text-lg md:text-xl font-bold text-[#071B39] uppercase leading-none tracking-tight">Agenda Médicos</h1>
-              <p className="text-slate-400 text-[9px] md:text-[10px] font-bold uppercase tracking-wide mt-0.5 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0596AF] animate-pulse"></span> Vista Diaria
-              </p>
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-800 leading-tight">Agenda diaria</h1>
+              <p className="text-sm text-slate-500 whitespace-nowrap">Todos los doctores del día</p>
             </div>
           </div>
 
           <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2 md:gap-3 w-full xl:w-auto">
             {/* Fecha */}
             <div className="flex items-center gap-2">
-              <div className="flex-1 bg-slate-50 border border-slate-100 rounded-lg md:rounded-xl p-1 flex items-center justify-between gap-2 shadow-inner">
+              <div className="flex-1 bg-slate-50 border border-slate-200 rounded-lg p-0.5 flex items-center justify-between gap-2">
                 <button onClick={() => moverDia(-1)} className="p-1.5 md:p-2 hover:bg-white hover:shadow-sm rounded-md transition-all text-slate-500" title="Día anterior"><ChevronLeft size={16} /></button>
                 <div className="relative flex items-center justify-center cursor-pointer px-2" onClick={() => { try { dateInputRef.current?.showPicker(); } catch { dateInputRef.current?.focus(); } }}>
-                  <span className="text-[10px] md:text-xs font-bold uppercase text-slate-800 tracking-wide min-w-[120px] md:min-w-[150px] text-center hover:text-[#0596AF] transition-colors">
+                  <span className="text-sm font-semibold text-slate-800 first-letter:uppercase min-w-[130px] md:min-w-[160px] text-center hover:text-[#0596AF] transition-colors">
                     {selectedDate.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'short' })}
                   </span>
                   <input ref={dateInputRef} type="date" className="sr-only" value={fechaStr} onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setSelectedDate(new Date(Number(y), Number(m) - 1, Number(d))); } }} />
@@ -381,13 +379,13 @@ export default function VistaDiariaPage() {
                 <button onClick={() => moverDia(1)} className="p-1.5 md:p-2 hover:bg-white hover:shadow-sm rounded-md transition-all text-slate-500" title="Día siguiente"><ChevronRight size={16} /></button>
               </div>
               {!esHoy && (
-                <button onClick={() => setSelectedDate(new Date())} className="px-3 py-2 md:py-2.5 rounded-lg md:rounded-xl bg-white border border-[#0596AF]/40 text-[#047C91] text-[9px] md:text-[10px] font-bold tracking-wide shadow-sm hover:bg-[#0596AF]/10 transition-colors">Hoy</button>
+                <button onClick={() => setSelectedDate(new Date())} className="px-3 py-2 rounded-lg bg-white border border-[#0596AF]/40 text-[#047C91] text-sm font-semibold hover:bg-[#0596AF]/10 transition-colors">Hoy</button>
               )}
             </div>
 
             <div className="grid grid-cols-2 sm:flex sm:flex-row gap-2 w-full lg:w-auto">
-              <button onClick={() => setModal('buscarHora')} className={`${botonHeader} bg-white border-[#0596AF] text-[#047C91] hover:bg-[#0596AF]/10`}><Search size={13} /> Buscar Hora</button>
-              <button onClick={() => setModal('hojaRuta')} className={`${botonHeader} bg-white border-slate-200 text-slate-600 hover:bg-slate-50`}><ClipboardList size={13} className="text-[#0596AF]" /> Hoja de Ruta</button>
+              <button onClick={() => setModal('buscarHora')} className={`${botonHeader} bg-white border-[#0596AF] text-[#047C91] hover:bg-[#0596AF]/10`}><Search size={14} /> Buscar hora</button>
+              <button onClick={() => setModal('hojaRuta')} className={`${botonHeader} bg-white border-slate-200 text-slate-600 hover:bg-slate-50`}><ClipboardList size={14} className="text-[#0596AF]" /> Hoja de ruta</button>
               {puedeGestionarBloqueos && (
                 <button onClick={() => setModoBloqueo(m => !m)} className={`${botonHeader} ${modoBloqueo ? 'bg-red-500 border-red-600 text-white' : 'bg-white border-red-200 text-red-500 hover:bg-red-50'}`}>
                   <Lock size={13} /> {modoBloqueo ? 'Cancelar bloqueo' : 'Bloquear'}
@@ -400,7 +398,7 @@ export default function VistaDiariaPage() {
         </header>
 
         {modoBloqueo && (
-          <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-[11px] font-bold">
+          <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-sm font-semibold">
             <span className="flex items-center gap-2"><Lock size={14} /> Modo bloqueo: haz clic en un horario para bloquearlo (por ejemplo, la colación). Luego puedes ajustar el rango.</span>
             <button onClick={() => setModoBloqueo(false)} className="p-1 rounded-md hover:bg-red-100"><X size={16} /></button>
           </div>
@@ -417,7 +415,7 @@ export default function VistaDiariaPage() {
             {profesionalesDelDia.length === 0 ? (
               <div className="flex-1 flex flex-col justify-center items-center py-20 opacity-60">
                 <Users className="text-slate-300 mb-4" size={64} />
-                <h3 className="text-lg font-bold uppercase tracking-wide text-[#071B39]">Sin doctores hoy</h3>
+                <h3 className="text-lg font-bold text-slate-700">Sin doctores hoy</h3>
                 <p className="text-xs font-bold text-slate-400 mt-2">Nadie atiende en la fecha seleccionada.</p>
               </div>
             ) : (
@@ -470,15 +468,15 @@ export default function VistaDiariaPage() {
                           <User size={unico ? 18 : 13} />
                         </div>
                         <div className="min-w-0">
-                          <p className={`${unico ? 'text-sm md:text-xl text-[#047C91]' : 'text-[9px] md:text-[11px] text-[#071B39]'} font-bold uppercase tracking-tight truncate leading-none`}>
-                            {unico ? `Dr(a). ${p.nombre} ${p.apellido}` : `${p.nombre.split(' ')[0]} ${p.apellido.split(' ')[0]}`}
+                          <p className={`${unico ? 'text-sm md:text-xl text-[#047C91]' : 'text-[9px] md:text-[11px] text-[#071B39]'} font-bold tracking-tight truncate leading-none`}>
+                            {nombrePropio(unico ? `Dr(a). ${p.nombre} ${p.apellido}` : `${p.nombre.split(' ')[0]} ${p.apellido.split(' ')[0]}`)}
                           </p>
                           {textoBox(boxDelDia, p.user_id) && (
                             <Link prefetch={false} href="/agenda/mapa" title="Box asignado por el sorteo del día" className={`inline-flex items-center gap-1 mt-1 px-1.5 md:px-2 py-0.5 rounded-full text-[9px] md:text-[9px] font-bold uppercase tracking-wider ${textoBox(boxDelDia, p.user_id) === 'Sin box' ? 'bg-amber-100 text-amber-700' : 'bg-[#071B39] text-white'}`}>
                               <MapPin size={9} className="text-[#0596AF]" />{p.user_id === usuarioLogueado && esHoy && textoBox(boxDelDia, p.user_id) !== 'Sin box' ? `Hoy: ${textoBox(boxDelDia, p.user_id)}` : textoBox(boxDelDia, p.user_id)}
                             </Link>
                           )}
-                          <p className="text-[9px] md:text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-1 truncate" title={`${res.total} citas · ${res.confirmadas} confirmadas · ocupación ${res.ocupacion ?? '-'}%`}>
+                          <p className="text-[10px] md:text-[11px] font-medium text-slate-400 mt-1 truncate" title={`${res.total} citas · ${res.confirmadas} confirmadas · ocupación ${res.ocupacion ?? '-'}%`}>
                             {res.total} cita{res.total === 1 ? '' : 's'}
                             <span className="text-emerald-600"> · ✓{res.confirmadas}</span>
                             {res.ocupacion !== null && <span className={res.ocupacion >= 85 ? 'text-red-500' : res.ocupacion >= 60 ? 'text-amber-600' : 'text-slate-400'}> · {res.ocupacion}%</span>}
@@ -809,7 +807,7 @@ function TarjetaCitaGrilla({
           <div className={`w-4 h-4 md:w-6 md:h-6 rounded-full bg-white flex items-center justify-center text-[9px] md:text-[10px] font-bold shadow-md shrink-0 ${web ? 'text-blue-600' : esSobrecupo ? 'text-rose-600' : estado.circleText}`}>
             {getInitials(pNombre, pApellido)}
           </div>
-          <span className={`text-[9px] md:text-[12px] font-bold truncate uppercase ${texto} ${liberada ? "line-through decoration-rose-400/70" : ""}`}>{nombreMostrar}</span>
+          <span className={`text-[9px] md:text-[12px] font-bold truncate ${texto} ${liberada ? "line-through decoration-rose-400/70" : ""}`}>{nombrePropio(nombreMostrar)}</span>
           {confirmoLink && <CheckCircle2 className="shrink-0 text-emerald-600 bg-white rounded-full w-[10px] h-[10px] md:w-[14px] md:h-[14px]" />}
           {web && <Globe className="shrink-0 text-blue-500 w-[10px] h-[10px] md:w-[13px] md:h-[13px]" />}
           {minEspera !== null && (

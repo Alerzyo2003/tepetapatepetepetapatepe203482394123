@@ -11,6 +11,7 @@ import {
   buscarDoctor, claseBadgeSemaforo, DIAS_HASTA_CONTROL, ESTADOS_CITA, estiloInasistencias, formatNombreDoctor,
   ESTADOS_EN_CLINICA, duracionMinutos, horaDeStr, MESES_INASISTENCIAS, minutosDesde, nivelSemaforo,
   puedeEnviarEnlaceReagendar, requiereControl, type NivelSemaforo,
+  nombrePropio,
 } from './utils'
 import type { Profesional } from './types'
 
@@ -146,9 +147,9 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
                 </span>
               </div>
             )}
-            <Link prefetch={false} href={`/pacientes/${c.paciente_id}`} className="text-base md:text-lg font-extrabold text-[#071B39] leading-tight uppercase tracking-tight hover:text-[#047C91] break-words">{pNombre} {pApellido}</Link>
+            <Link prefetch={false} href={`/pacientes/${c.paciente_id}`} className="text-base md:text-lg font-bold text-[#071B39] leading-tight tracking-tight hover:text-[#047C91] break-words">{nombrePropio(`${pNombre} ${pApellido}`)}</Link>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[13px] text-slate-600">
-              <span className="flex items-center gap-1.5 font-semibold"><User size={13} className="text-slate-400" /> Dr. {formatNombreDoctor(doctor?.nombre, doctor?.apellido)}</span>
+              <span className="flex items-center gap-1.5 font-semibold"><User size={13} className="text-slate-400" /> Dr. {nombrePropio(formatNombreDoctor(doctor?.nombre, doctor?.apellido))}</span>
               <span className="flex items-center gap-1.5"><Phone size={13} className="text-slate-400" /> {c.pacientes?.telefono || 'Sin teléfono'}</span>
               <span>RUT {c.pacientes?.rut || 'S/N'}</span>
               {convenio && (

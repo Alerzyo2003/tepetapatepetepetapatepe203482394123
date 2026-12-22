@@ -341,54 +341,49 @@ export default function HistorialPage() {
 
   if (!mounted || loading) return (
     <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
-      <Loader2 className="animate-spin text-blue-600" size={40} />
-      <p className="text-slate-500 font-bold text-xs tracking-wide animate-pulse">Cargando Historial...</p>
+      <Loader2 className="animate-spin text-[#0596AF]" size={40} />
+      <p className="text-slate-500 font-semibold text-sm animate-pulse">Cargando historial...</p>
     </div>
   )
 
   return (
-    <div className="w-full pb-10 px-4 md:px-0 min-h-screen pt-4">
-      <div className="max-w-5xl mx-auto space-y-6">
+    <div className="w-full pb-10 px-3 sm:px-5 min-h-screen pt-3 sm:pt-5">
+      <div className="max-w-5xl mx-auto space-y-4">
         
-        {/* HEADER */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 md:gap-6 mb-10 pl-2">
-          <div className="flex items-center gap-4">
-            <div className="bg-[#e6f2f2] p-4 rounded-full text-[#104a5a]">
-              <History size={32} strokeWidth={2.5} />
-            </div>
-            <div>
-              <h2 className="text-[22px] md:text-2xl font-bold text-[#071B39] uppercase tracking-tight leading-none">Historial Clínico</h2>
-              <p className="text-slate-400 text-[11px] tracking-wide mt-1">Línea de tiempo detallada</p>
-            </div>
+        {/* CABECERA: mismo estilo que Pagos */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-slate-800 leading-tight">Historial clínico</h2>
+            <p className="text-sm text-slate-500">Todo lo registrado en la ficha, del más reciente al más antiguo</p>
           </div>
 
-          <div className="flex flex-wrap w-full sm:w-auto items-center gap-3 print:hidden">
-          <button
-            onClick={() => { setImprimiendo(true); toast.info('Preparando resumen para imprimir...') }}
-            disabled={imprimiendo}
-            title="Imprimir o guardar en PDF el resumen completo de la ficha"
-            className="w-full sm:w-auto shrink-0 px-5 py-3 rounded-xl bg-[#071B39] text-white text-[11px] font-bold uppercase flex items-center justify-center gap-2 shadow-sm hover:bg-[#104a5a] transition-colors disabled:opacity-60"
-          >
-            {imprimiendo ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />} Imprimir resumen
-          </button>
-          <div className="flex flex-1 sm:flex-none items-center p-1 bg-white rounded-xl border border-slate-100 shadow-sm">
-            <button 
-              onClick={() => setFiltro('todas')} 
-              className={`flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-2 ${
-                filtro === 'todas' ? 'bg-[#e6f2f2] text-[#104a5a] shadow-sm' : 'text-slate-500 hover:text-slate-700'
-              }`}
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
+            <div className="flex items-center p-0.5 bg-slate-100 rounded-lg">
+              <button
+                onClick={() => setFiltro('todas')}
+                className={`px-3 py-1.5 rounded-md text-sm font-semibold transition flex items-center gap-1.5 ${
+                  filtro === 'todas' ? 'bg-white text-[#047C91] shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                <Building2 size={14} /> Todas
+              </button>
+              <button
+                onClick={() => setFiltro('mias')}
+                className={`px-3 py-1.5 rounded-md text-sm font-semibold transition flex items-center gap-1.5 ${
+                  filtro === 'mias' ? 'bg-white text-[#047C91] shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                <User size={14} /> Mías
+              </button>
+            </div>
+            <button
+              onClick={() => { setImprimiendo(true); toast.info('Preparando resumen para imprimir...') }}
+              disabled={imprimiendo}
+              title="Imprimir o guardar en PDF el resumen completo de la ficha"
+              className="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:border-[#0596AF] hover:text-[#0596AF] transition flex items-center gap-1.5 disabled:opacity-60"
             >
-              <Building2 size={14} /> Todas
+              {imprimiendo ? <Loader2 size={16} className="animate-spin" /> : <Printer size={16} />} Imprimir resumen
             </button>
-            <button 
-              onClick={() => setFiltro('mias')} 
-              className={`flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-2 ${
-                filtro === 'mias' ? 'bg-[#e6f2f2] text-[#104a5a] shadow-sm' : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              <User size={14} /> Mías
-            </button>
-          </div>
           </div>
         </div>
 
@@ -439,7 +434,7 @@ export default function HistorialPage() {
                           {/* En celular la fecha va dentro de la tarjeta (la columna de la izquierda se oculta) */}
                           <p className="sm:hidden text-[11px] font-medium text-[#0596AF] mb-0.5">{formatoFechaVisual(item.fecha)}</p>
                           {/* Tipo de registro: evolución de doctor, nota de administración, radiografía, foto, documento, pago, cita… */}
-                          <span className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border mb-1.5 ${item.chipHeader || 'bg-slate-100 text-slate-600 border-slate-200'}`}>{item.titulo_header}</span>
+                          <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-md border mb-1.5 ${item.chipHeader || 'bg-slate-100 text-slate-600 border-slate-200'}`}>{item.titulo_header}</span>
                           <h4 className="text-[14px] md:text-[15px] font-bold text-[#071B39] leading-tight mb-1">
                             {item.body_title}
                           </h4>
@@ -500,7 +495,7 @@ export default function HistorialPage() {
                       <div className="bg-slate-50/70 mx-4 mb-4 sm:mx-5 sm:mb-5 mt-1 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center gap-x-2 gap-y-1">
                         {autorInfo ? (
                           <>
-                            <span className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${autorInfo.chip}`}>{autorInfo.etiqueta}</span>
+                            <span className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${autorInfo.chip}`}>{autorInfo.etiqueta}</span>
                             <span className="text-[12px] md:text-[13px] font-bold text-slate-800">{autorInfo.nombre}</span>
                             {autorInfo.extra && <span className="text-[11px] font-medium text-slate-500">· {autorInfo.extra}</span>}
                           </>
@@ -657,7 +652,7 @@ export default function HistorialPage() {
 
                    <div className="px-5 py-3 border-t border-slate-100 bg-white flex items-center justify-end gap-3 shrink-0">
                       <button onClick={() => setEvolucionAEditar(null)} className="px-6 py-3 rounded-xl text-slate-500 hover:bg-slate-100 font-bold text-xs tracking-wide transition-colors">Cancelar</button>
-                      <button onClick={handleGuardarEdicion} disabled={guardandoEdicion || !textoEdicion.trim()} className="px-6 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 font-bold text-xs uppercase tracking-wide transition-colors flex items-center gap-2 disabled:opacity-50 shadow-md">
+                      <button onClick={handleGuardarEdicion} disabled={guardandoEdicion || !textoEdicion.trim()} className="px-5 py-2.5 rounded-lg bg-[#0596AF] text-white hover:bg-[#047C91] font-semibold text-sm transition-colors flex items-center gap-2 disabled:opacity-50 shadow-sm">
                          {guardandoEdicion ? <Loader2 size={16} className="animate-spin"/> : <Save size={16}/>} Guardar Cambios
                       </button>
                    </div>

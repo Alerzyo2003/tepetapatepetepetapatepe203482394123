@@ -4,7 +4,7 @@ import { useRole } from '@/app/hooks/useRole'
 import { supabase } from '@/lib/supabase' // Asegúrate de que esta ruta sea correcta
 import {
   Loader2, Users, Wallet, Stethoscope, BarChart3, ArrowUpRight,
-  Clock, CalendarDays, LayoutGrid, CheckCircle2, TrendingUp, TrendingDown,
+  Clock, CalendarDays, LayoutGrid, CheckCircle2,
   BellRing, ChevronRight, Search, History, Coins, Armchair, Plus, CalendarCheck
 } from 'lucide-react'
 import { motion } from 'framer-motion'
@@ -264,16 +264,16 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
 
   const getBadge = (c: CitaHoy) => {
     if (c.hora_fin_atencion || c.estado === 'atendido')
-      return { label: 'ATENDIDA', className: 'text-emerald-700 bg-emerald-50 border-emerald-100' }
+      return { label: 'Atendida', className: 'text-emerald-700 bg-emerald-50 border-emerald-100' }
     if (c.hora_inicio_atencion)
-      return { label: 'EN CURSO', className: 'text-blue-700 bg-blue-50 border-blue-100' }
+      return { label: 'En box', className: 'text-blue-700 bg-blue-50 border-blue-100' }
     if (c.llegada_confirmada)
-      return { label: 'EN ESPERA', className: 'text-amber-700 bg-amber-50 border-amber-100' }
+      return { label: 'En espera', className: 'text-amber-700 bg-amber-50 border-amber-100' }
     if (c.estado === 'confirmado_tel')
-          return { label: 'CONFIRMADA', className: 'text-blue-700 bg-blue-50 border-blue-100' }
+          return { label: 'Confirmada', className: 'text-blue-700 bg-blue-50 border-blue-100' }
     if (c.estado === 'no_asiste')
-      return { label: 'NO ASISTIÓ', className: 'text-red-700 bg-red-50 border-red-100' }
-    return { label: 'PENDIENTE', className: 'text-slate-500 bg-slate-50 border-slate-200' }
+      return { label: 'No asistió', className: 'text-red-700 bg-red-50 border-red-100' }
+    return { label: 'Por confirmar', className: 'text-slate-500 bg-slate-50 border-slate-200' }
   }
 
   const colorDoctor = (id: string | null) => {
@@ -352,17 +352,16 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
 
           {/* STATS */}
           {(isAdmin || isRecepcionista) && (
-            <motion.div variants={containerVariants} initial="hidden" animate="show" className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-              <StatCard icon={<Users size={20} />} label="Pacientes Hoy" value={stats.pacientes.toString()} delta={stats.pacientesVar} variants={itemVariants} />
-              <StatCard icon={<Wallet size={20} />} label="Ingresos Hoy" value={`$${stats.ingresos.toLocaleString('es-CL')}`} delta={stats.ingresosVar} variants={itemVariants} />
-              <StatCard icon={<Clock size={20} />} label="Horas Agendadas" value={stats.horas.toString()} delta={stats.horasVar} variants={itemVariants} />
-              <StatCard icon={<CheckCircle2 size={20} />} label="Citas Confirmadas" value={stats.confirmadas.toString()} delta={stats.confirmadasVar} variants={itemVariants} />
+            <motion.div variants={containerVariants} initial="hidden" animate="show" className="grid grid-cols-3 gap-3 md:gap-5">
+              <StatCard icon={<Wallet size={20} />} label="Ingresos de hoy" value={`$${stats.ingresos.toLocaleString('es-CL')}`} variants={itemVariants} />
+              <StatCard icon={<CheckCircle2 size={20} />} label="Confirmadas" value={`${stats.confirmadas} de ${stats.pacientes}`} variants={itemVariants} />
+              <StatCard icon={<Clock size={20} />} label="Horas agendadas" value={`${stats.horas} h`} variants={itemVariants} />
             </motion.div>
           )}
 
           {isDentista && !isAdmin && (
-            <motion.div variants={containerVariants} initial="hidden" animate="show" className="grid grid-cols-3 gap-5">
-              <StatCard icon={<CalendarDays size={20} />} label="Citas Hoy" value={resumenTurno.total.toString()} variants={itemVariants} />
+            <motion.div variants={containerVariants} initial="hidden" animate="show" className="grid grid-cols-3 gap-3 md:gap-5">
+              <StatCard icon={<CalendarDays size={20} />} label="Citas hoy" value={resumenTurno.total.toString()} variants={itemVariants} />
               <StatCard icon={<CheckCircle2 size={20} />} label="Atendidos" value={resumenTurno.atendidos.toString()} variants={itemVariants} />
               <StatCard icon={<Clock size={20} />} label="Restantes" value={resumenTurno.restantes.toString()} variants={itemVariants} />
             </motion.div>
@@ -406,7 +405,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                 <h3 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
                   <CalendarDays size={18} style={{ color: GOLD }} /> Agenda del día
                 </h3>
-                <Link href="/semana" className="text-[11px] font-bold tracking-wide flex items-center gap-1" style={{ color: GOLD }}>
+                <Link href="/semana" className="text-sm font-semibold flex items-center gap-1" style={{ color: GOLD }}>
                   Ver calendario <ChevronRight size={14} />
                 </Link>
               </div>
@@ -428,7 +427,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                     const badge = getBadge(c)
                     return (
                       <div key={c.id} className="flex items-center gap-4 py-3 border-b border-slate-50 last:border-0">
-                        <span className="text-xs font-bold text-slate-500 w-12 shrink-0">
+                        <span className="text-xs font-bold text-slate-500 w-[4.5rem] shrink-0 whitespace-nowrap">
                           {new Date(c.inicio).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}
                         </span>
                         <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: colorDoctor(c.profesional_id) }} />
@@ -438,7 +437,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                           </p>
                           <p className="text-xs text-slate-400 truncate">{c.motivo || 'Consulta general'}</p>
                         </div>
-                        <span className={`text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border shrink-0 ${badge.className}`}>
+                        <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border shrink-0 ${badge.className}`}>
                           {badge.label}
                         </span>
                       </div>
@@ -449,28 +448,29 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
             </motion.div>
 
             {/* Accesos rápidos 2x2 */}
-            <motion.div variants={containerVariants} initial="hidden" animate="show" className="lg:col-span-2 grid grid-cols-2 gap-4 h-full">
+            <motion.div variants={containerVariants} initial="hidden" animate="show" className="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
               {accesos.map((item, i) => (
                 <motion.div key={i} variants={itemVariants}>
                   <Link href={item.href} className="group block h-full">
-                    <div className="h-full bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-lg hover:border-transparent" style={{}}>
-                      <div className="w-11 h-11 rounded-2xl flex items-center justify-center border transition-colors" style={{ borderColor: '#E3E8EF', color: GOLD, backgroundColor: '#E6F6F9' }}>
+                    <div className="h-full bg-white rounded-2xl border border-[#E3E8EF] shadow-sm p-4 flex items-center gap-3 transition-all hover:shadow-md hover:border-[#0596AF]/40">
+                      <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 [&_svg]:w-5 [&_svg]:h-5" style={{ color: GOLD, backgroundColor: '#E6F6F9' }}>
                         {item.icono}
                       </div>
-                      <div className="mt-4">
+                      <div className="min-w-0 flex-1">
                         <h4 className="text-sm font-bold text-slate-800 leading-tight">{item.titulo}</h4>
-                        <p className="text-[11px] text-slate-400 uppercase tracking-wide mt-1">{item.desc}</p>
+                        <p className="text-xs text-slate-500 mt-0.5 truncate">{item.desc}</p>
                       </div>
+                      <ChevronRight size={16} className="text-slate-300 group-hover:text-[#0596AF] shrink-0" />
                     </div>
                   </Link>
                 </motion.div>
               ))}
 
               {pacienteReciente && (
-                <motion.div variants={itemVariants} className="col-span-2">
+                <motion.div variants={itemVariants} className="sm:col-span-2 lg:col-span-1">
                   <Link href={`/pacientes/${pacienteReciente.id}`} className="group block">
-                    <div className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-5 flex items-center gap-4 transition-all hover:shadow-lg">
-                      <div className="w-11 h-11 rounded-2xl flex items-center justify-center border shrink-0" style={{ borderColor: '#E3E8EF', color: GOLD, backgroundColor: '#E6F6F9' }}>
+                    <div className="bg-white rounded-2xl border border-[#E3E8EF] shadow-sm p-4 flex items-center gap-3 transition-all hover:shadow-md hover:border-[#0596AF]/40">
+                      <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ color: GOLD, backgroundColor: '#E6F6F9' }}>
                         <History size={20} />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -488,21 +488,6 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
 
         {/* ================= COLUMNA LATERAL ================= */}
         <aside className="space-y-6">
-
-          {/* Reloj */}
-          <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-5 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: '#E6F6F9', color: GOLD }}>
-              <Clock size={18} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400 truncate">
-                {fechaHora.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })}
-              </p>
-              <p className="text-lg font-semibold text-slate-800">
-                {fechaHora.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}
-              </p>
-            </div>
-          </motion.div>
 
           {/* Hoy */}
           <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 }} className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-6">
@@ -529,7 +514,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                 ))}
               </div>
             )}
-            <Link href="/semana" className="mt-5 block text-center text-[11px] font-bold tracking-wide py-2.5 rounded-2xl border transition-colors" style={{ color: GOLD, borderColor: '#E3E8EF' }}>
+            <Link href="/semana" className="mt-5 block text-center text-sm font-semibold py-2 rounded-lg border hover:bg-[#E6F6F9] transition-colors" style={{ color: GOLD, borderColor: '#E3E8EF' }}>
               Ver agenda completa
             </Link>
           </motion.div>
@@ -602,23 +587,16 @@ function PanelDia({ icono, color, fondo, titulo, valor, detalle, boton, href, al
   )
 }
 
-function StatCard({ icon, label, value, delta, variants }: { icon: ReactNode; label: string; value: string; delta?: number; variants?: any }) {
-  const up = (delta ?? 0) >= 0
+function StatCard({ icon, label, value, variants }: { icon: ReactNode; label: string; value: string; variants?: any }) {
   return (
-    <motion.div variants={variants} className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-5 md:p-6 transition-shadow hover:shadow-md">
-      <div className="flex items-center justify-between mb-4">
-        <p className="text-sm font-medium text-slate-500">{label}</p>
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ color: GOLD, backgroundColor: '#E6F6F9' }}>
-          {icon}
-        </div>
+    <motion.div variants={variants} className="bg-white rounded-2xl border border-[#E3E8EF] shadow-sm p-3.5 md:p-5 flex items-center gap-3 min-w-0">
+      <div className="hidden sm:flex w-10 h-10 rounded-xl items-center justify-center shrink-0" style={{ color: GOLD, backgroundColor: '#E6F6F9' }}>
+        {icon}
       </div>
-      <p className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900">{value}</p>
-      {delta !== undefined && (
-        <p className={`text-[11px] font-bold mt-2 flex items-center gap-1 ${up ? 'text-emerald-600' : 'text-red-500'}`}>
-          {up ? <TrendingUp size={13} /> : <TrendingDown size={13} />} {Math.abs(delta)}%
-          <span className="text-slate-300 font-medium normal-case ml-1">vs ayer</span>
-        </p>
-      )}
+      <div className="min-w-0">
+        <p className="text-xs md:text-sm font-medium text-slate-500 truncate">{label}</p>
+        <p className="text-lg md:text-2xl font-bold tracking-tight text-slate-900 truncate tabular-nums">{value}</p>
+      </div>
     </motion.div>
   )
 }
