@@ -62,7 +62,10 @@ export async function proxy(request: NextRequest) {
 
   // 3. Protección de administración (Solo ADMIN)
   if (claims && pathname.startsWith('/administracion')) {
-    const userRol = (claims.user_metadata as any)?.rol;
+    // El rol se lee de perfiles (solo lo cambia administración). El que viene en user_metadata lo puede editar el propio usuario.
+    const { data: perfil, error: errPerfil } = await supabase.from('perfiles').select('rol').eq('id', claims.sub).maybeSingle()
+    if (errPerfil) console.error('No se pudo leer el rol:', errPerfil.message)
+    const userRol = perfil?.rol;
 
     if (userRol !== 'ADMIN') {
       // Sin permiso: a la agenda (el layout muestra el aviso)
