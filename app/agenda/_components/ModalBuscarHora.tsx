@@ -35,6 +35,11 @@ interface Props {
   onCalendario?: () => void;      // modo reprogramar: abrir el calendario semanal para elegir a mano
 }
 
+// "Radiografías dentales" figura como profesional, pero no es un doctor con horas para ofrecer:
+// no se muestra en el buscador (salvo que se esté reprogramando una cita suya).
+const esRadiografias = (p: Profesional) =>
+  `${p.nombre || ''} ${p.apellido || ''}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes('radiograf');
+
 export default function ModalBuscarHora({ abierto, onClose, onElegir, profesionales, usuarioLogueado, puedeVerAgendaCompleta, especialistaInicial, cita, onCalendario }: Props) {
   const hoyISO = getLocalDateISO(new Date());
   const modoTodas = !!cita;
@@ -64,6 +69,7 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
       const hastaISO = f.hasta && f.hasta >= desdeISO ? f.hasta : null; // null = sin límite
       let pros = profesionales.filter(p => p.user_id && (puedeVerAgendaCompleta || p.user_id === usuarioLogueado));
       if (f.profesional !== 'Todos') pros = pros.filter(p => p.user_id === f.profesional);
+      else pros = pros.filter(p => !esRadiografias(p));
       if (pros.length === 0) { setHuecos([]); setAgotada(true); return; }
       const userIds = pros.map(p => p.user_id);
       const proIds = pros.map(p => p.id);
@@ -190,8 +196,8 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
   };
 
   const mananaISO = (() => { const d = new Date(); d.setDate(d.getDate() + 1); return getLocalDateISO(d); })();
-  const selectCls = "w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-[#C9A24B] disabled:opacity-70";
-  const labelCls = "text-[9px] font-black text-slate-400 uppercase tracking-widest pl-1";
+  const selectCls = "w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:border-[#0596AF] disabled:opacity-70";
+  const labelCls = "text-[9px] font-bold text-slate-400 uppercase tracking-wide pl-1";
 
   return (
     <ModalShell
@@ -210,7 +216,7 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
           <label className={labelCls}>Especialista</label>
           <select className={selectCls} value={filtro.profesional} disabled={!puedeVerAgendaCompleta || buscando} onChange={e => cambiarFiltro({ profesional: e.target.value })}>
             {puedeVerAgendaCompleta && <option value="Todos">Cualquiera</option>}
-            {profesionales.filter(p => puedeVerAgendaCompleta || p.user_id === usuarioLogueado).map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
+            {profesionales.filter(p => (puedeVerAgendaCompleta || p.user_id === usuarioLogueado) && (!esRadiografias(p) || p.user_id === filtro.profesional)).map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
           </select>
         </div>
         <div className="space-y-1">
@@ -239,16 +245,16 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
         </div>
       </div>
 
-      <div className="flex-1 p-6 md:p-8 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-2.5">
+      <div className="flex-1 p-4 md:p-6 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-2.5">
         {buscando && huecos.length === 0 ? (
           <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-3">
-            <Loader2 className="animate-spin text-[#C9A24B]" size={32} />
-            <p className="text-xs font-black uppercase tracking-widest">Buscando horas libres...</p>
+            <Loader2 className="animate-spin text-[#0596AF]" size={32} />
+            <p className="text-xs font-bold tracking-wide">Buscando horas libres...</p>
           </div>
         ) : huecos.length === 0 ? (
           <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-3 opacity-70">
             <CalendarIcon size={44} className="text-slate-300" />
-            <p className="text-sm font-black uppercase tracking-widest text-slate-600">Sin horas disponibles</p>
+            <p className="text-sm font-bold tracking-wide text-slate-600">Sin horas disponibles</p>
             <p className="text-xs text-center max-w-xs">{filtro.hasta ? `No hay huecos entre esas fechas con estos filtros. Prueba ampliando el "Hasta", con otro especialista, turno o una duración menor.` : 'No hay huecos en los próximos meses con estos filtros. Prueba con otro especialista, turno o una duración menor.'}</p>
           </div>
         ) : (
@@ -257,11 +263,11 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
               const delDia = huecos.filter(h => h.fecha === d);
               const etiqueta = d === hoyISO ? 'Hoy' : d === mananaISO ? 'Mañana' : null;
               return (
-                <div key={d} className={`bg-white p-4 rounded-2xl border shadow-sm ${i === 0 ? 'border-[#C9A24B] ring-2 ring-[#C9A24B]/15' : 'border-slate-200'}`}>
+                <div key={d} className={`bg-white p-4 rounded-2xl border shadow-sm ${i === 0 ? 'border-[#0596AF] ring-2 ring-[#0596AF]/15' : 'border-slate-200'}`}>
                   <div className="flex items-center justify-between gap-3 mb-3">
-                    <p className="font-black text-sm text-slate-800 capitalize leading-tight flex items-center gap-2">
-                      <CalendarDays size={15} className="text-[#C9A24B]" />
-                      {etiqueta && <span className="text-[9px] font-black uppercase tracking-widest bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">{etiqueta}</span>}
+                    <p className="font-bold text-sm text-slate-800 capitalize leading-tight flex items-center gap-2">
+                      <CalendarDays size={15} className="text-[#0596AF]" />
+                      {etiqueta && <span className="text-[9px] font-bold uppercase tracking-wide bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">{etiqueta}</span>}
                       {fechaLarga(d)}
                     </p>
                     <span className="text-[10px] font-bold text-slate-400 shrink-0">{delDia.length} hora{delDia.length === 1 ? '' : 's'}</span>
@@ -269,7 +275,7 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
                   <div className="flex flex-wrap gap-2">
                     {delDia.map(h => (
                       <button key={`${h.hora}-${h.profesional_id}`} onClick={() => onElegir(h)} title={`Reprogramar al ${fechaLarga(h.fecha)} a las ${h.hora} (${h.duracion} min) con Dr(a). ${h.doctor}`}
-                        className="px-3 py-2 rounded-xl border border-[#C9A24B]/40 bg-[#C9A24B]/5 text-[#8A6D2F] hover:bg-[#C9A24B] hover:text-[#0A111F] text-xs font-black tabular-nums transition-colors">
+                        className="px-3 py-2 rounded-xl border border-[#0596AF]/40 bg-[#0596AF]/5 text-[#047C91] hover:bg-[#0596AF] hover:text-[#071B39] text-xs font-bold tabular-nums transition-colors">
                         {h.hora}{filtro.profesional === 'Todos' && <span className="font-bold opacity-70"> · {h.doctor.split(' ')[0]}</span>}
                       </button>
                     ))}
@@ -280,28 +286,28 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
             {!modoTodas && huecos.slice(0, limite).map((h, i) => {
               const etiqueta = h.fecha === hoyISO ? 'Hoy' : h.fecha === mananaISO ? 'Mañana' : null;
               return (
-                <div key={`${h.fecha}-${h.hora}-${h.profesional_id}`} className={`bg-white p-4 rounded-2xl border shadow-sm flex items-center justify-between gap-3 ${i === 0 ? 'border-[#C9A24B] ring-2 ring-[#C9A24B]/15' : 'border-slate-200'}`}>
+                <div key={`${h.fecha}-${h.hora}-${h.profesional_id}`} className={`bg-white p-4 rounded-2xl border shadow-sm flex items-center justify-between gap-3 ${i === 0 ? 'border-[#0596AF] ring-2 ring-[#0596AF]/15' : 'border-slate-200'}`}>
                   <div className="flex items-center gap-4 min-w-0">
-                    <div className="w-16 h-14 rounded-xl bg-[#C9A24B]/10 text-[#8A6D2F] flex flex-col items-center justify-center shrink-0">
-                      <span className="text-base font-black leading-none">{h.hora}</span>
+                    <div className="w-16 h-14 rounded-xl bg-[#0596AF]/10 text-[#047C91] flex flex-col items-center justify-center shrink-0">
+                      <span className="text-base font-bold leading-none">{h.hora}</span>
                       <span className="text-[9px] font-bold mt-1">{h.duracion} min</span>
                     </div>
                     <div className="min-w-0">
-                      <p className="font-black text-sm text-slate-800 capitalize leading-tight">
-                        {etiqueta && <span className="mr-2 text-[9px] font-black uppercase tracking-widest bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded align-middle">{etiqueta}</span>}
+                      <p className="font-bold text-sm text-slate-800 capitalize leading-tight">
+                        {etiqueta && <span className="mr-2 text-[9px] font-bold uppercase tracking-wide bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded align-middle">{etiqueta}</span>}
                         {fechaLarga(h.fecha)}
                       </p>
-                      <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide mt-1 flex items-center gap-1 truncate"><Stethoscope size={12} /> Dr(a). {h.doctor}</p>
+                      <p className="text-[11px] font-bold text-slate-500 tracking-wide mt-1 flex items-center gap-1 truncate"><Stethoscope size={12} /> Dr(a). {h.doctor}</p>
                     </div>
                   </div>
-                  <button onClick={() => onElegir(h)} className="shrink-0 px-4 py-2.5 bg-[#C9A24B] hover:bg-[#B38D3A] text-[#0A111F] rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 shadow-sm transition-colors">
+                  <button onClick={() => onElegir(h)} className="shrink-0 px-4 py-2.5 bg-[#0596AF] hover:bg-[#04869D] text-[#071B39] rounded-xl text-[10px] font-bold tracking-wide flex items-center gap-1.5 shadow-sm transition-colors">
                     <Plus size={14} strokeWidth={3} /> Agendar
                   </button>
                 </div>
               );
             })}
             {hayMas && (
-              <button onClick={verMas} disabled={buscando} className="w-full py-3 text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-[#8A6D2F] border-2 border-dashed border-slate-200 hover:border-[#C9A24B]/50 rounded-2xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50">
+              <button onClick={verMas} disabled={buscando} className="w-full py-3 text-[11px] font-bold uppercase tracking-wide text-slate-500 hover:text-[#047C91] border-2 border-dashed border-slate-200 hover:border-[#0596AF]/50 rounded-2xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50">
                 {buscando ? <Loader2 size={14} className="animate-spin" /> : <ArrowDown size={14} />} {modoTodas ? `Ver ${PASO_DIAS} días más` : `Ver ${PASO} más`}
               </button>
             )}
@@ -312,7 +318,7 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
       {modoTodas && onCalendario && (
         <div className="px-6 md:px-8 py-3 border-t border-slate-100 bg-white shrink-0 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-[10px] font-bold text-slate-400">Elige una hora y luego confirma la reprogramación. ¿Necesitas otra hora o un sobrecupo?</p>
-          <button onClick={onCalendario} className="px-4 py-2.5 border border-slate-200 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 hover:bg-slate-50 flex items-center gap-1.5">
+          <button onClick={onCalendario} className="px-4 py-2.5 border border-slate-200 rounded-xl text-[10px] font-bold tracking-wide text-slate-600 hover:bg-slate-50 flex items-center gap-1.5">
             <CalendarIcon size={14} /> Elegir en el calendario
           </button>
         </div>
@@ -320,7 +326,7 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
       {huecos.length > 0 && (
         <div className="px-6 md:px-8 py-4 border-t border-slate-100 bg-white shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-[10px] font-bold text-slate-400">{modoTodas ? 'Se copian los días que estás viendo (hasta 6 horas por día). Para enviar más días, usa "Ver 7 días más".' : `Máximo ${MAX_POR_DOCTOR_DIA} opciones por doctor y día, sin solaparse entre sí.`}</p>
-          <button onClick={copiarOpciones} className="px-4 py-2.5 border border-slate-200 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 hover:bg-slate-50 flex items-center gap-1.5">
+          <button onClick={copiarOpciones} className="px-4 py-2.5 border border-slate-200 rounded-xl text-[10px] font-bold tracking-wide text-slate-600 hover:bg-slate-50 flex items-center gap-1.5">
             <MessageCircle size={14} /> Copiar opciones para WhatsApp{modoTodas ? ` (${Math.min(limite, dias.length)} días)` : ''}
           </button>
         </div>

@@ -228,13 +228,13 @@ export default function HistorialPage() {
           titulo_header: 'Pago',
           chipHeader: 'bg-teal-100 text-teal-800 border-teal-200',
           body_title: `Abono: ${conceptoReal}`,
-          body_desc: <>Monto: ${Number(pg.monto || 0).toLocaleString('es-CL')} | Método: <span className="text-[#5a9c9b] font-medium">{pg.metodo_pago || 'No especificado'}</span></>,
+          body_desc: <>Monto: ${Number(pg.monto || 0).toLocaleString('es-CL')} | Método: <span className="text-[#0596AF] font-medium">{pg.metodo_pago || 'No especificado'}</span></>,
           desc_plana: `Monto: $${Number(pg.monto || 0).toLocaleString('es-CL')} | Método: ${pg.metodo_pago || 'No especificado'}`,
           leftIcon: <CreditCard size={22} />,
           rightIcon: <DollarSign size={18} strokeWidth={2} />,
-          bgLine: 'bg-[#5a9c9b]', // Teal
-          bgIcon: 'bg-[#5a9c9b]/10',
-          textIcon: 'text-[#5a9c9b]'
+          bgLine: 'bg-[#0596AF]', // Teal
+          bgIcon: 'bg-[#0596AF]/10',
+          textIcon: 'text-[#0596AF]'
         }
       });
 
@@ -260,9 +260,9 @@ export default function HistorialPage() {
            desc_plana: `Monto acumulado: $${total.toLocaleString('es-CL')} en ${subPagos.length} pago(s)`,
            leftIcon: <Wallet size={22} />,
            rightIcon: <DollarSign size={18} strokeWidth={2} />,
-           bgLine: 'bg-[#5a9c9b]',
-           bgIcon: 'bg-[#5a9c9b]/10',
-           textIcon: 'text-[#5a9c9b]',
+           bgLine: 'bg-[#0596AF]',
+           bgIcon: 'bg-[#0596AF]/10',
+           textIcon: 'text-[#0596AF]',
            pagos: subPagos.sort((a,b) => new Date(b.fecha_pago || 0).getTime() - new Date(a.fecha_pago || 0).getTime())
         };
       });
@@ -342,7 +342,7 @@ export default function HistorialPage() {
   if (!mounted || loading) return (
     <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
       <Loader2 className="animate-spin text-blue-600" size={40} />
-      <p className="text-slate-500 font-black text-xs uppercase tracking-widest animate-pulse">Cargando Historial...</p>
+      <p className="text-slate-500 font-bold text-xs tracking-wide animate-pulse">Cargando Historial...</p>
     </div>
   )
 
@@ -357,8 +357,8 @@ export default function HistorialPage() {
               <History size={32} strokeWidth={2.5} />
             </div>
             <div>
-              <h2 className="text-[22px] md:text-2xl font-black text-[#0B2136] uppercase tracking-tight leading-none">Historial Clínico</h2>
-              <p className="text-slate-400 text-[10px] uppercase tracking-widest mt-1">Línea de tiempo detallada</p>
+              <h2 className="text-[22px] md:text-2xl font-bold text-[#071B39] uppercase tracking-tight leading-none">Historial Clínico</h2>
+              <p className="text-slate-400 text-[11px] tracking-wide mt-1">Línea de tiempo detallada</p>
             </div>
           </div>
 
@@ -367,14 +367,14 @@ export default function HistorialPage() {
             onClick={() => { setImprimiendo(true); toast.info('Preparando resumen para imprimir...') }}
             disabled={imprimiendo}
             title="Imprimir o guardar en PDF el resumen completo de la ficha"
-            className="w-full sm:w-auto shrink-0 px-5 py-3 rounded-[1.2rem] bg-[#0B2136] text-white text-[10px] font-bold uppercase flex items-center justify-center gap-2 shadow-sm hover:bg-[#104a5a] transition-colors disabled:opacity-60"
+            className="w-full sm:w-auto shrink-0 px-5 py-3 rounded-xl bg-[#071B39] text-white text-[11px] font-bold uppercase flex items-center justify-center gap-2 shadow-sm hover:bg-[#104a5a] transition-colors disabled:opacity-60"
           >
             {imprimiendo ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} />} Imprimir resumen
           </button>
-          <div className="flex flex-1 sm:flex-none items-center p-1 bg-white rounded-[1.2rem] border border-slate-100 shadow-sm">
+          <div className="flex flex-1 sm:flex-none items-center p-1 bg-white rounded-xl border border-slate-100 shadow-sm">
             <button 
               onClick={() => setFiltro('todas')} 
-              className={`flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-[10px] font-bold uppercase transition-all flex items-center justify-center gap-2 ${
+              className={`flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-2 ${
                 filtro === 'todas' ? 'bg-[#e6f2f2] text-[#104a5a] shadow-sm' : 'text-slate-500 hover:text-slate-700'
               }`}
             >
@@ -382,7 +382,7 @@ export default function HistorialPage() {
             </button>
             <button 
               onClick={() => setFiltro('mias')} 
-              className={`flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-[10px] font-bold uppercase transition-all flex items-center justify-center gap-2 ${
+              className={`flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-2 ${
                 filtro === 'mias' ? 'bg-[#e6f2f2] text-[#104a5a] shadow-sm' : 'text-slate-500 hover:text-slate-700'
               }`}
             >
@@ -408,15 +408,15 @@ export default function HistorialPage() {
                 >
                   {/* FECHA COLUMNA IZQUIERDA */}
                   <div className="hidden sm:block w-[85px] md:w-32 shrink-0 text-right pr-4 md:pr-6 pt-5">
-                    <span className="text-[11px] md:text-[13px] font-medium text-[#5a9c9b]">
+                    <span className="text-[11px] md:text-[13px] font-medium text-[#0596AF]">
                       {formatoFechaVisual(item.fecha)}
                     </span>
                   </div>
 
                   {/* LÍNEA Y PUNTO TEAL (#5a9c9b) */}
                   <div className="relative w-4 shrink-0 hidden sm:flex justify-center">
-                    <div className="absolute top-0 bottom-[-20px] w-[2px] bg-[#5a9c9b]/60"></div>
-                    <div className="absolute top-[22px] w-3 h-3 rounded-full bg-[#5a9c9b] z-10"></div>
+                    <div className="absolute top-0 bottom-[-20px] w-[2px] bg-[#0596AF]/60"></div>
+                    <div className="absolute top-[22px] w-3 h-3 rounded-full bg-[#0596AF] z-10"></div>
                   </div>
 
                   {/* TARJETA DE CONTENIDO */}
@@ -437,10 +437,10 @@ export default function HistorialPage() {
                         {/* Textos Principales */}
                         <div className="flex-1 min-w-0 sm:pr-4 [overflow-wrap:anywhere]">
                           {/* En celular la fecha va dentro de la tarjeta (la columna de la izquierda se oculta) */}
-                          <p className="sm:hidden text-[11px] font-medium text-[#5a9c9b] mb-0.5">{formatoFechaVisual(item.fecha)}</p>
+                          <p className="sm:hidden text-[11px] font-medium text-[#0596AF] mb-0.5">{formatoFechaVisual(item.fecha)}</p>
                           {/* Tipo de registro: evolución de doctor, nota de administración, radiografía, foto, documento, pago, cita… */}
-                          <span className={`inline-block text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border mb-1.5 ${item.chipHeader || 'bg-slate-100 text-slate-600 border-slate-200'}`}>{item.titulo_header}</span>
-                          <h4 className="text-[14px] md:text-[15px] font-bold text-[#0B2136] leading-tight mb-1">
+                          <span className={`inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border mb-1.5 ${item.chipHeader || 'bg-slate-100 text-slate-600 border-slate-200'}`}>{item.titulo_header}</span>
+                          <h4 className="text-[14px] md:text-[15px] font-bold text-[#071B39] leading-tight mb-1">
                             {item.body_title}
                           </h4>
                           {item.tipo === 'evolucion' ? (
@@ -468,13 +468,13 @@ export default function HistorialPage() {
 
                           <button 
                             onClick={() => setItemAVer(item)}
-                            className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-slate-50 text-[#0B2136] hover:bg-[#5a9c9b]/10 hover:text-[#5a9c9b] flex items-center justify-center transition-colors"
+                            className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-slate-50 text-[#071B39] hover:bg-[#0596AF]/10 hover:text-[#0596AF] flex items-center justify-center transition-colors"
                             title="Ver detalles"
                           >
                             <Eye size={16} strokeWidth={2.5}/>
                           </button>
                           
-                          <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-slate-50 text-[#0B2136] flex items-center justify-center">
+                          <div className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-slate-50 text-[#071B39] flex items-center justify-center">
                             {item.rightIcon}
                           </div>
                         </div>
@@ -491,7 +491,7 @@ export default function HistorialPage() {
                             )}
                           </div>
                           <div className="flex flex-col justify-center gap-1">
-                              <a href={item.url_archivo} target="_blank" rel="noopener noreferrer" className="text-[10px] font-bold text-[#5a9c9b] uppercase hover:underline">Ver archivo</a>
+                              <a href={item.url_archivo} target="_blank" rel="noopener noreferrer" className="text-[11px] font-bold text-[#0596AF] hover:underline">Ver archivo</a>
                           </div>
                         </div>
                       )}
@@ -500,7 +500,7 @@ export default function HistorialPage() {
                       <div className="bg-slate-50/70 mx-4 mb-4 sm:mx-5 sm:mb-5 mt-1 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center gap-x-2 gap-y-1">
                         {autorInfo ? (
                           <>
-                            <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border ${autorInfo.chip}`}>{autorInfo.etiqueta}</span>
+                            <span className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${autorInfo.chip}`}>{autorInfo.etiqueta}</span>
                             <span className="text-[12px] md:text-[13px] font-bold text-slate-800">{autorInfo.nombre}</span>
                             {autorInfo.extra && <span className="text-[11px] font-medium text-slate-500">· {autorInfo.extra}</span>}
                           </>
@@ -517,9 +517,9 @@ export default function HistorialPage() {
             })}
             
             {bitacoraFiltrada.length === 0 && (
-              <div className="py-20 flex flex-col items-center justify-center gap-4 bg-white/50 rounded-[2rem] border border-dashed border-slate-300 sm:ml-20 md:ml-32 mt-8">
+              <div className="py-20 flex flex-col items-center justify-center gap-4 bg-white/50 rounded-[1.25rem] border border-dashed border-slate-300 sm:ml-20 md:ml-32 mt-8">
                   <History className="text-slate-300 w-10 h-10" />
-                  <p className="text-slate-400 font-bold uppercase text-[10px] tracking-widest text-center">No hay registros de actividad</p>
+                  <p className="text-slate-400 font-bold text-[11px] tracking-wide text-center">No hay registros de actividad</p>
               </div>
             )}
           </AnimatePresence>
@@ -537,11 +537,11 @@ export default function HistorialPage() {
           <AnimatePresence>
             {itemAVer && (
               <div className="fixed inset-0 z-[999998] flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-sm">
-                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white rounded-[2rem] w-full max-w-lg shadow-2xl flex flex-col overflow-hidden max-h-[85vh]">
+                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white rounded-[1.25rem] w-full max-w-lg shadow-2xl flex flex-col overflow-hidden max-h-[85vh]">
                    <div className="px-6 py-5 bg-slate-50 border-b border-slate-200 flex justify-between items-center shrink-0">
                       <div className="flex items-center gap-3">
                         <div className={`p-2 rounded-xl ${itemAVer.bgIcon} ${itemAVer.textIcon} border border-slate-100 shadow-sm`}>{itemAVer.leftIcon}</div>
-                        <h3 className="font-bold uppercase text-slate-800 text-[11px] tracking-widest">Detalles del Registro</h3>
+                        <h3 className="font-bold text-slate-800 text-[11px] tracking-wide">Detalles del Registro</h3>
                       </div>
                       <button onClick={() => setItemAVer(null)} className="p-2 text-slate-400 hover:bg-slate-200 rounded-xl transition-colors"><X size={18}/></button>
                    </div>
@@ -550,15 +550,15 @@ export default function HistorialPage() {
                       {itemAVer.tipo !== 'grupo_pagos' && (
                         <div className="space-y-4">
                           <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                             <p className="text-[9px] font-bold uppercase text-[#5a9c9b] tracking-widest mb-1">Título / Concepto</p>
+                             <p className="text-[11px] font-bold text-[#0596AF] tracking-wide mb-1">Título / Concepto</p>
                              <p className="text-[15px] font-bold text-slate-800">{itemAVer.body_title}</p>
                           </div>
                           <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                             <p className="text-[9px] font-bold uppercase text-[#5a9c9b] tracking-widest mb-1">Fecha de Registro</p>
+                             <p className="text-[11px] font-bold text-[#0596AF] tracking-wide mb-1">Fecha de Registro</p>
                              <p className="text-[14px] font-medium text-slate-800">{itemAVer.fecha ? new Date(itemAVer.fecha).toLocaleString('es-CL') : 'S/F'}</p>
                           </div>
                           <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
-                             <p className="text-[9px] font-bold uppercase text-[#5a9c9b] tracking-widest mb-1">Detalles de Operación</p>
+                             <p className="text-[11px] font-bold text-[#0596AF] tracking-wide mb-1">Detalles de Operación</p>
                              {itemAVer.tipo === 'evolucion' ? (
                                <div className="text-[14px] text-slate-600 whitespace-pre-wrap leading-relaxed rich-text-content" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(itemAVer.desc_plana || '') }}></div>
                              ) : (
@@ -570,21 +570,21 @@ export default function HistorialPage() {
 
                       {itemAVer.tipo === 'grupo_pagos' && (
                         <div className="space-y-4">
-                           <div className="bg-[#e6f2f2] p-5 rounded-2xl border border-[#5a9c9b]/20">
-                              <p className="text-[9px] font-bold uppercase text-[#5a9c9b] tracking-widest mb-1">Plan Relacionado</p>
+                           <div className="bg-[#e6f2f2] p-5 rounded-2xl border border-[#0596AF]/20">
+                              <p className="text-[11px] font-bold text-[#0596AF] tracking-wide mb-1">Plan Relacionado</p>
                               <p className="text-[15px] font-bold text-[#104a5a]">{itemAVer.body_title}</p>
                               <p className="text-[13px] font-medium text-[#104a5a]/70 mt-1">{itemAVer.desc_plana}</p>
                            </div>
                            
-                           <h4 className="font-bold uppercase text-[10px] text-slate-500 tracking-widest pt-2 pl-1">Desglose de Pagos ({itemAVer.pagos.length})</h4>
+                           <h4 className="font-bold text-[11px] text-slate-500 tracking-wide pt-2 pl-1">Desglose de Pagos ({itemAVer.pagos.length})</h4>
                            <div className="space-y-3">
                              {itemAVer.pagos.map((pago: any) => {
                                const detallePago = textoPago(pago.comentario) || pago.nota || pago.detalle_cuota;
                                return (
                                  <div key={pago.id} className="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm">
-                                   <p className="text-[15px] font-black text-slate-800">${Number(pago.monto).toLocaleString('es-CL')}</p>
+                                   <p className="text-[15px] font-bold text-slate-800">${Number(pago.monto).toLocaleString('es-CL')}</p>
                                    {detallePago && <p className="text-[13px] font-medium text-slate-600 my-0.5">{detallePago}</p>}
-                                   <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">{pago.metodo_pago} • {new Date(pago.fecha_pago || pago.created_at).toLocaleDateString()}</p>
+                                   <p className="text-[11px] font-bold text-slate-400 uppercase mt-1">{pago.metodo_pago} • {new Date(pago.fecha_pago || pago.created_at).toLocaleDateString()}</p>
                                  </div>
                                )
                              })}
@@ -601,18 +601,18 @@ export default function HistorialPage() {
           <AnimatePresence>
             {evolucionAEditar && (
               <div className="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-slate-950/40 backdrop-blur-sm">
-                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white rounded-[2rem] w-full max-w-2xl shadow-2xl flex flex-col overflow-hidden max-h-[85vh]">
+                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white rounded-[1.25rem] w-full max-w-2xl shadow-2xl flex flex-col overflow-hidden max-h-[85vh]">
                    <div className="px-6 py-5 bg-slate-50 border-b border-slate-200 flex justify-between items-center shrink-0">
                       <div className="flex items-center gap-3">
                         <div className="p-2 rounded-xl bg-blue-100 text-blue-600 border border-blue-200 shadow-sm"><ClipboardEdit size={20}/></div>
-                        <h3 className="font-bold uppercase text-slate-800 text-[11px] tracking-widest">Editar Evolución Clínica</h3>
+                        <h3 className="font-bold text-slate-800 text-[11px] tracking-wide">Editar Evolución Clínica</h3>
                       </div>
                       <button onClick={() => setEvolucionAEditar(null)} className="p-2 text-slate-400 hover:bg-slate-200 rounded-xl transition-colors"><X size={18}/></button>
                    </div>
                    
                    <div className="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-4 bg-slate-50/50">
                       <div className="space-y-3">
-                         <label className="text-[10px] font-bold uppercase text-slate-500 tracking-widest pl-1">Descripción del Procedimiento</label>
+                         <label className="text-[11px] font-bold text-slate-500 tracking-wide pl-1">Descripción del Procedimiento</label>
                          
                          {/* CONTENEDOR DEL EDITOR ENRIQUECIDO */}
                          <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-sm flex flex-col focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10 transition-all">
@@ -655,9 +655,9 @@ export default function HistorialPage() {
                       </div>
                    </div>
 
-                   <div className="p-6 border-t border-slate-100 bg-white flex items-center justify-end gap-3 shrink-0">
-                      <button onClick={() => setEvolucionAEditar(null)} className="px-6 py-3 rounded-xl text-slate-500 hover:bg-slate-100 font-bold text-xs uppercase tracking-widest transition-colors">Cancelar</button>
-                      <button onClick={handleGuardarEdicion} disabled={guardandoEdicion || !textoEdicion.trim()} className="px-6 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 font-bold text-xs uppercase tracking-widest transition-colors flex items-center gap-2 disabled:opacity-50 shadow-md">
+                   <div className="px-5 py-3 border-t border-slate-100 bg-white flex items-center justify-end gap-3 shrink-0">
+                      <button onClick={() => setEvolucionAEditar(null)} className="px-6 py-3 rounded-xl text-slate-500 hover:bg-slate-100 font-bold text-xs tracking-wide transition-colors">Cancelar</button>
+                      <button onClick={handleGuardarEdicion} disabled={guardandoEdicion || !textoEdicion.trim()} className="px-6 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 font-bold text-xs uppercase tracking-wide transition-colors flex items-center gap-2 disabled:opacity-50 shadow-md">
                          {guardandoEdicion ? <Loader2 size={16} className="animate-spin"/> : <Save size={16}/>} Guardar Cambios
                       </button>
                    </div>

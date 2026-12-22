@@ -252,7 +252,7 @@ export default function DetalleConsentimientoPage() {
   if (cargando) return (
     <div className="h-screen flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-blue-600" size={45} />
-      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest italic">Cargando documento legal...</p>
+      <p className="text-[11px] font-bold text-slate-400 tracking-wide">Cargando documento legal...</p>
     </div>
   )
 
@@ -260,7 +260,7 @@ export default function DetalleConsentimientoPage() {
     <div className="min-h-screen font-sans text-left pb-24">
       
       {/* Barra de navegación superior (Glassmorphism) */}
-      <nav className="sticky top-0 bg-white/90 backdrop-blur-xl border-b border-white/60 px-6 md:px-10 py-4 flex justify-between items-center z-[100] shadow-sm">
+      <nav className="sticky top-0 bg-white border-b border-slate-200/80 px-6 md:px-10 py-4 flex justify-between items-center z-[100] shadow-sm">
         <div className="flex items-center gap-4">
           <button 
             onClick={() => window.history.back()} 
@@ -270,8 +270,8 @@ export default function DetalleConsentimientoPage() {
             <ChevronLeft size={20} strokeWidth={2.5} />
           </button>
           <div className="text-left">
-            <span className="text-[9px] font-black uppercase text-blue-600 tracking-widest leading-none block mb-1">AureoDent Compliance</span>
-            <p className="text-xs md:text-sm font-black text-slate-800 uppercase italic leading-none">{documento?.nombre_consentimiento}</p>
+            <span className="text-[11px] font-bold text-blue-600 tracking-wide leading-none block mb-1">AureoDent Compliance</span>
+            <p className="text-xs md:text-sm font-bold text-slate-800 uppercase leading-none">{documento?.nombre_consentimiento}</p>
           </div>
         </div>
         
@@ -279,7 +279,7 @@ export default function DetalleConsentimientoPage() {
           <button 
             onClick={() => generarPdf('imprimir')} 
             disabled={generandoPdf} 
-            className="px-5 py-3 bg-white border border-slate-200/80 text-slate-700 rounded-2xl font-black text-[10px] uppercase tracking-wider shadow-sm hover:bg-slate-50 hover:text-blue-600 flex items-center gap-2 transition-all active:scale-95 disabled:opacity-50"
+            className="px-5 py-3 bg-white border border-slate-200/80 text-slate-700 rounded-2xl font-bold text-[11px] uppercase tracking-wider shadow-sm hover:bg-slate-50 hover:text-blue-600 flex items-center gap-2 transition-all active:scale-95 disabled:opacity-50"
           >
             {generandoPdf ? <Loader2 size={14} className="animate-spin" /> : <Printer size={14} strokeWidth={2.5} />} 
             <span>{generandoPdf ? 'Preparando...' : 'Imprimir'}</span>
@@ -287,7 +287,7 @@ export default function DetalleConsentimientoPage() {
           <button 
             onClick={() => generarPdf('descargar')} 
             disabled={generandoPdf} 
-            className="px-5 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl font-black text-[10px] uppercase tracking-wider shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 flex items-center gap-2 transition-all active:scale-95 disabled:opacity-50 border border-blue-500"
+            className="px-5 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-2xl font-bold text-[11px] uppercase tracking-wider shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 flex items-center gap-2 transition-all active:scale-95 disabled:opacity-50 border border-blue-500"
           >
             {generandoPdf ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} strokeWidth={2.5} />} 
             <span>{generandoPdf ? 'Generando...' : 'Descargar PDF'}</span>
@@ -300,7 +300,7 @@ export default function DetalleConsentimientoPage() {
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-[850px] shadow-2xl mx-auto bg-white rounded-[2.5rem] overflow-hidden border border-white/80"
+          className="w-full max-w-[850px] shadow-2xl mx-auto bg-white rounded-3xl overflow-hidden border border-white/80"
         >
           
           <div id="documento-pdf" style={{ backgroundColor: '#ffffff', color: '#000000', padding: '40px', fontFamily: 'Arial, sans-serif' }}>

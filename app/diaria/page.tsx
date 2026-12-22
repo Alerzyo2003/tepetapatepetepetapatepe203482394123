@@ -345,25 +345,24 @@ export default function VistaDiariaPage() {
   const mostrarLineaTiempo = esHoy && minutosDesdeInicio >= 0 && minutosDesdeInicio <= FIN_DIA - INICIO_DIA;
 
   const citaArrastrada = arrastrandoId ? citas.find(c => c.id === arrastrandoId) : null;
-  const botonHeader = "flex-1 lg:flex-none justify-center px-3 md:px-4 py-2 md:py-2.5 rounded-lg md:rounded-xl text-[9px] md:text-[10px] font-black uppercase tracking-widest shadow-sm transition-all flex items-center gap-1.5 border";
+  const botonHeader = "flex-1 lg:flex-none justify-center px-3 md:px-4 py-2 md:py-2.5 rounded-lg md:rounded-xl text-[9px] md:text-[10px] font-bold uppercase tracking-wide shadow-sm transition-all flex items-center gap-1.5 border";
 
   // ─────────────────────────────────────────────────────────────
   // Render
   // ─────────────────────────────────────────────────────────────
   return (
-    <main className="min-h-screen bg-[#FBF8F2] p-3 md:p-5 pb-24 md:pb-6 font-sans text-slate-900 relative overflow-hidden z-0">
-      <div className="absolute top-0 right-0 w-[700px] h-[800px] bg-[url('/fondo-profesionales.png')] bg-contain bg-right-top bg-no-repeat -z-10 pointer-events-none opacity-40 mix-blend-multiply"></div>
+    <main className="min-h-screen bg-[#F4F6F9] p-3 md:p-5 pb-24 md:pb-6 font-sans text-slate-900 relative overflow-hidden z-0">
 
       <div className="max-w-[1600px] mx-auto space-y-3 md:space-y-4 relative z-10 text-left">
 
         {/* CABECERA */}
         <header className="bg-white/90 backdrop-blur-md p-3 md:p-4 rounded-xl md:rounded-2xl shadow-sm border border-slate-100 flex flex-col xl:flex-row justify-between items-start xl:items-center gap-3 md:gap-4">
           <div className="flex items-center gap-3 w-full xl:w-auto">
-            <div className="bg-[#0A111F] w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-[#C9A24B] shadow-sm shrink-0"><LayoutGrid size={17} /></div>
+            <div className="bg-[#071B39] w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center text-[#0596AF] shadow-sm shrink-0"><LayoutGrid size={17} /></div>
             <div>
-              <h1 className="text-lg md:text-xl font-black text-[#0A111F] uppercase italic leading-none tracking-tight">Agenda Médicos</h1>
-              <p className="text-slate-400 text-[9px] md:text-[10px] font-bold uppercase tracking-widest mt-0.5 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#C9A24B] animate-pulse"></span> Vista Diaria
+              <h1 className="text-lg md:text-xl font-bold text-[#071B39] uppercase leading-none tracking-tight">Agenda Médicos</h1>
+              <p className="text-slate-400 text-[9px] md:text-[10px] font-bold uppercase tracking-wide mt-0.5 flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0596AF] animate-pulse"></span> Vista Diaria
               </p>
             </div>
           </div>
@@ -374,7 +373,7 @@ export default function VistaDiariaPage() {
               <div className="flex-1 bg-slate-50 border border-slate-100 rounded-lg md:rounded-xl p-1 flex items-center justify-between gap-2 shadow-inner">
                 <button onClick={() => moverDia(-1)} className="p-1.5 md:p-2 hover:bg-white hover:shadow-sm rounded-md transition-all text-slate-500" title="Día anterior"><ChevronLeft size={16} /></button>
                 <div className="relative flex items-center justify-center cursor-pointer px-2" onClick={() => { try { dateInputRef.current?.showPicker(); } catch { dateInputRef.current?.focus(); } }}>
-                  <span className="text-[10px] md:text-xs font-black uppercase text-slate-800 tracking-widest min-w-[120px] md:min-w-[150px] text-center hover:text-[#C9A24B] transition-colors">
+                  <span className="text-[10px] md:text-xs font-bold uppercase text-slate-800 tracking-wide min-w-[120px] md:min-w-[150px] text-center hover:text-[#0596AF] transition-colors">
                     {selectedDate.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'short' })}
                   </span>
                   <input ref={dateInputRef} type="date" className="sr-only" value={fechaStr} onChange={(e) => { if (e.target.value) { const [y, m, d] = e.target.value.split('-'); setSelectedDate(new Date(Number(y), Number(m) - 1, Number(d))); } }} />
@@ -382,20 +381,20 @@ export default function VistaDiariaPage() {
                 <button onClick={() => moverDia(1)} className="p-1.5 md:p-2 hover:bg-white hover:shadow-sm rounded-md transition-all text-slate-500" title="Día siguiente"><ChevronRight size={16} /></button>
               </div>
               {!esHoy && (
-                <button onClick={() => setSelectedDate(new Date())} className="px-3 py-2 md:py-2.5 rounded-lg md:rounded-xl bg-white border border-[#C9A24B]/40 text-[#8A6D2F] text-[9px] md:text-[10px] font-black uppercase tracking-widest shadow-sm hover:bg-[#C9A24B]/10 transition-colors">Hoy</button>
+                <button onClick={() => setSelectedDate(new Date())} className="px-3 py-2 md:py-2.5 rounded-lg md:rounded-xl bg-white border border-[#0596AF]/40 text-[#047C91] text-[9px] md:text-[10px] font-bold tracking-wide shadow-sm hover:bg-[#0596AF]/10 transition-colors">Hoy</button>
               )}
             </div>
 
             <div className="grid grid-cols-2 sm:flex sm:flex-row gap-2 w-full lg:w-auto">
-              <button onClick={() => setModal('buscarHora')} className={`${botonHeader} bg-white border-[#C9A24B] text-[#8A6D2F] hover:bg-[#C9A24B]/10`}><Search size={13} /> Buscar Hora</button>
-              <button onClick={() => setModal('hojaRuta')} className={`${botonHeader} bg-white border-slate-200 text-slate-600 hover:bg-slate-50`}><ClipboardList size={13} className="text-[#C9A24B]" /> Hoja de Ruta</button>
+              <button onClick={() => setModal('buscarHora')} className={`${botonHeader} bg-white border-[#0596AF] text-[#047C91] hover:bg-[#0596AF]/10`}><Search size={13} /> Buscar Hora</button>
+              <button onClick={() => setModal('hojaRuta')} className={`${botonHeader} bg-white border-slate-200 text-slate-600 hover:bg-slate-50`}><ClipboardList size={13} className="text-[#0596AF]" /> Hoja de Ruta</button>
               {puedeGestionarBloqueos && (
                 <button onClick={() => setModoBloqueo(m => !m)} className={`${botonHeader} ${modoBloqueo ? 'bg-red-500 border-red-600 text-white' : 'bg-white border-red-200 text-red-500 hover:bg-red-50'}`}>
                   <Lock size={13} /> {modoBloqueo ? 'Cancelar bloqueo' : 'Bloquear'}
                 </button>
               )}
-              <Link href="/semana" className={`${botonHeader} bg-[#C9A24B] border-[#C9A24B] text-white hover:bg-[#a7853b]`}><CalendarDays size={13} /> Semanal</Link>
-              <Link href="/agenda" className={`${botonHeader} bg-[#0A111F] border-[#0A111F] text-white hover:bg-[#1a2538]`}><LayoutGrid size={13} /> Agenda</Link>
+              <Link href="/semana" className={`${botonHeader} bg-[#0596AF] border-[#0596AF] text-white hover:bg-[#047C91]`}><CalendarDays size={13} /> Semanal</Link>
+              <Link href="/agenda" className={`${botonHeader} bg-[#071B39] border-[#071B39] text-white hover:bg-[#12294F]`}><LayoutGrid size={13} /> Agenda</Link>
             </div>
           </div>
         </header>
@@ -409,16 +408,16 @@ export default function VistaDiariaPage() {
 
         {/* GRILLA */}
         {cargando ? (
-          <div className="flex flex-col justify-center items-center py-32 gap-4 bg-white/95 backdrop-blur-sm rounded-[2rem] md:rounded-[3rem] shadow-sm border border-slate-100">
-            <Loader2 className="animate-spin text-[#C9A24B]" size={48} />
-            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Cargando doctores...</p>
+          <div className="flex flex-col justify-center items-center py-32 gap-4 bg-white/95 backdrop-blur-sm rounded-[1.25rem] md:rounded-3xl shadow-sm border border-slate-100">
+            <Loader2 className="animate-spin text-[#0596AF]" size={48} />
+            <p className="text-[10px] font-bold tracking-wide text-slate-400">Cargando doctores...</p>
           </div>
         ) : (
-          <div className="bg-white/95 backdrop-blur-sm rounded-2xl md:rounded-[3rem] shadow-sm border border-slate-100 overflow-hidden flex flex-col h-[75vh]">
+          <div className="bg-white/95 backdrop-blur-sm rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 overflow-hidden flex flex-col h-[75vh]">
             {profesionalesDelDia.length === 0 ? (
               <div className="flex-1 flex flex-col justify-center items-center py-20 opacity-60">
                 <Users className="text-slate-300 mb-4" size={64} />
-                <h3 className="text-lg font-black uppercase tracking-widest text-[#0A111F]">Sin doctores hoy</h3>
+                <h3 className="text-lg font-bold uppercase tracking-wide text-[#071B39]">Sin doctores hoy</h3>
                 <p className="text-xs font-bold text-slate-400 mt-2">Nadie atiende en la fecha seleccionada.</p>
               </div>
             ) : (
@@ -431,14 +430,14 @@ export default function VistaDiariaPage() {
                   </div>
                   <div className="relative [--slot-h:1.5rem] md:[--slot-h:2.5rem]">
                     {SLOTS_HORARIOS.map((hora, i) => (
-                      <div key={hora} ref={i === 0 ? slotRef : undefined} className={`h-[var(--slot-h)] border-b border-slate-200/50 flex items-center justify-center text-[9px] md:text-[10px] font-black ${hora.endsWith(':00') ? 'text-slate-600' : 'text-slate-400'}`}>
+                      <div key={hora} ref={i === 0 ? slotRef : undefined} className={`h-[var(--slot-h)] border-b border-slate-200/50 flex items-center justify-center text-[9px] md:text-[10px] font-bold ${hora.endsWith(':00') ? 'text-slate-600' : 'text-slate-400'}`}>
                         {hora}
                       </div>
                     ))}
                     {/* Hora actual en la columna de horas */}
                     {mostrarLineaTiempo && (
                       <div className="absolute inset-x-0 z-10 flex items-center justify-center pointer-events-none" style={{ top: `calc(${minutosDesdeInicio / DURACION_SLOT} * var(--slot-h))`, transform: 'translateY(-50%)' }}>
-                        <span className="bg-red-600 text-white text-[9px] md:text-[11px] font-black px-1 md:px-2 py-0.5 rounded-md shadow-md tabular-nums">
+                        <span className="bg-red-600 text-white text-[9px] md:text-[11px] font-bold px-1 md:px-2 py-0.5 rounded-md shadow-md tabular-nums">
                           {String(ahora.getHours()).padStart(2, '0')}:{String(ahora.getMinutes()).padStart(2, '0')}
                         </span>
                       </div>
@@ -467,19 +466,19 @@ export default function VistaDiariaPage() {
 
                       {/* Encabezado del doctor con resumen */}
                       <div className={`h-[56px] md:h-[84px] border-b border-slate-200 bg-white/95 backdrop-blur-xl flex ${unico ? 'flex-row gap-3 md:gap-4' : 'flex-col'} items-center justify-center shrink-0 sticky top-0 z-30 px-2 py-1 md:p-3 text-center shadow-md`}>
-                        <div className={`bg-[#C9A24B]/10 text-[#C9A24B] rounded-full items-center justify-center ${unico ? 'flex w-8 h-8 md:w-10 md:h-10 border border-[#C9A24B]/20' : 'hidden md:flex w-7 h-7 mb-0.5'}`}>
+                        <div className={`bg-[#0596AF]/10 text-[#0596AF] rounded-full items-center justify-center ${unico ? 'flex w-8 h-8 md:w-10 md:h-10 border border-[#0596AF]/20' : 'hidden md:flex w-7 h-7 mb-0.5'}`}>
                           <User size={unico ? 18 : 13} />
                         </div>
                         <div className="min-w-0">
-                          <p className={`${unico ? 'text-sm md:text-xl text-[#8A6D2F]' : 'text-[9px] md:text-[11px] text-[#0A111F]'} font-black uppercase tracking-tight truncate leading-none`}>
+                          <p className={`${unico ? 'text-sm md:text-xl text-[#047C91]' : 'text-[9px] md:text-[11px] text-[#071B39]'} font-bold uppercase tracking-tight truncate leading-none`}>
                             {unico ? `Dr(a). ${p.nombre} ${p.apellido}` : `${p.nombre.split(' ')[0]} ${p.apellido.split(' ')[0]}`}
                           </p>
                           {textoBox(boxDelDia, p.user_id) && (
-                            <Link prefetch={false} href="/agenda/mapa" title="Box asignado por el sorteo del día" className={`inline-flex items-center gap-1 mt-1 px-1.5 md:px-2 py-0.5 rounded-full text-[8px] md:text-[9px] font-black uppercase tracking-wider ${textoBox(boxDelDia, p.user_id) === 'Sin box' ? 'bg-amber-100 text-amber-700' : 'bg-[#0A111F] text-white'}`}>
-                              <MapPin size={9} className="text-[#C9A24B]" />{p.user_id === usuarioLogueado && esHoy && textoBox(boxDelDia, p.user_id) !== 'Sin box' ? `Hoy: ${textoBox(boxDelDia, p.user_id)}` : textoBox(boxDelDia, p.user_id)}
+                            <Link prefetch={false} href="/agenda/mapa" title="Box asignado por el sorteo del día" className={`inline-flex items-center gap-1 mt-1 px-1.5 md:px-2 py-0.5 rounded-full text-[9px] md:text-[9px] font-bold uppercase tracking-wider ${textoBox(boxDelDia, p.user_id) === 'Sin box' ? 'bg-amber-100 text-amber-700' : 'bg-[#071B39] text-white'}`}>
+                              <MapPin size={9} className="text-[#0596AF]" />{p.user_id === usuarioLogueado && esHoy && textoBox(boxDelDia, p.user_id) !== 'Sin box' ? `Hoy: ${textoBox(boxDelDia, p.user_id)}` : textoBox(boxDelDia, p.user_id)}
                             </Link>
                           )}
-                          <p className="text-[8px] md:text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-1 truncate" title={`${res.total} citas · ${res.confirmadas} confirmadas · ocupación ${res.ocupacion ?? '-'}%`}>
+                          <p className="text-[9px] md:text-[9px] font-bold text-slate-400 uppercase tracking-wider mt-1 truncate" title={`${res.total} citas · ${res.confirmadas} confirmadas · ocupación ${res.ocupacion ?? '-'}%`}>
                             {res.total} cita{res.total === 1 ? '' : 's'}
                             <span className="text-emerald-600"> · ✓{res.confirmadas}</span>
                             {res.ocupacion !== null && <span className={res.ocupacion >= 85 ? 'text-red-500' : res.ocupacion >= 60 ? 'text-amber-600' : 'text-slate-400'}> · {res.ocupacion}%</span>}
@@ -522,7 +521,7 @@ export default function VistaDiariaPage() {
                                 >
                                   <Ban className="text-rose-300 shrink-0 w-[10px] h-[10px] md:w-[14px] md:h-[14px]" />
                                   {ini === (bloqueo.hora_inicio ? tToMins(bloqueo.hora_inicio.substring(0, 5)) : INICIO_DIA) && (
-                                    <span className="hidden md:inline text-[9px] font-black uppercase tracking-wider text-rose-400 truncate">{bloqueo.motivo}</span>
+                                    <span className="hidden md:inline text-[9px] font-bold uppercase tracking-wider text-rose-400 truncate">{bloqueo.motivo}</span>
                                   )}
                                 </button>
                               ) : modoBloqueo ? (
@@ -546,7 +545,7 @@ export default function VistaDiariaPage() {
                             className={`absolute left-1 right-1 rounded-lg border-2 border-dashed pointer-events-none z-[45] ${fantasma.color}`}
                             style={{ top: `calc(${(fantasma.ini - INICIO_DIA) / DURACION_SLOT} * var(--slot-h))`, height: `calc(${fantasma.dur / DURACION_SLOT} * var(--slot-h))` }}
                           >
-                            <span className="absolute top-0.5 left-1.5 text-[9px] md:text-[10px] font-black text-slate-700">{destino?.hora}</span>
+                            <span className="absolute top-0.5 left-1.5 text-[9px] md:text-[10px] font-bold text-slate-700">{destino?.hora}</span>
                           </div>
                         )}
 
@@ -606,15 +605,15 @@ export default function VistaDiariaPage() {
           <p className="text-xs font-bold text-slate-500">Actualiza el motivo o deja un comentario sobre la cita de <span className="text-slate-800">{nombrePaciente(comentario?.cita?.pacientes)}</span>.</p>
           <textarea
             autoFocus
-            className="w-full h-32 p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-[#C9A24B] resize-none uppercase"
+            className="w-full h-32 p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-[#0596AF] resize-none uppercase"
             placeholder="Ej: Urgencia dolor dental..."
             value={comentario?.texto || ''}
             onChange={(e) => setComentario(c => c ? { ...c, texto: e.target.value } : c)}
           />
         </div>
         <div className="p-5 md:p-6 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
-          <button onClick={() => setComentario(null)} className="px-5 py-3 text-xs font-black text-slate-400 uppercase tracking-widest hover:bg-slate-200 rounded-xl transition-colors">Cancelar</button>
-          <button onClick={guardarComentario} disabled={guardandoComentario} className="px-6 py-3 text-xs font-black text-white uppercase tracking-widest bg-[#0A111F] hover:bg-[#1a2538] rounded-xl flex items-center gap-2 shadow-lg disabled:opacity-50">
+          <button onClick={() => setComentario(null)} className="px-5 py-3 text-xs font-bold text-slate-400 tracking-wide hover:bg-slate-200 rounded-xl transition-colors">Cancelar</button>
+          <button onClick={guardarComentario} disabled={guardandoComentario} className="px-6 py-3 text-xs font-bold text-white uppercase tracking-wide bg-[#071B39] hover:bg-[#12294F] rounded-xl flex items-center gap-2 shadow-lg disabled:opacity-50">
             {guardandoComentario ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Guardar
           </button>
         </div>
@@ -774,7 +773,7 @@ function TarjetaCitaGrilla({
       : `border-b-[3px] border-r-[3px] border-t border-l ${estado.border} shadow-sm`;
   const texto = liberada ? 'text-rose-700' : web ? 'text-blue-800' : esSobrecupo ? 'text-rose-900' : estado.text;
   const anilloSemaforo = semaforo === 'rojo' ? 'ring-2 ring-red-500' : semaforo === 'naranja' ? 'ring-2 ring-orange-400' : '';
-  const z = menuAbierto ? 'z-[50] shadow-xl ring-2 ring-[#C9A24B]/30' : liberada ? 'z-[5] hover:z-30 opacity-80 hover:opacity-100' : 'z-10 hover:z-30';
+  const z = menuAbierto ? 'z-[50] shadow-xl ring-2 ring-[#0596AF]/30' : liberada ? 'z-[5] hover:z-30 opacity-80 hover:opacity-100' : 'z-10 hover:z-30';
   // Carriles lado a lado: cada cita ocupa su fracción del ancho, con 2px de separación.
   // Un "No asistió" va en la franja derecha (FRANJA_LIBERADA %); lo que se cruce con él usa el resto.
   const anchoUtil = dejaFranja ? 100 - FRANJA_LIBERADA : 100;
@@ -807,19 +806,19 @@ function TarjetaCitaGrilla({
       <div className={`flex ${unico ? 'flex-row items-center justify-between gap-3' : 'flex-col'} h-full justify-center min-w-0 pr-5 md:pr-6`}>
         {/* Paciente + insignias */}
         <div className="flex items-center gap-1 md:gap-1.5 min-w-0">
-          <div className={`w-4 h-4 md:w-6 md:h-6 rounded-full bg-white flex items-center justify-center text-[7px] md:text-[10px] font-black shadow-md shrink-0 ${web ? 'text-blue-600' : esSobrecupo ? 'text-rose-600' : estado.circleText}`}>
+          <div className={`w-4 h-4 md:w-6 md:h-6 rounded-full bg-white flex items-center justify-center text-[9px] md:text-[10px] font-bold shadow-md shrink-0 ${web ? 'text-blue-600' : esSobrecupo ? 'text-rose-600' : estado.circleText}`}>
             {getInitials(pNombre, pApellido)}
           </div>
-          <span className={`text-[9px] md:text-[12px] font-black truncate uppercase ${texto} ${liberada ? "line-through decoration-rose-400/70" : ""}`}>{nombreMostrar}</span>
+          <span className={`text-[9px] md:text-[12px] font-bold truncate uppercase ${texto} ${liberada ? "line-through decoration-rose-400/70" : ""}`}>{nombreMostrar}</span>
           {confirmoLink && <CheckCircle2 className="shrink-0 text-emerald-600 bg-white rounded-full w-[10px] h-[10px] md:w-[14px] md:h-[14px]" />}
           {web && <Globe className="shrink-0 text-blue-500 w-[10px] h-[10px] md:w-[13px] md:h-[13px]" />}
           {minEspera !== null && (
-            <span className={`shrink-0 hidden md:inline-flex items-center gap-0.5 px-1 rounded text-[8px] font-black ${claseBadgeSemaforo(semaforo)}`}><Timer size={9} />{minEspera}′</span>
+            <span className={`shrink-0 hidden md:inline-flex items-center gap-0.5 px-1 rounded text-[9px] font-bold ${claseBadgeSemaforo(semaforo)}`}><Timer size={9} />{minEspera}′</span>
           )}
           {cita.inasistencias > 0 && (
-            <span className={`shrink-0 hidden md:inline-flex items-center gap-0.5 px-1 rounded border text-[8px] font-black ${estiloInasistencias(cita.inasistencias)}`} title={`${cita.inasistencias} inasistencias`}><Ban size={8} />{cita.inasistencias}</span>
+            <span className={`shrink-0 hidden md:inline-flex items-center gap-0.5 px-1 rounded border text-[9px] font-bold ${estiloInasistencias(cita.inasistencias)}`} title={`${cita.inasistencias} inasistencias`}><Ban size={8} />{cita.inasistencias}</span>
           )}
-          {esSobrecupo && <span className={`shrink-0 bg-rose-600 text-white px-1 rounded text-[7px] md:text-[8px] font-black uppercase tracking-wider ${totalCarriles > 2 ? 'hidden' : totalCarriles > 1 ? 'hidden md:inline' : ''}`}>Sobrecupo</span>}
+          {esSobrecupo && <span className={`shrink-0 bg-rose-600 text-white px-1 rounded text-[9px] md:text-[9px] font-bold tracking-wider ${totalCarriles > 2 ? 'hidden' : totalCarriles > 1 ? 'hidden md:inline' : ''}`}>Sobrecupo</span>}
         </div>
 
         {/* Estado y hora (solo si hay espacio) */}
@@ -827,9 +826,9 @@ function TarjetaCitaGrilla({
           <div className={`flex items-center justify-between gap-2 min-w-0 ${unico ? '' : 'mt-0.5'}`}>
             <div className="flex items-center gap-1 truncate">
               <span className={`${texto} shrink-0 [&>svg]:w-[10px] [&>svg]:h-[10px] md:[&>svg]:w-[13px] md:[&>svg]:h-[13px]`}>{web ? <Globe /> : estado.icon}</span>
-              <span className={`text-[8px] md:text-[10px] font-black uppercase tracking-widest truncate ${texto}`}>{web ? 'Web sin validar' : estado.label}</span>
+              <span className={`text-[9px] md:text-[10px] font-bold uppercase tracking-wide truncate ${texto}`}>{web ? 'Web sin validar' : estado.label}</span>
             </div>
-            <span className={`text-[8px] md:text-[10px] font-bold shrink-0 opacity-80 ${texto}`}>{horaDeStr(cita.inicio)}</span>
+            <span className={`text-[9px] md:text-[10px] font-bold shrink-0 opacity-80 ${texto}`}>{horaDeStr(cita.inicio)}</span>
           </div>
         )}
       </div>
@@ -837,7 +836,7 @@ function TarjetaCitaGrilla({
       {/* Botón de menú (también se abre haciendo clic en la tarjeta) */}
       <button
         onClick={(e) => { e.stopPropagation(); onToggleMenu(); }}
-        className={`absolute top-0.5 right-0.5 md:top-1 md:right-1 p-0.5 md:p-1 rounded-md transition-all border ${menuAbierto ? 'bg-[#0A111F] text-[#C9A24B] border-[#0A111F]' : 'bg-white/80 text-slate-400 border-slate-200/50 hover:bg-white hover:text-[#C9A24B]'}`}
+        className={`absolute top-0.5 right-0.5 md:top-1 md:right-1 p-0.5 md:p-1 rounded-md transition-all border ${menuAbierto ? 'bg-[#071B39] text-[#0596AF] border-[#071B39]' : 'bg-white/80 text-slate-400 border-slate-200/50 hover:bg-white hover:text-[#0596AF]'}`}
         aria-label="Opciones de la cita"
       >
         <MoreVertical className="w-[11px] h-[11px] md:w-[14px] md:h-[14px]" />
@@ -852,12 +851,12 @@ function TarjetaCitaGrilla({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-4 pb-2 mb-1 border-b border-slate-50">
-              <p className="text-[11px] font-black text-slate-800 uppercase leading-tight">{pNombre} {pApellido}</p>
+              <p className="text-[11px] font-bold text-slate-800 uppercase leading-tight">{pNombre} {pApellido}</p>
               <p className="text-[9px] font-bold text-slate-400 mt-0.5">{horaDeStr(cita.inicio)} – {horaDeStr(cita.fin)} · {dur} min{cita.pacientes?.telefono ? ` · ${cita.pacientes.telefono}` : ''}</p>
               {cita.motivo && <p className="text-[9px] font-bold text-slate-500 mt-1 uppercase line-clamp-2">{cita.motivo}</p>}
             </div>
 
-            <p className="px-4 pt-1 pb-1 text-[8px] font-black text-slate-400 uppercase tracking-widest">Paciente</p>
+            <p className="px-4 pt-1 pb-1 text-[9px] font-bold text-slate-400 tracking-wide">Paciente</p>
             <ItemLink href={`/pacientes/${cita.paciente_id}`} icono={<ClipboardList size={14} />} texto="Ficha clínica" />
             <ItemLink href={`/pacientes/${cita.paciente_id}/tratamientos`} icono={<Activity size={14} />} texto="Tratamientos" />
             {puedeVerFinanzas && <ItemLink href={`/pacientes/${cita.paciente_id}/pagos`} icono={<Wallet size={14} />} texto="Pagos" />}
@@ -865,7 +864,7 @@ function TarjetaCitaGrilla({
             {!web && <ItemBoton onClick={onRxTomada} icono={<ScanLine size={14} />} texto="Rx tomada (cobrar radiografía)" color="hover:bg-amber-50 hover:text-amber-700" />}
 
             <div className="h-px bg-slate-100 my-1 mx-2"></div>
-            <p className="px-4 pt-1 pb-1 text-[8px] font-black text-slate-400 uppercase tracking-widest">Cita</p>
+            <p className="px-4 pt-1 pb-1 text-[9px] font-bold text-slate-400 tracking-wide">Cita</p>
             <ItemBoton onClick={onReagendar} icono={<CalendarClock size={14} />} texto="Reagendar / duración" color="hover:bg-blue-50 hover:text-blue-600" />
             {puedeEnviarEnlaceReagendar(cita) && <ItemBoton onClick={onEnlaceReagendar} icono={<CalendarSync size={14} />} texto="Enlace para reagendar" color="hover:bg-violet-50 hover:text-violet-600" />}
             <ItemBoton onClick={onComentario} icono={<MessageSquare size={14} />} texto="Comentario / motivo" color="hover:bg-amber-50 hover:text-amber-600" />
@@ -875,13 +874,13 @@ function TarjetaCitaGrilla({
 
             <div className="h-px bg-slate-100 my-1 mx-2"></div>
             <div className="px-3 pt-1">
-              <span className="text-[9px] font-black text-slate-700 uppercase tracking-widest flex items-center gap-1.5 mb-1.5 px-1">
+              <span className="text-[9px] font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5 mb-1.5 px-1">
                 <span className={`w-2 h-2 rounded-full ${estado.dot === 'bg-white' ? 'bg-slate-400' : estado.dot}`}></span> Estado
               </span>
               <select
                 value={cita.estado || 'programada'}
                 onChange={(e) => onCambiarEstado(e.target.value)}
-                className="w-full p-2.5 text-[10px] md:text-xs font-bold uppercase rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-[#C9A24B] cursor-pointer text-slate-700 shadow-sm"
+                className="w-full p-2.5 text-[10px] md:text-xs font-bold uppercase rounded-xl bg-slate-50 border border-slate-200 outline-none focus:border-[#0596AF] cursor-pointer text-slate-700 shadow-sm"
               >
                 {Object.entries(ESTADOS_CITA).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
               </select>
@@ -895,7 +894,7 @@ function TarjetaCitaGrilla({
 
 function ItemLink({ href, icono, texto }: { href: string; icono: ReactNode; texto: string }) {
   return (
-    <Link href={href} prefetch={false} className="px-4 py-2 text-[11px] font-bold text-slate-600 hover:bg-slate-50 hover:text-[#C9A24B] flex items-center gap-2 transition-colors [&>svg]:opacity-70">
+    <Link href={href} prefetch={false} className="px-4 py-2 text-[11px] font-bold text-slate-600 hover:bg-slate-50 hover:text-[#0596AF] flex items-center gap-2 transition-colors [&>svg]:opacity-70">
       {icono} {texto}
     </Link>
   );

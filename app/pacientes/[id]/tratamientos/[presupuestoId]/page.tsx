@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
+import { DienteDibujo, IconoZona, type ElementoPieza, LogoTratamiento } from '@/components/DienteDibujo'
 import BotonDictar from '@/components/Voz/BotonDictar'
 import { numerarPaginas, pdfDeElementoAncho } from '@/lib/correo/pdfCliente'
 
@@ -1707,11 +1708,11 @@ export default function DetalleTratamientoPage() {
 
       {/* PANEL LATERAL (Info) */}
       <aside className={`ocultar-en-impresion shrink-0 flex flex-col gap-4 transition-all duration-300 ease-in-out ${panelColapsado ? 'w-0 opacity-0 overflow-hidden hidden lg:flex' : 'lg:w-[280px] opacity-100'}`}>
-        <div className="w-full lg:w-[280px] bg-white border border-slate-200 rounded-[1.5rem] shadow-sm overflow-hidden flex flex-col">
+        <div className="w-full lg:w-[280px] bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden flex flex-col">
            <div className="bg-[#e0f2fe] border-b border-[#bae6fd] p-5 flex justify-between items-start">
               <div className="flex items-center gap-2">
                  <FileText className="text-blue-600" size={16}/>
-                 <h2 className="text-sm font-black uppercase text-blue-900 tracking-tighter">
+                 <h2 className="text-sm font-bold text-blue-900 tracking-tight">
                     Plan #{idURL.substring(0, 5).toUpperCase()}
                  </h2>
               </div>
@@ -1720,7 +1721,7 @@ export default function DetalleTratamientoPage() {
            <div className="p-5 border-b border-slate-100">
               <div className="flex items-center gap-2 mb-2">
                  <Stethoscope className="text-slate-700" size={16}/>
-                 <h3 className="text-xs font-black uppercase text-slate-800">Clínico</h3>
+                 <h3 className="text-xs font-bold text-slate-800">Clínico</h3>
               </div>
               <p className="text-xs font-bold text-slate-500 uppercase">{presupuestoData?.nombre_tratamiento || 'Tratamiento Integral'}</p>
            </div>
@@ -1729,39 +1730,39 @@ export default function DetalleTratamientoPage() {
              <div className="p-5 border-b border-slate-100">
                 <div className="flex items-center gap-2 mb-4">
                    <Wallet className="text-slate-700" size={16}/>
-                   <h3 className="text-xs font-black uppercase text-slate-800">Presupuesto</h3>
+                   <h3 className="text-xs font-bold text-slate-800">Presupuesto</h3>
                 </div>
 
                 <div className="grid grid-cols-4 gap-2 text-center mb-3">
                    <div className="flex flex-col gap-1">
-                      <p className="text-[9px] font-bold text-slate-500 uppercase leading-tight">Total Plan</p>
-                      <p className="text-[11px] font-black text-slate-800">${totalPlan.toLocaleString('es-CL')}</p>
+                      <p className="text-[11px] font-bold text-slate-500 leading-tight">Total Plan</p>
+                      <p className="text-[11px] font-bold text-slate-800">${totalPlan.toLocaleString('es-CL')}</p>
                    </div>
                    <div className="flex flex-col gap-1 border-l border-slate-100">
-                      <p className="text-[9px] font-bold text-slate-500 uppercase leading-tight">Dcto.</p>
-                      <p className="text-[11px] font-black text-slate-800">{porcentajeDctoGlobal}%</p>
+                      <p className="text-[11px] font-bold text-slate-500 leading-tight">Dcto.</p>
+                      <p className="text-[11px] font-bold text-slate-800">{porcentajeDctoGlobal}%</p>
                    </div>
                    <div className="flex flex-col gap-1 border-l border-slate-100">
-                      <p className="text-[9px] font-bold text-slate-500 uppercase leading-tight">Abonado</p>
-                      <p className="text-[11px] font-black text-slate-800">${abonadoPlan.toLocaleString('es-CL')}</p>
+                      <p className="text-[11px] font-bold text-slate-500 leading-tight">Abonado</p>
+                      <p className="text-[11px] font-bold text-slate-800">${abonadoPlan.toLocaleString('es-CL')}</p>
                    </div>
                    <div className="flex flex-col gap-1 border-l border-slate-100">
-                      <p className="text-[9px] font-bold text-slate-500 uppercase leading-tight">Realizado</p>
-                      <p className={`text-[11px] font-black px-1 py-0.5 rounded-md ${deudaRealizada > 0 ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-600'}`}>
+                      <p className="text-[11px] font-bold text-slate-500 leading-tight">Realizado</p>
+                      <p className={`text-[11px] font-bold px-1 py-0.5 rounded-md ${deudaRealizada > 0 ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-600'}`}>
                          ${deudaRealizada.toLocaleString('es-CL')}
                       </p>
                    </div>
                 </div>
                 {abonadoPlan === 0 && (
-                  <p className="text-[10px] font-bold text-slate-400 mt-2">No hay abonos ($0)</p>
+                  <p className="text-[11px] font-bold text-slate-400 mt-2">No hay abonos ($0)</p>
                 )}
                 {Number(pacienteInfo?.saldo_a_favor) > 0 && (
                    <div className="mt-4 p-2.5 bg-emerald-50 border border-emerald-100 rounded-xl flex items-center justify-between shadow-sm">
                       <div className="flex items-center gap-2">
                          <Wallet className="text-emerald-500" size={14}/>
-                         <span className="text-[10px] font-black uppercase text-emerald-700 tracking-wide">Billetera a Favor</span>
+                         <span className="text-[11px] font-bold text-emerald-700 tracking-wide">Billetera a Favor</span>
                       </div>
-                      <span className="text-xs font-black text-emerald-600">${Number(pacienteInfo.saldo_a_favor).toLocaleString('es-CL')}</span>
+                      <span className="text-xs font-bold text-emerald-600">${Number(pacienteInfo.saldo_a_favor).toLocaleString('es-CL')}</span>
                    </div>
                 )}
              </div>
@@ -1770,13 +1771,13 @@ export default function DetalleTratamientoPage() {
            <div className="p-5 border-b border-slate-100 flex flex-col gap-3">
               <div className="flex items-center gap-2">
                  <User className="text-slate-700" size={16}/>
-                 <h3 className="text-xs font-black uppercase text-slate-800">Equipo</h3>
+                 <h3 className="text-xs font-bold text-slate-800">Equipo</h3>
               </div>
-              <p className="text-[10px] font-bold text-slate-600 flex items-center gap-2">
+              <p className="text-[11px] font-bold text-slate-600 flex items-center gap-2">
                  <User className="text-slate-400" size={12}/> 
                  Dr(a) {presupuestoData?.profesionales ? `${presupuestoData.profesionales.nombre} ${presupuestoData.profesionales.apellido}` : 'Sin asignar'}
               </p>
-              <p className="text-[10px] font-bold text-slate-600 flex items-center gap-2">
+              <p className="text-[11px] font-bold text-slate-600 flex items-center gap-2">
                  <Building className="text-slate-400" size={12}/> 
                  Centro Médico y Dental Dignidad SpA
               </p>
@@ -1785,9 +1786,9 @@ export default function DetalleTratamientoPage() {
            <div className="p-5 border-b border-slate-100 flex flex-col gap-2">
               <div className="flex items-center gap-2">
                  <Building className="text-slate-700" size={16}/>
-                 <h3 className="text-xs font-black uppercase text-slate-800">Convenio</h3>
+                 <h3 className="text-xs font-bold text-slate-800">Convenio</h3>
               </div>
-              <p className="text-[10px] font-bold text-slate-500 pl-6">
+              <p className="text-[11px] font-bold text-slate-500 pl-6">
                  {pacienteInfo?.prevision && pacienteInfo?.prevision !== 'Sin convenio' ? pacienteInfo.prevision : 'Sin convenio'}
               </p>
            </div>
@@ -1795,19 +1796,19 @@ export default function DetalleTratamientoPage() {
            <div className="p-5">
               <div className="flex items-center gap-2 mb-2">
                  <CalendarClock className="text-slate-700" size={16}/>
-                 <h3 className="text-xs font-black uppercase text-slate-800">Citas</h3>
+                 <h3 className="text-xs font-bold text-slate-800">Citas</h3>
               </div>
               {citasRelacionadas.length > 0 ? (
                  <div className="space-y-2 pl-6 mt-3">
                     {citasRelacionadas.map(c => (
                        <div key={c.id} className="bg-slate-50 border border-slate-100 p-2 rounded-lg flex justify-between items-center">
-                          <p className="text-[10px] font-black text-slate-700">{new Date(c.inicio.replace('T', ' ')).toLocaleDateString('es-CL', { day: '2-digit', month: 'short' })}</p>
-                          <p className="text-[10px] font-bold text-blue-600">{new Date(c.inicio.replace('T', ' ')).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}</p>
+                          <p className="text-[11px] font-bold text-slate-700">{new Date(c.inicio.replace('T', ' ')).toLocaleDateString('es-CL', { day: '2-digit', month: 'short' })}</p>
+                          <p className="text-[11px] font-bold text-blue-600">{new Date(c.inicio.replace('T', ' ')).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}</p>
                        </div>
                     ))}
                  </div>
               ) : (
-                 <p className="text-[10px] font-bold text-slate-400 pl-6">Este tratamiento no posee citas</p>
+                 <p className="text-[11px] font-bold text-slate-400 pl-6">Este tratamiento no posee citas</p>
               )}
            </div>
         </div>
@@ -1958,26 +1959,26 @@ export default function DetalleTratamientoPage() {
           <div className="flex items-center gap-2">
             <button 
               onClick={(e) => { e.stopPropagation(); setPanelColapsado(!panelColapsado); }}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-[10px] font-black uppercase text-slate-500 hover:bg-slate-50 shadow-sm transition-all"
+              className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-[11px] font-bold uppercase text-slate-500 hover:bg-slate-50 shadow-sm transition-all"
             >
               {panelColapsado ? <ChevronRight size={14}/> : <ChevronLeft size={14}/>}
               <span className="hidden sm:inline">{panelColapsado ? 'Mostrar Info' : 'Ocultar Info'}</span>
             </button>
             <div className="flex bg-white rounded-xl shadow-sm border border-slate-200 p-1">
-                <button onClick={() => setVistaTemporal(false)} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-[10px] font-black uppercase transition-all ${!vistaTemporal ? 'bg-blue-50 text-blue-600' : 'text-slate-400 hover:text-slate-600'}`}>
+                <button onClick={() => setVistaTemporal(false)} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-[11px] font-bold transition-all ${!vistaTemporal ? 'bg-blue-50 text-blue-600' : 'text-slate-400 hover:text-slate-600'}`}>
                     <User size={14}/> Adulto
                 </button>
-                <button onClick={() => setVistaTemporal(true)} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-[10px] font-black uppercase transition-all ${vistaTemporal ? 'bg-purple-50 text-purple-600' : 'text-slate-400 hover:text-slate-600'}`}>
+                <button onClick={() => setVistaTemporal(true)} className={`flex items-center gap-2 px-4 py-2 rounded-lg text-[11px] font-bold transition-all ${vistaTemporal ? 'bg-purple-50 text-purple-600' : 'text-slate-400 hover:text-slate-600'}`}>
                     <Baby size={14}/> Niño
                 </button>
             </div>
           </div>
             
           <div className="flex gap-2 w-full sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none">
-            <button onClick={handleImprimirPresupuesto} className="px-4 sm:px-5 py-3 bg-white text-slate-900 border border-slate-200 rounded-xl text-[10px] font-black uppercase hover:bg-slate-50 transition-all flex items-center justify-center gap-2 shadow-sm">
+            <button onClick={handleImprimirPresupuesto} className="px-4 sm:px-5 py-3 bg-white text-slate-900 border border-slate-200 rounded-xl text-[11px] font-bold hover:bg-slate-50 transition-all flex items-center justify-center gap-2 shadow-sm">
               <Printer size={16}/> Imprimir / PDF
             </button>
-            <button onClick={() => setCorreoAbierto(true)} className="px-4 sm:px-5 py-3 bg-[#0A111F] text-white rounded-xl text-[10px] font-black uppercase hover:bg-slate-800 transition-all flex items-center justify-center gap-2 shadow-sm">
+            <button onClick={() => setCorreoAbierto(true)} className="px-4 sm:px-5 py-3 bg-[#071B39] text-white rounded-xl text-[11px] font-bold hover:bg-slate-800 transition-all flex items-center justify-center gap-2 shadow-sm">
               <Mail size={16}/> Enviar por correo
             </button>
           </div>
@@ -2005,27 +2006,27 @@ export default function DetalleTratamientoPage() {
         {/* ========================================================
             SECCIÓN ODONTOGRAMA (SOLO PANTALLA)
             ======================================================== */}
-        <section id="seccion-odontograma" data-html2canvas-ignore={!exportarOpciones.odontograma ? "true" : undefined} className="ocultar-en-impresion bg-white p-3 sm:p-5 md:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-sm border border-slate-200 relative overflow-visible flex flex-col items-center">
+        <section id="seccion-odontograma" data-html2canvas-ignore={!exportarOpciones.odontograma ? "true" : undefined} className="ocultar-en-impresion bg-white p-3 sm:p-5 md:p-8 rounded-[1.25rem] sm:rounded-3xl shadow-sm border border-slate-200 relative overflow-visible flex flex-col items-center">
           
           <div className="w-full flex justify-between items-center mb-4 sm:mb-8 px-1 sm:px-4 ocultar-en-impresion" data-html2canvas-ignore="true">
               <button onClick={handleDeshacer} className="p-3 bg-slate-50 border border-slate-200 text-slate-500 rounded-xl hover:bg-slate-100 hover:text-slate-800 transition-all shadow-sm flex items-center gap-2" title="Deshacer (Ctrl + Z)">
-                  <Undo2 size={16}/> <span className="text-[10px] font-black uppercase hidden md:block">Deshacer</span>
+                  <Undo2 size={16}/> <span className="text-[11px] font-bold hidden md:block">Deshacer</span>
               </button>
               <button onClick={() => setMostrarLeyenda(true)} className="p-3 bg-emerald-50 border border-emerald-100 text-emerald-600 rounded-xl hover:bg-emerald-100 transition-all shadow-sm flex items-center gap-2">
-                  <HelpCircle size={16}/> <span className="text-[10px] font-black uppercase hidden md:block">Leyenda</span>
+                  <HelpCircle size={16}/> <span className="text-[11px] font-bold hidden md:block">Leyenda</span>
               </button>
           </div>
           <div className="w-full overflow-x-auto pb-4">
             <div className="flex flex-wrap sm:flex-nowrap justify-center gap-x-5 gap-y-1 mb-6 sm:mb-8 bg-slate-50 py-2 px-4 sm:px-6 rounded-2xl sm:rounded-full border border-slate-200 shadow-sm sm:min-w-max mx-auto ocultar-en-impresion">
-              <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-sm"></div><span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Realizado / Preexistencia</span></div>
-              <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-sm"></div><span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Pendiente</span></div>
-              <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-slate-900 shadow-sm"></div><span className="text-[8px] font-black text-slate-500 uppercase tracking-widest">Lesión</span></div>
+              <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-[#059669] shadow-sm"></div><span className="text-[11px] font-bold text-slate-500 tracking-wide">Realizado</span></div><div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-[#2563eb] shadow-sm"></div><span className="text-[11px] font-bold text-slate-500 tracking-wide">Preexistencia</span></div>
+              <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-red-500 shadow-sm"></div><span className="text-[11px] font-bold text-slate-500 tracking-wide">Pendiente</span></div>
+              <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-slate-900 shadow-sm"></div><span className="text-[11px] font-bold text-slate-500 tracking-wide">Lesión</span></div>
             </div>
 
             <div className="flex flex-col items-center gap-6 min-w-max">
                 {/* ARCADA SUPERIOR */}
-                <div className="flex gap-2">
-                  <div className="flex gap-0.5 border-r-2 border-slate-100 pr-2">
+                <div className="flex gap-3">
+                  <div className="flex gap-0.5 border-r border-slate-200 pr-3">
                     {(!vistaTemporal ? c1 : t1).map(id => (
                       <DienteVisual key={id} id={id} seleccionado={dientesSeleccionados.includes(id)} onSelect={handleDienteClick} onContextMenu={(e:any) => handleContextMenu(e, id)} itemsDiente={obtenerItemsDelDiente(id)} estadoDiente={odontogramaEstado[id.toString()]} abrirPanelAgregar={abrirPanelAgregar} onFaceClick={(e:any, cara:string) => handleContextMenu(e, id, cara)} />
                     ))}
@@ -2038,8 +2039,8 @@ export default function DetalleTratamientoPage() {
                 </div>
 
                 {/* ARCADA INFERIOR (invertida) */}
-                <div className="flex gap-4 mt-8">
-                  <div className="flex gap-0.5 border-r-2 border-slate-100 pr-4">
+                <div className="flex gap-3 mt-4">
+                  <div className="flex gap-0.5 border-r border-slate-200 pr-3">
                     {(!vistaTemporal ? c3 : t3).map(id => (
                       <DienteVisual key={id} id={id} invert seleccionado={dientesSeleccionados.includes(id)} onSelect={handleDienteClick} onContextMenu={(e:any) => handleContextMenu(e, id)} itemsDiente={obtenerItemsDelDiente(id)} estadoDiente={odontogramaEstado[id.toString()]} abrirPanelAgregar={abrirPanelAgregar} onFaceClick={(e:any, cara:string) => handleContextMenu(e, id, cara)} />
                     ))}
@@ -2055,19 +2056,19 @@ export default function DetalleTratamientoPage() {
 
           <div className="mt-12 flex flex-col md:flex-row gap-10 justify-center items-center w-full max-w-4xl ocultar-en-impresion" data-html2canvas-ignore="true">
             <div className="flex flex-col gap-2">
-               <h4 className="text-[9px] font-black text-slate-300 uppercase tracking-widest text-center">Sextantes</h4>
+               <h4 className="text-[11px] font-bold text-slate-300 tracking-wide text-center">Sextantes</h4>
                <div className="flex flex-col gap-1.5">
                   <div className="flex gap-1.5">
                     {[{ s: 1, Logo: LogoSextante1 }, { s: 2, Logo: LogoSextante2 }, { s: 3, Logo: LogoSextante3 }].map(({ s, Logo }) => (
                        <button key={s} onClick={() => abrirPanelAgregar(null, '', `Sextante ${s}`)} onContextMenu={(e) => handleContextMenu(e, null, undefined, `Sextante ${s}`)} className="px-4 py-2 bg-white border-2 border-slate-100 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-all group flex items-center justify-center gap-1.5 shadow-sm">
-                         <Logo/> <span className="text-[9px] font-black uppercase text-slate-500 group-hover:text-blue-600">S{s}</span>
+                         <Logo/> <span className="text-[11px] font-bold text-slate-500 group-hover:text-blue-600">S{s}</span>
                        </button>
                     ))}
                   </div>
                   <div className="flex gap-1.5">
                     {[{ s: 6, Logo: LogoSextante6 }, { s: 5, Logo: LogoSextante5 }, { s: 4, Logo: LogoSextante4 }].map(({ s, Logo }) => (
                        <button key={s} onClick={() => abrirPanelAgregar(null, '', `Sextante ${s}`)} onContextMenu={(e) => handleContextMenu(e, null, undefined, `Sextante ${s}`)} className="px-4 py-2 bg-white border-2 border-slate-100 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-all group flex items-center justify-center gap-1.5 shadow-sm">
-                         <Logo/> <span className="text-[9px] font-black uppercase text-slate-500 group-hover:text-blue-600">S{s}</span>
+                         <Logo/> <span className="text-[11px] font-bold text-slate-500 group-hover:text-blue-600">S{s}</span>
                        </button>
                     ))}
                   </div>
@@ -2077,13 +2078,13 @@ export default function DetalleTratamientoPage() {
             <div className="w-px h-16 bg-slate-200 hidden md:block"></div>
 
             <div className="flex flex-col gap-2">
-              <h4 className="text-[9px] font-black text-slate-300 uppercase tracking-widest text-center">Arcadas</h4>
+              <h4 className="text-[11px] font-bold text-slate-300 tracking-wide text-center">Arcadas</h4>
               <div className="flex flex-col gap-1.5">
                   <button onClick={() => abrirPanelAgregar(null, '', 'Arcada Superior')} onContextMenu={(e) => handleContextMenu(e, null, undefined, 'Arcada Superior')} className="px-5 py-2 bg-white border-2 border-slate-100 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-all group flex items-center justify-center gap-2 shadow-sm">
-                    <LogoArcadaSup/> <span className="text-[9px] font-black uppercase text-slate-500 group-hover:text-blue-600">Superior</span>
+                    <LogoArcadaSup/> <span className="text-[11px] font-bold text-slate-500 group-hover:text-blue-600">Superior</span>
                   </button>
                   <button onClick={() => abrirPanelAgregar(null, '', 'Arcada Inferior')} onContextMenu={(e) => handleContextMenu(e, null, undefined, 'Arcada Inferior')} className="px-5 py-2 bg-white border-2 border-slate-100 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-all group flex items-center justify-center gap-2 shadow-sm">
-                    <LogoArcadaInf/> <span className="text-[9px] font-black uppercase text-slate-500 group-hover:text-blue-600">Inferior</span>
+                    <LogoArcadaInf/> <span className="text-[11px] font-bold text-slate-500 group-hover:text-blue-600">Inferior</span>
                   </button>
               </div>
             </div>
@@ -2094,10 +2095,10 @@ export default function DetalleTratamientoPage() {
           </div>
 
           <div className="flex justify-center gap-4 w-full max-w-2xl ocultar-en-impresion" data-html2canvas-ignore="true">
-             <button onClick={() => setModalNuevaSeccion(true)} className="flex-1 bg-white border-2 border-slate-200 text-slate-600 px-6 py-4 rounded-[1.2rem] font-black text-[11px] uppercase shadow-sm hover:border-blue-500 hover:text-blue-600 transition-all flex items-center justify-center gap-2">
+             <button onClick={() => setModalNuevaSeccion(true)} className="flex-1 bg-white border-2 border-slate-200 text-slate-600 px-6 py-4 rounded-xl font-bold text-[11px] shadow-sm hover:border-blue-500 hover:text-blue-600 transition-all flex items-center justify-center gap-2">
                <Layers size={16}/> Crear Fase Clínica
              </button>
-             <button onClick={() => abrirPanelAgregar(null)} className="flex-1 bg-white border-2 border-slate-900 text-slate-900 px-6 py-4 rounded-[1.2rem] font-black text-[11px] uppercase shadow-md hover:bg-slate-900 hover:text-white transition-all flex items-center justify-center gap-2">
+             <button onClick={() => abrirPanelAgregar(null)} className="flex-1 bg-white border-2 border-slate-900 text-slate-900 px-6 py-4 rounded-xl font-bold text-[11px] shadow-md hover:bg-slate-900 hover:text-white transition-all flex items-center justify-center gap-2">
                <Plus size={16}/> Tto. General / Receta
              </button>
           </div>
@@ -2106,39 +2107,39 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {menuContextual && (
               <div style={{ position: 'absolute', top: menuContextual.y + 10, left: menuContextual.lado === 'derecha' ? menuContextual.x + 20 : menuContextual.x - 220, zIndex: 100 }}>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="bg-white border shadow-2xl rounded-[2rem] p-2 w-[220px]" onClick={(e) => e.stopPropagation()}>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="bg-white border shadow-2xl rounded-[1.25rem] p-2 w-[220px]" onClick={(e) => e.stopPropagation()}>
                   {vistaMenu === 'principal' ? (
                       <div className="w-[220px] shrink-0 p-3 space-y-1 text-left">
-                        <p className="px-3 py-2 text-[10px] font-black uppercase text-blue-600 border-b border-slate-100 mb-2 italic text-center">
+                        <p className="px-3 py-2 text-[11px] font-bold uppercase text-blue-600 border-b border-slate-100 mb-2 text-center">
                           {menuContextual.zona || (menuContextual.cara ? `Pieza ${menuContextual.diente} (${menuContextual.cara})` : `Pieza ${menuContextual.diente}`)}
                         </p>
-                        <button onClick={() => setVistaMenu('preexistencias')} className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all group hover:bg-blue-50 text-left font-black uppercase text-[9px] text-slate-700">
+                        <button onClick={() => setVistaMenu('preexistencias')} className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all group hover:bg-blue-50 text-left font-bold uppercase text-[11px] text-slate-700">
                           <span>Agregar Preexistencia</span><ChevronRight size={14}/>
                         </button>
-                        <button onClick={() => setVistaMenu('lesiones')} className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all group hover:bg-red-50 text-left font-black uppercase text-[9px] text-slate-700">
+                        <button onClick={() => setVistaMenu('lesiones')} className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all group hover:bg-red-50 text-left font-bold uppercase text-[11px] text-slate-700">
                           <span>Definir Lesión</span><ChevronRight size={14}/>
                         </button>
                         <div className="h-px bg-slate-100 my-2 mx-2"></div>
-                        <button onClick={() => { abrirPanelAgregar(menuContextual.diente, menuContextual.cara, menuContextual.zona); setMenuContextual(null); }} className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-slate-50 rounded-xl transition-all text-left text-slate-600 font-black uppercase text-[9px]">
+                        <button onClick={() => { abrirPanelAgregar(menuContextual.diente, menuContextual.cara, menuContextual.zona); setMenuContextual(null); }} className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-slate-50 rounded-xl transition-all text-left text-slate-600 font-bold text-[11px]">
                           <Settings size={14}/> Agregar Prestación
                         </button>
-                        <button onClick={() => { setVerInfoElemento(menuContextual.diente || menuContextual.zona!); setMenuContextual(null); }} className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-slate-50 rounded-xl transition-all text-left text-slate-600 font-black uppercase text-[9px]">
+                        <button onClick={() => { setVerInfoElemento(menuContextual.diente || menuContextual.zona!); setMenuContextual(null); }} className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-slate-50 rounded-xl transition-all text-left text-slate-600 font-bold text-[11px]">
                           <Info className="text-blue-500" size={14}/> Ver Información
                         </button>
                         {!menuContextual.cara && (
-                            <button onClick={() => aplicarHallazgo('Ausente')} className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-slate-50 rounded-xl transition-all text-left text-slate-600 font-black uppercase text-[9px]">
+                            <button onClick={() => aplicarHallazgo('Ausente')} className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-slate-50 rounded-xl transition-all text-left text-slate-600 font-bold text-[11px]">
                               <EyeOff className="text-slate-400" size={14}/> Marcar Ausente
                             </button>
                         )}
-                        <button onClick={() => aplicarHallazgo('Sano')} className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-emerald-50 rounded-xl transition-all text-left text-emerald-700 font-black uppercase text-[9px]">
+                        <button onClick={() => aplicarHallazgo('Sano')} className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-emerald-50 rounded-xl transition-all text-left text-emerald-700 font-bold text-[11px]">
                           <CheckCircle2 className="text-emerald-500" size={14}/> Marcar Sano (Borrar)
                         </button>
                       </div>
                   ) : (
                       <div className="p-2 flex flex-col">
                         <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-2 px-2 pt-2">
-                          <p className="text-[9px] font-black uppercase text-slate-400 italic">{vistaMenu}</p>
-                          <button onClick={() => setVistaMenu('principal')} className="bg-slate-100 text-slate-600 text-[8px] px-3 py-1 rounded-full font-black uppercase hover:bg-slate-200">Volver</button>
+                          <p className="text-[11px] font-bold uppercase text-slate-400">{vistaMenu}</p>
+                          <button onClick={() => setVistaMenu('principal')} className="bg-slate-100 text-slate-600 text-[11px] px-3 py-1 rounded-full font-bold hover:bg-slate-200">Volver</button>
                         </div>
                         <div className="grid grid-cols-1 gap-1 max-h-[300px] overflow-y-auto custom-scrollbar p-1">
                           {(vistaMenu === 'preexistencias' ? PREEXISTENCIAS_LISTA : LESIONES_LISTA).map((op) => (
@@ -2148,7 +2149,7 @@ export default function DetalleTratamientoPage() {
                                    <LogoRender hallazgo={op}/>
                                  </svg>
                               </div>
-                              <span className="text-[9px] font-black uppercase text-slate-600">{op}</span>
+                              <span className="text-[11px] font-bold uppercase text-slate-600">{op}</span>
                             </button>
                           ))}
                         </div>
@@ -2162,8 +2163,8 @@ export default function DetalleTratamientoPage() {
 
         {/* BOTÓN APROBACIÓN (SOLO PANTALLA) */}
         {!presupuestoData?.isAprobado && puedeVerFinanzas && (
-          <div className="bg-slate-50 border border-slate-200 rounded-[2rem] p-4 flex justify-center mt-6 ocultar-en-impresion" data-html2canvas-ignore="true">
-            <button onClick={aprobarPlanManualmente} className="text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-emerald-600 transition-colors flex items-center gap-2">
+          <div className="bg-slate-50 border border-slate-200 rounded-[1.25rem] p-4 flex justify-center mt-6 ocultar-en-impresion" data-html2canvas-ignore="true">
+            <button onClick={aprobarPlanManualmente} className="text-[11px] font-bold tracking-wide text-slate-500 hover:text-emerald-600 transition-colors flex items-center gap-2">
               <CheckCircle2 size={16}/> Forzar Aprobación Manual (Sin Pago)
             </button>
           </div>
@@ -2172,11 +2173,11 @@ export default function DetalleTratamientoPage() {
         {/* ========================================================
             LISTADO DE TRATAMIENTOS INTERACTIVO (SOLO PANTALLA)
             ======================================================== */}
-        <div className="bg-white border border-slate-200 shadow-sm rounded-[2rem] sm:rounded-[3.5rem] overflow-hidden ocultar-en-impresion mt-6">
+        <div className="bg-white border border-slate-200 shadow-sm rounded-[1.25rem] sm:rounded-3xl overflow-hidden ocultar-en-impresion mt-6">
           {seccionesVisibles.length === 0 ? (
             <div className="py-20 text-center">
               <Layers className="mx-auto text-slate-200 mb-4" size={48}/>
-              <p className="text-xs font-black text-slate-400 uppercase tracking-widest">El presupuesto está vacío</p>
+              <p className="text-xs font-bold text-slate-400 tracking-wide">El presupuesto está vacío</p>
             </div>
           ) : (
             seccionesVisibles.map((seccion) => {
@@ -2188,13 +2189,13 @@ export default function DetalleTratamientoPage() {
                 onDragOver={handleDragOver}
                 onDrop={(e) => handleDrop(e, seccion)}
               >
-                <h3 className="px-4 sm:px-6 py-3 sm:py-4 bg-slate-50 border-l-4 border-blue-500 font-black text-xs uppercase text-slate-700 tracking-widest rounded-r-2xl mb-4 flex flex-wrap gap-2 justify-between items-center group">
+                <h3 className="px-4 sm:px-6 py-3 sm:py-4 bg-slate-50 border-l-4 border-blue-500 font-bold text-xs uppercase text-slate-700 tracking-wide rounded-r-2xl mb-4 flex flex-wrap gap-2 justify-between items-center group">
                   <div className="flex items-center gap-3">
                     <Layers className="text-blue-500" size={16}/>
                     {editandoSeccion === seccion ? (
                       <input
                         autoFocus
-                        className="border border-slate-300 px-2 py-1 rounded text-slate-800 text-xs font-black uppercase outline-none focus:border-blue-500"
+                        className="border border-slate-300 px-2 py-1 rounded text-slate-800 text-xs font-bold uppercase outline-none focus:border-blue-500"
                         value={seccionEditName}
                         onChange={e => setSeccionEditName(e.target.value)}
                         onBlur={() => handleRenombrarSeccion(seccion, seccionEditName)}
@@ -2211,7 +2212,7 @@ export default function DetalleTratamientoPage() {
                   </div>
                   <div className="flex items-center gap-3">
                     {puedeVerFinanzas && (
-                      <span className="text-[10px] text-black font-black">Subtotal: ${totalPorSeccion(seccion).toLocaleString('es-CL')}</span>
+                      <span className="text-[11px] text-black font-bold">Subtotal: ${totalPorSeccion(seccion).toLocaleString('es-CL')}</span>
                     )}
                     {listaSecciones.length > 1 && (
                       <button
@@ -2227,7 +2228,7 @@ export default function DetalleTratamientoPage() {
                 
                 {itemsSeccion.length === 0 ? (
                   <div className="px-8 py-6 border-2 border-dashed border-slate-100 rounded-3xl text-center pointer-events-none">
-                     <p className="text-[10px] font-black text-slate-300 uppercase italic">Arrastra tratamientos aquí</p>
+                     <p className="text-[11px] font-bold text-slate-300">Arrastra tratamientos aquí</p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto bg-white rounded-3xl border border-slate-100 shadow-sm">
@@ -2256,20 +2257,20 @@ export default function DetalleTratamientoPage() {
                                 }}
                               />
                             </th>
-                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic w-24 text-center">Pieza</th>
-                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic min-w-[240px]">Prestación</th>
-                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic text-center w-32">Avance</th>
+                          <th className="px-6 py-4 text-[11px] font-bold text-slate-400 w-24 text-center">Pieza</th>
+                          <th className="px-6 py-4 text-[11px] font-bold text-slate-400 min-w-[240px]">Prestación</th>
+                          <th className="px-6 py-4 text-[11px] font-bold text-slate-400 text-center w-32">Avance</th>
                           
                           {puedeVerFinanzas && (
                               <>
-                                  <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic text-right">Pactado</th>
-                                  <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic text-right">Abonado</th>
-                                  <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic text-right">Saldo</th>
+                                  <th className="px-6 py-4 text-[11px] font-bold text-slate-400 text-right">Pactado</th>
+                                  <th className="px-6 py-4 text-[11px] font-bold text-slate-400 text-right">Abonado</th>
+                                  <th className="px-6 py-4 text-[11px] font-bold text-slate-400 text-right">Saldo</th>
                               </>
                           )}
                           
-                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic text-center">Estado</th>
-                          <th className="px-6 py-4 text-[9px] font-black uppercase text-slate-400 italic text-center w-20">Acciones</th>
+                          <th className="px-6 py-4 text-[11px] font-bold text-slate-400 text-center">Estado</th>
+                          <th className="px-6 py-4 text-[11px] font-bold text-slate-400 text-center w-20">Acciones</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-50">
@@ -2284,7 +2285,7 @@ export default function DetalleTratamientoPage() {
                                 <input type="checkbox" className="w-5 h-5 accent-blue-600" checked={itemsAEvolucionar.includes(item.id)} onChange={() => setItemsAEvolucionar(prev => prev.includes(item.id) ? prev.filter(i => i !== item.id) : [...prev, item.id])} />
                               </td>
                             <td className="px-6 py-5 text-center">
-                              <div className={`px-2 py-2 mx-auto rounded-full bg-slate-100 flex flex-col items-center justify-center font-black text-xs text-slate-600 group-hover:bg-blue-600 group-hover:text-white transition-all leading-none ${item.zona ? 'w-auto' : 'w-10 h-10'}`}>
+                              <div className={`px-2 py-2 mx-auto rounded-full bg-slate-100 flex flex-col items-center justify-center font-bold text-xs text-slate-600 group-hover:bg-blue-600 group-hover:text-white transition-all leading-none ${item.zona ? 'w-auto' : 'w-10 h-10'}`}>
                                 {editandoDienteId === item.tempId ? (
                                   <input 
                                      type="text" 
@@ -2299,18 +2300,18 @@ export default function DetalleTratamientoPage() {
                                     {item.zona ? item.zona : (item.diente_id || <Plus size={14} strokeWidth={4}/>)}
                                   </span>
                                 )}
-                                {item.cara && <span className="text-[8px] opacity-70 mt-1">CARA {item.cara}</span>}
+                                {item.cara && <span className="text-[11px] opacity-70 mt-1">CARA {item.cara}</span>}
                               </div>
                             </td>
-                            <td className="px-6 py-5 font-black uppercase text-slate-800 text-[11px]">
+                            <td className="px-6 py-5 font-bold uppercase text-slate-800 text-[11px]">
                               {item.display_nombre}
                               <div className="flex flex-col gap-0.5 mt-1">
-                                <div className="text-[9px] font-bold text-slate-400 flex items-center gap-1 normal-case tracking-normal">
+                                <div className="text-[11px] font-bold text-slate-400 flex items-center gap-1 normal-case tracking-normal">
                                    <User size={10} />
                                    Presupuestado: {profesionales.find(p => p.user_id === item.ppto_doc) ? `Dr. ${profesionales.find(p => p.user_id === item.ppto_doc)?.apellido}` : 'Sin asignar'}{item.ppto_fecha ? ` el ${new Date(item.ppto_fecha).toLocaleDateString('es-CL')}` : ''}
                                 </div>
                                 {item.evo_doc && (
-                                   <div className="text-[9px] font-bold text-blue-500 flex items-center gap-1 normal-case tracking-normal">
+                                   <div className="text-[11px] font-bold text-blue-500 flex items-center gap-1 normal-case tracking-normal">
                                       <CheckCircle2 size={10} />
                                       Evolucionado: Dr. {profesionales.find(p => p.user_id === item.evo_doc)?.apellido || 'Desconocido'} el {new Date(item.evo_fecha).toLocaleDateString('es-CL')}
                                    </div>
@@ -2356,17 +2357,17 @@ export default function DetalleTratamientoPage() {
                                       )}
                                     </td>
                                     <td className="px-6 py-5 text-right font-bold text-emerald-600 text-[11px]">${Number(item.display_abonado).toLocaleString('es-CL')}</td>
-                                    <td className="px-6 py-5 text-right font-black text-slate-900 text-[11px]">${Number(item.display_saldo).toLocaleString('es-CL')}</td>
+                                    <td className="px-6 py-5 text-right font-bold text-slate-900 text-[11px]">${Number(item.display_saldo).toLocaleString('es-CL')}</td>
                                 </>
                             )}
 
                             <td className="px-6 py-5 text-center">
                               {item.estado === 'cancelada' ? (
-                                <span className="px-3 py-1 rounded-full text-[9px] font-black uppercase border bg-red-100 text-red-600 border-red-200">
+                                <span className="px-3 py-1 rounded-full text-[11px] font-bold border bg-red-100 text-red-600 border-red-200">
                                     Cancelado
                                 </span>
                               ) : (
-                                <span className={`px-4 py-1.5 rounded-full text-[8px] font-black uppercase border ${item.estado === 'realizado' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
+                                <span className={`px-4 py-1.5 rounded-full text-[11px] font-bold uppercase border ${item.estado === 'realizado' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
                                   {item.estado || 'Pendiente'}
                                 </span>
                               )}
@@ -2412,11 +2413,11 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {modalExportar.abierto && (
               <div className="fixed inset-0 z-[1100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left flex flex-col">
+                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left flex flex-col">
                     <div className="p-8 bg-slate-900 text-white flex justify-between items-center shrink-0">
                       <div className="flex items-center gap-3">
                         <Printer size={20}/>
-                        <h3 className="text-xl font-black uppercase italic tracking-tighter">Exportar Presupuesto</h3>
+                        <h3 className="text-xl font-bold uppercase tracking-tight">Exportar Presupuesto</h3>
                       </div>
                       <button onClick={() => setModalExportar({abierto: false, tipo: null})} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
@@ -2426,12 +2427,12 @@ export default function DetalleTratamientoPage() {
                        
                           <div className="space-y-3 mt-4">
                           <label className="flex items-center justify-between p-4 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition-colors">
-                             <span className="text-xs font-black uppercase text-slate-700">Incluir Detalle Financiero</span>
+                             <span className="text-xs font-bold text-slate-700">Incluir Detalle Financiero</span>
                              <input type="checkbox" className="w-5 h-5 accent-blue-600" checked={exportarOpciones.finanzas} onChange={e => setExportarOpciones({...exportarOpciones, finanzas: e.target.checked})} />
                           </label>
                        </div>
 
-                       <button onClick={procesarExportacion} className="w-full bg-blue-600 text-white py-5 mt-4 rounded-2xl font-black text-xs uppercase shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3">
+                       <button onClick={procesarExportacion} className="w-full bg-blue-600 text-white py-3 mt-4 rounded-2xl font-bold text-xs shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3">
                          <Download size={18}/> Generar Documento
                        </button>
                     </div>
@@ -2444,14 +2445,14 @@ export default function DetalleTratamientoPage() {
               {(dientesSeleccionados.length > 1 || (dientesSeleccionados.length === 1 && !panelAgregarAbierto)) && (
                   <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 50, opacity: 0 }} className="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 p-3 rounded-3xl shadow-2xl z-[900] flex items-center gap-4" data-html2canvas-ignore="true">
                       <div className="px-4 text-white">
-                          <p className="text-[10px] font-black uppercase tracking-widest text-blue-400">Seleccionados</p>
+                          <p className="text-[11px] font-bold tracking-wide text-blue-400">Seleccionados</p>
                           <p className="font-bold">{dientesSeleccionados.length} piezas</p>
                       </div>
                       <div className="flex items-center gap-2 bg-slate-800 p-1.5 rounded-2xl">
-                          <button onClick={() => procesarAplicacionHallazgo(dientesSeleccionados, 'Sano', true)} className="px-4 py-2 bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500 hover:text-white rounded-xl text-[10px] font-black uppercase transition-all">
+                          <button onClick={() => procesarAplicacionHallazgo(dientesSeleccionados, 'Sano', true)} className="px-4 py-2 bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500 hover:text-white rounded-xl text-[11px] font-bold transition-all">
                               Sano
                           </button>
-                          <button onClick={() => abrirPanelAgregar()} className="px-4 py-2 bg-blue-600 text-white hover:bg-blue-500 rounded-xl text-[10px] font-black uppercase transition-all flex items-center gap-1.5">
+                          <button onClick={() => abrirPanelAgregar()} className="px-4 py-2 bg-blue-600 text-white hover:bg-blue-500 rounded-xl text-[11px] font-bold transition-all flex items-center gap-1.5">
                               <Plus size={14}/> Tratar
                           </button>
                       </div>
@@ -2464,13 +2465,13 @@ export default function DetalleTratamientoPage() {
 
           <AnimatePresence>
             {itemsAEvolucionar.length > 0 && (
-              <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 50, opacity: 0 }} className="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 p-3 rounded-[2rem] shadow-2xl z-[900] flex items-center gap-4" data-html2canvas-ignore="true">
+              <motion.div initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 50, opacity: 0 }} className="fixed bottom-10 left-1/2 -translate-x-1/2 bg-slate-900 p-3 rounded-[1.25rem] shadow-2xl z-[900] flex items-center gap-4" data-html2canvas-ignore="true">
                   <div className="px-5 text-white border-r border-white/10 pr-6 text-left">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-blue-400">Seleccionados</p>
+                      <p className="text-[11px] font-bold tracking-wide text-blue-400">Seleccionados</p>
                       <p className="font-bold">{itemsAEvolucionar.length} tratamientos</p>
                   </div>
                   <div className="flex items-center gap-2 bg-slate-800 p-1.5 rounded-2xl">
-                      <button onClick={() => setModalAjustesMulti(true)} className="px-4 py-2 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase transition-all flex items-center gap-1.5">
+                      <button onClick={() => setModalAjustesMulti(true)} className="px-4 py-2 bg-blue-600 text-white rounded-xl text-[11px] font-bold transition-all flex items-center gap-1.5">
                           <Settings size={14}/> Ajustes
                       </button>
                       <select onChange={(e) => abrirModalEvolucion(itemsAEvolucionar, parseInt(e.target.value))} className="bg-slate-800 text-white p-3 rounded-xl text-xs font-bold outline-none border border-slate-700 cursor-pointer">
@@ -2491,21 +2492,21 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {modalEditarItem.abierto && (
               <div className="fixed inset-0 z-[1000] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left flex flex-col">
+                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left flex flex-col">
                     <div className="p-8 bg-slate-900 text-white flex justify-between items-center shrink-0">
-                      <h3 className="text-xl font-black uppercase italic tracking-tighter">Ajustes Clínicos</h3>
+                      <h3 className="text-xl font-bold uppercase tracking-tight">Ajustes Clínicos</h3>
                       <button onClick={() => setModalEditarItem({abierto: false, item: null})} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
                     
-                    <div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                    <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto custom-scrollbar">
                        <div>
-                           <p className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-1">Prestación Seleccionada</p>
+                           <p className="text-[11px] font-bold text-blue-500 tracking-wide mb-1">Prestación Seleccionada</p>
                            <p className="text-sm font-bold text-slate-800 leading-tight">{modalEditarItem.item?.display_nombre}</p>
                        </div>
                        
                        <div className="space-y-2 p-5 bg-slate-50 border border-slate-100 rounded-2xl">
-                          <label className="text-[10px] font-black uppercase text-slate-500">Descuento al Paciente (%)</label>
-                          <select value={dctoInput} onChange={(e) => setDctoInput(parseInt(e.target.value))} className="w-full p-4 rounded-xl bg-white font-black text-xs uppercase border border-slate-200 outline-none focus:border-blue-500 transition-all cursor-pointer shadow-sm">
+                          <label className="text-[11px] font-bold text-slate-500">Descuento al Paciente (%)</label>
+                          <select value={dctoInput} onChange={(e) => setDctoInput(parseInt(e.target.value))} className="w-full p-4 rounded-xl bg-white font-bold text-xs uppercase border border-slate-200 outline-none focus:border-blue-500 transition-all cursor-pointer shadow-sm">
                               <option value={0}>Sin Descuento (0%)</option>
                               <option value={5}>5%</option>
                               <option value={10}>10%</option>
@@ -2530,31 +2531,31 @@ export default function DetalleTratamientoPage() {
                               else if (e.target.value === '') setDctoInput(0);
                             }}
                             placeholder="0-100"
-                            className="w-full p-4 rounded-xl bg-white font-black text-xs uppercase border border-slate-200 outline-none focus:border-blue-500 transition-all cursor-pointer shadow-sm mt-2"
+                            className="w-full p-4 rounded-xl bg-white font-bold text-xs uppercase border border-slate-200 outline-none focus:border-blue-500 transition-all cursor-pointer shadow-sm mt-2"
                           />
                           
                           <div className="pt-2 flex justify-between items-center border-t border-slate-200 mt-4">
-                             <span className="text-[10px] font-black uppercase text-slate-400">Precio Final Paciente:</span>
-                             <span className="text-lg font-black text-blue-600">${((modalEditarItem.item?.precio_base || modalEditarItem.item?.precio || 0) * (1 - (dctoInput / 100))).toLocaleString('es-CL')}</span>
+                             <span className="text-[11px] font-bold text-slate-400">Precio Final Paciente:</span>
+                             <span className="text-lg font-bold text-blue-600">${((modalEditarItem.item?.precio_base || modalEditarItem.item?.precio || 0) * (1 - (dctoInput / 100))).toLocaleString('es-CL')}</span>
                           </div>
                        </div>
 
                        <div className="space-y-4 p-5 bg-purple-50 border border-purple-100 rounded-2xl">
                           <div>
-                              <label className="text-[10px] font-black uppercase text-purple-600">Costo de Insumo / Laboratorio ($)</label>
-                              <p className="text-[9px] text-purple-400 font-bold mb-2">Se ha autocompletado si hay un laboratorio registrado.</p>
+                              <label className="text-[11px] font-bold text-purple-600">Costo de Insumo / Laboratorio ($)</label>
+                              <p className="text-[11px] text-purple-400 font-bold mb-2">Se ha autocompletado si hay un laboratorio registrado.</p>
                               <input 
                                   type="number" 
                                   placeholder="Ej: 35000"
                                   value={costoLabInput || ''}
                                   onChange={(e) => setCostoLabInput(Number(e.target.value))}
-                                  className="w-full p-4 rounded-xl bg-white font-black text-sm text-slate-800 border border-purple-200 outline-none focus:border-purple-500 transition-all shadow-sm"
+                                  className="w-full p-4 rounded-xl bg-white font-bold text-sm text-slate-800 border border-purple-200 outline-none focus:border-purple-500 transition-all shadow-sm"
                               />
                           </div>
                           
                           {costoLabInput > 0 && (
                               <div className="flex items-center justify-between pt-2">
-                                  <span className="text-[10px] font-black uppercase text-slate-600">¿Material aportado por el Doctor?</span>
+                                  <span className="text-[11px] font-bold text-slate-600">¿Material aportado por el Doctor?</span>
                                   <label className="relative inline-flex items-center cursor-pointer">
                                     <input type="checkbox" className="sr-only peer" checked={labPorDoctorInput} onChange={(e) => setLabPorDoctorInput(e.target.checked)} />
                                     <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
@@ -2562,13 +2563,13 @@ export default function DetalleTratamientoPage() {
                               </div>
                           )}
                           {costoLabInput > 0 && labPorDoctorInput && (
-                              <p className="text-[9px] font-bold text-purple-600 bg-purple-100 p-2 rounded-lg italic">
+                              <p className="text-[11px] font-bold text-purple-600 bg-purple-100 p-2 rounded-lg italic">
                                   💰 Estos ${costoLabInput.toLocaleString('es-CL')} se le reembolsarán al doctor en su liquidación.
                               </p>
                           )}
                        </div>
 
-                       <button onClick={handleGuardarAjustes} className="w-full bg-slate-900 text-white py-5 rounded-2xl font-black text-xs uppercase shadow-lg hover:bg-slate-800 transition-all">
+                       <button onClick={handleGuardarAjustes} className="w-full bg-slate-900 text-white py-3 rounded-2xl font-bold text-xs shadow-lg hover:bg-slate-800 transition-all">
                          Guardar Ajustes
                        </button>
                     </div>
@@ -2580,21 +2581,21 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {modalAjustesMulti && (
               <div className="fixed inset-0 z-[1000] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left flex flex-col">
+                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left flex flex-col">
                     <div className="p-8 bg-slate-900 text-white flex justify-between items-center shrink-0">
-                      <h3 className="text-xl font-black uppercase italic tracking-tighter">Ajustes en Lote</h3>
+                      <h3 className="text-xl font-bold uppercase tracking-tight">Ajustes en Lote</h3>
                       <button onClick={() => setModalAjustesMulti(false)} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
                     
-                    <div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto custom-scrollbar">
+                    <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto custom-scrollbar">
                        <div>
-                           <p className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-1">Aplicar a {itemsAEvolucionar.length} prestaciones</p>
+                           <p className="text-[11px] font-bold text-blue-500 tracking-wide mb-1">Aplicar a {itemsAEvolucionar.length} prestaciones</p>
                            <p className="text-xs font-bold text-slate-500 leading-tight">Los cambios se aplicarán a todos los tratamientos seleccionados. Los valores existentes serán sobreescritos.</p>
                        </div>
                        
                        <div className="space-y-2 p-5 bg-slate-50 border border-slate-100 rounded-2xl">
-                          <label className="text-[10px] font-black uppercase text-slate-500">Descuento para todos (%)</label>
-                          <select value={dctoMulti} onChange={(e) => setDctoMulti(parseInt(e.target.value))} className="w-full p-4 rounded-xl bg-white font-black text-xs uppercase border border-slate-200 outline-none focus:border-blue-500 transition-all cursor-pointer shadow-sm">
+                          <label className="text-[11px] font-bold text-slate-500">Descuento para todos (%)</label>
+                          <select value={dctoMulti} onChange={(e) => setDctoMulti(parseInt(e.target.value))} className="w-full p-4 rounded-xl bg-white font-bold text-xs uppercase border border-slate-200 outline-none focus:border-blue-500 transition-all cursor-pointer shadow-sm">
                               <option value={0}>Sin Descuento (0%)</option>
                               <option value={5}>5%</option>
                               <option value={10}>10%</option>
@@ -2619,26 +2620,26 @@ export default function DetalleTratamientoPage() {
                               else if (e.target.value === '') setDctoMulti(0);
                             }}
                             placeholder="0-100"
-                            className="w-full p-4 mt-2 rounded-xl bg-white font-black text-xs uppercase border border-slate-200 outline-none focus:border-blue-500 transition-all cursor-pointer shadow-sm"
+                            className="w-full p-4 mt-2 rounded-xl bg-white font-bold text-xs uppercase border border-slate-200 outline-none focus:border-blue-500 transition-all cursor-pointer shadow-sm"
                           />
                        </div>
 
                        <div className="space-y-4 p-5 bg-purple-50 border border-purple-100 rounded-2xl">
                           <div>
-                              <label className="text-[10px] font-black uppercase text-purple-600">Costo de Insumo / Laboratorio ($)</label>
-                              <p className="text-[9px] text-purple-400 font-bold mb-2">Dejar en blanco para no modificar. Ingresar 0 para borrar el costo existente.</p>
+                              <label className="text-[11px] font-bold text-purple-600">Costo de Insumo / Laboratorio ($)</label>
+                              <p className="text-[11px] text-purple-400 font-bold mb-2">Dejar en blanco para no modificar. Ingresar 0 para borrar el costo existente.</p>
                               <input 
                                   type="number" 
                                   placeholder="No modificar"
                                   value={costoLabMulti}
                                   onChange={(e) => setCostoLabMulti(e.target.value === '' ? '' : Number(e.target.value))}
-                                  className="w-full p-4 rounded-xl bg-white font-black text-sm text-slate-800 border border-purple-200 outline-none focus:border-purple-500 transition-all shadow-sm"
+                                  className="w-full p-4 rounded-xl bg-white font-bold text-sm text-slate-800 border border-purple-200 outline-none focus:border-purple-500 transition-all shadow-sm"
                               />
                           </div>
                           
                           {costoLabMulti !== '' && Number(costoLabMulti) > 0 && (
                               <div className="flex items-center justify-between pt-2">
-                                  <span className="text-[10px] font-black uppercase text-slate-600">¿Material aportado por el Doctor?</span>
+                                  <span className="text-[11px] font-bold text-slate-600">¿Material aportado por el Doctor?</span>
                                   <label className="relative inline-flex items-center cursor-pointer">
                                     <input type="checkbox" className="sr-only peer" checked={labPorDoctorMulti} onChange={(e) => setLabPorDoctorMulti(e.target.checked)} />
                                     <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-500"></div>
@@ -2646,7 +2647,7 @@ export default function DetalleTratamientoPage() {
                               </div>
                           )}
                        </div>
-                       <button onClick={handleGuardarAjustesMulti} disabled={guardandoMulti} className="w-full bg-slate-900 text-white py-5 rounded-2xl font-black text-xs uppercase shadow-lg hover:bg-slate-800 transition-all flex items-center justify-center gap-2">
+                       <button onClick={handleGuardarAjustesMulti} disabled={guardandoMulti} className="w-full bg-slate-900 text-white py-3 rounded-2xl font-bold text-xs uppercase shadow-lg hover:bg-slate-800 transition-all flex items-center justify-center gap-2">
                          {guardandoMulti ? <Loader2 className="animate-spin"/> : <Save size={16}/>} Aplicar Cambios
                        </button>
                     </div>
@@ -2661,21 +2662,21 @@ export default function DetalleTratamientoPage() {
                 
                 <div className="flex justify-between items-center p-4 bg-slate-50 border-b border-slate-200 shrink-0">
                    {zonaInput ? (
-                      <span className="px-3 py-1 bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase rounded-lg border border-emerald-200">Añadiendo a: {zonaInput}</span>
-                   ) : <span className="text-xs font-black uppercase text-slate-400">Menú Clínico</span>}
+                      <span className="px-3 py-1 bg-emerald-100 text-emerald-800 text-[11px] font-bold rounded-lg border border-emerald-200">Añadiendo a: {zonaInput}</span>
+                   ) : <span className="text-xs font-bold text-slate-400">Menú Clínico</span>}
                    <button onClick={() => { setPanelAgregarAbierto(false); setDientesSeleccionados([]); }} className="w-8 h-8 bg-white border border-slate-200 rounded-full flex items-center justify-center hover:bg-red-50 hover:text-red-500 hover:border-red-200 transition-all text-slate-500 shadow-sm"><X size={16}/></button>
                 </div>
 
                 <div className="p-6 space-y-4 border-b border-slate-100 bg-white shrink-0 shadow-sm z-10">
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="text-[10px] font-black uppercase text-slate-800 ml-1">Fase / Sección</label>
+                        <label className="text-[11px] font-bold text-slate-800 ml-1">Fase / Sección</label>
                         <select className="w-full px-3 py-2.5 rounded-xl bg-slate-50 font-bold text-xs uppercase border border-slate-200 text-slate-900 outline-none focus:border-blue-500 transition-all cursor-pointer" value={seccionInput} onChange={(e) => setSeccionInput(e.target.value)}>
                             {listaSecciones.map(sec => <option key={sec} value={sec}>{sec}</option>)}
                         </select>
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-black uppercase text-slate-800 ml-1">Dentista</label>
+                        <label className="text-[11px] font-bold text-slate-800 ml-1">Dentista</label>
                         <select className="w-full px-3 py-2.5 rounded-xl bg-slate-50 font-bold text-xs uppercase border border-slate-200 text-slate-900 outline-none focus:border-blue-500 transition-all cursor-pointer" value={profesionalSeleccionado} onChange={(e) => setProfesionalSeleccionado(e.target.value)} disabled={perfil?.rol === 'DENTISTA'}>
                             <option value="">Seleccionar...</option>
                             {profesionales.map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.apellido}</option>)}
@@ -2685,17 +2686,17 @@ export default function DetalleTratamientoPage() {
                     
                     <div className="space-y-3">
                       <div className="space-y-1">
-                        <label className="text-[10px] font-black uppercase text-slate-800 ml-1">Pieza Dental</label>
+                        <label className="text-[11px] font-bold text-slate-800 ml-1">Pieza Dental</label>
                         <input type="text" disabled={!!zonaInput} placeholder={zonaInput ? "-" : "General"} className="w-full px-3 py-2.5 rounded-xl bg-slate-50 font-bold text-xs uppercase border border-slate-200 text-slate-900 outline-none focus:border-blue-500 transition-all text-center disabled:bg-slate-100 disabled:text-slate-400" value={dienteInput} onChange={(e) => setDienteInput(e.target.value)} />
                       </div>
                       
                       <div className="space-y-1">
-                        <label className="text-[10px] font-black uppercase text-slate-800 ml-1">Cara / Superficie</label>
+                        <label className="text-[11px] font-bold text-slate-800 ml-1">Cara / Superficie</label>
                         <div className="flex flex-wrap gap-1 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
                             <button 
                                 onClick={() => setCaraInput('')} 
                                 disabled={!!zonaInput}
-                                className={`flex-1 py-1.5 rounded-lg text-[9px] font-black uppercase transition-all disabled:opacity-50 ${caraInput === '' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-200'}`}
+                                className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold transition-all disabled:opacity-50 ${caraInput === '' ? 'bg-slate-800 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-200'}`}
                             >
                                 Completa
                             </button>
@@ -2705,7 +2706,7 @@ export default function DetalleTratamientoPage() {
                                          key={c}
                                          onClick={(e) => { e.preventDefault(); toggleCara(c); }} 
                                          disabled={!!zonaInput}
-                                         className={`w-9 py-1.5 rounded-lg text-[10px] font-black uppercase transition-all disabled:opacity-50 ${caraInput.includes(c) ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-slate-500 border border-slate-200 hover:border-blue-400'}`}
+                                         className={`w-9 py-1.5 rounded-lg text-[11px] font-bold uppercase transition-all disabled:opacity-50 ${caraInput.includes(c) ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-slate-500 border border-slate-200 hover:border-blue-400'}`}
                                      >
                                          {c}
                                      </button>
@@ -2716,10 +2717,10 @@ export default function DetalleTratamientoPage() {
                     </div>
 
                     <div className="flex p-1 bg-slate-100 rounded-xl mt-4">
-                       <button onClick={() => setTabPanel('prestaciones')} className={`flex-1 py-2 rounded-lg text-[10px] font-black uppercase transition-all ${tabPanel === 'prestaciones' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+                       <button onClick={() => setTabPanel('prestaciones')} className={`flex-1 py-2 rounded-lg text-[11px] font-bold transition-all ${tabPanel === 'prestaciones' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
                           Individuales
                        </button>
-                       <button onClick={() => setTabPanel('packs')} className={`flex-1 py-2 rounded-lg text-[10px] font-black uppercase transition-all flex items-center justify-center gap-1.5 ${tabPanel === 'packs' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
+                       <button onClick={() => setTabPanel('packs')} className={`flex-1 py-2 rounded-lg text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 ${tabPanel === 'packs' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
                           <Package size={12}/> Plantillas (Packs)
                        </button>
                     </div>
@@ -2731,7 +2732,7 @@ export default function DetalleTratamientoPage() {
                       <input 
                          type="text" 
                          placeholder={tabPanel === 'prestaciones' ? "Buscar prestación..." : "Buscar pack o categoría..."}
-                         className="w-full py-3.5 pl-10 pr-9 rounded-xl bg-white text-xs font-black border-2 border-slate-200 text-slate-900 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all placeholder:text-slate-400" 
+                         className="w-full py-2.5 pl-10 pr-9 rounded-xl bg-white text-xs font-bold border-2 border-slate-200 text-slate-900 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all placeholder:text-slate-400" 
                          value={busqueda} 
                          onChange={(e) => setBusqueda(e.target.value)} 
                       />
@@ -2754,7 +2755,7 @@ export default function DetalleTratamientoPage() {
 
                         return (
                             <div key={cat} className="mb-4">
-                                <button onClick={() => setCategoriasAbiertas(prev => ({...prev, [cat]: !prev[cat]}))} className="w-full text-left px-5 py-4 rounded-xl font-black text-xs uppercase bg-white border border-slate-200 shadow-sm text-slate-800 flex justify-between items-center transition-all hover:bg-slate-100 hover:border-slate-300">
+                                <button onClick={() => setCategoriasAbiertas(prev => ({...prev, [cat]: !prev[cat]}))} className="w-full text-left px-5 py-4 rounded-xl font-bold text-xs uppercase bg-white border border-slate-200 shadow-sm text-slate-800 flex justify-between items-center transition-all hover:bg-slate-100 hover:border-slate-300">
                                     {cat} 
                                     {categoriasAbiertas[cat] ? <ChevronUp className="text-slate-500" size={16}/> : <ChevronDown className="text-slate-500" size={16}/>}
                                 </button>
@@ -2772,7 +2773,7 @@ export default function DetalleTratamientoPage() {
                                                    </div>
                                                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/logo:opacity-100 transition-opacity text-white flex-col">
                                                       <RefreshCcw size={16}/>
-                                                      <span className="text-[6px] font-black uppercase mt-0.5 tracking-widest">Editar</span>
+                                                      <span className="text-[6px] font-bold mt-0.5 tracking-wide">Editar</span>
                                                    </div>
                                                 </button>
                                                 <button onClick={() => {
@@ -2781,7 +2782,7 @@ export default function DetalleTratamientoPage() {
                                                 }} className="flex-1 text-left py-3 px-3 flex justify-between items-center h-full">
                                                    <span className="flex-1 text-sm font-bold text-slate-800 group-hover:text-blue-700 leading-snug capitalize">
                                                      {p.display_nombre.toLowerCase()}
-                                                     <span className="block mt-1 text-[10px] font-bold text-slate-500">${Number(p["Precio"] || 0).toLocaleString('es-CL')}</span>
+                                                     <span className="block mt-1 text-[11px] font-bold text-slate-500">${Number(p["Precio"] || 0).toLocaleString('es-CL')}</span>
                                                    </span>
                                                    <Plus className="shrink-0 text-slate-300 group-hover:text-blue-600" size={20}/>
                                                 </button>
@@ -2808,12 +2809,12 @@ export default function DetalleTratamientoPage() {
                                   <div key={`pack-cat-${cat}`} className="mb-4">
                                       <button 
                                           onClick={() => setCategoriasAbiertas(prev => ({...prev, [`pack_${cat}`]: !prev[`pack_${cat}`]}))} 
-                                          className="w-full text-left px-5 py-4 rounded-xl font-black text-xs uppercase bg-white border border-slate-200 shadow-sm text-slate-800 flex justify-between items-center transition-all hover:bg-slate-100 hover:border-slate-300"
+                                          className="w-full text-left px-5 py-4 rounded-xl font-bold text-xs uppercase bg-white border border-slate-200 shadow-sm text-slate-800 flex justify-between items-center transition-all hover:bg-slate-100 hover:border-slate-300"
                                       >
                                           <div className="flex items-center gap-2">
                                               <Package className="text-emerald-500" size={16}/>
                                               {cat}
-                                              <span className="bg-emerald-100 text-emerald-700 text-[9px] px-2 py-0.5 rounded-full ml-2">{filtradas.length}</span>
+                                              <span className="bg-emerald-100 text-emerald-700 text-[11px] px-2 py-0.5 rounded-full ml-2">{filtradas.length}</span>
                                           </div>
                                           {categoriasAbiertas[`pack_${cat}`] ? <ChevronUp className="text-slate-500" size={16}/> : <ChevronDown className="text-slate-500" size={16}/>}
                                       </button>
@@ -2837,13 +2838,13 @@ export default function DetalleTratamientoPage() {
                                                             ) : (
                                                                <Package className="text-emerald-500 shrink-0" size={16}/>
                                                             )}
-                                                            <span className="text-[8px] font-black uppercase text-emerald-500">{pack.categoria || 'Sección General'}</span>
+                                                            <span className="text-[11px] font-bold uppercase text-emerald-500">{pack.categoria || 'Sección General'}</span>
                                                          </div>
 
-                                                         <h4 className="text-sm font-black uppercase text-slate-800 group-hover:text-emerald-700 leading-tight">{pack.nombre}</h4>
+                                                         <h4 className="text-sm font-bold uppercase text-slate-800 group-hover:text-emerald-700 leading-tight">{pack.nombre}</h4>
                                                          <div className="flex items-center justify-between mt-3 border-t border-emerald-100 pt-2">
-                                                            <span className="text-[10px] font-bold text-slate-500 flex items-center gap-1"><Layers size={12}/> {pack.items?.length || 0} ítems</span>
-                                                            <span className="text-[11px] font-black text-emerald-600">${Number(pack.precio_total).toLocaleString('es-CL')}</span>
+                                                            <span className="text-[11px] font-bold text-slate-500 flex items-center gap-1"><Layers size={12}/> {pack.items?.length || 0} ítems</span>
+                                                            <span className="text-[11px] font-bold text-emerald-600">${Number(pack.precio_total).toLocaleString('es-CL')}</span>
                                                          </div>
                                                       </div>
                                                   ))}
@@ -2856,7 +2857,7 @@ export default function DetalleTratamientoPage() {
                           {plantillasDisponibles.length === 0 && (
                               <div className="text-center p-8">
                                  <Package className="mx-auto text-slate-300 mb-2" size={32}/>
-                                 <p className="text-[10px] font-black text-slate-400 uppercase">No hay packs creados en el sistema.</p>
+                                 <p className="text-[11px] font-bold text-slate-400">No hay packs creados en el sistema.</p>
                               </div>
                           )}
                        </div>
@@ -2869,22 +2870,22 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {modalConfirmarPrestacion.abierto && (
               <div className="fixed inset-0 z-[1010] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-lg rounded-[3rem] shadow-2xl overflow-hidden text-left flex flex-col">
+                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden text-left flex flex-col">
                     <div className="p-8 bg-slate-900 text-white flex justify-between items-center shrink-0">
                       <div className="flex items-center gap-3">
                         <Plus size={20}/>
-                        <h3 className="text-xl font-black uppercase italic tracking-tighter">Confirmar Prestación</h3>
+                        <h3 className="text-xl font-bold uppercase tracking-tight">Confirmar Prestación</h3>
                       </div>
                       <button onClick={() => setModalConfirmarPrestacion({abierto: false, prestacion: null})} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
                     
-                    <div className="p-8 space-y-6">
+                    <div className="p-5 space-y-4">
                        <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200">
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Prestación</p>
+                          <p className="text-[11px] font-bold text-slate-400 tracking-wide">Prestación</p>
                           <p className="text-sm font-bold text-slate-800">{modalConfirmarPrestacion.prestacion?.display_nombre}</p>
                        </div>
                        <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200">
-                          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Aplicar en</p>
+                          <p className="text-[11px] font-bold text-slate-400 tracking-wide mb-1">Aplicar en</p>
                           {zonaInput ? (
                               <p className="text-sm font-bold text-slate-800">Zona: {zonaInput} {caraInput && `, Cara(s): ${caraInput}`}</p>
                           ) : (
@@ -2902,15 +2903,15 @@ export default function DetalleTratamientoPage() {
                           )}
                        </div>
                        <div>
-                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4 block mb-2">Guardar en Fase Clínica</label>
-                          <select className="w-full p-5 bg-slate-50 rounded-2xl font-bold border-none outline-none focus:ring-2 ring-blue-500/20 shadow-inner uppercase" value={seccionInput} onChange={(e) => setSeccionInput(e.target.value)}>
+                          <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-4 block mb-2">Guardar en Fase Clínica</label>
+                          <select className="w-full p-3 bg-slate-50 rounded-xl font-bold border-none outline-none focus:ring-2 ring-blue-500/20 shadow-inner uppercase" value={seccionInput} onChange={(e) => setSeccionInput(e.target.value)}>
                             {listaSecciones.map(sec => <option key={sec} value={sec}>{sec}</option>)}
                           </select>
                        </div>
                        <button onClick={() => {
                            handleSeleccionarTratamiento(modalConfirmarPrestacion.prestacion);
                            setModalConfirmarPrestacion({abierto: false, prestacion: null});
-                         }} className="w-full bg-blue-600 text-white py-5 rounded-2xl font-black text-xs uppercase shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3">
+                         }} className="w-full bg-blue-600 text-white py-5 rounded-2xl font-bold text-xs shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3">
                          <Plus size={18}/> Agregar al Plan
                        </button>
                     </div>
@@ -2922,7 +2923,7 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
              {modalPack.abierto && modalPack.pack && (
                 <div className="fixed inset-0 z-[1010] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
-                   <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} className="bg-white w-full max-w-5xl rounded-[3rem] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                   <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 20 }} className="bg-white w-full max-w-5xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
                       <div className="p-8 bg-emerald-600 text-white flex justify-between items-center shrink-0">
                          <div className="flex items-center gap-4">
                             <div className="bg-white/20 p-3 rounded-xl">
@@ -2937,8 +2938,8 @@ export default function DetalleTratamientoPage() {
                                )}
                             </div>
                             <div>
-                               <h2 className="text-2xl font-black uppercase italic tracking-tighter leading-none">{modalPack.pack.nombre}</h2>
-                               <p className="text-[10px] font-bold text-emerald-200 uppercase tracking-widest mt-1">Configurar e Insertar Pack</p>
+                               <h2 className="text-2xl font-bold uppercase tracking-tight leading-none">{modalPack.pack.nombre}</h2>
+                               <p className="text-[11px] font-bold text-emerald-200 tracking-wide mt-1">Configurar e Insertar Pack</p>
                             </div>
                          </div>
                          <button onClick={() => setModalPack({...modalPack, abierto: false})} className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-red-500 transition-all"><X size={20}/></button>
@@ -2949,28 +2950,28 @@ export default function DetalleTratamientoPage() {
                              {modalPack.pack.items?.map((pi: any, idx: number) => {
                                  const config = modalPack.configuraciones[pi.prestacion.id] || { cantidad: pi.cantidad, descuento: 0, costoLab: 0, labsDisponibles: [] };
                                  return (
-                                    <div key={idx} className="bg-white p-5 rounded-[2rem] border border-slate-200 shadow-sm flex flex-col gap-4 group">
+                                    <div key={idx} className="bg-white p-5 rounded-[1.25rem] border border-slate-200 shadow-sm flex flex-col gap-4 group">
                                        <div className="flex justify-between items-start">
                                           <div className="flex-1">
-                                             <span className="text-[8px] font-black uppercase text-slate-400 block mb-1">{pi.prestacion?.["Nombre Categoria"]}</span>
-                                             <span className="text-sm font-black text-slate-800 uppercase leading-snug block pr-4">{pi.prestacion?.display_nombre}</span>
+                                             <span className="text-[11px] font-bold uppercase text-slate-400 block mb-1">{pi.prestacion?.["Nombre Categoria"]}</span>
+                                             <span className="text-sm font-bold text-slate-800 uppercase leading-snug block pr-4">{pi.prestacion?.display_nombre}</span>
                                           </div>
                                           <div className="text-right shrink-0">
-                                             <span className="text-[10px] font-bold text-slate-400 block line-through">${Number(pi.prestacion?.Precio || 0).toLocaleString('es-CL')}</span>
-                                             <span className="text-sm font-black text-blue-600 block">${(Number(pi.prestacion?.Precio || 0) * (1 - config.descuento / 100)).toLocaleString('es-CL')}</span>
+                                             <span className="text-[11px] font-bold text-slate-400 block line-through">${Number(pi.prestacion?.Precio || 0).toLocaleString('es-CL')}</span>
+                                             <span className="text-sm font-bold text-blue-600 block">${(Number(pi.prestacion?.Precio || 0) * (1 - config.descuento / 100)).toLocaleString('es-CL')}</span>
                                           </div>
                                        </div>
 
                                        <div className="flex flex-wrap items-center gap-3">
                                           <div className="flex items-center gap-3 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
                                              <button onClick={() => updatePackItemConfig(pi.prestacion.id, 'cantidad', Math.max(1, config.cantidad - 1))} className="w-6 h-6 rounded-md bg-white flex items-center justify-center text-slate-600 hover:bg-slate-200 border border-slate-200 shadow-sm"><Minus size={12}/></button>
-                                             <span className="font-black text-xs w-4 text-center">{config.cantidad}</span>
+                                             <span className="font-bold text-xs w-4 text-center">{config.cantidad}</span>
                                              <button onClick={() => updatePackItemConfig(pi.prestacion.id, 'cantidad', config.cantidad + 1)} className="w-6 h-6 rounded-md bg-slate-900 text-white flex items-center justify-center hover:bg-blue-600 shadow-sm"><Plus size={12}/></button>
                                           </div>
 
                                           <div className="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 flex-1 min-w-[150px]">
                                              <Tag className="text-blue-500 shrink-0" size={12}/>
-                                             <select value={config.descuento} onChange={(e) => updatePackItemConfig(pi.prestacion.id, 'descuento', parseInt(e.target.value))} className="bg-transparent w-full text-xs font-black text-slate-700 outline-none cursor-pointer">
+                                             <select value={config.descuento} onChange={(e) => updatePackItemConfig(pi.prestacion.id, 'descuento', parseInt(e.target.value))} className="bg-transparent w-full text-xs font-bold text-slate-700 outline-none cursor-pointer">
                                                 <option value={0}>0% Descuento</option>
                                                 <option value={5}>5% Descuento</option>
                                                 <option value={10}>10% Descuento</option>
@@ -2987,7 +2988,7 @@ export default function DetalleTratamientoPage() {
                                           {config.labsDisponibles.length > 0 && (
                                              <div className="flex items-center gap-2 bg-purple-50 px-3 py-1.5 rounded-xl border border-purple-200 flex-1 min-w-[200px]">
                                                 <Activity className="text-purple-600 shrink-0" size={12}/>
-                                                <select value={config.labId || ''} onChange={(e) => updatePackItemConfig(pi.prestacion.id, 'labId', e.target.value)} className="bg-transparent w-full text-[10px] font-black text-purple-800 outline-none cursor-pointer">
+                                                <select value={config.labId || ''} onChange={(e) => updatePackItemConfig(pi.prestacion.id, 'labId', e.target.value)} className="bg-transparent w-full text-[11px] font-bold text-purple-800 outline-none cursor-pointer">
                                                    {config.labsDisponibles.map((l:any) => (
                                                       <option key={l.laboratorio_id} value={l.laboratorio_id}>
                                                          {laboratoriosDB[l.laboratorio_id] || 'Laboratorio'} (${(l.costo_clinica || 0).toLocaleString('es-CL')})
@@ -3005,15 +3006,15 @@ export default function DetalleTratamientoPage() {
 
                       <div className="p-8 bg-white border-t border-slate-100 shrink-0 flex flex-col md:flex-row justify-between items-center gap-6">
                          <div>
-                            <span className="text-[10px] font-black uppercase text-slate-400 block mb-1">Precio Final del Pack</span>
-                            <span className="text-2xl font-black text-emerald-600">
+                            <span className="text-[11px] font-bold text-slate-400 block mb-1">Precio Final del Pack</span>
+                            <span className="text-2xl font-bold text-emerald-600">
                                 ${modalPack.pack.items.reduce((acc: number, pi: any) => {
                                     const cfg = modalPack.configuraciones[pi.prestacion.id];
                                     return acc + (Number(pi.prestacion?.Precio || 0) * cfg.cantidad * (1 - cfg.descuento / 100));
                                 }, 0).toLocaleString('es-CL')}
                             </span>
                          </div>
-                         <button onClick={handleAgregarPackCompletos} className="w-full md:w-auto bg-emerald-600 text-white px-10 py-5 rounded-[1.5rem] font-black text-xs uppercase shadow-xl hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 active:scale-95">
+                         <button onClick={handleAgregarPackCompletos} className="w-full md:w-auto bg-emerald-600 text-white px-10 py-3 rounded-2xl font-bold text-xs shadow-xl hover:bg-emerald-700 transition-all flex items-center justify-center gap-2 active:scale-95">
                             <Plus size={18}/> Insertar Pack en Paciente
                          </button>
                       </div>
@@ -3025,12 +3026,12 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {modalEvolucionAbierto && (
               <div className="fixed inset-0 z-[1000] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-4xl rounded-[3rem] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
                    <div className="bg-slate-900 p-8 text-white flex justify-between items-center shrink-0">
                       <div className="flex items-center gap-4">
                         <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center"><FileSignature size={24}/></div>
                         <div>
-                          <h2 className="text-2xl font-black uppercase italic tracking-tighter leading-none">Evolución Clínica</h2>
+                          <h2 className="text-2xl font-bold uppercase tracking-tight leading-none">Evolución Clínica</h2>
                         </div>
                       </div>
                       <button onClick={() => setModalEvolucionAbierto(false)} className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-red-500 transition-all"><X size={20}/></button>
@@ -3038,12 +3039,12 @@ export default function DetalleTratamientoPage() {
 
                    <div className="flex-1 overflow-y-auto p-8 grid grid-cols-1 md:grid-cols-2 gap-8 custom-scrollbar">
                       <div className="space-y-6">
-                        <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest border-b border-slate-100 pb-2">1. Procedimientos a Evolucionar</h4>
+                        <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide border-b border-slate-100 pb-2">1. Procedimientos a Evolucionar</h4>
                         <div className="space-y-3 max-h-64 overflow-y-auto custom-scrollbar pr-2">
                           {acciones.filter(a => a.estado !== 'realizado').length === 0 ? (
                             <div className="p-8 bg-slate-50 rounded-3xl text-center border-2 border-dashed border-slate-200">
                               <CheckCircle2 className="mx-auto text-emerald-400 mb-2" size={32}/>
-                              <p className="text-[10px] font-black text-slate-400 uppercase">No hay procedimientos pendientes</p>
+                              <p className="text-[11px] font-bold text-slate-400">No hay procedimientos pendientes</p>
                             </div>
                           ) : (
                             acciones.filter(a => a.estado !== 'realizado').map(item => {
@@ -3054,16 +3055,16 @@ export default function DetalleTratamientoPage() {
                                       {isSelected && <CheckCircle2 className="text-white" size={16}/>}
                                    </div>
                                   <div>
-                                    <p className="text-[10px] font-black text-slate-400 uppercase leading-none">
+                                    <p className="text-[11px] font-bold text-slate-400 uppercase leading-none">
                                       {item.zona ? item.zona : `Pieza ${item.diente_id || 'General'}`} {item.cara && `- Cara ${item.cara}`}
                                     </p>
-                                    <p className="text-xs font-black text-slate-800 uppercase mt-1 leading-tight">{item.display_nombre}</p>
-                                    <p className="text-[9px] font-bold text-slate-500 mt-1 flex items-center gap-1 normal-case">
+                                    <p className="text-xs font-bold text-slate-800 uppercase mt-1 leading-tight">{item.display_nombre}</p>
+                                    <p className="text-[11px] font-bold text-slate-500 mt-1 flex items-center gap-1 normal-case">
                                        <User size={10} /> 
                                        Presupuestado por: {profesionales.find(p => p.user_id === item.ppto_doc) ? `Dr(a). ${profesionales.find(p => p.user_id === item.ppto_doc)?.apellido}` : 'Sin asignar'}
                                     </p>
                                     {item.evo_doc && (
-                                       <p className="text-[9px] font-bold text-blue-500 mt-0.5 flex items-center gap-1 normal-case">
+                                       <p className="text-[11px] font-bold text-blue-500 mt-0.5 flex items-center gap-1 normal-case">
                                           <CheckCircle2 size={10} />
                                           Evolucionado por Dr(a). {profesionales.find(p => p.user_id === item.evo_doc)?.apellido} el {new Date(item.evo_fecha).toLocaleDateString('es-CL')}
                                        </p>
@@ -3077,25 +3078,25 @@ export default function DetalleTratamientoPage() {
                       </div>
 
                       <div className="space-y-6">
-                        <h4 className="text-xs font-black text-slate-800 uppercase tracking-widest border-b border-slate-100 pb-2">2. Registro Clínico Legal</h4>
+                        <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide border-b border-slate-100 pb-2">2. Registro Clínico Legal</h4>
                         <div className="space-y-4">
                           {perfil?.rol !== 'DENTISTA' && (
                             <div className="space-y-2 text-left">
-                              <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Profesional Actuante</label>
-                              <select className="w-full p-4 rounded-xl bg-slate-50 font-bold text-xs uppercase border border-slate-200 text-slate-900 outline-none focus:border-blue-500 transition-all cursor-pointer" value={profesionalSeleccionado} onChange={(e) => setProfesionalSeleccionado(e.target.value)}>
+                              <label className="text-[11px] font-bold text-slate-400 ml-2">Profesional Actuante</label>
+                              <select className="w-full px-3 py-2.5 rounded-xl bg-slate-50 font-bold text-xs uppercase border border-slate-200 text-slate-900 outline-none focus:border-blue-500 transition-all cursor-pointer" value={profesionalSeleccionado} onChange={(e) => setProfesionalSeleccionado(e.target.value)}>
                                   <option value="">Seleccione al profesional...</option>
                                   {profesionales.map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
                               </select>
                             </div>
                           )}
                           <div className="space-y-2 text-left">
-                            <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Porcentaje de Avance</label>
+                            <label className="text-[11px] font-bold text-slate-400 ml-2">Porcentaje de Avance</label>
                             <div className="flex items-center justify-center gap-1 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
                               {[0, 25, 50, 75, 100].map(p => (
                                 <button
                                   key={p}
                                   onClick={() => setAvanceEvolucion(p)}
-                                  className={`flex-1 py-2 rounded-lg text-[10px] font-black uppercase transition-all ${avanceEvolucion === p ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-200'}`}
+                                  className={`flex-1 py-2 rounded-lg text-[11px] font-bold uppercase transition-all ${avanceEvolucion === p ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-200'}`}
                                 >
                                   {p}%
                                 </button>
@@ -3104,17 +3105,17 @@ export default function DetalleTratamientoPage() {
                           </div>
                           <div className="space-y-2 text-left flex-1 flex flex-col">
                             <div className="flex items-center justify-between gap-2">
-                              <label className="text-[10px] font-black uppercase text-slate-400 ml-2">Observaciones / Evolución</label>
+                              <label className="text-[11px] font-bold text-slate-400 ml-2">Observaciones / Evolución</label>
                               <BotonDictar textoActual={notaClinica} onTexto={(t) => setNotaClinica(prev => { const p = prev.replace(/\s+$/, ''); return p ? (t.startsWith('\n') ? p + t : p + (p.endsWith('\n') ? '' : ' ') + t) : t })} />
                             </div>
-                            <textarea placeholder="Ej: Se realiza exodoncia de pieza 18 sin complicaciones..." className="w-full p-4 rounded-xl bg-slate-50 font-medium text-sm border border-slate-200 outline-none focus:border-blue-500 transition-all resize-none h-32 custom-scrollbar" value={notaClinica} onChange={(e) => setNotaClinica(e.target.value)} />
+                            <textarea placeholder="Ej: Se realiza exodoncia de pieza 18 sin complicaciones..." className="w-full px-3 py-2.5 rounded-xl bg-slate-50 font-medium text-sm border border-slate-200 outline-none focus:border-blue-500 transition-all resize-none h-32 custom-scrollbar" value={notaClinica} onChange={(e) => setNotaClinica(e.target.value)} />
                           </div>
                         </div>
                       </div>
                    </div>
 
                    <div className="p-8 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
-                      <button onClick={ejecutarGuardadoEvolucion} disabled={guardandoEvolucion || itemsAEvolucionar.length === 0 || !profesionalSeleccionado || !notaClinica.trim()} className="bg-emerald-500 text-white px-10 py-5 rounded-2xl font-black text-xs uppercase shadow-xl hover:bg-emerald-600 transition-all flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
+                      <button onClick={ejecutarGuardadoEvolucion} disabled={guardandoEvolucion || itemsAEvolucionar.length === 0 || !profesionalSeleccionado || !notaClinica.trim()} className="bg-emerald-500 text-white px-10 py-3 rounded-2xl font-bold text-xs uppercase shadow-xl hover:bg-emerald-600 transition-all flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
                         {guardandoEvolucion ? <Loader2 className="animate-spin" size={18}/> : <CheckCircle2 size={18}/>}
                         {guardandoEvolucion ? 'Firmando...' : 'Guardar y Firmar Evolución'}
                       </button>
@@ -3127,28 +3128,28 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {modalNuevaSeccion && (
               <div className="fixed inset-0 z-[1010] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left flex flex-col">
+                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left flex flex-col">
                     <div className="p-8 bg-slate-900 text-white flex justify-between items-center shrink-0">
                       <div className="flex items-center gap-3">
                         <Layers size={20}/>
-                        <h3 className="text-xl font-black uppercase italic tracking-tighter">Nueva Fase Clínica</h3>
+                        <h3 className="text-xl font-bold uppercase tracking-tight">Nueva Fase Clínica</h3>
                       </div>
                       <button onClick={() => setModalNuevaSeccion(false)} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
                     
-                    <div className="p-8 space-y-6">
+                    <div className="p-5 space-y-4">
                        <div>
-                          <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4 block mb-2">Nombre de la Fase</label>
+                          <label className="text-[11px] font-bold text-slate-400 tracking-wide ml-4 block mb-2">Nombre de la Fase</label>
                           <input 
                             autoFocus
                             placeholder="Ej: Fase de Rehabilitación"
-                            className="w-full p-5 bg-slate-50 rounded-2xl font-bold border-none outline-none focus:ring-2 ring-blue-500/20 shadow-inner uppercase"
+                            className="w-full p-3 bg-slate-50 rounded-xl font-bold border-none outline-none focus:ring-2 ring-blue-500/20 shadow-inner uppercase"
                             value={nuevaSeccionNombre}
                             onChange={(e) => setNuevaSeccionNombre(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && handleCrearSeccion()}
                           />
                        </div>
-                       <button onClick={handleCrearSeccion} className="w-full bg-blue-600 text-white py-5 rounded-2xl font-black text-xs uppercase shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3">
+                       <button onClick={handleCrearSeccion} className="w-full bg-blue-600 text-white py-3 rounded-2xl font-bold text-xs shadow-xl hover:bg-slate-900 transition-all flex items-center justify-center gap-3">
                          <Plus size={18}/> Crear Fase
                        </button>
                     </div>
@@ -3161,26 +3162,26 @@ export default function DetalleTratamientoPage() {
             {verInfoElemento && (
               <motion.aside initial={{ x: 450, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 450, opacity: 0 }} className="fixed top-0 right-0 h-screen w-[380px] bg-white shadow-2xl z-[1000] border-l border-slate-100 flex flex-col overflow-hidden">
                 <div className="p-6 bg-slate-900 text-white flex justify-between items-center">
-                  <h3 className="font-black text-lg uppercase italic tracking-tighter">Detalles Pieza {verInfoElemento}</h3>
+                  <h3 className="font-bold text-lg uppercase tracking-tight">Detalles Pieza {verInfoElemento}</h3>
                   <button onClick={() => setVerInfoElemento(null)} className="p-2 hover:bg-white/10 rounded-full"><X size={20}/></button>
                 </div>
-                <div className="flex-1 overflow-y-auto p-8 space-y-8 text-left text-slate-800">
+                <div className="flex-1 overflow-y-auto p-8 space-y-5 text-left text-slate-800">
                    <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 flex flex-col items-center">
                       <div className="w-24 h-28 mb-4 pointer-events-none">
                         <DienteVisual id={typeof verInfoElemento === 'number' ? verInfoElemento : 0} estadoDiente={odontogramaEstado[verInfoElemento.toString()]} itemsDiente={typeof verInfoElemento === 'number' ? obtenerItemsDelDiente(verInfoElemento) : []} onFaceClick={()=>{}} onContextMenu={()=>{}} />
                       </div>
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Vista Previa</span>
+                      <span className="text-[11px] font-bold text-slate-400 tracking-wide">Vista Previa</span>
                    </div>
                    
                    <div className="space-y-4">
-                     <h4 className="text-[10px] font-black text-blue-500 uppercase tracking-widest border-b pb-2">Hallazgos registrados</h4>
+                     <h4 className="text-[11px] font-bold text-blue-500 tracking-wide border-b pb-2">Hallazgos registrados</h4>
                      {odontogramaEstado[verInfoElemento.toString()]?.hallazgos?.length || odontogramaEstado[verInfoElemento.toString()]?.caras ? (
                        <>
                          {odontogramaEstado[verInfoElemento.toString()]?.hallazgos?.map((h:string, idx:number)=>(
                             <div key={idx} className="p-4 bg-white border border-slate-200 rounded-2xl flex items-center justify-between group shadow-sm">
                               <div className="flex items-center gap-4">
                                 <div className="w-8 h-8"><svg viewBox="-10 -10 120 140" className="w-full h-full"><LogoRender hallazgo={h}/></svg></div>
-                                <span className="text-xs font-black uppercase text-slate-700">{h} (Raíz)</span>
+                                <span className="text-xs font-bold uppercase text-slate-700">{h} (Raíz)</span>
                               </div>
                               <button onClick={() => eliminarHallazgoEspecifico(verInfoElemento as number, h)} className="text-red-400 opacity-0 group-hover:opacity-100 hover:text-red-600 transition-all p-2 hover:bg-slate-50 rounded-lg">
                                 <Trash2 size={14}/>
@@ -3191,7 +3192,7 @@ export default function DetalleTratamientoPage() {
                             <div key={cara} className="p-4 bg-white border border-slate-200 rounded-2xl flex items-center justify-between group shadow-sm">
                               <div className="flex items-center gap-4">
                                 <div className="w-8 h-8"><svg viewBox="-10 -10 120 140" className="w-full h-full"><LogoRender hallazgo={val as string} /></svg></div>
-                                <span className="text-xs font-black uppercase text-slate-700">{String(val)} (Cara {cara})</span>
+                                <span className="text-xs font-bold uppercase text-slate-700">{String(val)} (Cara {cara})</span>
                               </div>
                               <button onClick={async () => {
                                     guardarHistorial();
@@ -3215,7 +3216,7 @@ export default function DetalleTratamientoPage() {
                    </div>
 
                    <div className="space-y-4">
-                     <h4 className="text-[10px] font-black text-emerald-500 uppercase tracking-widest border-b pb-2 mt-8">Tratamientos Asociados</h4>
+                     <h4 className="text-[11px] font-bold text-emerald-500 tracking-wide border-b pb-2 mt-8">Tratamientos Asociados</h4>
                      {(() => {
                         const itemsPanel = typeof verInfoElemento === 'number' 
                              ? todasLasAccionesBoca.filter(a => String(a.diente_id) === String(verInfoElemento))
@@ -3223,7 +3224,7 @@ export default function DetalleTratamientoPage() {
 
                         return itemsPanel.length > 0 ? (
                           itemsPanel.map((item, i) => (
-                            <div key={i} className="p-5 bg-white rounded-[1.5rem] border border-slate-200 shadow-sm relative group transition-all hover:border-blue-300 hover:shadow-md">
+                            <div key={i} className="p-5 bg-white rounded-2xl border border-slate-200 shadow-sm relative group transition-all hover:border-blue-300 hover:shadow-md">
                               
                               <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 flex items-center gap-1 transition-all">
                                 <button 
@@ -3256,14 +3257,14 @@ export default function DetalleTratamientoPage() {
                                    </svg>
                                  </div>
                                  <div className="flex flex-col">
-                                   {item.zona && <span className="text-[8px] font-black text-blue-500 uppercase tracking-widest">{item.zona}</span>}
-                                   <p className="text-[10px] font-black uppercase text-slate-800 leading-tight mt-0.5">{item.display_nombre}</p>
-                                   <span className="text-[8px] font-bold text-slate-400 mt-1 flex items-center gap-1 normal-case tracking-normal">
+                                   {item.zona && <span className="text-[11px] font-bold text-blue-500 uppercase tracking-wide">{item.zona}</span>}
+                                   <p className="text-[11px] font-bold uppercase text-slate-800 leading-tight mt-0.5">{item.display_nombre}</p>
+                                   <span className="text-[11px] font-bold text-slate-400 mt-1 flex items-center gap-1 normal-case tracking-normal">
                                       <User size={8} /> 
                                       Ppto: {profesionales.find(p => p.user_id === item.ppto_doc) ? `Dr. ${profesionales.find(p => p.user_id === item.ppto_doc)?.apellido}` : 'Sin asignar'}
                                    </span>
                                    {item.evo_doc && (
-                                       <span className="text-[8px] font-bold text-blue-500 mt-0.5 flex items-center gap-1 normal-case tracking-normal">
+                                       <span className="text-[11px] font-bold text-blue-500 mt-0.5 flex items-center gap-1 normal-case tracking-normal">
                                           <CheckCircle2 size={8} />
                                           Evol: Dr. {profesionales.find(p => p.user_id === item.evo_doc)?.apellido} ({new Date(item.evo_fecha).toLocaleDateString('es-CL')})
                                        </span>
@@ -3272,20 +3273,20 @@ export default function DetalleTratamientoPage() {
                               </div>
 
                               <div className="flex justify-between items-center">
-                                <span className={`text-[8px] font-black px-2.5 py-1 rounded-full uppercase border ${item.estado === 'realizado' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-red-50 text-red-600 border-red-100'}`}>
+                                <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full uppercase border ${item.estado === 'realizado' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-red-50 text-red-600 border-red-100'}`}>
                                   {item.estado || 'Pendiente'}
                                 </span>
                                 
                                 {puedeVerFinanzas && (
                                     <div className="text-right">
-                                       <p className="text-[10px] font-black text-slate-900">${Number(item.display_pactado).toLocaleString('es-CL')}</p>
-                                       {item.display_saldo > 0 && <p className="text-[8px] font-bold text-red-400 uppercase">Sal: ${Number(item.display_saldo).toLocaleString('es-CL')}</p>}
+                                       <p className="text-[11px] font-bold text-slate-900">${Number(item.display_pactado).toLocaleString('es-CL')}</p>
+                                       {item.display_saldo > 0 && <p className="text-[11px] font-bold text-red-400">Sal: ${Number(item.display_saldo).toLocaleString('es-CL')}</p>}
                                     </div>
                                 )}
                               </div>
                             </div>
                           ))
-                        ) : <p className="text-[10px] font-bold text-slate-300 uppercase italic px-2">No hay tratamientos asignados</p>
+                        ) : <p className="text-[11px] font-bold text-slate-300 px-2">No hay tratamientos asignados</p>
                      })()}
                    </div>
                 </div>
@@ -3296,19 +3297,19 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {modalIcono.abierto && (
               <div className="fixed inset-0 z-[1020] bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4 pt-32">
-                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-lg rounded-[3rem] shadow-2xl overflow-hidden text-left flex flex-col max-h-[70vh]">
+                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden text-left flex flex-col max-h-[70vh]">
                     <div className="p-6 bg-slate-900 text-white flex justify-between items-center shrink-0">
-                      <h3 className="text-lg font-black uppercase italic tracking-tighter">Asignar Logo a Prestación</h3>
+                      <h3 className="text-lg font-bold uppercase tracking-tight">Asignar Logo a Prestación</h3>
                       <button onClick={() => setModalIcono({abierto: false, prestacion: null, autoAdd: false})} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
                     <div className="p-6 bg-slate-50 border-b border-slate-100 shrink-0">
                       <p className="text-xs font-bold text-slate-600 text-center">
                         {modalIcono.autoAdd ? (
-                            <><span className="text-red-500 font-black mb-1 block text-sm">¡Falta asignar un Logo!</span>Antes de agregar el tratamiento, elige un icono permanente para:</>
+                            <><span className="text-red-500 font-bold mb-1 block text-sm">¡Falta asignar un Logo!</span>Antes de agregar el tratamiento, elige un icono permanente para:</>
                         ) : (
                             "Selecciona un icono permanente para:"
                         )}
-                        <br/><span className="text-base font-black text-slate-900 uppercase block mt-2 border-b-2 border-slate-200 pb-2">{modalIcono.prestacion?.display_nombre}</span>
+                        <br/><span className="text-base font-bold text-slate-900 uppercase block mt-2 border-b-2 border-slate-200 pb-2">{modalIcono.prestacion?.display_nombre}</span>
                       </p>
                     </div>
                     <div className="p-6 overflow-y-auto grid grid-cols-3 md:grid-cols-4 gap-3 custom-scrollbar">
@@ -3317,16 +3318,16 @@ export default function DetalleTratamientoPage() {
                              <div className="w-10 h-10 mb-2 group-hover:scale-110 transition-transform">
                                 <svg viewBox="-10 -10 120 140" className="w-full h-full drop-shadow-sm"><LogoRender colorOverride="#2563eb" hallazgo={ico.label} iconoKey={ico.id}/></svg>
                              </div>
-                             <span className="text-[9px] font-black uppercase text-slate-500 group-hover:text-blue-600 text-center leading-tight">{ico.label}</span>
+                             <span className="text-[11px] font-bold uppercase text-slate-500 group-hover:text-blue-600 text-center leading-tight">{ico.label}</span>
                            </button>
                         ))}
                     </div>
                     
                     <div className="p-4 bg-slate-50 border-t border-slate-100 flex justify-between items-center shrink-0">
-                       <button onClick={() => handleGuardarIcono(null)} className="flex items-center gap-2 px-4 py-2 text-[10px] font-black uppercase text-red-500 hover:bg-red-50 rounded-xl transition-all">
+                       <button onClick={() => handleGuardarIcono(null)} className="flex items-center gap-2 px-4 py-2 text-[11px] font-bold text-red-500 hover:bg-red-50 rounded-xl transition-all">
                           <Trash2 size={14}/> Quitar Logo Actual
                        </button>
-                       <button onClick={() => setModalIcono({abierto: false, prestacion: null, autoAdd: false})} className="px-5 py-2 bg-slate-200 text-slate-700 hover:bg-slate-300 transition-all rounded-xl text-[10px] font-black uppercase">
+                       <button onClick={() => setModalIcono({abierto: false, prestacion: null, autoAdd: false})} className="px-5 py-2 bg-slate-200 text-slate-700 hover:bg-slate-300 transition-all rounded-xl text-[11px] font-bold">
                           Cancelar
                        </button>
                     </div>
@@ -3338,73 +3339,73 @@ export default function DetalleTratamientoPage() {
           <AnimatePresence>
             {mostrarLeyenda && (
               <div className="fixed inset-0 z-[1050] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-3xl rounded-[3rem] shadow-2xl overflow-hidden text-left flex flex-col max-h-[85vh]">
+                 <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white w-full max-w-3xl rounded-3xl shadow-2xl overflow-hidden text-left flex flex-col max-h-[85vh]">
                     <div className="p-6 bg-slate-900 text-white flex justify-between items-center shrink-0">
                       <div className="flex items-center gap-3">
                         <HelpCircle className="text-blue-400" size={20}/>
-                        <h3 className="text-xl font-black uppercase italic tracking-tighter">Simbología del Odontograma</h3>
+                        <h3 className="text-xl font-bold uppercase tracking-tight">Simbología del Odontograma</h3>
                       </div>
                       <button onClick={() => setMostrarLeyenda(false)} className="hover:text-red-400 transition-colors"><X size={20}/></button>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto p-8 space-y-8 custom-scrollbar">
+                    <div className="flex-1 overflow-y-auto p-8 space-y-5 custom-scrollbar">
                         <div>
-                          <h4 className="text-xs font-black uppercase text-slate-800 border-b border-slate-100 pb-2 mb-4 tracking-widest">1. Colores de Estado</h4>
+                          <h4 className="text-xs font-bold uppercase text-slate-800 border-b border-slate-100 pb-2 mb-4 tracking-wide">1. Colores de Estado</h4>
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                               <div className="bg-slate-50 p-4 rounded-2xl flex items-center gap-4 border border-slate-100">
                                  <div className="w-5 h-5 rounded-full bg-blue-500 shrink-0 shadow-sm border border-blue-600"></div>
                                  <div>
-                                    <p className="text-[10px] font-black uppercase text-slate-800 leading-none">Preexistencia</p>
-                                    <p className="text-[9px] font-bold text-slate-500 mt-1">Sano o tratamiento anterior exitoso</p>
+                                    <p className="text-[11px] font-bold text-slate-800 leading-none">Preexistencia</p>
+                                    <p className="text-[11px] font-bold text-slate-500 mt-1">Sano o tratamiento anterior exitoso</p>
                                  </div>
                               </div>
                               <div className="bg-slate-50 p-4 rounded-2xl flex items-center gap-4 border border-slate-100">
                                  <div className="w-5 h-5 rounded-full bg-red-500 shrink-0 shadow-sm border border-red-600"></div>
                                  <div>
-                                    <p className="text-[10px] font-black uppercase text-slate-800 leading-none">Pendiente</p>
-                                    <p className="text-[9px] font-bold text-slate-500 mt-1">Tratamiento presupuestado por realizar</p>
+                                    <p className="text-[11px] font-bold text-slate-800 leading-none">Pendiente</p>
+                                    <p className="text-[11px] font-bold text-slate-500 mt-1">Tratamiento presupuestado por realizar</p>
                                  </div>
                               </div>
                               <div className="bg-slate-50 p-4 rounded-2xl flex items-center gap-4 border border-slate-100">
                                  <div className="w-5 h-5 rounded-full bg-emerald-500 shrink-0 shadow-sm border border-emerald-600"></div>
                                  <div>
-                                    <p className="text-[10px] font-black uppercase text-slate-800 leading-none">Realizado</p>
-                                    <p className="text-[9px] font-bold text-slate-500 mt-1">Tratamiento finalizado y evolucionado</p>
+                                    <p className="text-[11px] font-bold text-slate-800 leading-none">Realizado</p>
+                                    <p className="text-[11px] font-bold text-slate-500 mt-1">Tratamiento finalizado y evolucionado</p>
                                  </div>
                               </div>
                               <div className="bg-slate-50 p-4 rounded-2xl flex items-center gap-4 border border-slate-100 sm:col-span-3">
                                  <div className="w-5 h-5 rounded-full bg-slate-900 shrink-0 shadow-sm border border-slate-950"></div>
                                  <div>
-                                    <p className="text-[10px] font-black uppercase text-slate-800 leading-none">Lesión / Mal Estado</p>
-                                    <p className="text-[9px] font-bold text-slate-500 mt-1">Caries, fracturas, infecciones y tratamientos previos en mal estado</p>
+                                    <p className="text-[11px] font-bold text-slate-800 leading-none">Lesión / Mal Estado</p>
+                                    <p className="text-[11px] font-bold text-slate-500 mt-1">Caries, fracturas, infecciones y tratamientos previos en mal estado</p>
                                  </div>
                               </div>
                           </div>
                         </div>
 
                         <div>
-                          <h4 className="text-xs font-black uppercase text-slate-800 border-b border-slate-100 pb-2 mb-4 tracking-widest">2. Iconografía de Tratamientos</h4>
+                          <h4 className="text-xs font-bold uppercase text-slate-800 border-b border-slate-100 pb-2 mb-4 tracking-wide">2. Iconografía de Tratamientos</h4>
                           <div className="grid grid-cols-3 sm:grid-cols-5 gap-3">
                             {ICONOS_DISPONIBLES.map(ico => (
                               <div key={ico.id} className="flex flex-col items-center justify-center p-4 bg-white rounded-2xl border border-slate-100 shadow-sm">
                                 <div className="w-8 h-8 mb-3">
                                    <svg viewBox="-10 -10 120 140" className="w-full h-full drop-shadow-sm"><LogoRender colorOverride="#64748b" hallazgo={ico.label} iconoKey={ico.id}/></svg>
                                 </div>
-                                <span className="text-[9px] font-black uppercase text-slate-500 text-center leading-tight">{ico.label}</span>
+                                <span className="text-[11px] font-bold uppercase text-slate-500 text-center leading-tight">{ico.label}</span>
                               </div>
                             ))}
                           </div>
                         </div>
 
                         <div>
-                          <h4 className="text-xs font-black uppercase text-slate-800 border-b border-slate-100 pb-2 mb-4 tracking-widest">3. Hallazgos y Lesiones</h4>
+                          <h4 className="text-xs font-bold uppercase text-slate-800 border-b border-slate-100 pb-2 mb-4 tracking-wide">3. Hallazgos y Lesiones</h4>
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             {LESIONES_LISTA.slice(0, 8).map(lesion => (
                               <div key={lesion} className="flex flex-col items-center justify-center p-4 bg-slate-50 rounded-2xl border border-slate-100 shadow-sm">
                                 <div className="w-8 h-8 mb-3">
                                    <svg viewBox="-10 -10 120 140" className="w-full h-full drop-shadow-sm"><LogoRender colorOverride="#0f172a" hallazgo={lesion}/></svg>
                                 </div>
-                                <span className="text-[9px] font-black uppercase text-slate-800 text-center leading-tight">{lesion}</span>
+                                <span className="text-[11px] font-bold uppercase text-slate-800 text-center leading-tight">{lesion}</span>
                               </div>
                             ))}
                           </div>
@@ -3412,7 +3413,7 @@ export default function DetalleTratamientoPage() {
                     </div>
                     
                     <div className="p-6 bg-slate-50 border-t border-slate-100 flex justify-end shrink-0">
-                        <button onClick={() => setMostrarLeyenda(false)} className="bg-slate-900 text-white px-10 py-4 rounded-2xl font-black text-xs uppercase shadow-md hover:bg-slate-800 transition-all">
+                        <button onClick={() => setMostrarLeyenda(false)} className="bg-slate-900 text-white px-10 py-4 rounded-2xl font-bold text-xs shadow-md hover:bg-slate-800 transition-all">
                           Entendido
                         </button>
                     </div>
@@ -3475,192 +3476,79 @@ function CarasDentales({ id, itemsDiente = [], estado, abrirPanelAgregar, onFace
   };
 
   return (
-    <svg viewBox="0 0 100 100" className={`w-7 h-7 drop-shadow-sm ${invert ? 'rotate-180' : ''}`}>
-       <path d={paths.V} fill={getFill('V')} stroke="#cbd5e1" strokeWidth="3" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, 'V'); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, 'V')} >
+    <svg viewBox="-2 -2 104 104" className={`w-7 h-7 sm:w-8 sm:h-8 ${invert ? 'rotate-180' : ''}`}>
+       <path d={paths.V} fill={getFill('V')} stroke="#475569" strokeWidth="2.6" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, 'V'); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, 'V')} >
            <title>Cara Vestibular</title>
        </path>
-       <path d={paths.L} fill={getFill('L')} stroke="#cbd5e1" strokeWidth="3" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, 'L'); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, 'L')} >
+       <path d={paths.L} fill={getFill('L')} stroke="#475569" strokeWidth="2.6" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, 'L'); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, 'L')} >
            <title>Cara Palatina / Lingual</title>
        </path>
-       <path d={paths.FL} fill={getFill(faceLeft)} stroke="#cbd5e1" strokeWidth="3" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, faceLeft); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, faceLeft)} >
+       <path d={paths.FL} fill={getFill(faceLeft)} stroke="#475569" strokeWidth="2.6" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, faceLeft); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, faceLeft)} >
            <title>Cara {faceLeft === 'M' ? 'Mesial' : 'Distal'}</title>
        </path>
-       <path d={paths.FR} fill={getFill(faceRight)} stroke="#cbd5e1" strokeWidth="3" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, faceRight); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, faceRight)} >
+       <path d={paths.FR} fill={getFill(faceRight)} stroke="#475569" strokeWidth="2.6" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, faceRight); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, faceRight)} >
            <title>Cara {faceRight === 'M' ? 'Mesial' : 'Distal'}</title>
        </path>
-       <circle cx="50" cy="50" r="20" fill={getFill('O')} stroke="#cbd5e1" strokeWidth="3" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, 'O'); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, 'O')} >
+       <circle cx="50" cy="50" r="20" fill={getFill('O')} stroke="#475569" strokeWidth="2.6" className="hover:opacity-70 cursor-pointer transition-colors" onClick={(e) => { e.stopPropagation(); abrirPanelAgregar(id, 'O'); }} onContextMenu={(e) => onFaceClick && onFaceClick(e, 'O')} >
            <title>Cara Oclusal / Incisal</title>
        </circle>
     </svg>
   )
 }
 
-function DienteVisual({ id, seleccionado, onSelect, onContextMenu, onFaceClick, invert = false, itemsDiente = [], estadoDiente, abrirPanelAgregar }: any) {
-  const hallazgos = estadoDiente?.hallazgos || [];
-  
-  const tratamientosEnPieza = Array.isArray(itemsDiente) ? itemsDiente.filter((i:any) => !i.zona) : [];
-  const todosRealizados = tratamientosEnPieza.length > 0 && tratamientosEnPieza.every((i:any) => i.estado === 'realizado');
-  const tienePendientes = tratamientosEnPieza.some((i:any) => i.estado !== 'realizado');
-  
-  const isAusenteManual = hallazgos.includes('Ausente');
-  const exodonciaItem = Array.isArray(itemsDiente) ? itemsDiente.find((i:any) => {
-    const n = String(i.display_nombre).toLowerCase();
-    const ico = String(i.icono_tipo || "").toLowerCase();
-    return n.includes('extrac') || n.includes('exodoncia') || ico.includes('extrac');
-  }) : null;
-  const isAusente = isAusenteManual || !!exodonciaItem;
-  let strokeExodoncia = "#0f172a";
-  if (exodonciaItem) {
-    strokeExodoncia = exodonciaItem.estado === 'realizado' ? "#059669" : "#ef4444";
-  }
-  
-  let elementosRaiz: any[] = hallazgos.map((h: string) => ({ nombre: h, icono: null, isManual: true }));
-  
-  if (Array.isArray(itemsDiente)) {
-    itemsDiente.forEach((t:any) => {
-      const n = String(t.display_nombre).toLowerCase();
-      const ico = String(t.icono_tipo || "").toLowerCase();
-      const esRaiz = n.includes("endo") || ico.includes("endo") || 
-             n.includes("impla") || ico.includes("impla") || 
-             n.includes("perno") || ico.includes("perno") || 
-             n.includes("corona") || ico.includes("corona") || 
-             n.includes("extra") || ico.includes("extra") || 
-             n.includes("exodoncia") ||
-             n.includes("restauraci") || ico.includes("restauraci") ||
-             n.includes("resina") || ico.includes("resina") ||
-             n.includes("amalgama") || ico.includes("amalgama") ||
-             ico === "default" || 
-             ico === "otro";
-      
-      if (!t.cara || esRaiz) {
-        if (!elementosRaiz.some(e => e.nombre === t.display_nombre)) {
-          elementosRaiz.push({ nombre: t.display_nombre, icono: t.icono_tipo, isManual: false });
-        }
-      }
-    });
-  }
+const COLOR_REALIZADO = '#059669'
+const COLOR_PENDIENTE = '#ef4444'
+const COLOR_MANUAL = '#2563eb'
+const COLOR_LESION = '#0f172a'
 
-  let start = "#ffffff", end = "#f1f5f9", stroke = "#cbd5e1";
-  
-  if (isAusente) { 
-    start = "#f8fafc"; end = "#f1f5f9"; stroke = "#e2e8f0"; 
-  } else if (elementosRaiz.length > 0 || tienePendientes || todosRealizados) { 
-    if (todosRealizados && !isAusente) { 
-      start = "#ecfdf5"; end = "#d1fae5"; stroke = "#10b981"; 
-    } else if (tienePendientes || hallazgos.some((h:string) => LESIONES_LISTA.includes(h))) { 
-      start = "#fef2f2"; end = "#fecaca"; stroke = "#f87171"; 
-    } else { 
-      start = "#eff6ff"; end = "#dbeafe"; stroke = "#93c5fd"; 
+function DienteVisual({ id, seleccionado, onSelect, onContextMenu, onFaceClick, invert = false, itemsDiente = [], estadoDiente, abrirPanelAgregar }: any) {
+  const hallazgos: string[] = estadoDiente?.hallazgos || []
+  const items: any[] = Array.isArray(itemsDiente) ? itemsDiente : []
+  const isAusenteManual = hallazgos.includes('Ausente')
+  const exodoncia = items.find((i: any) => {
+    const n = String(i.display_nombre).toLowerCase()
+    const ico = String(i.icono_tipo || i.prestaciones?.icono_tipo || '').toLowerCase()
+    return n.includes('extrac') || n.includes('exodoncia') || ico.includes('extrac')
+  })
+  const isAusente = isAusenteManual || !!exodoncia
+  const colorAusente = exodoncia ? (exodoncia.estado === 'realizado' ? COLOR_REALIZADO : COLOR_PENDIENTE) : COLOR_LESION
+  // Hallazgos de la pieza y tratamientos que no son de una sola cara (o que van en la raíz o la corona entera)
+  const elementos: ElementoPieza[] = hallazgos.map(h => {
+    const n = h.toLowerCase()
+    const lesion = LESIONES_LISTA.some(l => l.toLowerCase() === n) || n.includes('mal estado')
+    return { nombre: h, icono: null, color: lesion ? COLOR_LESION : COLOR_MANUAL }
+  })
+  items.forEach((t: any) => {
+    const n = String(t.display_nombre).toLowerCase()
+    const ico = String(t.icono_tipo || t.prestaciones?.icono_tipo || '').toLowerCase()
+    const dePieza = ['endo', 'impla', 'perno', 'corona', 'extra', 'exodoncia', 'protesis', 'prótesis', 'restauraci', 'resina', 'amalgama'].some(k => n.includes(k) || ico.includes(k)) || ico === 'default' || ico === 'otro'
+    if ((!t.cara || dePieza) && !elementos.some(e => e.nombre === t.display_nombre)) {
+      elementos.push({ nombre: t.display_nombre, icono: ico || null, color: t.estado === 'realizado' ? COLOR_REALIZADO : COLOR_PENDIENTE })
     }
-  } 
-  
-  const getP = (n: number) => {
-    const x = n % 10;
-    if (x < 3) return "M 35 15 Q 50 5 65 15 L 75 60 Q 80 90 75 105 L 25 105 Q 20 90 25 60 Z"; 
-    if (x === 3) return "M 35 15 Q 50 5 65 15 L 75 50 Q 80 75 50 95 Q 20 75 25 50 Z"; 
-    return "M 20 15 Q 30 0 45 15 L 50 45 L 55 15 Q 70 0 80 15 L 85 60 Q 95 90 80 110 Q 50 115 20 110 Q 5 90 15 60 Z"; 
-  }
+  })
 
   return (
-    <div className={`flex flex-col items-center gap-1 group ${invert ? 'flex-col-reverse' : ''} ${seleccionado ? 'ring-4 ring-blue-400 bg-blue-50 rounded-xl pb-1 px-1' : ''} ${isAusenteManual ? 'opacity-40' : ''}`}>
-      <div onClick={(e) => onSelect && onSelect(id, e)} onContextMenu={onContextMenu} className="relative w-9 h-11 cursor-pointer transition-all duration-300 drop-shadow-sm hover:scale-105">
-        <svg viewBox="-10 -10 120 140" className={`w-full h-full overflow-visible ${invert ? 'rotate-180' : ''}`}>
-          <defs>
-            <linearGradient id={`g-${id}`} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={start} />
-              <stop offset="100%" stopColor={end} />
-            </linearGradient>
-          </defs>
-          
-          <path d={getP(id)} fill={`url(#g-${id})`} stroke={stroke} strokeWidth="4" strokeLinejoin="round" />
-          
-          {isAusente ? (
-             <g stroke={strokeExodoncia} strokeWidth="12" strokeLinecap="round" opacity="0.8">
-               <line x1="10" y1="20" x2="90" y2="100" />
-               <line x1="90" y1="20" x2="10" y2="100" />
-             </g>
-          ) : (
-             elementosRaiz.map((el, i) => {
-               const isTtoRealizado = !el.isManual && Array.isArray(itemsDiente) && itemsDiente.some((t:any) => t.display_nombre === el.nombre && t.estado === 'realizado');
-               const isTtoPendiente = !el.isManual && Array.isArray(itemsDiente) && itemsDiente.some((t:any) => t.display_nombre === el.nombre && t.estado !== 'realizado');
-               return <LogoRender key={`h-${i}`} hallazgo={el.nombre} iconoKey={el.icono} isRealizado={isTtoRealizado} isPendiente={isTtoPendiente} />
-             })
-          )}
-        </svg>
+    <div className={`flex flex-col items-center gap-1 group rounded-xl ${invert ? 'flex-col-reverse' : ''} ${seleccionado ? 'ring-2 ring-[#0596AF] bg-[#E6F6F9] px-0.5 py-1' : ''} ${isAusenteManual ? 'opacity-50' : ''}`}>
+      <div onClick={(e) => onSelect && onSelect(id, e)} onContextMenu={onContextMenu} title={`Pieza ${id}`} className="relative w-[38px] sm:w-[42px] h-[76px] sm:h-[84px] cursor-pointer transition-transform duration-200 hover:scale-[1.06]">
+        <DienteDibujo id={Number(id)} invert={invert} elementos={elementos} ausente={isAusente} colorAusente={colorAusente} />
       </div>
-      <span className="text-[10px] font-black text-slate-400 italic group-hover:text-blue-500 cursor-pointer" onClick={(e) => onSelect && onSelect(id, e)} onContextMenu={onContextMenu}>{id}</span>
-      
+      <span className="text-[11px] font-semibold text-slate-500 tabular-nums group-hover:text-[#047C91] cursor-pointer" onClick={(e) => onSelect && onSelect(id, e)} onContextMenu={onContextMenu}>{id}</span>
       <div className={isAusente ? 'pointer-events-none' : ''}>
-         <CarasDentales id={id} estado={estadoDiente} itemsDiente={Array.isArray(itemsDiente) ? itemsDiente : []} onFaceClick={onFaceClick} abrirPanelAgregar={abrirPanelAgregar} invert={invert} />
+        <CarasDentales id={id} estado={estadoDiente} itemsDiente={items} onFaceClick={onFaceClick} abrirPanelAgregar={abrirPanelAgregar} invert={invert} />
       </div>
     </div>
   )
 }
 
-function LogoRender({ hallazgo, iconoKey, colorOverride, isRealizado, isPendiente }: { hallazgo?: string, iconoKey?: string, colorOverride?: string, isRealizado?: boolean, isPendiente?: boolean }) {
-  const originalName = (hallazgo || "").toLowerCase();
-  const explicitIcon = (iconoKey || "").toLowerCase();
-  const h = explicitIcon || originalName; 
-  
-  const isLesion = LESIONES_LISTA.some(l => l.toLowerCase() === originalName);
-  const isMalEstado = originalName.includes("mal estado") || originalName.includes("fractu") || originalName.includes("infec");
-  
-  let color = "#2563eb";
-  if (colorOverride) color = colorOverride;
-  else if (isRealizado) color = "#059669";
-  else if (isPendiente) color = "#ef4444";
-  else if (isLesion || isMalEstado) color = "#0f172a";
-  
-  const patternId = `hash-${Math.random().toString(36).substr(2, 9)}`;
-  const pattern = isMalEstado ? (<defs><pattern id={patternId} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke={color} strokeWidth="3" /></pattern></defs>) : null;
-  const fill = isMalEstado ? `url(#${patternId})` : color;
-  
-  if (h === "otro" || h.includes("estrella")) return <g>{pattern}<polygon points="50,15 61,35 83,38 68,54 71,76 50,66 29,76 32,54 17,38 39,35" fill={fill} /></g>;
-  if (h.includes("erosi") || h.includes("abfrac")) return <g>{pattern}<path d="M 25 80 Q 50 100 75 80" fill="none" stroke={color} strokeWidth="8" strokeLinecap="round" /></g>;
-  if (h.includes("atrici")) return <g>{pattern}<line x1="20" y1="10" x2="80" y2="10" stroke={color} strokeWidth="10" strokeLinecap="round" /></g>;
-  if (h.includes("infecci")) return <g>{pattern}<circle cx="50" cy="110" r="14" fill={fill} /></g>;
-  if (h.includes("fractu")) return <path d="M 65 10 L 45 50 L 60 50 L 35 100" stroke={color} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill="none" />;
-  if (h.includes("movilidad")) return <g stroke={color} strokeWidth="6" fill="none" strokeLinecap="round"><path d="M 15 30 Q -5 60 15 90" /><path d="M 85 30 Q 105 60 85 90" /></g>;
-  
-  if (h.includes("endo")) return <g><path d="M 35 25 L 35 95 M 65 25 L 65 95" stroke={isMalEstado ? "url(#" + patternId + ")" : color} strokeWidth="8" strokeLinecap="round" /></g>;
-  
-  if (h.includes("implante_corona") || (h.includes("implante") && h.includes("corona"))) return <g><rect x="42" y="55" width="16" height="40" fill={fill} rx="4" /><path d="M 25 55 Q 50 10 75 55 Z" fill="none" stroke={color} strokeWidth="8" strokeLinejoin="round" /></g>;
-  if (h.includes("impla")) return <g fill={fill}><rect x="40" y="20" width="20" height="70" rx="4" /><line x1="32" y1="35" x2="68" y2="35" stroke={color} strokeWidth="6" strokeLinecap="round"/><line x1="32" y1="55" x2="68" y2="55" stroke={color} strokeWidth="6" strokeLinecap="round"/><line x1="32" y1="75" x2="68" y2="75" stroke={color} strokeWidth="6" strokeLinecap="round"/></g>;
-  
-  if (h.includes("perno") || h.includes("muñón") || h.includes("munon")) return <path d="M 25 20 L 75 20 L 50 90 Z" fill={fill} stroke={color} strokeWidth="4" strokeLinejoin="round" />;
-  if (h.includes("incrustaci")) return <polygon points="30,30 70,30 60,70 40,70" fill={fill} />;
-  if (h.includes("carilla")) return <path d="M 20 20 Q 80 50 20 80 Q 40 50 20 20 Z" fill={fill} opacity="0.9" />;
-  if (h.includes("provisoria")) return <g><circle cx="50" cy="50" r="35" fill={isMalEstado ? fill : "none"} stroke={color} strokeWidth="6" /><text x="50" y="65" textAnchor="middle" fontSize="40" fontWeight="900" fill={isMalEstado ? "#fff" : color}>P</text></g>;
-  if (h.includes("corona")) return <circle cx="50" cy="50" r="35" fill={isMalEstado ? fill : "none"} stroke={color} strokeWidth="6" />;
-  
-  if (h.includes("fija") || h.includes("puente")) return <g stroke={color} strokeWidth="14" strokeLinecap="round"><line x1="10" y1="50" x2="90" y2="50" /><path d="M 20 50 L 20 80 M 80 50 L 80 80" strokeWidth="8"/></g>;
-  if (h.includes("protesis") || h.includes("removible")) return <g stroke={color} strokeWidth="8" strokeLinecap="round"><line x1="15" y1="40" x2="85" y2="40" /><line x1="15" y1="60" x2="85" y2="60" /></g>;
-  
-  if (h.includes("ortodoncia") || h.includes("bracket")) return <g><rect x="35" y="35" width="30" height="30" fill="none" stroke={color} strokeWidth="8" rx="6" /><line x1="5" y1="50" x2="95" y2="50" stroke={color} strokeWidth="6" strokeLinecap="round" /></g>;
-  
-  if (h.includes("sellante")) return <path d="M 15 35 Q 35 15 50 35 T 85 35" fill="none" stroke={color} strokeWidth="10" strokeLinecap="round" />;
-  if (h.includes("limpieza") || h.includes("pulido") || h.includes("destartraje") || h.includes("profilaxis")) return <g fill={color}><circle cx="30" cy="30" r="10"/><circle cx="75" cy="45" r="8"/><circle cx="45" cy="75" r="14"/></g>;
-  
-  if (h.includes("cirugia") || h.includes("compleja")) return <g stroke={color} strokeWidth="8" strokeLinecap="round"><circle cx="50" cy="50" r="38" fill="none"/><line x1="30" y1="30" x2="70" y2="70" /><line x1="70" y1="30" x2="30" y2="70" /></g>;
-  if (h.includes("rr") || h.includes("residuo radicular")) return <g><rect x="15" y="30" width="70" height="40" rx="8" fill={color} /><text x="50" y="58" fill="#fff" fontSize="28" fontWeight="900" textAnchor="middle">RR</text></g>;
-  if (h.includes("extrac") || h.includes("exodoncia") || h.includes("ausente")) return <g stroke={color} strokeWidth="12" strokeLinecap="round" opacity="0.8"><line x1="15" y1="15" x2="85" y2="85" /><line x1="85" y1="15" x2="15" y2="85" /></g>;
-  
-  if (h.includes("rayos") || h.includes("radiografia") || h.includes("scanner") || h.includes("panoramica")) return <g stroke={color} strokeWidth="8" fill="none"><rect x="15" y="20" width="70" height="60" rx="8" /><circle cx="50" cy="50" r="16"/></g>;
-  
-  if (h.includes("sano")) return <path d="M 25 50 L 45 70 L 80 30" stroke={color} strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" fill="none" />;
-  
-  if (h.includes("restauraci") || h.includes("resina") || h.includes("ionomero")) return <g>{pattern}<rect x="30" y="30" width="40" height="40" rx="10" fill={fill} /></g>;
-
-  if (h.includes("caries") || h.includes("amalgama")) return <g>{pattern}<path d="M 35 35 Q 50 20 65 35 Q 80 50 65 65 Q 50 80 35 65 Q 20 50 35 35 Z" fill={fill} /></g>;
-  return <circle cx="50" cy="50" r="25" fill={fill} opacity="0.8" />;
-}
+// Mismo dibujo que la marca en el diente (components/DienteDibujo.tsx)
+const LogoRender = LogoTratamiento
 const commonSvgProps = { viewBox: "0 0 100 100", className: "w-4 h-4 text-slate-400 group-hover:text-blue-500", stroke: "currentColor", fill: "none", strokeWidth: "10" };
 
-function LogoSextante1() { return <svg {...commonSvgProps}><polyline points="10,0 100,100 0,100"/></svg>; }
-function LogoSextante2() { return <svg {...commonSvgProps}><polyline points="10,20 50,100 90,20"/></svg>; }
-function LogoSextante3() { return <svg {...commonSvgProps}><polyline points="90,0 0,100 100,100"/></svg>; }
-function LogoSextante4() { return <svg {...commonSvgProps}><polyline points="10,0 100,0 20,100"/></svg>; }
-function LogoSextante5() { return <svg {...commonSvgProps}><polyline points="10,80 50,0 90,80"/></svg>; }
-function LogoSextante6() { return <svg {...commonSvgProps}><polyline points="90,0 0,0 80,100"/></svg>; }
-function LogoArcadaSup() { return <svg viewBox="0 0 100 100" className="w-5 h-5 text-slate-400 group-hover:text-blue-500"><path d="M10,80 Q50,0 90,80" stroke="currentColor" fill="none" strokeWidth="12" /></svg>; }
-function LogoArcadaInf() { return <svg viewBox="0 0 100 100" className="w-5 h-5 text-slate-400 group-hover:text-blue-500 rotate-180"><path d="M10,80 Q50,0 90,80" stroke="currentColor" fill="none" strokeWidth="12" /></svg>; }
+function LogoSextante1() { return <span className="w-10 h-7 inline-flex"><IconoZona zona="Sextante 1" /></span>; }
+function LogoSextante2() { return <span className="w-10 h-7 inline-flex"><IconoZona zona="Sextante 2" /></span>; }
+function LogoSextante3() { return <span className="w-10 h-7 inline-flex"><IconoZona zona="Sextante 3" /></span>; }
+function LogoSextante4() { return <span className="w-10 h-7 inline-flex"><IconoZona zona="Sextante 4" /></span>; }
+function LogoSextante5() { return <span className="w-10 h-7 inline-flex"><IconoZona zona="Sextante 5" /></span>; }
+function LogoSextante6() { return <span className="w-10 h-7 inline-flex"><IconoZona zona="Sextante 6" /></span>; }
+function LogoArcadaSup() { return <span className="w-10 h-7 inline-flex"><IconoZona zona="Arcada Superior" /></span>; }
+function LogoArcadaInf() { return <span className="w-10 h-7 inline-flex"><IconoZona zona="Arcada Inferior" /></span>; }

@@ -23,6 +23,7 @@ export interface AgendarConfig {
   diaSugerido?: string | null;   // se destaca en verde
   paciente?: any;
   motivo?: string;
+  validarHoras?: boolean;        // al reagendar arrastrando: revisar las horas propuestas antes de guardar
 }
 
 export interface Hueco {

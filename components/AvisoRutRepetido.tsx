@@ -47,12 +47,12 @@ export default function AvisoRutRepetido({ rut, esOtroDocumento = false, excluir
           <div className="mt-2 flex flex-wrap gap-2 pl-6">
             {onUsarPaciente && p.activo !== false && (
               <button type="button" onClick={() => onUsarPaciente(p)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-white hover:bg-slate-700">
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-bold tracking-wider text-white hover:bg-slate-700">
                 <UserCheck size={12} /> Usar este paciente
               </button>
             )}
             <a href={`/pacientes/${p.id}`} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-700 hover:bg-slate-50">
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-bold tracking-wider text-slate-700 hover:bg-slate-50">
               <ExternalLink size={12} /> Ver ficha
             </a>
           </div>

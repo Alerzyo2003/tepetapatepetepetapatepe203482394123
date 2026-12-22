@@ -32,10 +32,10 @@ export function LineaAutoria({ fila, nombres, verbo = 'Abrió' }: { fila: any; n
   const creador = fila?.creado_por ? nombreCorto(nombres[fila.creado_por]) || 'Usuario' : null
   const editor = fila?.modificado_por ? nombreCorto(nombres[fila.modificado_por]) || 'Usuario' : null
   if (!creador && !editor) {
-    return <p className="text-[9px] font-semibold text-slate-300 mt-1">Creado {fechaCorta(fila?.created_at)} · antes del registro de autor</p>
+    return <p className="text-[11px] font-semibold text-slate-300 mt-1">Creado {fechaCorta(fila?.created_at)} · antes del registro de autor</p>
   }
   return (
-    <p className="text-[9px] font-semibold text-slate-400 mt-1 leading-snug">
+    <p className="text-[11px] font-semibold text-slate-400 mt-1 leading-snug">
       {creador && <span>{verbo}: <b className="text-slate-500">{creador}</b> · {fechaCorta(fila.created_at)}</span>}
       {editor && <span className="block">Editó: <b className="text-slate-500">{editor}</b> · {fechaCorta(fila.modificado_en)}</span>}
     </p>
@@ -66,8 +66,8 @@ export function HistorialBox({ userId, profesionalId, recargar }: { userId: stri
 
   return (
     <div className="space-y-4 mt-12">
-      <h3 className="text-[11px] font-black text-[#0A111F] uppercase tracking-widest flex items-center gap-2 pb-4 border-b border-slate-100">
-        <History size={14} className="text-[#C9A24B]" /> Historial de cambios
+      <h3 className="text-[11px] font-bold text-[#071B39] tracking-wide flex items-center gap-2 pb-4 border-b border-slate-100">
+        <History size={14} className="text-[#0596AF]" /> Historial de cambios
       </h3>
       <ul className="space-y-2">
         {lista.map(f => (
@@ -78,14 +78,14 @@ export function HistorialBox({ userId, profesionalId, recargar }: { userId: stri
                 <span className="uppercase">{nombreCorto(f.nombre_usuario) || 'Usuario sin nombre'}</span>
                 <span className="font-semibold text-slate-400"> {f.accion.toLowerCase().replace(/^(horario|bloqueo) /, (m: string) => m)} </span>
               </p>
-              <p className="text-[10px] font-semibold text-slate-500 truncate">{f.detalles}</p>
+              <p className="text-[11px] font-semibold text-slate-500 truncate">{f.detalles}</p>
             </div>
-            <span className="ml-auto shrink-0 text-[9px] font-bold text-slate-400">{fechaCorta(f.fecha)}</span>
+            <span className="ml-auto shrink-0 text-[11px] font-bold text-slate-400">{fechaCorta(f.fecha)}</span>
           </li>
         ))}
       </ul>
       {filas.length > 8 && (
-        <button type="button" onClick={() => setVerTodo(v => !v)} className="text-[10px] font-black uppercase tracking-widest text-[#C9A24B] hover:underline">
+        <button type="button" onClick={() => setVerTodo(v => !v)} className="text-[11px] font-bold uppercase tracking-wide text-[#0596AF] hover:underline">
           {verTodo ? 'Ver menos' : `Ver todo (${filas.length})`}
         </button>
       )}

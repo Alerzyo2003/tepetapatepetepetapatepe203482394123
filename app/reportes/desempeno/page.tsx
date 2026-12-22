@@ -1,4 +1,5 @@
 'use client'
+import { toast } from 'sonner'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
@@ -234,7 +235,7 @@ export default function PanelDesempenoNegocio() {
       })
     } catch (e) {
       console.error(e)
-      alert('No se pudo generar el Excel.')
+      toast.error('No se pudo generar el Excel.')
     } finally {
       setExportando(false)
     }
@@ -250,7 +251,7 @@ export default function PanelDesempenoNegocio() {
     if (error) return (
       <div className="h-screen w-full flex flex-col items-center justify-center bg-slate-50 px-6 text-center">
         <div className="max-w-lg rounded-2xl border border-rose-200 bg-white p-6 shadow-sm">
-          <p className="text-xs font-black uppercase tracking-widest text-rose-500">No se pudo cargar el panel</p>
+          <p className="text-xs font-bold tracking-wide text-rose-500">No se pudo cargar el panel</p>
           <p className="mt-3 text-sm font-medium text-slate-600">{error}</p>
           <button onClick={() => cargar(true)} className="mt-5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-700">Reintentar</button>
         </div>
@@ -259,7 +260,7 @@ export default function PanelDesempenoNegocio() {
     return (
       <div className="h-screen w-full flex flex-col items-center justify-center bg-slate-50 text-slate-400">
         <PulseSpinner />
-        <p className="text-xs uppercase tracking-widest font-bold mt-4">Analizando métricas de negocio…</p>
+        <p className="text-xs tracking-wide font-bold mt-4">Analizando métricas de negocio…</p>
       </div>
     )
   }
@@ -346,9 +347,9 @@ export default function PanelDesempenoNegocio() {
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <ShieldCheck size={16} className="text-teal-400" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-teal-400">Inteligencia de Negocio</span>
+                <span className="text-[11px] font-bold tracking-wide text-teal-400">Inteligencia de Negocio</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight">Desempeño Clínico</h1>
+              <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Desempeño Clínico</h1>
               <p className="text-xs text-slate-400 mt-1">
                 {MESES_LARGOS[mes - 1]} {anio} · {profFiltro ? `Dr/a. ${nombreCompleto(profFiltro)}` : 'Toda la clínica'}
                 {cortePrevio && <span className="ml-2 text-teal-300">· comparado con el 1–{cortePrevio.getDate()} de {MESES_LARGOS[pm.mes - 1].toLowerCase()} a la misma hora</span>}
@@ -367,9 +368,9 @@ export default function PanelDesempenoNegocio() {
                 {profesionales.map(p => <option key={p.user_id} value={p.user_id} className="text-slate-900">{nombreCompleto(p)}{p.activo === false ? ' (inactivo)' : ''}</option>)}
               </select>
               <button type="button" onClick={() => setShowDecisiones(true)}
-                className="relative inline-flex items-center gap-2 rounded-lg bg-teal-500 px-3 py-2 text-xs font-black text-white hover:bg-teal-400 shadow-sm" title="Recomendaciones para aumentar los ingresos">
+                className="relative inline-flex items-center gap-2 rounded-lg bg-teal-500 px-3 py-2 text-xs font-bold text-white hover:bg-teal-400 shadow-sm" title="Recomendaciones para aumentar los ingresos">
                 <Lightbulb size={14} /> Qué hacer este mes
-                {pendientes.length > 0 && <span className={`rounded-full px-1.5 text-[10px] ${urgentes ? 'bg-rose-500' : 'bg-white/25'}`}>{pendientes.length}</span>}
+                {pendientes.length > 0 && <span className={`rounded-full px-1.5 text-[11px] ${urgentes ? 'bg-rose-500' : 'bg-white/25'}`}>{pendientes.length}</span>}
               </button>
               <button type="button" onClick={exportar} className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/20" title="Descargar Excel: resumen y detalle de lo generado, evolucionado 100%, en proceso, laboratorio, RX y doctores">
                 {exportando ? <RefreshCw size={14} className="animate-spin" /> : <Download size={14} />} {exportando ? 'Generando…' : 'Excel'}
@@ -419,7 +420,7 @@ export default function PanelDesempenoNegocio() {
                     </Fragment>
                   ))}
                   <span className="text-slate-300">=</span>
-                  <span className="font-black text-slate-900">Total ingresado {money(d.recaudacion)}</span>
+                  <span className="font-bold text-slate-900">Total ingresado {money(d.recaudacion)}</span>
                 </div>
               </div>
             )}
@@ -485,9 +486,9 @@ export default function PanelDesempenoNegocio() {
                 .filter(([label, val]) => label !== 'Otros' || val > 0)
                 .map(([label, val]) => (
                   <div key={label} className="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{label}</p>
-                    <p className="text-lg font-black text-slate-800 mt-1 tabular-nums">{money(val)}</p>
-                    <p className="text-[10px] font-bold text-teal-600 mt-1">{porcentaje(ratio(val, d.recaudacion), 0)} del total</p>
+                    <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wide">{label}</p>
+                    <p className="text-lg font-bold text-slate-800 mt-1 tabular-nums">{money(val)}</p>
+                    <p className="text-[11px] font-bold text-teal-600 mt-1">{porcentaje(ratio(val, d.recaudacion), 0)} del total</p>
                   </div>
                 ))}
             </div>
@@ -518,7 +519,7 @@ export default function PanelDesempenoNegocio() {
                         </div>
                       ))}
                     </div>
-                    <p className="mt-3 text-[10px] text-slate-400">Estimado con el % de comisión de cada doctor y el tipo de reparto de cada prestación.</p>
+                    <p className="mt-3 text-[11px] text-slate-400">Estimado con el % de comisión de cada doctor y el tipo de reparto de cada prestación.</p>
                   </>
                 )}
               </Card>
@@ -538,12 +539,12 @@ export default function PanelDesempenoNegocio() {
               </Card>
 
               <Card>
-                <SectionTitle icon={FileText} label="Egresos y gastos" extra={<span className="text-base font-black text-rose-600 tabular-nums">{money(d.egresos)}</span>} />
+                <SectionTitle icon={FileText} label="Egresos y gastos" extra={<span className="text-base font-bold text-rose-600 tabular-nums">{money(d.egresos)}</span>} />
                 {m.filtrado ? <EmptyState text="Los gastos son de toda la clínica; quita el filtro de doctor para verlos." /> : (
                   <>
                     <BarList items={d.egresosPorCategoria} color="bg-rose-400" vacio="No hay egresos registrados este mes." />
                     {d.recaudacion > 0 && d.egresos > 0 && (
-                      <p className="mt-4 text-[10px] text-slate-400">Los gastos equivalen al {porcentaje(ratio(d.egresos, d.recaudacion), 0)} de lo recaudado.</p>
+                      <p className="mt-4 text-[11px] text-slate-400">Los gastos equivalen al {porcentaje(ratio(d.egresos, d.recaudacion), 0)} de lo recaudado.</p>
                     )}
                   </>
                 )}
@@ -554,7 +555,7 @@ export default function PanelDesempenoNegocio() {
               <div id="cajas" className="scroll-mt-6">
                 <Card>
                   <SectionTitle icon={Wallet} label="Conciliación de cajas"
-                    extra={<span className={`text-sm font-black tabular-nums ${Math.abs(m.cajas.diferenciaTotal) < 1000 ? 'text-emerald-600' : 'text-amber-600'}`}>
+                    extra={<span className={`text-sm font-bold tabular-nums ${Math.abs(m.cajas.diferenciaTotal) < 1000 ? 'text-emerald-600' : 'text-amber-600'}`}>
                       {Math.abs(m.cajas.diferenciaTotal) < 1000 ? 'Todo cuadra' : `Diferencia ${money(m.cajas.diferenciaTotal)}`}
                     </span>} />
                   <p className="text-[11px] text-slate-500 mb-4">Lo declarado al cerrar (sin el fondo de apertura) comparado con los pagos registrados en esa caja.</p>
@@ -562,7 +563,7 @@ export default function PanelDesempenoNegocio() {
                     <div className="overflow-x-auto -mx-2">
                       <table className="w-full min-w-[560px] text-xs">
                         <thead>
-                          <tr className="text-left text-[10px] uppercase tracking-widest text-slate-400">
+                          <tr className="text-left text-[11px] uppercase tracking-wide text-slate-400">
                             <th className="px-2 py-2">Fecha</th><th className="px-2 py-2">Responsable</th>
                             <th className="px-2 py-2 text-right">Declarado</th><th className="px-2 py-2 text-right">Pagos registrados</th><th className="px-2 py-2 text-right">Diferencia</th>
                           </tr>
@@ -574,14 +575,14 @@ export default function PanelDesempenoNegocio() {
                               <td className="px-2 py-2 text-slate-600">{c.responsable}</td>
                               <td className="px-2 py-2 text-right tabular-nums">{c.declarado === null ? <span className="text-amber-600 font-bold">Sin cerrar</span> : money(c.declarado)}</td>
                               <td className="px-2 py-2 text-right tabular-nums">{money(c.pagos)}</td>
-                              <td className={`px-2 py-2 text-right font-black tabular-nums ${c.diferencia === null ? 'text-slate-300' : c.diferencia < 0 ? 'text-rose-600' : 'text-amber-600'}`}>
+                              <td className={`px-2 py-2 text-right font-bold tabular-nums ${c.diferencia === null ? 'text-slate-300' : c.diferencia < 0 ? 'text-rose-600' : 'text-amber-600'}`}>
                                 {c.diferencia === null ? '—' : `${c.diferencia > 0 ? '+' : ''}${money(c.diferencia)}`}
                               </td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
-                      <p className="px-2 pt-3 text-[10px] text-slate-400">
+                      <p className="px-2 pt-3 text-[11px] text-slate-400">
                         {m.cajas.conciliacion.filter(c => c.diferencia !== null && Math.abs(c.diferencia) < 1000).length} cajas cuadradas no se muestran.
                         {m.cajas.pagosFueraDeCaja > 0 && ` Pagos registrados sin caja: ${money(m.cajas.pagosFueraDeCaja)}.`}
                       </p>
@@ -622,7 +623,7 @@ export default function PanelDesempenoNegocio() {
                 <div className="overflow-x-auto -mx-2">
                   <table className="w-full min-w-[1080px] text-xs">
                     <thead>
-                      <tr className="text-left text-[10px] uppercase tracking-widest text-slate-400">
+                      <tr className="text-left text-[11px] uppercase tracking-wide text-slate-400">
                         <th className="px-2 py-2">Doctor</th>
                         <th className="px-2 py-2 text-right" title="Todo lo cobrado en sus prestaciones este mes">Generado</th>
                         <th className="px-2 py-2 text-right" title="Pagado y evolucionado al 100%: listo para liquidar">Evol. 100%</th>
@@ -642,10 +643,10 @@ export default function PanelDesempenoNegocio() {
                         <tr key={x.userId} onClick={() => x.userId !== 'sin-asignar' && setFiltroDoc(filtroDoc === x.userId ? null : x.userId)}
                           className={`${x.userId !== 'sin-asignar' ? 'cursor-pointer hover:bg-slate-50' : ''} ${filtroDoc === x.userId ? 'bg-teal-50' : ''}`}>
                           <td className="px-2 py-2.5">
-                            <p className="font-bold text-slate-800">{x.nombre}{!x.activo && <span className="ml-1 text-[10px] text-slate-400">(inactivo)</span>}</p>
-                            <p className="text-[10px] text-slate-400">{x.especialidad}</p>
+                            <p className="font-bold text-slate-800">{x.nombre}{!x.activo && <span className="ml-1 text-[11px] text-slate-400">(inactivo)</span>}</p>
+                            <p className="text-[11px] text-slate-400">{x.especialidad}</p>
                           </td>
-                          <td className="px-2 py-2.5 text-right font-black tabular-nums">{money(x.produccion)}</td>
+                          <td className="px-2 py-2.5 text-right font-bold tabular-nums">{money(x.produccion)}</td>
                           <td className="px-2 py-2.5 text-right tabular-nums text-emerald-700 font-bold">{money(x.liquidable)}</td>
                           <td className="px-2 py-2.5 text-right tabular-nums text-indigo-600">{x.rx > 0 ? money(x.rx) : '—'}</td>
                           <td className="px-2 py-2.5 text-right tabular-nums text-slate-600">{money(x.honorarios)}</td>
@@ -653,12 +654,12 @@ export default function PanelDesempenoNegocio() {
                           <td className="px-2 py-2.5 text-right tabular-nums">{x.pacientes}</td>
                           <td className="px-2 py-2.5 text-right">
                             {x.ocupacion === null ? <span className="text-slate-300">—</span> : (
-                              <span className={`font-black tabular-nums ${x.ocupacion < 0.6 ? 'text-rose-500' : x.ocupacion >= 0.9 ? 'text-emerald-600' : 'text-slate-700'}`}>{porcentaje(x.ocupacion, 0)}</span>
+                              <span className={`font-bold tabular-nums ${x.ocupacion < 0.6 ? 'text-rose-500' : x.ocupacion >= 0.9 ? 'text-emerald-600' : 'text-slate-700'}`}>{porcentaje(x.ocupacion, 0)}</span>
                             )}
                           </td>
                           <td className="px-2 py-2.5 text-right tabular-nums">{x.minLibresFuturos > 0 ? horas(x.minLibresFuturos) : '—'}</td>
                           <td className="px-2 py-2.5 text-right tabular-nums">{x.valorHora === null ? '—' : money(x.valorHora)}</td>
-                          <td className={`px-2 py-2.5 text-right tabular-nums ${x.noAsiste > 0 ? 'text-rose-500 font-bold' : ''}`}>{x.noAsiste}{x.citasPasadas ? <span className="text-[10px] text-slate-400"> / {x.citasPasadas}</span> : null}</td>
+                          <td className={`px-2 py-2.5 text-right tabular-nums ${x.noAsiste > 0 ? 'text-rose-500 font-bold' : ''}`}>{x.noAsiste}{x.citasPasadas ? <span className="text-[11px] text-slate-400"> / {x.citasPasadas}</span> : null}</td>
                           <td className={`px-2 py-2.5 text-right tabular-nums ${x.espera !== null && x.espera > 15 ? 'text-amber-600 font-bold' : ''}`}>{x.espera === null ? '—' : `${Math.round(x.espera)} min`}</td>
                         </tr>
                       ))}
@@ -695,17 +696,17 @@ export default function PanelDesempenoNegocio() {
                 <MiniStat label="Días hasta el primer pago" value={m.comercial.diasAprobacion === null ? '—' : `${Math.round(m.comercial.diasAprobacion * 10) / 10} días`} />
               </Card>
               <Card>
-                <SectionTitle icon={AlertTriangle} label="Presupuestos por cerrar" extra={<span className="text-sm font-black text-amber-600 tabular-nums">{money(totalPorCerrarFiltrado)}</span>} />
+                <SectionTitle icon={AlertTriangle} label="Presupuestos por cerrar" extra={<span className="text-sm font-bold text-amber-600 tabular-nums">{money(totalPorCerrarFiltrado)}</span>} />
                 <p className="text-[11px] text-slate-500 mb-3">Cargados en los últimos {CONFIG.DIAS_PRESUPUESTO_POR_CERRAR} días, desde {money(CONFIG.MONTO_MIN_POR_CERRAR)}, sin aprobar ni abonar (sin radiografías ni evaluaciones). Ordenados por valor.</p>
                 <div className="mb-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Última visita del paciente</p>
+                  <p className="text-[11px] font-bold tracking-wider text-slate-400 mb-1.5">Última visita del paciente</p>
                   <div className="flex flex-wrap gap-1.5">
                     {TRAMOS_ANTIGUEDAD.map(t => {
                       const n = conteoTramo(t.id)
                       const activo = tramoPorCerrar === t.id
                       return (
                         <button key={t.id} type="button" onClick={() => setTramoPorCerrar(t.id)} disabled={!n && !activo}
-                          className={`px-2 py-1 rounded-md text-[10px] font-bold border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${activo ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+                          className={`px-2 py-1 rounded-md text-[11px] font-bold border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${activo ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
                           {t.texto} <span className={activo ? 'text-slate-300' : 'text-slate-400'}>{n}</span>
                         </button>
                       )
@@ -715,7 +716,7 @@ export default function PanelDesempenoNegocio() {
                 <ListaContactos filas={contactosPorCerrar} vacio={tramoPorCerrar === 'todos' ? 'No hay presupuestos pendientes.' : 'No hay presupuestos en este rango.'} />
               </Card>
               <Card>
-                <SectionTitle icon={DollarSign} label="Saldos por cobrar" extra={<span className="text-sm font-black text-amber-600 tabular-nums">{money(listas.totalPorCobrar)}</span>} />
+                <SectionTitle icon={DollarSign} label="Saldos por cobrar" extra={<span className="text-sm font-bold text-amber-600 tabular-nums">{money(listas.totalPorCobrar)}</span>} />
                 <p className="text-[11px] text-slate-500 mb-3">Prestaciones ya realizadas que no están pagadas completas. Lo planificado y no hecho no cuenta como deuda.</p>
                 <ListaContactos filas={contactosPorCobrar} vacio="No hay saldos pendientes." />
               </Card>
@@ -732,7 +733,7 @@ export default function PanelDesempenoNegocio() {
                 <MiniStat label="Costo por paciente nuevo" value={m.pacientes.costoPorNuevo === null ? '—' : money(m.pacientes.costoPorNuevo)} hint="Egresos de Marketing ÷ fichas nuevas" />
               </Card>
               <Card className="lg:col-span-2">
-                <SectionTitle icon={Users} label="Pacientes para recontactar" extra={<span className="text-sm font-black text-teal-700 tabular-nums">{listas.recontactar.length}</span>} />
+                <SectionTitle icon={Users} label="Pacientes para recontactar" extra={<span className="text-sm font-bold text-teal-700 tabular-nums">{listas.recontactar.length}</span>} />
                 <p className="text-[11px] text-slate-500 mb-3">
                   Atendidos hace {CONFIG.MESES_INACTIVO_DESDE}–{CONFIG.MESES_INACTIVO_HASTA} meses, sin cita agendada desde entonces. Los más recientes primero (más fáciles de recuperar).
                 </p>
@@ -761,7 +762,7 @@ export default function PanelDesempenoNegocio() {
                 <MiniStat label="Citas por la web" value={`${a.citasWeb} (${porcentaje(ratio(a.citasWeb, a.citas), 0)})`} />
                 {a.webPendientes > 0 && <MiniStat label="Citas web sin confirmar" value={a.webPendientes} negativo />}
               </Card>
-              <Card className="lg:col-span-2 space-y-8">
+              <Card className="lg:col-span-2 space-y-5">
                 <div>
                   <SectionTitle icon={Clock} label="Demanda por hora" />
                   {a.demandaPorHora.length === 0 ? <EmptyState text="Sin citas este mes." /> : (
@@ -802,7 +803,7 @@ export default function PanelDesempenoNegocio() {
           <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl" onClick={e => e.stopPropagation()}>
             <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
-                <h2 id="leyenda-panel" className="text-lg font-black text-slate-900">Leyenda del panel</h2>
+                <h2 id="leyenda-panel" className="text-lg font-bold text-slate-900">Leyenda del panel</h2>
                 <p className="mt-1 text-xs text-slate-500">Qué significa cada indicador y de dónde sale.</p>
               </div>
               <button type="button" onClick={() => setShowLegend(false)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Cerrar leyenda"><X size={18} /></button>

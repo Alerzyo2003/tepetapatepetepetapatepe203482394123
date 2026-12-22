@@ -250,40 +250,40 @@ export default function ChatGlobal({ session }: { session: any }) {
             animate={{ opacity: 1, scale: 1, y: 0 }} 
             exit={{ opacity: 0, scale: 0.95, y: 15, transformOrigin: 'bottom right' }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }} 
-            className="mb-4 w-[calc(100vw-2rem)] max-w-[360px] h-[65vh] max-h-[550px] bg-[#FDFBF7] rounded-[1.5rem] shadow-[0_25px_60px_-15px_rgba(26,36,56,0.2)] flex flex-col overflow-hidden border border-[#EADFC8]"
+            className="mb-4 w-[calc(100vw-2rem)] max-w-[360px] h-[65vh] max-h-[550px] bg-[#F4F6F9] rounded-2xl shadow-[0_25px_60px_-15px_rgba(26,36,56,0.2)] flex flex-col overflow-hidden border border-[#E3E8EF]"
           >
             {/* Cabecera Estilo Roma Antigua */}
-            <div className="bg-white border-b border-[#EADFC8] p-4 text-[#1A2438] flex items-center justify-between shrink-0 shadow-[0_4px_20px_-10px_rgba(193,155,94,0.1)] z-20">
+            <div className="bg-white border-b border-[#E3E8EF] p-4 text-[#12294F] flex items-center justify-between shrink-0 shadow-[0_4px_20px_-10px_rgba(193,155,94,0.1)] z-20">
               <div className="flex items-center gap-3">
                 {view !== 'lista' && (
-                  <button onClick={() => { setView('lista'); setChatActivo(null); revisarMensajesNoLeidosHistoricos(miUsuario.id); setShowEmoji(false); }} className="p-1 -ml-1 text-[#C19B5E] hover:bg-[#FDFBF7] rounded-lg transition-colors duration-300">
+                  <button onClick={() => { setView('lista'); setChatActivo(null); revisarMensajesNoLeidosHistoricos(miUsuario.id); setShowEmoji(false); }} className="p-1 -ml-1 text-[#047C91] hover:bg-[#F4F6F9] rounded-lg transition-colors duration-300">
                     <ChevronLeft size={24} strokeWidth={2}/>
                   </button>
                 )}
                 
-                <div className="w-9 h-9 rounded-full border border-[#EADFC8] bg-[#FDFBF7] flex items-center justify-center shrink-0">
-                  <Landmark size={18} className="text-[#C19B5E]" strokeWidth={2} />
+                <div className="w-9 h-9 rounded-full border border-[#E3E8EF] bg-[#F4F6F9] flex items-center justify-center shrink-0">
+                  <Landmark size={18} className="text-[#047C91]" strokeWidth={2} />
                 </div>
                 
                 <div className="flex flex-col">
                   {view === 'lista' ? (
                      <>
-                        <span className="text-[9px] uppercase tracking-widest text-[#C19B5E] font-bold mb-0.5">Mensajería</span>
-                        <h3 className="font-serif text-[18px] leading-tight text-[#1A2438] italic">Clínica Dignidad</h3>
+                        <span className="text-[11px] tracking-wide text-[#047C91] font-bold mb-0.5">Mensajería</span>
+                        <h3 className="text-[18px] leading-tight font-bold text-[#12294F]">Clínica Dignidad</h3>
                      </>
                   ) : view === 'contactos' ? (
                      <>
-                        <span className="text-[9px] uppercase tracking-widest text-[#C19B5E] font-bold mb-0.5">Directorio</span>
-                        <h3 className="font-serif text-[18px] leading-tight text-[#1A2438] italic">Personal</h3>
+                        <span className="text-[11px] tracking-wide text-[#047C91] font-bold mb-0.5">Directorio</span>
+                        <h3 className="text-[18px] leading-tight font-bold text-[#12294F]">Personal</h3>
                      </>
                   ) : (
                      <>
-                        <h3 className="font-serif text-[17px] leading-tight text-[#1A2438]">
+                        <h3 className="text-[17px] leading-tight text-[#12294F]">
                            {chatActivo?.p1?.id === miUsuario.id ? chatActivo?.p2?.nombre_completo : chatActivo?.p1?.nombre_completo}
                         </h3>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                           <div className={`w-1.5 h-1.5 rounded-full transition-colors duration-500 ${isChatActivoOnline ? 'bg-[#C19B5E]' : 'bg-slate-300'}`}></div>
-                           <span className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold transition-colors duration-500">
+                           <div className={`w-1.5 h-1.5 rounded-full transition-colors duration-500 ${isChatActivoOnline ? 'bg-[#047C91]' : 'bg-slate-300'}`}></div>
+                           <span className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold transition-colors duration-500">
                               {isChatActivoOnline ? 'En línea' : 'Desconectado'}
                            </span>
                         </div>
@@ -294,28 +294,28 @@ export default function ChatGlobal({ session }: { session: any }) {
               
               <div className="flex items-center gap-2">
                 {view === 'lista' && (
-                  <button onClick={() => { setView('contactos'); fetchContactos(); }} className="p-2 text-[#C19B5E] hover:bg-[#FDFBF7] rounded-full transition-colors duration-300" title="Nuevo chat">
+                  <button onClick={() => { setView('contactos'); fetchContactos(); }} className="p-2 text-[#047C91] hover:bg-[#F4F6F9] rounded-full transition-colors duration-300" title="Nuevo chat">
                     <MessageSquarePlus size={20} strokeWidth={2}/>
                   </button>
                 )}
-                <button onClick={() => { setIsOpen(false); revisarMensajesNoLeidosHistoricos(miUsuario.id); setShowEmoji(false); }} className="p-2 text-slate-400 hover:text-[#1A2438] hover:bg-slate-50 rounded-full transition-colors duration-300">
+                <button onClick={() => { setIsOpen(false); revisarMensajesNoLeidosHistoricos(miUsuario.id); setShowEmoji(false); }} className="p-2 text-slate-400 hover:text-[#12294F] hover:bg-slate-50 rounded-full transition-colors duration-300">
                   <X size={20} strokeWidth={2.5}/>
                 </button>
               </div>
             </div>
 
             {/* Área principal de contenido */}
-            <div className="flex-1 overflow-y-auto p-4 custom-scrollbar relative overscroll-contain bg-[#FDFBF7]">
+            <div className="flex-1 overflow-y-auto p-4 custom-scrollbar relative overscroll-contain bg-[#F4F6F9]">
               
               {view === 'lista' && (
                 <div className="space-y-3">
                   {conversaciones.length === 0 ? (
                     <div className="text-center mt-20 space-y-4 transition-opacity duration-500">
-                      <div className="w-16 h-16 rounded-full border-2 border-[#EADFC8] mx-auto flex items-center justify-center bg-white shadow-sm">
-                         <Landmark size={28} className="text-[#C19B5E]" strokeWidth={1.5} />
+                      <div className="w-16 h-16 rounded-full border-2 border-[#E3E8EF] mx-auto flex items-center justify-center bg-white shadow-sm">
+                         <Landmark size={28} className="text-[#047C91]" strokeWidth={1.5} />
                       </div>
-                      <p className="font-serif text-[16px] text-[#1A2438] italic">Sin mensajes recientes</p>
-                      <button onClick={() => { setView('contactos'); fetchContactos(); }} className="mt-2 bg-white border border-[#EADFC8] text-[#1A2438] px-6 py-2.5 rounded-full text-[11px] uppercase tracking-widest font-bold shadow-sm hover:border-[#C19B5E] transition-all duration-300">
+                      <p className="text-[16px] text-[#12294F]">Sin mensajes recientes</p>
+                      <button onClick={() => { setView('contactos'); fetchContactos(); }} className="mt-2 bg-white border border-[#E3E8EF] text-[#12294F] px-6 py-2.5 rounded-full text-[11px] tracking-wide font-bold shadow-sm hover:border-[#047C91] transition-all duration-300">
                         Iniciar Conversación
                       </button>
                     </div>
@@ -325,14 +325,14 @@ export default function ChatGlobal({ session }: { session: any }) {
                       const isOnline = usuariosConectados.includes(otro?.id);
 
                       return (
-                        <button key={c.id} onClick={() => { setChatActivo(c); setView('chat'); setUnread(false); }} className="w-full bg-white p-4 rounded-xl border border-[#EADFC8] hover:border-[#C19B5E] transition-all duration-300 flex items-center gap-4 text-left shadow-sm group">
-                          <div className="w-11 h-11 bg-[#FDFBF7] border border-[#EADFC8] rounded-full flex items-center justify-center text-[#1A2438] font-serif text-lg shrink-0 relative group-hover:text-[#C19B5E] transition-colors duration-300">
+                        <button key={c.id} onClick={() => { setChatActivo(c); setView('chat'); setUnread(false); }} className="w-full bg-white p-4 rounded-xl border border-[#E3E8EF] hover:border-[#047C91] transition-all duration-300 flex items-center gap-4 text-left shadow-sm group">
+                          <div className="w-11 h-11 bg-[#F4F6F9] border border-[#E3E8EF] rounded-full flex items-center justify-center text-[#12294F] text-lg shrink-0 relative group-hover:text-[#047C91] transition-colors duration-300">
                              {otro?.nombre_completo?.[0] || 'U'}
-                             {isOnline && <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-[#C19B5E] border-2 border-white rounded-full transition-all duration-500"></div>}
+                             {isOnline && <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-[#047C91] border-2 border-white rounded-full transition-all duration-500"></div>}
                           </div>
                           <div className="flex-1 overflow-hidden">
                             <div className="flex justify-between items-center mb-1">
-                               <p className="font-serif text-[15px] text-[#1A2438] truncate group-hover:text-[#C19B5E] transition-colors duration-300">{otro?.nombre_completo || 'Usuario'}</p>
+                               <p className="text-[15px] text-[#12294F] truncate group-hover:text-[#047C91] transition-colors duration-300">{otro?.nombre_completo || 'Usuario'}</p>
                             </div>
                             <p className="text-[12px] text-slate-500 truncate font-sans">{c.ultimo_mensaje || 'Toca para conversar...'}</p>
                           </div>
@@ -345,19 +345,19 @@ export default function ChatGlobal({ session }: { session: any }) {
 
               {view === 'contactos' && (
                 <div className="space-y-3">
-                  <p className="text-[9px] uppercase tracking-widest text-[#C19B5E] font-bold mb-4 ml-1">Personal Clínico</p>
-                  {loading ? <Loader2 className="animate-spin mx-auto text-[#C19B5E] mt-10" /> : (
+                  <p className="text-[11px] tracking-wide text-[#047C91] font-bold mb-4 ml-1">Personal Clínico</p>
+                  {loading ? <Loader2 className="animate-spin mx-auto text-[#047C91] mt-10" /> : (
                     contactos.map(c => {
                       const isOnline = usuariosConectados.includes(c.id);
                       return (
-                        <button key={c.id} onClick={() => iniciarChatCon(c.id)} className="w-full bg-white p-4 rounded-xl border border-[#EADFC8] hover:border-[#C19B5E] transition-all duration-300 flex items-center gap-4 text-left shadow-sm">
-                          <div className="w-11 h-11 bg-[#FDFBF7] border border-[#EADFC8] rounded-full flex items-center justify-center text-[#1A2438] font-serif text-lg shrink-0 relative">
+                        <button key={c.id} onClick={() => iniciarChatCon(c.id)} className="w-full bg-white p-4 rounded-xl border border-[#E3E8EF] hover:border-[#047C91] transition-all duration-300 flex items-center gap-4 text-left shadow-sm">
+                          <div className="w-11 h-11 bg-[#F4F6F9] border border-[#E3E8EF] rounded-full flex items-center justify-center text-[#12294F] text-lg shrink-0 relative">
                              {c.nombre_completo?.[0] || 'U'}
-                             {isOnline && <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-[#C19B5E] border-2 border-white rounded-full transition-all duration-500"></div>}
+                             {isOnline && <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-[#047C91] border-2 border-white rounded-full transition-all duration-500"></div>}
                           </div>
                           <div className="flex-1">
-                            <p className="font-serif text-[15px] text-[#1A2438]">{c.nombre_completo}</p>
-                            <p className="text-[10px] uppercase tracking-wider text-slate-400 mt-1">{c.rol}</p>
+                            <p className="text-[15px] text-[#12294F]">{c.nombre_completo}</p>
+                            <p className="text-[11px] uppercase tracking-wider text-slate-400 mt-1">{c.rol}</p>
                           </div>
                         </button>
                       )
@@ -368,21 +368,21 @@ export default function ChatGlobal({ session }: { session: any }) {
 
               {view === 'chat' && (
                 <div className="space-y-5 pb-2 flex flex-col font-sans" onClick={() => setShowEmoji(false)}>
-                  {loading ? <Loader2 className="animate-spin mx-auto mt-10 text-[#C19B5E]" /> : mensajes.map((m, i) => {
+                  {loading ? <Loader2 className="animate-spin mx-auto mt-10 text-[#047C91]" /> : mensajes.map((m, i) => {
                     const isMe = m.emisor_id === miUsuario.id;
                     return (
                       <div key={m.id} className={`flex w-full gap-2 transition-all duration-300 ${isMe ? 'justify-end' : 'justify-start'}`}>
                         
                         {!isMe && (
-                           <div className="w-7 h-7 rounded-full bg-white border border-[#EADFC8] flex items-center justify-center text-[#1A2438] font-serif text-[12px] shrink-0 mt-auto mb-1 shadow-sm">
+                           <div className="w-7 h-7 rounded-full bg-white border border-[#E3E8EF] flex items-center justify-center text-[#12294F] text-[12px] shrink-0 mt-auto mb-1 shadow-sm">
                              {(chatActivo?.p1?.id === miUsuario.id ? chatActivo?.p2?.nombre_completo : chatActivo?.p1?.nombre_completo)?.[0] || 'U'}
                            </div>
                         )}
 
                         <div className={`max-w-[75%] px-4 py-3 text-[13.5px] shadow-sm relative flex flex-col
                             ${isMe 
-                              ? 'bg-[#1A2438] text-[#FDFBF7] rounded-[1.2rem] rounded-br-sm' 
-                              : 'bg-white text-[#1A2438] rounded-[1.2rem] rounded-bl-sm border border-[#EADFC8]'}`}>
+                              ? 'bg-[#12294F] text-[#F4F6F9] rounded-xl rounded-br-sm' 
+                              : 'bg-white text-[#12294F] rounded-xl rounded-bl-sm border border-[#E3E8EF]'}`}>
                           
                           {m.imagen_url && (
                               <div className="mb-2 overflow-hidden rounded-xl bg-black/5 flex justify-center border border-white/10">
@@ -394,7 +394,7 @@ export default function ChatGlobal({ session }: { session: any }) {
                               <span className="leading-relaxed whitespace-pre-wrap">{m.contenido}</span>
                           )}
 
-                          <span className={`text-[9px] self-end mt-1.5 font-semibold tracking-wider ${isMe ? 'text-[#C19B5E]' : 'text-slate-400'}`}>
+                          <span className={`text-[11px] self-end mt-1.5 font-semibold tracking-wider ${isMe ? 'text-[#047C91]' : 'text-slate-400'}`}>
                             {formatFechaAmigable(m.created_at)}
                           </span>
                         </div>
@@ -404,9 +404,9 @@ export default function ChatGlobal({ session }: { session: any }) {
                   
                   {uploadingImg && (
                       <div className="flex w-full justify-end">
-                         <div className="px-4 py-3 rounded-[1.2rem] bg-white border border-[#EADFC8] rounded-br-sm flex items-center gap-2 shadow-sm">
-                             <Loader2 size={14} className="animate-spin text-[#C19B5E]" />
-                             <span className="text-[11px] uppercase tracking-widest text-[#1A2438] font-bold">Enviando...</span>
+                         <div className="px-4 py-3 rounded-xl bg-white border border-[#E3E8EF] rounded-br-sm flex items-center gap-2 shadow-sm">
+                             <Loader2 size={14} className="animate-spin text-[#047C91]" />
+                             <span className="text-[11px] tracking-wide text-[#12294F] font-bold">Enviando...</span>
                          </div>
                       </div>
                   )}
@@ -418,10 +418,10 @@ export default function ChatGlobal({ session }: { session: any }) {
 
             {/* Input y Footer */}
             {view === 'chat' && (
-              <div className="bg-white border-t border-[#EADFC8] px-4 pb-4 pt-3 shrink-0 z-30 flex flex-col gap-3 relative">
+              <div className="bg-white border-t border-[#E3E8EF] px-4 pb-4 pt-3 shrink-0 z-30 flex flex-col gap-3 relative">
                 
                 {showEmoji && (
-                   <div className="absolute bottom-[100%] mb-2 left-4 right-4 z-50 shadow-lg rounded-2xl overflow-hidden border border-[#EADFC8] bg-white transition-opacity duration-300">
+                   <div className="absolute bottom-[100%] mb-2 left-4 right-4 z-50 shadow-lg rounded-2xl overflow-hidden border border-[#E3E8EF] bg-white transition-opacity duration-300">
                       <EmojiPicker 
                          onEmojiClick={onEmojiClick} 
                          theme={Theme.LIGHT} 
@@ -434,25 +434,25 @@ export default function ChatGlobal({ session }: { session: any }) {
                    </div>
                 )}
 
-                <form onSubmit={enviar} className="flex items-center gap-2 bg-[#FDFBF7] px-2 py-1.5 rounded-full border border-[#EADFC8] shadow-inner focus-within:border-[#C19B5E] transition-all duration-300">
+                <form onSubmit={enviar} className="flex items-center gap-2 bg-[#F4F6F9] px-2 py-1.5 rounded-full border border-[#E3E8EF] shadow-inner focus-within:border-[#047C91] transition-all duration-300">
                   
-                  <button type="button" onClick={() => setShowEmoji(!showEmoji)} className="p-2 text-slate-400 hover:text-[#C19B5E] transition-colors duration-300 shrink-0">
+                  <button type="button" onClick={() => setShowEmoji(!showEmoji)} className="p-2 text-slate-400 hover:text-[#047C91] transition-colors duration-300 shrink-0">
                      <Smile size={20} strokeWidth={2}/>
                   </button>
 
-                  <button type="button" onClick={() => fileInputRef.current?.click()} className="p-1 text-slate-400 hover:text-[#C19B5E] transition-colors duration-300 shrink-0">
+                  <button type="button" onClick={() => fileInputRef.current?.click()} className="p-1 text-slate-400 hover:text-[#047C91] transition-colors duration-300 shrink-0">
                      <Paperclip size={18} className="rotate-45" strokeWidth={2}/>
                   </button>
 
-                  <input autoFocus value={nuevoMsg} onChange={e => setNuevoMsg(e.target.value)} placeholder="Escribe un mensaje..." className="flex-1 bg-transparent px-2 py-2 outline-none text-[14px] text-[#1A2438] placeholder:text-slate-400 font-sans transition-colors duration-300" />
+                  <input autoFocus value={nuevoMsg} onChange={e => setNuevoMsg(e.target.value)} placeholder="Escribe un mensaje..." className="flex-1 bg-transparent px-2 py-2 outline-none text-[14px] text-[#12294F] placeholder:text-slate-400 font-sans transition-colors duration-300" />
                   
-                  <button type="submit" disabled={(!nuevoMsg.trim() && !uploadingImg)} className="w-10 h-10 bg-[#1A2438] text-[#C19B5E] rounded-full flex items-center justify-center hover:bg-[#253043] transition-all duration-300 disabled:opacity-50 shrink-0 shadow-sm">
+                  <button type="submit" disabled={(!nuevoMsg.trim() && !uploadingImg)} className="w-10 h-10 bg-[#12294F] text-[#047C91] rounded-full flex items-center justify-center hover:bg-[#12294F] transition-all duration-300 disabled:opacity-50 shrink-0 shadow-sm">
                      <Send size={16} className="ml-0.5" strokeWidth={2.5} />
                   </button>
                 </form>
 
-                <div className="flex items-center justify-center gap-2 text-[9px] uppercase tracking-widest text-[#C19B5E] font-bold">
-                  <ShieldCheck size={12} className="text-[#C19B5E]" />
+                <div className="flex items-center justify-center gap-2 text-[11px] uppercase tracking-wide text-[#047C91] font-bold">
+                  <ShieldCheck size={12} className="text-[#047C91]" />
                   <span>Comunicación Interna Segura</span>
                 </div>
               </div>
@@ -471,18 +471,18 @@ export default function ChatGlobal({ session }: { session: any }) {
                setUnread(false); 
             }
         }}
-        className={`w-14 h-14 rounded-full flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] relative z-50 border-2 border-[#C19B5E]
+        className={`w-14 h-14 rounded-full flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] relative z-50 border-2 border-[#047C91]
           ${isOpen 
-            ? 'bg-white text-[#1A2438] shadow-lg rotate-90 scale-95' 
-            : 'bg-[#1A2438] text-[#C19B5E] hover:scale-105 shadow-[0_10px_25px_-5px_rgba(26,36,56,0.5)]'}
+            ? 'bg-white text-[#12294F] shadow-lg rotate-90 scale-95' 
+            : 'bg-[#12294F] text-[#047C91] hover:scale-105 shadow-[0_10px_25px_-5px_rgba(26,36,56,0.5)]'}
         `}
       >
         {isOpen ? <X size={26} strokeWidth={2} /> : <MessageSquareText size={26} strokeWidth={2} />}
         
         {unread && !isOpen && (
           <span className="absolute -top-1 -right-1 flex h-4 w-4">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C19B5E] opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-4 w-4 bg-[#C19B5E] border-2 border-[#1A2438]"></span>
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#047C91] opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-4 w-4 bg-[#047C91] border-2 border-[#12294F]"></span>
           </span>
         )}
       </button>

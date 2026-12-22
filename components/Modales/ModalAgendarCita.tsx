@@ -186,77 +186,106 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
 
   if (!isOpen) return null;
 
+  const campo = "w-full px-3 py-2.5 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:border-[#0596AF] focus:ring-2 focus:ring-[#0596AF]/15 transition";
+  const etiqueta = "block text-xs font-semibold text-slate-500 mb-1";
+  const MOTIVOS_RAPIDOS = ['Evaluación', 'Control', 'Limpieza', 'Urgencia'];
+
   return (
     <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 text-left">
-      <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} className="bg-white w-full max-w-4xl max-h-[90vh] rounded-[2.5rem] shadow-2xl flex flex-col overflow-hidden text-left">
-         
+      <motion.div initial={{ scale: 0.95, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} className="bg-white w-full max-w-6xl max-h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden text-left">
+
          {/* CABECERA */}
-         <div className="p-6 md:p-8 border-b border-slate-100 flex justify-between items-center shrink-0" style={{ background: `linear-gradient(135deg, #0E1B2E, #081420)` }}>
-            <div className="flex items-center gap-4">
-               <div className="p-3 rounded-xl shadow-sm bg-white/10 border border-white/20"><CalendarIcon size={24} className="text-[#C9A24B]"/></div>
-               <div>
-                 <h2 className="font-display text-xl tracking-tight text-white leading-none">Agendar a {paciente?.nombre}</h2>
-                 <p className="text-[10px] md:text-[9px] font-bold uppercase tracking-widest mt-1 text-[#C9A24B]">Selecciona el horario disponible</p>
+         <div className="px-4 py-3 md:px-5 md:py-4 border-b border-slate-100 flex justify-between items-center gap-3 shrink-0" style={{ background: `linear-gradient(135deg, #071B39, #0B1A30)` }}>
+            <div className="flex items-center gap-3 min-w-0">
+               <div className="p-2 rounded-xl bg-white/10 border border-white/20 shrink-0"><CalendarIcon size={20} className="text-[#FCB62C]"/></div>
+               <div className="min-w-0">
+                 <h2 className="text-base md:text-lg font-semibold tracking-tight text-white leading-tight truncate">Agendar a {paciente?.nombre} {paciente?.apellido}</h2>
+                 <p className="text-xs font-medium mt-0.5 text-[#FCB62C]">Escribe el motivo y elige la hora</p>
                </div>
             </div>
-            <button onClick={onClose} className="p-2 text-white/60 hover:bg-white/10 rounded-full transition-colors"><X size={24} /></button>
+            <button onClick={onClose} className="p-2 text-white/60 hover:bg-white/10 rounded-full transition-colors shrink-0" aria-label="Cerrar"><X size={20} /></button>
          </div>
 
-         {/* CONTENIDO (GRILLA) */}
-         <div className="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar bg-slate-50 flex flex-col gap-6">
+         {/* CONTENIDO */}
+         <div className="flex-1 overflow-y-auto custom-scrollbar bg-slate-50">
+          <div className="grid lg:grid-cols-[340px_1fr] gap-4 p-4 md:p-5">
+            <div className="flex flex-col gap-4">
+              <section className="bg-white p-4 rounded-xl border border-slate-200">
+                <h3 className="text-sm font-semibold text-slate-800 mb-2 flex items-center gap-2"><ClipboardList size={16} className="text-[#0596AF]"/> Motivo</h3>
+                {tratamientosPaciente.length > 0 && (
+                  <div className="mb-2">
+                    <p className={etiqueta}>Tratamientos en curso</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {tratamientosPaciente.map(t => {
+                        const activo = tratamientoSeleccionadoId === t.id;
+                        return (
+                          <button key={t.id} type="button" onClick={() => setTratamientoSeleccionadoId(activo ? 'MANUAL' : t.id)}
+                            className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${activo ? 'bg-[#0596AF] text-white border-[#0596AF]' : 'bg-white text-slate-600 border-slate-200 hover:border-[#0596AF] hover:text-[#0596AF]'}`}>
+                            {t.nombre_tratamiento}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+                <input autoFocus type="text" placeholder="Escribe el motivo o elige uno" className={campo} value={nuevoTratamientoNombre} onChange={e => setNuevoTratamientoNombre(e.target.value)} />
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {MOTIVOS_RAPIDOS.map(m => (
+                    <button key={m} type="button" onClick={() => setNuevoTratamientoNombre(m)}
+                      className={`px-2.5 py-1 rounded-full text-xs font-medium border transition ${nuevoTratamientoNombre.trim().toLowerCase() === m.toLowerCase() ? 'bg-[#071B39] text-white border-[#071B39]' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-400'}`}>
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              </section>
 
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-               <h3 className="text-sm font-black uppercase text-slate-800 mb-4 flex items-center gap-2"><ClipboardList size={16} className="text-[#C9A24B]"/> 1. Motivo o Tratamiento</h3>
-               <div className="space-y-3">
-                  {tratamientosPaciente.length > 0 && (
-                     <select className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:border-[#C9A24B]" value={tratamientoSeleccionadoId || 'MANUAL'} onChange={e => setTratamientoSeleccionadoId(e.target.value)}>
-                        <option value="MANUAL">-- Ingresar motivo manualmente --</option>
-                        {tratamientosPaciente.map(t => <option key={t.id} value={t.id}>{t.nombre_tratamiento}</option>)}
-                     </select>
-                  )}
-                  <input type="text" placeholder="Ej: Evaluación, Limpieza, Control..." className="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:border-[#C9A24B]" value={nuevoTratamientoNombre} onChange={e => setNuevoTratamientoNombre(e.target.value)} />
-               </div>
+              <section className="bg-white p-4 rounded-xl border border-slate-200 grid grid-cols-[1fr_110px] gap-2">
+                <div>
+                  <label className={etiqueta}>Especialista</label>
+                  <select className={campo} value={filtroAgenda.profesional_id} onChange={e => setFiltroAgenda({...filtroAgenda, profesional_id: e.target.value})}>
+                     {profesionales.map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className={etiqueta}>Duración</label>
+                  <select className={campo} value={filtroAgenda.duracionDefault} onChange={e => setFiltroAgenda({...filtroAgenda, duracionDefault: Number(e.target.value)})}>
+                     {duracionesDisponibles.map(d => <option key={d} value={d}>{d} min</option>)}
+                  </select>
+                </div>
+              </section>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-               <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-4">
-                   <h3 className="text-sm font-black uppercase text-slate-800 flex items-center gap-2"><Clock size={16} className="text-[#C9A24B]"/> 2. Fecha y Hora</h3>
-                   <div className="flex items-center gap-2 w-full md:w-auto">
-                      <select className="w-full md:w-auto p-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg outline-none" value={filtroAgenda.profesional_id} onChange={e => setFiltroAgenda({...filtroAgenda, profesional_id: e.target.value})}>
-                         {profesionales.map(p => <option key={p.user_id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
-                      </select>
-                      <select className="w-full md:w-auto p-2 text-xs font-bold bg-slate-50 border border-slate-200 rounded-lg outline-none" value={filtroAgenda.duracionDefault} onChange={e => setFiltroAgenda({...filtroAgenda, duracionDefault: Number(e.target.value)})}>
-                         {duracionesDisponibles.map(d => <option key={d} value={d}>{d} min</option>)}
-                      </select>
+            <section className="bg-white p-4 rounded-xl border border-slate-200 flex flex-col min-w-0">
+               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                   <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2"><Clock size={16} className="text-[#0596AF]"/> Elige la hora</h3>
+                   <div className="flex items-center gap-1 bg-slate-50 rounded-lg border border-slate-200 p-0.5">
+                      <button onClick={() => { const n = new Date(semanaInicio); n.setDate(n.getDate()-7); setSemanaInicio(n); }} className="p-1.5 hover:bg-white rounded-md text-slate-500 transition-colors" aria-label="Semana anterior"><ChevronLeft size={16}/></button>
+                      <span className="text-xs font-semibold text-slate-700 px-2 min-w-[120px] text-center">Semana del {getDiasLunesSabado(semanaInicio)[0].toLocaleDateString('es-CL', {day: 'numeric', month:'short'})}</span>
+                      <button onClick={() => { const n = new Date(semanaInicio); n.setDate(n.getDate()+7); setSemanaInicio(n); }} className="p-1.5 hover:bg-white rounded-md text-slate-500 transition-colors" aria-label="Semana siguiente"><ChevronRight size={16}/></button>
                    </div>
                </div>
-               
-               <div className="mb-4 flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-100">
-                  <button onClick={() => { const n = new Date(semanaInicio); n.setDate(n.getDate()-7); setSemanaInicio(n); }} className="p-2 hover:bg-slate-200 rounded-lg text-slate-500 transition-colors"><ChevronLeft size={18}/></button>
-                  <span className="text-xs font-black uppercase tracking-widest text-slate-700">Semana del {semanaInicio.toLocaleDateString('es-CL', {day: 'numeric', month:'short'})}</span>
-                  <button onClick={() => { const n = new Date(semanaInicio); n.setDate(n.getDate()+7); setSemanaInicio(n); }} className="p-2 hover:bg-slate-200 rounded-lg text-slate-500 transition-colors"><ChevronRight size={18}/></button>
-               </div>
 
-               <div className="grid grid-cols-6 gap-2">
+               <div className="overflow-x-auto custom-scrollbar">
+                <div className="grid grid-cols-6 gap-1.5 min-w-[480px]">
                   {getDiasLunesSabado(semanaInicio).map((dia, dIdx) => {
                      const diaStr = getLocalDateISO(dia);
                      return (
                         <div key={dIdx} className="text-center">
-                           <div className="mb-3">
-                              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{dia.toLocaleDateString('es-CL', {weekday: 'short'})}</p>
-                              <p className="text-base font-black text-slate-800">{dia.getDate()}</p>
+                           <div className="mb-1.5 py-1">
+                              <p className="text-[11px] font-medium text-slate-400 capitalize">{dia.toLocaleDateString('es-CL', {weekday: 'short'})}</p>
+                              <p className="text-sm font-bold text-slate-800 leading-tight">{dia.getDate()}</p>
                            </div>
-                           <div className="flex flex-col gap-1.5 max-h-56 overflow-y-auto custom-scrollbar pr-1">
+                           <div className="flex flex-col gap-1 max-h-[46vh] overflow-y-auto custom-scrollbar pr-0.5">
                               {slotsHorarios.map(hora => {
                                  if(!esHorarioLaboral(diaStr, hora, filtroAgenda.duracionDefault)) return null;
                                  const ocupado = esCitaOcupada(diaStr, hora, filtroAgenda.duracionDefault);
-                                 const bloqueado = esHorarioBloqueado(diaStr, hora, filtroAgenda.duracionDefault); 
+                                 const bloqueado = esHorarioBloqueado(diaStr, hora, filtroAgenda.duracionDefault);
                                  const seleccionado = horasSeleccionadas.some(s => s.fecha === diaStr && s.hora === hora);
 
-                                 let btnClass = "py-2 text-[11px] font-black rounded-lg border transition-all ";
-                                 if(seleccionado) btnClass += "bg-emerald-500 text-white border-emerald-600 shadow-md";
-                                 else if(ocupado || bloqueado) btnClass += "bg-red-50 text-red-500 border-red-200 opacity-60"; 
-                                 else btnClass += "bg-white text-slate-600 border-slate-200 hover:border-[#C9A24B] hover:text-[#C9A24B] shadow-sm";
+                                 let btnClass = "py-1.5 text-xs font-semibold rounded-md border transition ";
+                                 if(seleccionado) btnClass += "bg-[#0596AF] text-white border-[#0596AF] shadow-sm";
+                                 else if(ocupado || bloqueado) btnClass += "bg-red-50 text-red-400 border-red-100";
+                                 else btnClass += "bg-white text-slate-600 border-slate-200 hover:border-[#0596AF] hover:text-[#0596AF] hover:bg-[#E6F6F9]";
 
                                  return (
                                     <button key={hora} onClick={() => handleSlotClick(diaStr, hora)} className={btnClass}>
@@ -268,24 +297,26 @@ export default function ModalAgendarCita({ isOpen, onClose, paciente, creadoPor,
                         </div>
                      )
                   })}
+                </div>
                </div>
-            </div>
+            </section>
+          </div>
          </div>
 
-         {/* FOOTER */}
-         <div className="p-6 md:p-8 border-t border-slate-100 bg-white shrink-0 flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-xs font-black text-slate-500 uppercase tracking-widest">
+         {/* PIE */}
+         <div className="px-4 py-3 md:px-5 border-t border-slate-200 bg-white shrink-0 flex flex-col md:flex-row items-center justify-between gap-3">
+            <p className="text-sm text-slate-500">
                {horasSeleccionadas.length > 0 ? (
-                  <span className="text-emerald-600 flex items-center gap-1"><CheckCircle2 size={16}/> {horasSeleccionadas.length} bloque(s) seleccionado(s)</span>
-               ) : "Selecciona un horario en el calendario"}
+                  <span className="text-[#047C91] font-medium flex items-center gap-1"><CheckCircle2 size={16}/> {horasSeleccionadas.length === 1 ? '1 horario elegido' : `${horasSeleccionadas.length} horarios elegidos`}</span>
+               ) : "Elige un horario en el calendario"}
             </p>
-            <button 
-               onClick={handleGuardarCita} 
-               disabled={guardandoCita || horasSeleccionadas.length === 0} 
-               className="w-full md:w-auto px-8 py-4 bg-emerald-500 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all shadow-lg"
+            <button
+               onClick={handleGuardarCita}
+               disabled={guardandoCita || horasSeleccionadas.length === 0}
+               className="w-full md:w-auto px-6 py-2.5 bg-[#FCB62C] hover:bg-[#F2A817] text-[#071B39] rounded-lg font-semibold text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition shadow-sm"
             >
-               {guardandoCita ? <Loader2 className="animate-spin" size={18}/> : <Save size={18} />} 
-               Confirmar y Agendar
+               {guardandoCita ? <Loader2 className="animate-spin" size={16}/> : <Save size={16} />}
+               {horasSeleccionadas.length > 1 ? `Agendar ${horasSeleccionadas.length} citas` : 'Agendar cita'}
             </button>
          </div>
       </motion.div>

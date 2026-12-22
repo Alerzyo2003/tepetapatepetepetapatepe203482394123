@@ -300,9 +300,9 @@ export default function DetalleArancelPage() {
   }
 
   if (cargando) return (
-    <div className="h-screen flex flex-col items-center justify-center bg-[#FBF8F2] gap-4">
-      <Loader2 className="animate-spin text-[#C9A24B]" size={40}/>
-      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest italic">Cargando arancel...</p>
+    <div className="h-screen flex flex-col items-center justify-center bg-[#F4F6F9] gap-4">
+      <Loader2 className="animate-spin text-[#0596AF]" size={40}/>
+      <p className="text-[11px] font-bold text-slate-400 tracking-wide">Cargando arancel...</p>
     </div>
   )
 
@@ -327,35 +327,31 @@ export default function DetalleArancelPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FBF8F2] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
+    <main className="min-h-screen bg-[#F4F6F9] p-4 md:p-6 font-sans text-slate-900 relative overflow-hidden z-0">
       
-      {/* IMAGEN DE FONDO GLOBAL */}
-      <div 
-        className="absolute top-0 right-0 w-[700px] h-[800px] bg-[url('/fondo-profesionales.png')] bg-contain bg-right-top bg-no-repeat -z-10 pointer-events-none opacity-40 mix-blend-multiply"
-      ></div>
 
-      <div className="max-w-6xl mx-auto space-y-8 relative z-10 text-left">
+      <div className="max-w-6xl mx-auto space-y-5 relative z-10 text-left">
         
         {/* NAVEGACIÓN */}
         <button 
           onClick={() => router.back()} 
-          className="flex items-center gap-2 font-black text-[10px] text-slate-400 uppercase hover:text-[#0A111F] transition-all group w-fit"
+          className="flex items-center gap-2 font-bold text-[11px] text-slate-400 uppercase hover:text-[#071B39] transition-all group w-fit"
         >
-          <div className="p-2 bg-white rounded-xl shadow-sm group-hover:bg-[#0A111F] group-hover:text-white transition-all border border-slate-200">
+          <div className="p-2 bg-white rounded-xl shadow-sm group-hover:bg-[#071B39] group-hover:text-white transition-all border border-slate-200">
             <ArrowLeft size={14}/>
           </div>
           Volver a Categorías
         </button>
 
         {/* HEADER */}
-        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
+        <header className="bg-white/90 backdrop-blur-md p-4 md:p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full md:w-auto">
-            <div className="bg-[#0A111F] w-16 h-16 rounded-full flex items-center justify-center text-[#C9A24B] shadow-lg shrink-0">
+            <div className="bg-[#071B39] w-16 h-16 rounded-full flex items-center justify-center text-[#0596AF] shadow-lg shrink-0">
               <BookMarked size={28} />
             </div>
             <div className="text-left">
-              <span className="bg-[#C9A24B]/10 text-[#8A6D2F] px-3.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border border-[#C9A24B]/20 inline-block mb-2">Arancel Clínico</span>
-              <h1 className="text-2xl md:text-3xl font-black text-[#0A111F] uppercase italic leading-none tracking-tight text-left">{decodedCat}</h1>
+              <span className="bg-[#0596AF]/10 text-[#047C91] px-3.5 py-1 rounded-full text-[11px] font-bold tracking-wide border border-[#0596AF]/20 inline-block mb-2">Arancel Clínico</span>
+              <h1 className="text-2xl md:text-3xl font-bold text-[#071B39] uppercase leading-none tracking-tight text-left">{decodedCat}</h1>
             </div>
           </div>
           
@@ -366,7 +362,7 @@ export default function DetalleArancelPage() {
               setItemEditandoId(null);
               setModalAbierto(true);
             }}
-            className="bg-[#0A111F] text-white px-6 py-4 rounded-full font-bold text-[11px] uppercase tracking-wider hover:bg-[#1a2538] transition-all shadow-md flex items-center justify-center gap-2 shrink-0 w-full md:w-auto text-left"
+            className="bg-[#071B39] text-white px-6 py-4 rounded-full font-bold text-[11px] tracking-wider hover:bg-[#12294F] transition-all shadow-md flex items-center justify-center gap-2 shrink-0 w-full md:w-auto text-left"
           >
             <Plus size={16} /> Nueva Acción
           </button>
@@ -374,25 +370,25 @@ export default function DetalleArancelPage() {
 
         {/* BUSCADOR */}
         <div className="relative group max-w-md text-left">
-          <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#C9A24B] transition-colors" size={18} />
+          <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-[#0596AF] transition-colors" size={18} />
           <input 
             type="text"
             placeholder="BUSCAR POR NOMBRE O CÓDIGO..."
-            className="w-full bg-white/95 backdrop-blur-sm p-4 pl-12 pr-6 rounded-full border border-slate-200 shadow-sm outline-none focus:border-[#C9A24B] transition-all font-bold text-xs uppercase text-slate-900 placeholder:text-slate-400"
+            className="w-full bg-white/95 backdrop-blur-sm px-3 py-2.5 pl-12 pr-6 rounded-full border border-slate-200 shadow-sm outline-none focus:border-[#0596AF] transition-all font-bold text-xs uppercase text-slate-900 placeholder:text-slate-400"
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
           />
         </div>
 
         {/* TABLA DE ACCIONES */}
-        <div className="bg-white/95 backdrop-blur-sm rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden text-left">
+        <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-sm border border-slate-100 overflow-hidden text-left">
           
           {/* PESTAÑAS HABILITADOS / DESHABILITADOS */}
-          <div className="p-6 border-b border-slate-100 flex items-center gap-3 bg-[#FBF8F2]/50">
-            <button onClick={() => setTabActiva('habilitados')} className={`px-5 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${tabActiva === 'habilitados' ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}>
+          <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3 bg-[#F4F6F9]/50">
+            <button onClick={() => setTabActiva('habilitados')} className={`px-5 py-2.5 rounded-2xl text-[11px] font-bold tracking-wide transition-all flex items-center gap-2 ${tabActiva === 'habilitados' ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}>
               <CheckCircle2 size={14}/> Habilitados ({itemsHabilitados.length})
             </button>
-            <button onClick={() => setTabActiva('deshabilitados')} className={`px-5 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${tabActiva === 'deshabilitados' ? 'bg-red-500 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}>
+            <button onClick={() => setTabActiva('deshabilitados')} className={`px-5 py-2.5 rounded-2xl text-[11px] font-bold tracking-wide transition-all flex items-center gap-2 ${tabActiva === 'deshabilitados' ? 'bg-red-500 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100'}`}>
               <XCircle size={14}/> Deshabilitados ({itemsDeshabilitados.length})
             </button>
           </div>
@@ -400,7 +396,7 @@ export default function DetalleArancelPage() {
           <div className="overflow-x-auto text-left">
             <table className="w-full text-left border-collapse min-w-[700px]">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/50 text-slate-400 text-[9px] font-black uppercase tracking-[0.2em]">
+                <tr className="border-b border-slate-100 bg-slate-50/50 text-slate-400 text-[11px] font-bold uppercase tracking-wide">
                   <th className="px-8 py-5">Tratamiento / Acción</th>
                   <th className="px-6 py-5 text-center">Uso (Realizadas)</th>
                   <th className="px-6 py-5 text-center">Estado</th>
@@ -411,7 +407,7 @@ export default function DetalleArancelPage() {
               <tbody className="divide-y divide-slate-100/60 text-left">
                 {itemsMostrados.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="text-center p-20 text-slate-400 font-bold text-xs uppercase tracking-widest">
+                    <td colSpan={5} className="text-center p-20 text-slate-400 font-bold text-xs uppercase tracking-wide">
                       {busqueda 
                         ? 'No se encontraron prestaciones con ese criterio.' 
                         : 'No hay prestaciones en esta sección.'
@@ -427,10 +423,10 @@ export default function DetalleArancelPage() {
                     <tr key={item.id} className="group hover:bg-slate-50/50 transition-all text-left">
                       <td className="px-8 py-5 text-left">
                         <div className="flex flex-col text-left">
-                          <span className="text-xs font-black text-[#0A111F] uppercase italic group-hover:text-[#C9A24B] transition-colors leading-tight text-left">
+                          <span className="text-xs font-bold text-[#071B39] uppercase group-hover:text-[#0596AF] transition-colors leading-tight text-left">
                             {item["Nombre Accion"]}
                           </span>
-                          <span className="text-[9px] text-slate-400 font-bold uppercase mt-1 tracking-wider text-left">
+                          <span className="text-[11px] text-slate-400 font-bold mt-1 tracking-wider text-left">
                             Cod: {item["Codigo Accion"] || '---'} | Icono: {item.icono_tipo || 'default'}
                           </span>
                         </div>
@@ -438,7 +434,7 @@ export default function DetalleArancelPage() {
 
                       <td className="px-6 py-5 text-center">
                         {item.veces_usado > 0 ? (
-                          <span className="font-black text-emerald-600 text-sm">{item.veces_usado}</span>
+                          <span className="font-bold text-emerald-600 text-sm">{item.veces_usado}</span>
                         ) : (
                           <span className="font-bold text-slate-300">-</span>
                         )}
@@ -449,7 +445,7 @@ export default function DetalleArancelPage() {
                           onClick={() => toggleEstado(item.id, item.Habilitado)}
                           disabled={actualizandoId === item.id}
                           className={`
-                            relative inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-black text-[9px] uppercase tracking-widest transition-all shadow-sm
+                            relative inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-[11px] uppercase tracking-wide transition-all shadow-sm
                             ${esSi 
                               ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' 
                               : 'bg-red-50 text-red-500 border border-red-100'
@@ -468,7 +464,7 @@ export default function DetalleArancelPage() {
                         </button>
                       </td>
 
-                      <td className="px-6 py-5 text-center font-black text-[#0A111F] text-sm tracking-tight relative">
+                      <td className="px-6 py-5 text-center font-bold text-[#071B39] text-sm tracking-tight relative">
                         {editandoPrecioId === item.id ? (
                           <input
                             type="number"
@@ -477,7 +473,7 @@ export default function DetalleArancelPage() {
                             onBlur={() => handleActualizarPrecio(item.id)}
                             onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
                             autoFocus
-                            className="w-28 text-center bg-white border-2 border-[#C9A24B] rounded-xl p-1.5 font-black text-[#0A111F] text-sm tracking-tight outline-none shadow-md"
+                            className="w-28 text-center bg-white border-2 border-[#0596AF] rounded-xl p-1.5 font-bold text-[#071B39] text-sm tracking-tight outline-none shadow-md"
                           />
                         ) : (
                           <span 
@@ -488,7 +484,7 @@ export default function DetalleArancelPage() {
                             ${Number(item.Precio || 0).toLocaleString('es-CL')}
                           </span>
                         )}
-                        {actualizandoId === item.id && editandoPrecioId !== item.id && <Loader2 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-spin text-[#C9A24B]" size={16} />}
+                        {actualizandoId === item.id && editandoPrecioId !== item.id && <Loader2 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-spin text-[#0596AF]" size={16} />}
                       </td>
 
                       <td className="px-8 py-5 text-center">
@@ -514,27 +510,27 @@ export default function DetalleArancelPage() {
       {isMounted && typeof document !== 'undefined' ? createPortal(
         <AnimatePresence>
           {modalAbierto && (
-            <div className="fixed inset-0 bg-[#0A111F]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4 text-left">
+            <div className="fixed inset-0 bg-[#071B39]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4 text-left">
               <motion.div 
                 initial={{ scale: 0.95, opacity: 0, y: 10 }}
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.95, opacity: 0, y: 10 }}
-                className="bg-white w-full max-w-lg rounded-[3rem] p-8 md:p-10 shadow-2xl relative border border-slate-100 overflow-y-auto max-h-[90vh] text-left"
+                className="bg-white w-full max-w-lg rounded-3xl p-5 md:p-6 shadow-2xl relative border border-slate-100 overflow-y-auto max-h-[90vh] text-left"
               >
                 <button onClick={() => setModalAbierto(false)} className="absolute top-8 right-8 p-2 bg-slate-50 rounded-full text-slate-400 hover:text-red-500 transition-colors shadow-sm">
                   <X size={20}/>
                 </button>
                 
-                <h2 className="text-xl font-black text-[#0A111F] tracking-tight uppercase italic leading-none mb-1">
+                <h2 className="text-xl font-bold text-[#071B39] tracking-tight uppercase leading-none mb-1">
                   {modoEdicion ? 'Editar Acción' : 'Añadir Acción'}
                 </h2>
-                <p className="text-[#C9A24B] text-[10px] font-bold uppercase tracking-widest mb-6">Categoría: {decodedCat}</p>
+                <p className="text-[#0596AF] text-[11px] font-bold tracking-wide mb-6">Categoría: {decodedCat}</p>
 
                 <div className="space-y-5 text-left">
                   <div className="space-y-2 text-left">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-2 block">Nombre de la Acción Clínica</label>
+                    <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-2 block">Nombre de la Acción Clínica</label>
                     <input 
-                      className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-xs uppercase outline-none focus:border-[#C9A24B] text-slate-900 shadow-sm placeholder:text-slate-400"
+                      className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#0596AF] text-slate-900 shadow-sm placeholder:text-slate-400"
                       placeholder="Ej: Obturación Resina Composite"
                       value={form.nombre_accion}
                       onChange={(e) => setForm({...form, nombre_accion: e.target.value})}
@@ -543,19 +539,19 @@ export default function DetalleArancelPage() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2 text-left">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-2 block">Código Interno</label>
+                      <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-2 block">Código Interno</label>
                       <input 
-                        className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-xs uppercase outline-none focus:border-[#C9A24B] text-slate-900 shadow-sm placeholder:text-slate-400"
+                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#0596AF] text-slate-900 shadow-sm placeholder:text-slate-400"
                         placeholder="0101001"
                         value={form.codigo_accion}
                         onChange={(e) => setForm({...form, codigo_accion: e.target.value})}
                       />
                     </div>
                     <div className="space-y-2 text-left">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-2 block">Precio ($)</label>
+                      <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-2 block">Precio ($)</label>
                       <input 
                         type="number"
-                        className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-xs uppercase outline-none focus:border-[#C9A24B] text-slate-900 shadow-sm placeholder:text-slate-400"
+                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#0596AF] text-slate-900 shadow-sm placeholder:text-slate-400"
                         placeholder="0"
                         value={form.precio}
                         onChange={(e) => setForm({...form, precio: e.target.value})}
@@ -565,19 +561,19 @@ export default function DetalleArancelPage() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2 text-left">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-2 block">Valor UCO</label>
+                      <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-2 block">Valor UCO</label>
                       <input 
                         type="number" step="0.01"
-                        className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-xs uppercase outline-none focus:border-[#C9A24B] text-slate-900 shadow-sm placeholder:text-slate-400"
+                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#0596AF] text-slate-900 shadow-sm placeholder:text-slate-400"
                         placeholder="0.00"
                         value={form.uco}
                         onChange={(e) => setForm({...form, uco: e.target.value})}
                       />
                     </div>
                     <div className="space-y-2 text-left">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-2 block">Icono en Odontograma</label>
+                      <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-2 block">Icono en Odontograma</label>
                       <select 
-                        className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-xs uppercase outline-none focus:border-[#C9A24B] text-slate-900 shadow-sm cursor-pointer"
+                        className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs uppercase outline-none focus:border-[#0596AF] text-slate-900 shadow-sm cursor-pointer"
                         value={form.icono_tipo}
                         onChange={(e) => setForm({...form, icono_tipo: e.target.value})}
                       >
@@ -591,7 +587,7 @@ export default function DetalleArancelPage() {
                   <button 
                     onClick={modoEdicion ? handleGuardarEdicion : handleCrearPrestacion}
                     disabled={guardando}
-                    className="w-full mt-6 bg-[#0A111F] text-white py-5 rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-lg hover:bg-[#1a2538] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300"
+                    className="w-full mt-6 bg-[#071B39] text-white py-3 rounded-2xl font-bold text-[11px] uppercase tracking-wide shadow-lg hover:bg-[#12294F] transition-all flex items-center justify-center gap-3 disabled:bg-slate-300"
                   >
                     {guardando ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />} 
                     {guardando ? 'Guardando...' : modoEdicion ? 'Guardar Cambios' : 'Guardar Prestación'}

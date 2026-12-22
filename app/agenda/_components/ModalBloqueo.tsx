@@ -107,45 +107,45 @@ export default function ModalBloqueo({ abierto, onClose, onGuardado, fecha, prof
       titulo="Bloquear Agenda"
       subtitulo="Bloquea turnos a pacientes"
     >
-      <div className="p-6 md:p-8 space-y-6 overflow-y-auto">
+      <div className="p-4 md:p-6 space-y-6 overflow-y-auto">
         <p className="text-sm md:text-xs font-bold text-slate-600 leading-relaxed">
-          Se bloqueará la agenda para el <span className="font-black text-red-500">{fecha.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })}</span>. Para otro día, cambia la fecha en la agenda antes de abrir este panel.
+          Se bloqueará la agenda para el <span className="font-bold text-red-500">{fecha.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })}</span>. Para otro día, cambia la fecha en la agenda antes de abrir este panel.
         </p>
 
         <div className="space-y-2">
-          <label className="text-[11px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest pl-2">Doctor a bloquear</label>
-          <select className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl font-bold text-base md:text-xs outline-none focus:border-red-500 transition-all shadow-sm cursor-pointer" value={profesional} onChange={(e) => setProfesional(e.target.value)}>
+          <label className="text-[11px] md:text-[10px] font-bold text-slate-500 tracking-wide pl-2">Doctor a bloquear</label>
+          <select className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-base md:text-xs outline-none focus:border-red-500 transition-all shadow-sm cursor-pointer" value={profesional} onChange={(e) => setProfesional(e.target.value)}>
             <option value="">Seleccione especialista...</option>
             {profesionales.map(p => <option key={p.id} value={p.user_id}>Dr. {p.nombre} {p.apellido}</option>)}
           </select>
         </div>
 
         <div className="space-y-2">
-          <label className="text-[11px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest pl-2">Motivo del bloqueo</label>
-          <input type="text" placeholder="Ej: Licencia Médica, Colación..." className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl font-bold text-base md:text-xs outline-none focus:border-red-500 transition-all shadow-sm" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+          <label className="text-[11px] md:text-[10px] font-bold text-slate-500 tracking-wide pl-2">Motivo del bloqueo</label>
+          <input type="text" placeholder="Ej: Licencia Médica, Colación..." className="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-bold text-base md:text-xs outline-none focus:border-red-500 transition-all shadow-sm" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
         </div>
 
         <div className="pt-2 border-t border-slate-100">
           <div className="flex items-center justify-between mb-4">
-            <span className="text-[11px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest">¿Bloquear todo el día?</span>
+            <span className="text-[11px] md:text-[10px] font-bold text-slate-500 tracking-wide">¿Bloquear todo el día?</span>
             <input type="checkbox" checked={todoElDia} onChange={(e) => setTodoElDia(e.target.checked)} className="w-6 h-6 md:w-5 md:h-5 accent-red-500 cursor-pointer" />
           </div>
           {!todoElDia && (
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-[11px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest pl-2">Desde las</label>
+                <label className="text-[11px] md:text-[10px] font-bold text-slate-500 tracking-wide pl-2">Desde las</label>
                 <input type="time" className="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-base md:text-sm outline-none focus:border-red-500" value={horaInicio} onChange={e => setHoraInicio(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <label className="text-[11px] md:text-[10px] font-black text-slate-500 uppercase tracking-widest pl-2">Hasta las</label>
+                <label className="text-[11px] md:text-[10px] font-bold text-slate-500 tracking-wide pl-2">Hasta las</label>
                 <input type="time" className="w-full p-3 bg-white border border-slate-200 rounded-xl font-bold text-base md:text-sm outline-none focus:border-red-500" value={horaFin} onChange={e => setHoraFin(e.target.value)} />
               </div>
             </div>
           )}
         </div>
       </div>
-      <div className="p-6 md:p-8 border-t border-slate-100 bg-white shrink-0">
-        <button onClick={guardar} disabled={guardando || !motivo.trim() || !profesional || (!todoElDia && (!horaInicio || !horaFin))} className="w-full py-4 bg-red-500 text-white rounded-xl font-black text-xs uppercase tracking-widest shadow-md hover:bg-red-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+      <div className="p-4 md:p-6 border-t border-slate-100 bg-white shrink-0">
+        <button onClick={guardar} disabled={guardando || !motivo.trim() || !profesional || (!todoElDia && (!horaInicio || !horaFin))} className="w-full py-3 bg-red-500 text-white rounded-xl font-bold text-xs uppercase tracking-wide shadow-md hover:bg-red-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
           {guardando ? <Loader2 className="animate-spin" size={16} /> : <Ban size={18} />} Confirmar Bloqueo
         </button>
       </div>

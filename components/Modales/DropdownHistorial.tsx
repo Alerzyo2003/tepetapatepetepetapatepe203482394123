@@ -41,7 +41,7 @@ export default function DropdownHistorial({ isOpen, onClose, citas }: { isOpen: 
                 <div className="p-2 bg-slate-200/50 rounded-xl text-slate-600">
                   <History size={20} />
                 </div>
-                <h2 className="text-lg font-black text-slate-800 uppercase tracking-tight">Historial de Citas</h2>
+                <h2 className="text-lg font-bold text-slate-800 uppercase tracking-tight">Historial de Citas</h2>
               </div>
               <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors z-10">
                 <X size={20} strokeWidth={2.5} />
@@ -59,12 +59,12 @@ export default function DropdownHistorial({ isOpen, onClose, citas }: { isOpen: 
                       <div className="flex justify-between items-start mb-3">
                         <div className="flex items-center gap-2 text-slate-700">
                           <CalendarDays size={14} className="text-slate-400" />
-                          <span className="text-[11px] font-black uppercase tracking-wide capitalize">{formatearFecha(cita.inicio)}</span>
+                          <span className="text-[11px] font-bold uppercase tracking-wide capitalize">{formatearFecha(cita.inicio)}</span>
                         </div>
                         {cita.estado === 'completada' ? (
-                           <span className="flex items-center gap-1 text-[9px] font-black uppercase bg-green-50 text-green-600 px-2 py-1 rounded-md tracking-wider"><CheckCircle2 size={12}/> Completada</span>
+                           <span className="flex items-center gap-1 text-[11px] font-bold bg-green-50 text-green-600 px-2 py-1 rounded-md tracking-wider"><CheckCircle2 size={12}/> Completada</span>
                         ) : (
-                           <span className="flex items-center gap-1 text-[9px] font-black uppercase bg-slate-100 text-slate-500 px-2 py-1 rounded-md tracking-wider">{cita.estado}</span>
+                           <span className="flex items-center gap-1 text-[11px] font-bold uppercase bg-slate-100 text-slate-500 px-2 py-1 rounded-md tracking-wider">{cita.estado}</span>
                         )}
                       </div>
 

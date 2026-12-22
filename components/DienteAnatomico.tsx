@@ -122,7 +122,7 @@ export const DienteAnatomico = ({
 
   return (
     <div className="flex flex-col items-center gap-1 group">
-      <span className="text-[9px] font-black text-slate-400 group-hover:text-blue-600 transition-colors">{numero}</span>
+      <span className="text-[11px] font-bold text-slate-400 group-hover:text-blue-600 transition-colors">{numero}</span>
       <div className="rounded-xl bg-white border border-slate-100 shadow-sm overflow-hidden hover:border-blue-300 transition-all">
         <canvas
           ref={canvasRef}

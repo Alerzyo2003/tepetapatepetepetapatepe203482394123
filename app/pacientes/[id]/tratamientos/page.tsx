@@ -500,7 +500,7 @@ export default function ListaTratamientosPage() {
   if (cargando) return (
     <div className="h-[70vh] flex flex-col items-center justify-center gap-4">
       <Loader2 className="animate-spin text-blue-600" size={45} />
-      <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest italic">Cargando historial clínico...</p>
+      <p className="text-[11px] font-bold text-slate-400 tracking-wide">Cargando historial clínico...</p>
     </div>
   )
 
@@ -508,27 +508,26 @@ export default function ListaTratamientosPage() {
     // El layout no le pone padding a Tratamientos (maneja su propio fondo), así que aquí no se usan márgenes negativos:
     // con -m-5 el contenido quedaba cortado por los lados en el celular
     <div 
-      className="p-4 md:p-10 min-h-[calc(100vh-200px)] font-sans text-left pb-24 bg-cover bg-center bg-no-repeat" 
-      style={{ backgroundImage: "url('/fondo-pacientes.png')" }}
+      className="p-4 md:p-10 min-h-[calc(100vh-200px)] font-sans text-left pb-24 bg-cover bg-center bg-no-repeat"
     >
     <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
         
         {/* HEADER PRINCIPAL */}
-        <div className="bg-white/90 backdrop-blur-xl p-5 md:p-8 rounded-[2rem] sm:rounded-[2.5rem] shadow-xl border border-white/60 flex flex-col sm:flex-row gap-4 justify-between sm:items-center">
+        <div className="bg-white p-5 md:p-8 rounded-[1.25rem] sm:rounded-3xl shadow-sm border border-slate-200/80 flex flex-col sm:flex-row gap-4 justify-between sm:items-center">
           <div className="flex items-center gap-4">
-            <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-4 rounded-[1.5rem] text-white shadow-xl shadow-blue-600/20">
+            <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-4 rounded-2xl text-white shadow-xl shadow-blue-600/20">
               {puedeVerFinanzas ? <Wallet size={24} strokeWidth={2.5} /> : <StethoscopeIcon size={24} strokeWidth={2.5} />}
             </div>
             <div>
-              <h2 className="text-xl sm:text-2xl font-black uppercase italic tracking-tighter text-slate-800 leading-none">Tratamientos y Evoluciones</h2>
-              <p className="text-slate-400 text-[10px] font-bold uppercase tracking-widest mt-1">Historial Clínico del Paciente</p>
+              <h2 className="text-xl sm:text-2xl font-bold uppercase tracking-tight text-slate-800 leading-none">Tratamientos y Evoluciones</h2>
+              <p className="text-slate-400 text-[11px] font-bold tracking-wide mt-1">Historial Clínico del Paciente</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Link prefetch={false} href={`/pacientes/${paciente_id}`} className="shrink-0 bg-slate-100 text-slate-600 px-5 py-3.5 rounded-2xl font-black text-[10px] uppercase hover:bg-slate-200 transition-all shadow-sm">
+            <Link prefetch={false} href={`/pacientes/${paciente_id}`} className="shrink-0 bg-slate-100 text-slate-600 px-5 py-3.5 rounded-2xl font-bold text-[11px] hover:bg-slate-200 transition-all shadow-sm">
               Volver
             </Link>
-            <button onClick={() => setModalNuevoPlan(true)} className="flex-1 sm:flex-none justify-center bg-gradient-to-r from-blue-600 to-blue-700 text-white px-5 sm:px-7 py-3.5 rounded-2xl font-black text-[10px] uppercase shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 transition-all flex items-center gap-2 border border-blue-500">
+            <button onClick={() => setModalNuevoPlan(true)} className="flex-1 sm:flex-none justify-center bg-gradient-to-r from-blue-600 to-blue-700 text-white px-5 sm:px-7 py-3.5 rounded-2xl font-bold text-[11px] shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 hover:from-slate-900 hover:to-slate-900 transition-all flex items-center gap-2 border border-blue-500">
               <Plus size={16} strokeWidth={3} /> Nuevo Tratamiento
             </button>
           </div>
@@ -537,7 +536,7 @@ export default function ListaTratamientosPage() {
         {/* FILTROS */}
         <div className="flex flex-wrap sm:flex-nowrap gap-2 sm:overflow-x-auto pb-2 custom-scrollbar">
           {['TODOS', 'EN CURSO', 'FINALIZADOS', ...(puedeVerFinanzas ? ['DEUDA'] : [])].map(f => (
-            <button key={f} onClick={() => setFiltroActivo(f)} className={`px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest transition-all border shadow-sm ${filtroActivo === f ? 'bg-slate-900 text-white border-slate-900 shadow-md' : 'bg-white/90 backdrop-blur-xl text-slate-600 border-white/80 hover:border-slate-300'}`}>
+            <button key={f} onClick={() => setFiltroActivo(f)} className={`px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl font-bold text-[11px] uppercase tracking-wide transition-all border shadow-sm ${filtroActivo === f ? 'bg-slate-900 text-white border-slate-900 shadow-md' : 'bg-white/90 backdrop-blur-xl text-slate-600 border-white/80 hover:border-slate-300'}`}>
               {f}
             </button>
           ))}
@@ -546,9 +545,9 @@ export default function ListaTratamientosPage() {
         {/* GRID DE PLANES */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {planesFiltrados.length === 0 ? (
-            <div className="lg:col-span-2 bg-white/90 backdrop-blur-xl p-20 rounded-[3rem] text-center border border-white/60 shadow-xl">
+            <div className="lg:col-span-2 bg-white p-20 rounded-3xl text-center border border-slate-200/80 shadow-sm">
               <FileText size={48} className="mx-auto text-slate-300 mb-4" />
-              <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest italic">Sin registros de tratamientos</p>
+              <p className="text-[11px] font-bold text-slate-400 tracking-wide">Sin registros de tratamientos</p>
             </div>
           ) : (
             planesFiltrados.map((plan) => {
@@ -557,33 +556,33 @@ export default function ListaTratamientosPage() {
               <motion.div layout key={plan.id} onClick={() => {
                   const idReal = plan.id.startsWith('temp-') ? plan.id_dentalink : plan.id;
                   router.push(`/pacientes/${paciente_id}/tratamientos/${idReal}`);
-                }} className={`group bg-white/90 backdrop-blur-xl p-5 sm:p-8 rounded-[2rem] sm:rounded-[2.5rem] border ${configEstado.borderColor} transition-all cursor-pointer shadow-xl relative flex flex-col justify-between h-full`}>
+                }} className={`group bg-white/90 backdrop-blur-xl p-5 sm:p-8 rounded-[1.25rem] sm:rounded-3xl border ${configEstado.borderColor} transition-all cursor-pointer shadow-xl relative flex flex-col justify-between h-full`}>
                 
                 {puedeVerFinanzas && (
                   <div className="flex mb-3 sm:mb-0 sm:absolute sm:top-6 sm:right-6">
-                     {plan.estadoFinanciero === 'SALDADO' && <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3.5 py-1.5 rounded-xl text-[9px] font-black uppercase flex items-center gap-1.5 shadow-sm"><CheckCircle2 size={12}/> Saldado</span>}
-                     {plan.estadoFinanciero === 'CON DEUDA' && <span className="bg-red-50 text-red-500 border border-red-200 px-3.5 py-1.5 rounded-xl text-[9px] font-black uppercase flex items-center gap-1.5 shadow-sm"><AlertCircle size={12}/> Con Deuda</span>}
+                     {plan.estadoFinanciero === 'SALDADO' && <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 shadow-sm"><CheckCircle2 size={12}/> Saldado</span>}
+                     {plan.estadoFinanciero === 'CON DEUDA' && <span className="bg-red-50 text-red-500 border border-red-200 px-3.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 shadow-sm"><AlertCircle size={12}/> Con Deuda</span>}
                   </div>
                 )}
 
                 <div className="flex items-start gap-4 sm:gap-5 mb-6 sm:mb-8">
                   <div className="bg-slate-100/80 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex flex-col items-center justify-center text-slate-500 shrink-0 border border-slate-200/60 shadow-inner">
-                    <span className="text-[7px] font-black uppercase opacity-60">Folio</span>
-                    <span className="text-xs font-black italic">#{String(plan.id_dentalink || plan.id).substring(0,4)}</span>
+                    <span className="text-[11px] font-bold opacity-60">Folio</span>
+                    <span className="text-xs font-bold italic">#{String(plan.id_dentalink || plan.id).substring(0,4)}</span>
                   </div>
                   <div className="flex-1 min-w-0 sm:pr-24 text-left [overflow-wrap:anywhere]">
-                    <span className={`text-[9px] font-black uppercase px-3 py-1 rounded-full mb-2 inline-block ${configEstado.tagColor}`}>
+                    <span className={`text-[11px] font-bold uppercase px-3 py-1 rounded-full mb-2 inline-block ${configEstado.tagColor}`}>
                       {configEstado.label}
                     </span>
-                    <h3 className="text-lg font-black text-slate-800 uppercase leading-tight mb-1.5 mt-0.5">{plan.nombre_tratamiento || plan.nombre || 'Diagnóstico'}</h3>
-                    <p className="text-[10px] font-bold text-slate-500 uppercase flex items-center gap-1.5"><Stethoscope size={12} className="text-blue-600"/> {plan.nombreDoctor}</p>
+                    <h3 className="text-lg font-bold text-slate-800 uppercase leading-tight mb-1.5 mt-0.5">{plan.nombre_tratamiento || plan.nombre || 'Diagnóstico'}</h3>
+                    <p className="text-[11px] font-bold text-slate-500 uppercase flex items-center gap-1.5"><Stethoscope size={12} className="text-blue-600"/> {plan.nombreDoctor}</p>
                   </div>
                 </div>
 
                 <div className="mb-4 flex-1">
                     <div className="flex justify-between items-end mb-2">
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5"><Activity size={12}/> Progreso Clínico</p>
-                      <p className="text-xs font-black text-slate-800">{plan.progresoClinico}%</p>
+                      <p className="text-[11px] font-bold text-slate-400 tracking-wide flex items-center gap-1.5"><Activity size={12}/> Progreso Clínico</p>
+                      <p className="text-xs font-bold text-slate-800">{plan.progresoClinico}%</p>
                     </div>
                     <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden relative shadow-inner">
                       <div className={`h-full absolute left-0 top-0 rounded-full ${configEstado.progressColor}`} style={{ width: `${plan.progresoClinico}%` }} />
@@ -593,15 +592,15 @@ export default function ListaTratamientosPage() {
                 {puedeVerFinanzas && (
                   <div className="flex justify-between items-end border-t border-slate-100/50 pt-6">
                     <div className="space-y-1">
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Finanzas</p>
-                      <p className="text-[10px] font-bold text-slate-500">
+                      <p className="text-[11px] font-bold text-slate-400 tracking-wide mb-1">Finanzas</p>
+                      <p className="text-[11px] font-bold text-slate-500">
                         Total: ${Number(plan.totalCalculado).toLocaleString('es-CL')} <br/>
                         Abonado: <span className="text-emerald-600">${Number(plan.abonadoCalculado).toLocaleString('es-CL')}</span>
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Pendiente</p>
-                      <p className={`text-2xl font-black leading-none mt-1 ${plan.deuda > 0 ? 'text-red-500' : 'text-slate-300'}`}>${Number(plan.deuda).toLocaleString('es-CL')}</p>
+                      <p className="text-[11px] font-bold text-slate-400 tracking-wide">Pendiente</p>
+                      <p className={`text-2xl font-bold leading-none mt-1 ${plan.deuda > 0 ? 'text-red-500' : 'text-slate-300'}`}>${Number(plan.deuda).toLocaleString('es-CL')}</p>
                     </div>
                   </div>
                 )}
@@ -611,7 +610,7 @@ export default function ListaTratamientosPage() {
                   {plan.estadoGeneral !== 'FINALIZADO' && plan.estadoGeneral !== 'FINALIZADO_CON_DEUDA' && plan.estadoGeneral !== 'IMPORTADO' && puedeVerFinanzas && (
                     <button
                       onClick={(e) => handleFinalizarPlan(e, plan)}
-                      className="px-3 py-1.5 bg-slate-50 hover:bg-emerald-50 text-slate-500 hover:text-emerald-600 rounded-lg border border-slate-200 transition-colors text-[10px] font-black uppercase flex items-center gap-1.5 shadow-sm"
+                      className="px-3 py-1.5 bg-slate-50 hover:bg-emerald-50 text-slate-500 hover:text-emerald-600 rounded-lg border border-slate-200 transition-colors text-[11px] font-bold flex items-center gap-1.5 shadow-sm"
                       title="Marcar como Finalizado (Bloquear para edición)"
                     >
                       <CheckCircle2 size={12} /> Finalizar
@@ -621,7 +620,7 @@ export default function ListaTratamientosPage() {
                   {(plan.estadoGeneral === 'FINALIZADO' || plan.estadoGeneral === 'FINALIZADO_CON_DEUDA') && plan.estadoGeneral !== 'IMPORTADO' && puedeVerFinanzas && (
                     <button
                       onClick={(e) => handleReanudarPlan(e, plan)}
-                      className="px-3 py-1.5 bg-slate-50 hover:bg-blue-50 text-slate-500 hover:text-blue-600 rounded-lg border border-slate-200 transition-colors text-[10px] font-black uppercase flex items-center gap-1.5 shadow-sm"
+                      className="px-3 py-1.5 bg-slate-50 hover:bg-blue-50 text-slate-500 hover:text-blue-600 rounded-lg border border-slate-200 transition-colors text-[11px] font-bold flex items-center gap-1.5 shadow-sm"
                       title="Reanudar Tratamiento"
                     >
                       <RefreshCcw size={12} /> Reanudar
@@ -631,7 +630,7 @@ export default function ListaTratamientosPage() {
                   {plan.estadoGeneral !== 'IMPORTADO' && puedeVerFinanzas && (
                     <button
                       onClick={(e) => abrirModalEditarPlan(e, plan)}
-                      className="px-3 py-1.5 bg-slate-50 hover:bg-amber-50 text-slate-500 hover:text-amber-600 rounded-lg border border-slate-200 transition-colors text-[10px] font-black uppercase flex items-center gap-1.5 shadow-sm"
+                      className="px-3 py-1.5 bg-slate-50 hover:bg-amber-50 text-slate-500 hover:text-amber-600 rounded-lg border border-slate-200 transition-colors text-[11px] font-bold flex items-center gap-1.5 shadow-sm"
                       title="Editar Nombre y Doctor"
                     >
                       <Settings size={12} /> Editar
@@ -642,7 +641,7 @@ export default function ListaTratamientosPage() {
                     <button
                       onClick={(e) => handleDuplicarPlan(e, plan)}
                       disabled={duplicandoId === plan.id}
-                      className="px-3 py-1.5 bg-slate-50 hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 rounded-lg border border-slate-200 transition-colors text-[10px] font-black uppercase flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+                      className="px-3 py-1.5 bg-slate-50 hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 rounded-lg border border-slate-200 transition-colors text-[11px] font-bold uppercase flex items-center gap-1.5 shadow-sm disabled:opacity-50"
                       title="Crear una copia de este presupuesto"
                     >
                       {duplicandoId === plan.id ? <Loader2 size={12} className="animate-spin" /> : <Copy size={12} />} Duplicar
@@ -652,7 +651,7 @@ export default function ListaTratamientosPage() {
                   {puedeVerFinanzas && (
                     <button
                       onClick={(e) => handleEliminarPlan(e, plan)}
-                      className="px-3 py-1.5 bg-slate-50 hover:bg-red-50 text-slate-500 hover:text-red-600 rounded-lg border border-slate-200 transition-colors text-[10px] font-black uppercase flex items-center gap-1.5 shadow-sm"
+                      className="px-3 py-1.5 bg-slate-50 hover:bg-red-50 text-slate-500 hover:text-red-600 rounded-lg border border-slate-200 transition-colors text-[11px] font-bold flex items-center gap-1.5 shadow-sm"
                       title="Eliminar Plan Completamente"
                     >
                       <Trash2 size={12} /> Eliminar
@@ -670,16 +669,16 @@ export default function ListaTratamientosPage() {
           <AnimatePresence>
             {modalNuevoPlan && (
               <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-md z-[9999] flex items-center justify-center p-4">
-                <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left border border-white/80">
+                <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left border border-white/80">
                   <div className="bg-slate-900 p-8 text-white flex justify-between items-center">
-                    <h2 className="text-xl font-black uppercase italic tracking-tighter">Nuevo Tratamiento</h2>
+                    <h2 className="text-xl font-bold uppercase tracking-tight">Nuevo Tratamiento</h2>
                     <button onClick={() => setModalNuevoPlan(false)} className="p-2 text-slate-400 hover:text-white transition-colors"><X size={20}/></button>
                   </div>
-                  <div className="p-8 space-y-6">
-                    <div className="space-y-1.5"><label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Nombre del Plan</label><input autoFocus className="w-full p-4 bg-slate-50/80 hover:bg-white focus:bg-white rounded-2xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm" value={nuevoPlan.nombre} onChange={(e) => setNuevoPlan({...nuevoPlan, nombre: e.target.value})} placeholder="Ej: Rehabilitación Oral" /></div>
+                  <div className="p-5 space-y-4">
+                    <div className="space-y-1.5"><label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1">Nombre del Plan</label><input autoFocus className="w-full px-3 py-2.5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm" value={nuevoPlan.nombre} onChange={(e) => setNuevoPlan({...nuevoPlan, nombre: e.target.value})} placeholder="Ej: Rehabilitación Oral" /></div>
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Especialista</label>
-                      <select className="w-full p-4 bg-slate-50/80 hover:bg-white focus:bg-white rounded-2xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm cursor-pointer" value={nuevoPlan.especialista_id} onChange={(e) => setNuevoPlan({...nuevoPlan, especialista_id: e.target.value})} disabled={perfil?.rol === 'DENTISTA'}>
+                      <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1">Especialista</label>
+                      <select className="w-full px-3 py-2.5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm cursor-pointer" value={nuevoPlan.especialista_id} onChange={(e) => setNuevoPlan({...nuevoPlan, especialista_id: e.target.value})} disabled={perfil?.rol === 'DENTISTA'}>
                         <option value="">SELECCIONAR...</option>
                         {profesionales.map(p => (
                           <option key={p.id} value={p.id}>
@@ -688,7 +687,7 @@ export default function ListaTratamientosPage() {
                         ))}
                       </select>
                     </div>
-                    <button onClick={handleCrearPlan} disabled={creandoPlan} className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-5 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-2 border border-blue-500 disabled:opacity-50">
+                    <button onClick={handleCrearPlan} disabled={creandoPlan} className="w-full bg-gradient-to-r from-blue-600 to-blue-700 text-white py-3 rounded-2xl font-bold text-xs uppercase tracking-wide shadow-xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all flex items-center justify-center gap-2 border border-blue-500 disabled:opacity-50">
                       {creandoPlan ? <Loader2 className="animate-spin" size={18} /> : <CheckCircle2 size={18} />} Crear Plan
                     </button>
                   </div>
@@ -704,16 +703,16 @@ export default function ListaTratamientosPage() {
           <AnimatePresence>
             {modalEditarPlan && (
               <div className="fixed inset-0 bg-slate-950/40 backdrop-blur-md z-[9999] flex items-center justify-center p-4">
-                <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left border border-white/80">
+                <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="bg-white/95 backdrop-blur-2xl w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left border border-white/80">
                   <div className="bg-amber-500 p-8 text-white flex justify-between items-center">
-                    <h2 className="text-xl font-black uppercase italic tracking-tighter">Editar Tratamiento</h2>
+                    <h2 className="text-xl font-bold uppercase tracking-tight">Editar Tratamiento</h2>
                     <button onClick={() => setModalEditarPlan(false)} className="p-2 text-white/60 hover:text-white transition-colors"><X size={20}/></button>
                   </div>
-                  <div className="p-8 space-y-6">
-                    <div className="space-y-1.5"><label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Nombre del Plan</label><input autoFocus className="w-full p-4 bg-slate-50/80 hover:bg-white focus:bg-white rounded-2xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm" value={planEnEdicion.nombre} onChange={(e) => setPlanEnEdicion({...planEnEdicion, nombre: e.target.value})} placeholder="Ej: Rehabilitación Oral" /></div>
+                  <div className="p-5 space-y-4">
+                    <div className="space-y-1.5"><label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1">Nombre del Plan</label><input autoFocus className="w-full px-3 py-2.5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm" value={planEnEdicion.nombre} onChange={(e) => setPlanEnEdicion({...planEnEdicion, nombre: e.target.value})} placeholder="Ej: Rehabilitación Oral" /></div>
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black uppercase text-slate-500 tracking-widest ml-1">Especialista</label>
-                      <select className="w-full p-4 bg-slate-50/80 hover:bg-white focus:bg-white rounded-2xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm cursor-pointer" value={planEnEdicion.especialista_id} onChange={(e) => setPlanEnEdicion({...planEnEdicion, especialista_id: e.target.value})}>
+                      <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1">Especialista</label>
+                      <select className="w-full px-3 py-2.5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-xl outline-none font-bold text-xs uppercase text-slate-800 border border-slate-200/60 shadow-sm cursor-pointer" value={planEnEdicion.especialista_id} onChange={(e) => setPlanEnEdicion({...planEnEdicion, especialista_id: e.target.value})}>
                         <option value="">SELECCIONAR...</option>
                         {profesionales.map(p => (
                           <option key={p.id} value={p.id}>
@@ -722,7 +721,7 @@ export default function ListaTratamientosPage() {
                         ))}
                       </select>
                     </div>
-                    <button onClick={handleGuardarEdicionPlan} disabled={guardandoEdicion} className="w-full bg-slate-900 text-white py-5 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl transition-all flex items-center justify-center gap-2 hover:bg-slate-800 disabled:opacity-50">
+                    <button onClick={handleGuardarEdicionPlan} disabled={guardandoEdicion} className="w-full bg-slate-900 text-white py-3 rounded-2xl font-bold text-xs uppercase tracking-wide shadow-xl transition-all flex items-center justify-center gap-2 hover:bg-slate-800 disabled:opacity-50">
                       {guardandoEdicion ? <Loader2 className="animate-spin" size={18} /> : <CheckCircle2 size={18} />} Guardar Cambios
                     </button>
                   </div>

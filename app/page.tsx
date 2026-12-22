@@ -5,86 +5,13 @@ import { supabase } from '@/lib/supabase' // Asegúrate de que esta ruta sea cor
 import {
   Loader2, Users, Wallet, Stethoscope, BarChart3, ArrowUpRight,
   Clock, CalendarDays, LayoutGrid, CheckCircle2, TrendingUp, TrendingDown,
-  BellRing, ChevronRight, Award, Search, History
+  BellRing, ChevronRight, Search, History, Coins, Armchair, Plus, CalendarCheck
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
+import { obtenerFinanzasPacientes } from '@/app/agenda/_components/data'
 
-// ---------------------------------------------------------------------------
-// Emblema: corona de laurel + diente + destellos (como en la referencia)
-// ---------------------------------------------------------------------------
-function LaurelWreath({ cx = 100, cy = 100, r = 62 }: { cx?: number; cy?: number; r?: number }) {
-  // Cobertura de 40° a 320° (deja un hueco arriba, donde van los destellos)
-  const count = 16
-  const startDeg = 42
-  const endDeg = 318
-  const leaves = Array.from({ length: count })
-
-  return (
-    <g>
-      {leaves.map((_, i) => {
-        const deg = startDeg + (i / (count - 1)) * (endDeg - startDeg)
-        const rad = (deg * Math.PI) / 180
-        const x = cx + r * Math.sin(rad)
-        const y = cy - r * Math.cos(rad)
-        return (
-          <ellipse
-            key={i}
-            cx={x}
-            cy={y}
-            rx="9.5"
-            ry="4"
-            fill="none"
-            stroke={GOLD}
-            strokeWidth="1.3"
-            transform={`rotate(${deg} ${x} ${y})`}
-          />
-        )
-      })}
-    </g>
-  )
-}
-
-function Sparkle({ x, y, s = 6 }: { x: number; y: number; s?: number }) {
-  return (
-    <path
-      d={`M${x} ${y - s} L${x + s * 0.3} ${y - s * 0.3} L${x + s} ${y} L${x + s * 0.3} ${y + s * 0.3} L${x} ${y + s} L${x - s * 0.3} ${y + s * 0.3} L${x - s} ${y} L${x - s * 0.3} ${y - s * 0.3} Z`}
-      fill={GOLD}
-    />
-  )
-}
-
-function LaurelEmblem({ size = 190 }: { size?: number }) {
-  const cx = 100, cy = 100, r = 62
-  const toothScale = 2.3
-  const toothOffset = 100 - 12 * toothScale
-  return (
-    <svg width={size} height={size} viewBox="0 0 200 200" fill="none">
-      <circle cx={cx} cy={cy} r={88} stroke={GOLD} strokeOpacity="0.25" strokeDasharray="2 6" />
-      <LaurelWreath cx={cx} cy={cy} r={r} />
-      <g transform={`translate(${toothOffset} ${toothOffset}) scale(${toothScale})`} style={{ color: GOLD }}>
-        <ToothIconPath />
-      </g>
-      <Sparkle x={142} y={40} s={7} />
-      <Sparkle x={162} y={58} s={4} />
-      <Sparkle x={120} y={24} s={4} />
-    </svg>
-  )
-}
-
-function ToothIconPath() {
-  return (
-    <path
-      d="M12 3c-1.7 0-2.6.9-3.8.9C6.6 3.9 5 3 3.9 4.4 2.7 6 3 8.4 3.4 10.4c.4 2 1 4.6 2.1 6.6.7 1.3 1.6 2.6 2.7 2.6.9 0 1-1.4 1.2-2.6.2-1.2.4-2.6 1.4-2.6.9 0 1.1 1.4 1.3 2.6.2 1.2.4 2.6 1.3 2.6 1.1 0 2-1.3 2.7-2.6 1.1-2 1.7-4.6 2.1-6.6.4-2 .7-4.4-.5-6-1.1-1.4-2.7-.5-4.3-.5C14.6 3.9 13.7 3 12 3Z"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinejoin="round"
-      fill="none"
-    />
-  )
-}
-
-const GOLD = '#B8935A'
+const GOLD = '#0596AF'
 
 type CitaHoy = {
   id: string
@@ -114,13 +41,13 @@ export default function WelcomeDashboard() {
   const [mounted, setMounted] = useState(false)
   const [fechaHora, setFechaHora] = useState(new Date())
   const [datosListos, setDatosListos] = useState(false)
-  const [imgCargada, setImgCargada] = useState(false)
   const ESTADOS_CONFIRMADOS = ['confirmado_tel', 'en_espera', 'atendiendose', 'atendido']
   const [nombreUsuario, setNombreUsuario] = useState<string>('')
   const [pacienteReciente, setPacienteReciente] = useState<any>(null)
   const [agendaHoy, setAgendaHoy] = useState<CitaHoy[]>([])
   const [notificaciones, setNotificaciones] = useState<Notificacion[]>([])
   const [pendientes, setPendientes] = useState(0)
+  const [porCobrarHoy, setPorCobrarHoy] = useState<{ total: number; pacientes: { id: string; nombre: string; monto: number }[] }>({ total: 0, pacientes: [] })
   const [resumenTurno, setResumenTurno] = useState({ total: 0, atendidos: 0, restantes: 0 })
   const [stats, setStats] = useState({
     pacientes: 0, pacientesVar: 0,
@@ -133,12 +60,6 @@ export default function WelcomeDashboard() {
     setMounted(true)
     const timer = setInterval(() => setFechaHora(new Date()), 60000)
     if (!cargando) fetchWidgetData()
-
-    // Precarga la imagen de fondo para evitar el "pop-in" tardío
-    const img = new window.Image()
-    img.src = '/fondo-main.png'
-    if (img.complete) setImgCargada(true)
-    else img.onload = () => setImgCargada(true)
 
     return () => clearInterval(timer)
   }, [cargando])
@@ -198,6 +119,22 @@ export default function WelcomeDashboard() {
         pacientes: Array.isArray(c.pacientes) ? c.pacientes[0] : c.pacientes,
       })) as CitaHoy[]
       setAgendaHoy(citasHoy)
+
+      // ---- Por cobrar de los pacientes de hoy (solo lectura, mismo cálculo que la agenda) ----
+      if (isAdmin || isRecepcionista) {
+        const idsPac = [...new Set(citasHoy.map(c => c.pacientes?.id).filter(Boolean) as string[])]
+        try {
+          const fin = await obtenerFinanzasPacientes(idsPac)
+          const lista = idsPac
+            .map(pid => {
+              const p = citasHoy.find(c => c.pacientes?.id === pid)?.pacientes
+              return { id: pid, nombre: ((p?.nombre || '') + ' ' + (p?.apellido || '')).trim(), monto: fin[pid]?.deuda_realizada || 0 }
+            })
+            .filter(x => x.monto > 0)
+            .sort((a, b) => b.monto - a.monto)
+          setPorCobrarHoy({ total: lista.reduce((t, x) => t + x.monto, 0), pacientes: lista })
+        } catch (e) { console.error('Error calculando por cobrar:', e) }
+      }
 
       const confirmadasHoy = citasHoy.filter(c => ESTADOS_CONFIRMADOS.includes(c.estado)).length
 const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
@@ -315,7 +252,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
     if (isAdmin || isRecepcionista) {
       accesos.push({ titulo: 'Nuevo Paciente', desc: 'Registrar ficha clínica', icono: <Users size={22} />, href: '/pacientes/nuevo' })
       accesos.push({ titulo: 'Nueva Cita', desc: 'Agendar paciente', icono: <CalendarDays size={22} />, href: '/semana' })
-      accesos.push({ titulo: 'Caja y Pagos', desc: 'Gestión de ingresos', icono: <Wallet size={22} />, href: '/caja' })
+      accesos.push({ titulo: 'Caja y Pagos', desc: 'Gestión de ingresos', icono: <Wallet size={22} />, href: '/cajas' })
       accesos.push({ titulo: isAdmin ? 'Reportes' : 'Diario Global', desc: isAdmin ? 'Estadísticas y análisis' : 'Disponibilidad de doctores', icono: isAdmin ? <BarChart3 size={22} /> : <LayoutGrid size={22} />, href: isAdmin ? '/reportes/desempeno' : '/semana' })
     } else if (isDentista) {
       accesos.push({ titulo: 'Mi Agenda', desc: 'Citas y pacientes del día', icono: <CalendarDays size={22} />, href: '/agenda' })
@@ -347,20 +284,36 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
   }
 
   if (!mounted || cargando || !datosListos) return (
-    <div className="h-screen w-full flex flex-col items-center justify-center gap-4 bg-[#FDFBF7]">
-      <Loader2 className="animate-spin" style={{ color: GOLD }} size={44} />
-      <p className="font-semibold text-xs uppercase tracking-widest text-slate-400">Preparando entorno…</p>
-    </div>
+    <main className="min-h-screen bg-[#F4F6F9] p-4 md:p-8" aria-busy="true" aria-label="Cargando inicio">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-6 items-start animate-pulse">
+        <div className="space-y-6">
+          <div className="h-44 rounded-3xl bg-slate-300/60" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">{[0, 1, 2].map(k => <div key={k} className="h-28 rounded-2xl bg-white border border-[#E3E8EF]" />)}</div>
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+            <div className="lg:col-span-3 h-72 rounded-3xl bg-white border border-[#E3E8EF] p-7 space-y-4">
+              {[0, 1, 2, 3, 4].map(k => <div key={k} className="h-6 rounded bg-slate-100" />)}
+            </div>
+            <div className="lg:col-span-2 h-72 rounded-3xl bg-white border border-[#E3E8EF]" />
+          </div>
+        </div>
+        <div className="space-y-4">{[0, 1, 2].map(k => <div key={k} className="h-32 rounded-[1.25rem] bg-white border border-[#E3E8EF]" />)}</div>
+      </div>
+    </main>
   )
 
   const accesos = getAccesosRapidos()
   const proximas = agendaHoy.filter(c => new Date(c.fin) >= fechaHora).slice(0, 4)
+  const enSalaEspera = agendaHoy.filter(c => c.estado === 'en_espera')
+  const restantesHoy = agendaHoy.filter(c => !['atendido', 'no_asiste'].includes(c.estado) && !c.hora_fin_atencion).length
+  const verFinanzas = isAdmin || isRecepcionista
+  const primerosNombres = (nombres: string[], max: number) =>
+    nombres.slice(0, max).map(n => capitalizar(n.split(' ')[0] || '')).join(', ') + (nombres.length > max ? ' y ' + (nombres.length - max) + ' más' : '')
 
   const containerVariants = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.08 } } }
   const itemVariants = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 110 } } }
 
   return (
-    <main className="min-h-screen bg-[#FDFBF7] p-4 md:p-8 pb-24">
+    <main className="min-h-screen bg-[#F4F6F9] p-4 md:p-8 pb-24">
       <div className="max-w-7xl mx-auto grid grid-cols-1 xl:grid-cols-[1fr_340px] gap-6 items-start">
 
         {/* ================= COLUMNA PRINCIPAL ================= */}
@@ -369,49 +322,30 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
           {/* HERO */}
           <motion.div
             initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-            className="relative overflow-hidden rounded-[2.5rem] bg-white border border-[#EDE3D3] shadow-[0_2px_30px_rgba(184,147,90,0.08)] p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8"
+            className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#071B39] via-[#0B2A52] to-[#05607A] text-white shadow-lg shadow-[#071B39]/10 p-7 md:p-10 flex flex-col md:flex-row md:items-end justify-between gap-8"
           >
-            {/* Imagen de fondo (columnas) — fade suave al cargar, sin "pop-in" */}
-            <div
-              className="absolute inset-0 z-0 transition-opacity duration-700 ease-out"
-              style={{
-                backgroundImage: "url('/fondo-main.png')",
-                backgroundSize: 'cover',
-                backgroundPosition: 'right center',
-                backgroundRepeat: 'no-repeat',
-                opacity: imgCargada ? 1 : 0,
-              }}
-            />
-            {/* Degradado para asegurar legibilidad del texto sobre la imagen */}
-            <div
-              className="absolute inset-0 z-0"
-              style={{
-                background: 'linear-gradient(90deg, #FFFFFF 15%, rgba(255,255,255,0.75) 45%, rgba(255,255,255,0.15) 75%, rgba(255,255,255,0) 100%)',
-              }}
-            />
+            {/* Formas suaves de color, sin imágenes */}
+            <div className="pointer-events-none absolute -top-24 -right-16 w-80 h-80 rounded-full bg-[#0596AF]/30 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-32 right-1/3 w-72 h-72 rounded-full bg-[#FCB62C]/15 blur-3xl" />
 
-            {/* Emblema laurel + diente (superpuesto sobre la imagen) */}
-            <div className="absolute right-10 top-1/2 -translate-y-1/2 z-[1] hidden lg:block pointer-events-none">
-              <LaurelEmblem />
+            <div className="relative z-10">
+              <p className="inline-flex items-center gap-2 rounded-full bg-white/10 ring-1 ring-white/15 px-3 py-1 text-[11px] font-semibold tracking-wide text-[#BFEAF1] mb-5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" /> {getRolTitle()}
+              </p>
+              <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-tight">
+                {getSaludo()}, <span className="text-[#FCB62C]">{nombreUsuario ? capitalizar(nombreUsuario.split(' ')[0]) : getRolTitle()}</span>
+              </h1>
+              <p className="mt-3 text-sm md:text-base text-white/70 max-w-md leading-relaxed">
+                Todo está listo para comenzar la jornada.
+              </p>
             </div>
 
-            <div className="relative z-10 text-center md:text-left">
-              <p className="text-[11px] font-bold uppercase tracking-[0.25em] mb-3" style={{ color: GOLD }}>
-                Bienvenido nuevamente
+            <div className="relative z-10 shrink-0 rounded-2xl bg-white/10 ring-1 ring-white/15 backdrop-blur-sm px-5 py-4 text-left md:text-right">
+              <p className="text-3xl md:text-4xl font-bold tabular-nums tracking-tight">
+                {fechaHora.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}
               </p>
-              <h1 className="text-4xl md:text-6xl font-serif tracking-tight leading-none text-slate-900 mb-1">
-                {getSaludo()},
-              </h1>
-              <h1 className="text-4xl md:text-6xl font-serif tracking-tight leading-none italic mb-4" style={{ color: GOLD }}>
-                {nombreUsuario ? capitalizar(nombreUsuario.split(' ')[0]) : getRolTitle()}
-              </h1>
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">{getRolTitle()}</p>
-              <div className="w-16 h-[2px] mx-auto md:mx-0 mb-4" style={{ backgroundColor: GOLD }} />
-              <p className="text-slate-500 text-sm max-w-md leading-relaxed">
-                Todo el sistema está preparado para comenzar la jornada.
-              </p>
-              <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.2em] flex items-center justify-center md:justify-start gap-2" style={{ color: GOLD }}>
-                <Award size={14} /> El estándar dorado en gestión clínica
+              <p className="mt-1 text-xs font-medium text-white/70 capitalize">
+                {fechaHora.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })}
               </p>
             </div>
           </motion.div>
@@ -434,22 +368,60 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
             </motion.div>
           )}
 
+          {/* INICIO DEL DÍA: lo que hay que mirar al abrir la clínica */}
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className={'grid grid-cols-1 gap-4 ' + (verFinanzas ? 'md:grid-cols-3' : 'md:grid-cols-2')}>
+            <PanelDia
+              icono={<CalendarCheck size={20} />} color="#0596AF" fondo="#E6F6F9"
+              titulo="Citas de hoy"
+              valor={agendaHoy.length.toString()}
+              detalle={agendaHoy.length === 0 ? 'No hay citas agendadas' : restantesHoy + ' por atender · ' + (agendaHoy.length - restantesHoy) + ' listas'}
+              boton="Abrir agenda" href="/agenda"
+            />
+            {verFinanzas && (
+              <PanelDia
+                icono={<Coins size={20} />} color={porCobrarHoy.total > 0 ? '#DC2626' : '#66932D'} fondo={porCobrarHoy.total > 0 ? '#FEE2E2' : '#EEF5E6'}
+                titulo="Por cobrar hoy"
+                valor={'$' + porCobrarHoy.total.toLocaleString('es-CL')}
+                detalle={porCobrarHoy.pacientes.length === 0 ? 'Nadie de hoy tiene tratamientos realizados sin pagar' : primerosNombres(porCobrarHoy.pacientes.map(p => p.nombre), 2)}
+                boton={porCobrarHoy.pacientes.length === 0 ? 'Ver cajas' : (porCobrarHoy.pacientes.length === 1 ? 'Cobrar' : 'Cobrar al primero')}
+                href={porCobrarHoy.pacientes.length > 0 ? '/pacientes/' + porCobrarHoy.pacientes[0].id + '/pagos' : '/cajas'}
+                alerta={porCobrarHoy.total > 0}
+              />
+            )}
+            <PanelDia
+              icono={<Armchair size={20} />} color="#B45309" fondo="#FFF4DB"
+              titulo="En sala de espera"
+              valor={enSalaEspera.length.toString()}
+              detalle={enSalaEspera.length === 0 ? 'Nadie esperando ahora' : primerosNombres(enSalaEspera.map(c => c.pacientes?.nombre || ''), 3)}
+              boton="Ver en la agenda" href="/agenda"
+            />
+          </motion.div>
+
           {/* AGENDA + ACCESOS RÁPIDOS */}
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
 
             {/* Agenda del día */}
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="lg:col-span-3 bg-white rounded-[2.5rem] border border-[#EDE3D3] shadow-sm p-7 md:p-8">
+            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="lg:col-span-3 bg-white rounded-3xl border border-[#E3E8EF] shadow-sm p-7 md:p-8">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-serif font-semibold text-slate-800 flex items-center gap-2">
+                <h3 className="text-lg font-semibold text-slate-800 flex items-center gap-2">
                   <CalendarDays size={18} style={{ color: GOLD }} /> Agenda del día
                 </h3>
-                <Link href="/semana" className="text-[11px] font-bold uppercase tracking-widest flex items-center gap-1" style={{ color: GOLD }}>
+                <Link href="/semana" className="text-[11px] font-bold tracking-wide flex items-center gap-1" style={{ color: GOLD }}>
                   Ver calendario <ChevronRight size={14} />
                 </Link>
               </div>
 
               {agendaHoy.length === 0 ? (
-                <p className="text-sm text-slate-400 py-8 text-center">No hay citas agendadas para hoy.</p>
+                <div className="flex flex-col items-center text-center py-8">
+                  <div className="w-12 h-12 rounded-2xl bg-[#E6F6F9] flex items-center justify-center mb-3"><CalendarDays size={22} style={{ color: GOLD }} /></div>
+                  <p className="text-sm font-semibold text-slate-700">No hay citas agendadas para hoy</p>
+                  <p className="text-xs text-slate-400 mt-1">Cuando agenden a alguien aparecerá aquí.</p>
+                  {verFinanzas && (
+                    <Link href="/agenda" className="mt-4 inline-flex items-center gap-2 px-4 h-10 rounded-lg font-bold text-sm text-[#071B39] bg-[#FCB62C] hover:bg-[#F2A817]">
+                      <Plus size={16} strokeWidth={3} /> Agendar cita
+                    </Link>
+                  )}
+                </div>
               ) : (
                 <div className="space-y-1">
                   {agendaHoy.map((c) => {
@@ -466,7 +438,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                           </p>
                           <p className="text-xs text-slate-400 truncate">{c.motivo || 'Consulta general'}</p>
                         </div>
-                        <span className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border shrink-0 ${badge.className}`}>
+                        <span className={`text-[11px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border shrink-0 ${badge.className}`}>
                           {badge.label}
                         </span>
                       </div>
@@ -481,13 +453,13 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
               {accesos.map((item, i) => (
                 <motion.div key={i} variants={itemVariants}>
                   <Link href={item.href} className="group block h-full">
-                    <div className="h-full bg-white rounded-[2rem] border border-[#EDE3D3] shadow-sm p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-lg hover:border-transparent" style={{}}>
-                      <div className="w-11 h-11 rounded-2xl flex items-center justify-center border transition-colors" style={{ borderColor: '#EADFC7', color: GOLD, backgroundColor: '#FBF7EF' }}>
+                    <div className="h-full bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-5 flex flex-col justify-between transition-all duration-300 hover:shadow-lg hover:border-transparent" style={{}}>
+                      <div className="w-11 h-11 rounded-2xl flex items-center justify-center border transition-colors" style={{ borderColor: '#E3E8EF', color: GOLD, backgroundColor: '#E6F6F9' }}>
                         {item.icono}
                       </div>
                       <div className="mt-4">
                         <h4 className="text-sm font-bold text-slate-800 leading-tight">{item.titulo}</h4>
-                        <p className="text-[10px] text-slate-400 uppercase tracking-wide mt-1">{item.desc}</p>
+                        <p className="text-[11px] text-slate-400 uppercase tracking-wide mt-1">{item.desc}</p>
                       </div>
                     </div>
                   </Link>
@@ -497,12 +469,12 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
               {pacienteReciente && (
                 <motion.div variants={itemVariants} className="col-span-2">
                   <Link href={`/pacientes/${pacienteReciente.id}`} className="group block">
-                    <div className="bg-white rounded-[2rem] border border-[#EDE3D3] shadow-sm p-5 flex items-center gap-4 transition-all hover:shadow-lg">
-                      <div className="w-11 h-11 rounded-2xl flex items-center justify-center border shrink-0" style={{ borderColor: '#EADFC7', color: GOLD, backgroundColor: '#FBF7EF' }}>
+                    <div className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-5 flex items-center gap-4 transition-all hover:shadow-lg">
+                      <div className="w-11 h-11 rounded-2xl flex items-center justify-center border shrink-0" style={{ borderColor: '#E3E8EF', color: GOLD, backgroundColor: '#E6F6F9' }}>
                         <History size={20} />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Acceso reciente</p>
+                        <p className="text-[11px] font-bold text-slate-400 tracking-wide">Acceso reciente</p>
                         <p className="text-sm font-bold text-slate-800 truncate">{pacienteReciente.nombre} {pacienteReciente.apellido}</p>
                       </div>
                       <ArrowUpRight size={18} className="text-slate-300 group-hover:text-slate-500 transition-colors shrink-0" />
@@ -518,30 +490,30 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
         <aside className="space-y-6">
 
           {/* Reloj */}
-          <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} className="bg-white rounded-[2rem] border border-[#EDE3D3] shadow-sm p-5 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: '#FBF7EF', color: GOLD }}>
+          <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-5 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: '#E6F6F9', color: GOLD }}>
               <Clock size={18} />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 truncate">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400 truncate">
                 {fechaHora.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })}
               </p>
-              <p className="text-lg font-serif font-semibold text-slate-800">
+              <p className="text-lg font-semibold text-slate-800">
                 {fechaHora.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>
           </motion.div>
 
           {/* Hoy */}
-          <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 }} className="bg-white rounded-[2rem] border border-[#EDE3D3] shadow-sm p-6">
-            <h4 className="text-sm font-serif font-semibold text-slate-800 mb-4">Hoy</h4>
+          <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 }} className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-6">
+            <h4 className="text-sm font-semibold text-slate-800 mb-4">Hoy</h4>
             {proximas.length === 0 ? (
               <p className="text-xs text-slate-400">No quedan citas por venir.</p>
             ) : (
               <div className="space-y-4">
                 {proximas.map((c) => (
                   <div key={c.id} className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border" style={{ borderColor: '#EADFC7', color: GOLD, backgroundColor: '#FBF7EF' }}>
+                    <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border" style={{ borderColor: '#E3E8EF', color: GOLD, backgroundColor: '#E6F6F9' }}>
                       <Users size={15} />
                     </div>
                     <div className="min-w-0">
@@ -557,29 +529,31 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                 ))}
               </div>
             )}
-            <Link href="/semana" className="mt-5 block text-center text-[11px] font-bold uppercase tracking-widest py-2.5 rounded-2xl border transition-colors" style={{ color: GOLD, borderColor: '#EADFC7' }}>
+            <Link href="/semana" className="mt-5 block text-center text-[11px] font-bold tracking-wide py-2.5 rounded-2xl border transition-colors" style={{ color: GOLD, borderColor: '#E3E8EF' }}>
               Ver agenda completa
             </Link>
           </motion.div>
 
           {/* Pendientes */}
           {(isAdmin || isRecepcionista) && (
-            <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="bg-white rounded-[2rem] border border-[#EDE3D3] shadow-sm p-6 flex items-center justify-between">
-              <div>
-                <h4 className="text-sm font-serif font-semibold text-slate-800">Pendientes</h4>
-                <p className="text-xs text-slate-400 mt-1">{pendientes} cita{pendientes !== 1 ? 's' : ''} por confirmar</p>
-              </div>
-              <ChevronRight size={18} className="text-slate-300" />
+            <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }}>
+              <Link href="/agenda" className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-6 flex items-center justify-between hover:border-[#0596AF]/50 transition-colors">
+                <div>
+                  <h4 className="text-sm font-semibold text-slate-800">Pendientes</h4>
+                  <p className="text-xs text-slate-400 mt-1">{pendientes} cita{pendientes !== 1 ? 's' : ''} por confirmar</p>
+                </div>
+                <ChevronRight size={18} className="text-slate-300" />
+              </Link>
             </motion.div>
           )}
 
           {/* Notificaciones */}
           {(isAdmin || isRecepcionista) && (
-            <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 }} className="bg-white rounded-[2rem] border border-[#EDE3D3] shadow-sm p-6">
+            <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 }} className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-6">
               <div className="flex items-center justify-between mb-4">
-                <h4 className="text-sm font-serif font-semibold text-slate-800">Notificaciones</h4>
+                <h4 className="text-sm font-semibold text-slate-800">Notificaciones</h4>
                 {notificaciones.length > 0 && (
-                  <span className="text-[10px] font-bold text-white rounded-full w-5 h-5 flex items-center justify-center" style={{ backgroundColor: GOLD }}>
+                  <span className="text-[11px] font-bold text-white rounded-full w-5 h-5 flex items-center justify-center" style={{ backgroundColor: GOLD }}>
                     {notificaciones.length}
                   </span>
                 )}
@@ -590,7 +564,7 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
                 <div className="space-y-4">
                   {notificaciones.map((n) => (
                     <div key={n.id} className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: '#FBF7EF', color: GOLD }}>
+                      <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: '#E6F6F9', color: GOLD }}>
                         <BellRing size={14} />
                       </div>
                       <div className="min-w-0">
@@ -610,15 +584,35 @@ const pendientesHoy = citasHoy.filter(c => c.estado === 'programada').length
 }
 
 // ---------------------------------------------------------------------------
+function PanelDia({ icono, color, fondo, titulo, valor, detalle, boton, href, alerta }: { icono: ReactNode; color: string; fondo: string; titulo: string; valor: string; detalle: string; boton: string; href: string; alerta?: boolean }) {
+  return (
+    <div className={'bg-white rounded-2xl border shadow-sm p-5 flex flex-col ' + (alerta ? 'border-red-300 ring-2 ring-red-500/15' : 'border-[#E3E8EF]')}>
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: fondo, color }}>{icono}</div>
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-slate-500">{titulo}</p>
+          <p className="text-2xl font-bold tracking-tight tabular-nums" style={{ color: alerta ? color : '#071B39' }}>{valor}</p>
+        </div>
+      </div>
+      <p className="text-xs text-slate-500 mt-2 line-clamp-2 min-h-[2rem]">{detalle}</p>
+      <Link href={href} className={'mt-3 inline-flex items-center justify-center gap-1 h-9 rounded-lg text-[13px] font-bold transition-colors ' + (alerta ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-[#F4F6F9] text-[#071B39] hover:bg-[#E6F6F9]')}>
+        {boton} <ChevronRight size={14} />
+      </Link>
+    </div>
+  )
+}
+
 function StatCard({ icon, label, value, delta, variants }: { icon: ReactNode; label: string; value: string; delta?: number; variants?: any }) {
   const up = (delta ?? 0) >= 0
   return (
-    <motion.div variants={variants} className="bg-white rounded-[2rem] border border-[#EDE3D3] shadow-sm p-6">
-      <div className="w-11 h-11 rounded-2xl flex items-center justify-center border mb-5" style={{ borderColor: '#EADFC7', color: GOLD, backgroundColor: '#FBF7EF' }}>
-        {icon}
+    <motion.div variants={variants} className="bg-white rounded-[1.25rem] border border-[#E3E8EF] shadow-sm p-5 md:p-6 transition-shadow hover:shadow-md">
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-sm font-medium text-slate-500">{label}</p>
+        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ color: GOLD, backgroundColor: '#E6F6F9' }}>
+          {icon}
+        </div>
       </div>
-      <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">{label}</p>
-      <p className="text-2xl md:text-3xl font-serif font-semibold text-slate-800 mt-1">{value}</p>
+      <p className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900">{value}</p>
       {delta !== undefined && (
         <p className={`text-[11px] font-bold mt-2 flex items-center gap-1 ${up ? 'text-emerald-600' : 'text-red-500'}`}>
           {up ? <TrendingUp size={13} /> : <TrendingDown size={13} />} {Math.abs(delta)}%

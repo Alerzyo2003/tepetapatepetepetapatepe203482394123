@@ -1,4 +1,5 @@
 'use client'
+import { toast } from 'sonner'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { createPortal } from 'react-dom'
@@ -55,7 +56,7 @@ export default function EspecialidadesPage() {
   }
 
   const handleGuardar = async () => {
-    if (!nombre.trim()) return alert("El nombre es obligatorio")
+    if (!nombre.trim()) return toast.error("El nombre es obligatorio")
     setGuardando(true)
 
     const payload = { 
@@ -76,14 +77,14 @@ export default function EspecialidadesPage() {
       resetForm()
       fetchEspecialidades()
     } catch (error: any) {
-      alert("Error: " + (error.message.includes('unique') ? 'Esa especialidad ya existe' : error.message))
+      toast.error("Error: " + (error.message.includes('unique') ? 'Esa especialidad ya existe' : error.message))
     } finally {
       setGuardando(false)
     }
   }
 
   const eliminarEspecialidad = async (id: string, count: number) => {
-    if (count > 0) return alert("No puedes eliminar una especialidad que tiene profesionales asignados.")
+    if (count > 0) return toast.error("No puedes eliminar una especialidad que tiene profesionales asignados.")
     if (!confirm("¿Seguro que deseas eliminar esta especialidad?")) return
 
     await supabase.from('especialidades').delete().eq('id', id)
@@ -131,26 +132,22 @@ export default function EspecialidadesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FBF8F2] p-6 md:p-10 font-sans text-slate-900 relative overflow-hidden z-0">
+    <main className="min-h-screen bg-[#F4F6F9] p-4 md:p-6 font-sans text-slate-900 relative overflow-hidden z-0">
       
-      {/* IMAGEN DE FONDO GLOBAL */}
-      <div 
-        className="absolute top-0 right-0 w-[700px] h-[800px] bg-[url('/fondo-profesionales.png')] bg-contain bg-right-top bg-no-repeat -z-10 pointer-events-none opacity-40 mix-blend-multiply"
-      ></div>
 
-      <div className="max-w-6xl mx-auto space-y-8 relative z-10 text-left">
+      <div className="max-w-6xl mx-auto space-y-5 relative z-10 text-left">
         
         {/* HEADER */}
-        <header className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
+        <header className="bg-white/90 backdrop-blur-md p-4 md:p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 text-left">
           <div className="flex items-center gap-5 text-left w-full md:w-auto">
             <div className="bg-blue-600 w-16 h-16 rounded-full flex items-center justify-center text-white shadow-lg shadow-blue-600/30 shrink-0">
               <Tag size={28} />
             </div>
             <div className="text-left">
-              <h1 className="text-2xl md:text-3xl font-black text-[#0A111F] uppercase italic leading-none tracking-tight text-left">
-                ESPECIALIDADES
+              <h1 className="text-2xl md:text-3xl font-bold text-[#071B39] leading-none tracking-tight text-left">
+                Especialidades
               </h1>
-              <p className="text-slate-400 text-[10px] md:text-xs font-bold uppercase tracking-widest mt-1.5 text-left">
+              <p className="text-slate-400 text-[11px] md:text-xs font-bold tracking-wide mt-1.5 text-left">
                 Categorización del staff clínico
               </p>
             </div>
@@ -158,33 +155,33 @@ export default function EspecialidadesPage() {
           
           <button 
             onClick={() => { resetForm(); setModalAbierto(true); }}
-            className="bg-[#0A111F] text-white px-6 py-4 rounded-full font-bold text-[11px] uppercase tracking-wider hover:bg-[#1a2538] transition-all shadow-md flex items-center justify-center gap-2 shrink-0 w-full md:w-auto text-left"
+            className="bg-[#071B39] text-white px-6 py-4 rounded-full font-bold text-[11px] tracking-wider hover:bg-[#12294F] transition-all shadow-md flex items-center justify-center gap-2 shrink-0 w-full md:w-auto text-left"
           >
             <Plus size={16} /> Nueva Especialidad
           </button>
         </header>
 
         {/* LISTADO TIPO TARJETA BLANCA */}
-        <div className="bg-white/95 backdrop-blur-sm rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden">
+        <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-100">
-                  <th className="px-10 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Nombre Especialidad</th>
-                  <th className="px-10 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Profesionales Asignados</th>
-                  <th className="px-10 py-6 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Acciones</th>
+                  <th className="px-10 py-6 text-[11px] font-bold text-slate-400 tracking-wide">Nombre Especialidad</th>
+                  <th className="px-10 py-6 text-[11px] font-bold text-slate-400 tracking-wide text-center">Profesionales Asignados</th>
+                  <th className="px-10 py-6 text-[11px] font-bold text-slate-400 tracking-wide text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100/60">
                 {cargando ? (
                   <tr>
                     <td colSpan={3} className="py-20 text-center">
-                      <Loader2 className="animate-spin mx-auto text-[#C9A24B]" size={30} />
+                      <Loader2 className="animate-spin mx-auto text-[#0596AF]" size={30} />
                     </td>
                   </tr>
                 ) : especialidades.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="py-20 text-center text-slate-400 font-bold uppercase text-xs tracking-widest">
+                    <td colSpan={3} className="py-20 text-center text-slate-400 font-bold text-xs tracking-wide">
                       No hay especialidades creadas
                     </td>
                   </tr>
@@ -199,13 +196,13 @@ export default function EspecialidadesPage() {
                             {visuals.icon}
                           </div>
                           <div>
-                            <p className="text-[13px] font-black text-[#0A111F] uppercase tracking-wide">{esp.nombre}</p>
+                            <p className="text-[13px] font-bold text-[#071B39] uppercase tracking-wide">{esp.nombre}</p>
                             <p className="text-[11px] font-semibold text-slate-500 mt-1">{visuals.desc}</p>
                           </div>
                         </div>
                       </td>
                       <td className="px-10 py-5 text-center">
-                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[10px] font-black text-blue-600 bg-blue-50 border border-blue-100 uppercase tracking-wide">
+                        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] font-bold text-blue-600 bg-blue-50 border border-blue-100 uppercase tracking-wide">
                           <Users size={12}/> {esp.profesionales[0]?.count || 0} asignados
                         </span>
                       </td>
@@ -240,13 +237,13 @@ export default function EspecialidadesPage() {
       {isMounted && typeof document !== 'undefined' ? createPortal(
         <AnimatePresence>
           {modalAbierto && (
-            <div className="fixed inset-0 bg-[#0A111F]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4">
+            <div className="fixed inset-0 [&>*]:max-h-[calc(100dvh-2rem)] [&>*]:overflow-y-auto bg-[#071B39]/60 backdrop-blur-sm z-[999999] flex items-center justify-center p-4">
               <motion.div 
                 initial={{ scale: 0.95, opacity: 0, y: 10 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: 0.95, opacity: 0, y: 10 }}
-                className="bg-white w-full max-w-md rounded-[3rem] shadow-2xl overflow-hidden text-left"
+                className="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-left"
               >
-                <div className="p-8 flex justify-between items-center border-b border-slate-100 bg-[#FBF8F2]">
-                  <h3 className="text-xl font-black text-[#0A111F] uppercase italic tracking-tight">
+                <div className="p-8 flex justify-between items-center border-b border-slate-100 bg-[#F4F6F9]">
+                  <h3 className="text-xl font-bold text-[#071B39] uppercase tracking-tight">
                     {editandoId ? 'Editar Especialidad' : 'Nueva Especialidad'}
                   </h3>
                   <button onClick={() => setModalAbierto(false)} className="p-2 bg-white rounded-full text-slate-400 hover:text-red-500 transition-colors shadow-sm">
@@ -254,16 +251,16 @@ export default function EspecialidadesPage() {
                   </button>
                 </div>
 
-                <div className="p-8 space-y-6">
+                <div className="p-5 space-y-4">
                   {/* INPUT NOMBRE */}
                   <div className="space-y-2 text-left">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-2 flex items-center gap-2">
-                      <Tag size={12} className="text-[#C9A24B]"/> Nombre de la Especialidad
+                    <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-2 flex items-center gap-2">
+                      <Tag size={12} className="text-[#0596AF]"/> Nombre de la Especialidad
                     </label>
                     <input 
                       type="text" 
                       placeholder="Ej: Ortodoncia, Endodoncia..."
-                      className="w-full bg-slate-50 p-5 rounded-2xl text-xs font-bold border border-slate-200 shadow-sm outline-none focus:border-[#C9A24B] transition-colors text-slate-900 placeholder:text-slate-400"
+                      className="w-full bg-slate-50 p-3 rounded-xl text-xs font-bold border border-slate-200 shadow-sm outline-none focus:border-[#0596AF] transition-colors text-slate-900 placeholder:text-slate-400"
                       value={nombre}
                       onChange={(e) => setNombre(e.target.value)}
                       autoFocus
@@ -272,8 +269,8 @@ export default function EspecialidadesPage() {
 
                   {/* SELECTOR DE LOGOS/ICONOS */}
                   <div className="space-y-3 pt-2 text-left border-t border-slate-100">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-2 flex items-center gap-2">
-                      <Sparkles size={12} className="text-[#C9A24B]"/> Seleccionar Logo / Icono
+                    <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-2 flex items-center gap-2">
+                      <Sparkles size={12} className="text-[#0596AF]"/> Seleccionar Logo / Icono
                     </label>
                     <div className="grid grid-cols-5 gap-2">
                       {ICONOS_DISPONIBLES.map((ico) => {
@@ -284,7 +281,7 @@ export default function EspecialidadesPage() {
                             onClick={() => setIconoSeleccionado(ico.id)}
                             className={`flex items-center justify-center p-4 rounded-2xl transition-all border ${
                               isSelected 
-                                ? 'bg-[#C9A24B] border-[#C9A24B] text-white shadow-md shadow-[#C9A24B]/30' 
+                                ? 'bg-[#0596AF] border-[#0596AF] text-white shadow-md shadow-[#0596AF]/30' 
                                 : 'bg-slate-50 border-slate-100 text-slate-400 hover:bg-slate-100 hover:text-slate-600'
                             }`}
                             title={ico.id}
@@ -300,7 +297,7 @@ export default function EspecialidadesPage() {
                   <button 
                     onClick={handleGuardar}
                     disabled={guardando}
-                    className="w-full bg-[#0A111F] text-white py-5 rounded-2xl font-black text-[11px] uppercase shadow-lg hover:bg-[#1a2538] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300 tracking-widest mt-4"
+                    className="w-full bg-[#071B39] text-white py-3 rounded-2xl font-bold text-[11px] uppercase shadow-lg hover:bg-[#12294F] transition-all flex items-center justify-center gap-3 active:scale-95 disabled:bg-slate-300 tracking-wide mt-4"
                   >
                     {guardando ? <Loader2 className="animate-spin" /> : <Save size={18} />}
                     {editandoId ? 'Actualizar Especialidad' : 'Guardar Especialidad'}

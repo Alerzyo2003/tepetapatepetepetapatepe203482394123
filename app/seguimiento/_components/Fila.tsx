@@ -37,18 +37,18 @@ export default function Fila({ fila, paciente, proxima, contacto, nombreUsuario,
     <div className={`bg-white rounded-2xl border p-4 flex flex-col lg:flex-row lg:items-center gap-3 transition-all ${estadoLocal === 'enviado' ? 'border-emerald-200 opacity-60' : estadoLocal === 'fallido' ? 'border-rose-200' : 'border-slate-200 hover:border-slate-300'}`}>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <Link prefetch={false} href={`/pacientes/${fila.pacienteId}/tratamientos`} className="font-black text-sm text-slate-800 uppercase leading-tight hover:text-[#8A6D2F] truncate max-w-full">
+          <Link prefetch={false} href={`/pacientes/${fila.pacienteId}/tratamientos`} className="font-bold text-sm text-slate-800 uppercase leading-tight hover:text-[#047C91] truncate max-w-full">
             {cargandoFicha ? 'Cargando…' : nombrePaciente(paciente)}
           </Link>
-          <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md border ${CLASE_TONO[fila.tono]}`}>{fila.etapa}</span>
-          {estadoLocal === 'enviado' && <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-emerald-500 text-white">WhatsApp enviado</span>}
-          {estadoLocal === 'fallido' && <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-rose-500 text-white">No se pudo enviar</span>}
+          <span className={`text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md border ${CLASE_TONO[fila.tono]}`}>{fila.etapa}</span>
+          {estadoLocal === 'enviado' && <span className="text-[11px] font-bold tracking-wide px-2 py-0.5 rounded-md bg-emerald-500 text-white">WhatsApp enviado</span>}
+          {estadoLocal === 'fallido' && <span className="text-[11px] font-bold tracking-wide px-2 py-0.5 rounded-md bg-rose-500 text-white">No se pudo enviar</span>}
         </div>
         <p className="text-xs text-slate-600 mt-1 leading-snug">
           <span className="font-semibold">{fila.detalle}</span>
           {fila.fechaTexto && <span className="text-slate-400"> · {fila.fechaTexto}</span>}
         </p>
-        <div className="flex flex-wrap items-center gap-1.5 mt-2 text-[10px] font-bold">
+        <div className="flex flex-wrap items-center gap-1.5 mt-2 text-[11px] font-bold">
           {cargandoFicha ? null : tel ? (
             <span className="flex items-center gap-1 text-slate-500 bg-slate-50 border border-slate-100 rounded-md px-2 py-0.5"><Phone size={11} /> {paciente?.telefono}</span>
           ) : (
@@ -76,13 +76,13 @@ export default function Fila({ fila, paciente, proxima, contacto, nombreUsuario,
       <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-2 shrink-0">
         {fila.monto > 0 ? (
           <div className="text-left lg:text-right">
-            <p className="text-base font-black text-[#8A6D2F] tabular-nums leading-none">{money(fila.monto)}</p>
-            {fila.montoTexto && <p className="text-[10px] font-semibold text-slate-400 mt-1">{fila.montoTexto}</p>}
+            <p className="text-base font-bold text-[#047C91] tabular-nums leading-none">{money(fila.monto)}</p>
+            {fila.montoTexto && <p className="text-[11px] font-semibold text-slate-400 mt-1">{fila.montoTexto}</p>}
           </div>
         ) : <span />}
         <div className="flex flex-wrap gap-1.5 justify-end">
           <button type="button" onClick={onWhatsApp} disabled={!tel} title={tel ? 'Abrir WhatsApp con el mensaje listo' : 'Sin teléfono válido'}
-            className="px-3 py-2 rounded-xl bg-emerald-500 text-white text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 hover:bg-emerald-600 shadow-sm disabled:opacity-30 disabled:cursor-not-allowed">
+            className="px-3 py-2 rounded-xl bg-emerald-500 text-white text-[11px] font-bold tracking-wide flex items-center gap-1.5 hover:bg-emerald-600 shadow-sm disabled:opacity-30 disabled:cursor-not-allowed">
             <MessageCircle size={14} /> WhatsApp
           </button>
           {tel && (
@@ -91,12 +91,12 @@ export default function Fila({ fila, paciente, proxima, contacto, nombreUsuario,
             </a>
           )}
           <Link prefetch={false} href={linkAgendar(fila.pacienteId, fila.motivo, fila.doctores[0])} title="Abrir la agenda con el paciente listo para agendar"
-            className="px-3 py-2 rounded-xl bg-[#C9A24B] text-[#0A111F] text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 hover:bg-[#B38D3A]">
+            className="px-3 py-2 rounded-xl bg-[#0596AF] text-[#071B39] text-[11px] font-bold tracking-wide flex items-center gap-1.5 hover:bg-[#04869D]">
             <CalendarPlus size={14} /> Agendar
           </Link>
           {conHistorial && (
             <button type="button" onClick={onResultado} title="Anotar el resultado del contacto"
-              className="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 text-[10px] font-black uppercase tracking-widest flex items-center gap-1.5 hover:bg-slate-50">
+              className="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 text-[11px] font-bold tracking-wide flex items-center gap-1.5 hover:bg-slate-50">
               <ClipboardList size={14} /> Resultado
             </button>
           )}

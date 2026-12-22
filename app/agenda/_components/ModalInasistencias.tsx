@@ -216,19 +216,19 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
     return (
       <div key={c.id} data-cita={c.id} className={`bg-white p-4 md:p-5 rounded-2xl border shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all ${borde} ${marca === 'enviado' || marca === 'saltado' ? 'opacity-60' : ''}`}>
         <div className="flex items-center gap-4 min-w-0">
-          <div className={`w-16 h-12 rounded-xl flex flex-col items-center justify-center font-black shrink-0 border text-sm leading-tight ${s ? 'bg-slate-50 text-slate-500 border-slate-200' : 'bg-rose-50 text-rose-600 border-rose-100'}`}>
+          <div className={`w-16 h-12 rounded-xl flex flex-col items-center justify-center font-bold shrink-0 border text-sm leading-tight ${s ? 'bg-slate-50 text-slate-500 border-slate-200' : 'bg-rose-50 text-rose-600 border-rose-100'}`}>
             <span className="text-[9px] uppercase">{fechaCorta(c.inicio)}</span>
             {horaDeStr(c.inicio)}
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h4 className="font-black text-sm text-slate-800 uppercase leading-none">{nombrePaciente(c.pacientes)}</h4>
-              {f.veces > 1 && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200">Faltó {f.veces} veces</span>}
-              {esEnCurso && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">Abierto en WhatsApp</span>}
-              {!esEnCurso && esSiguiente && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Siguiente</span>}
-              {marca === 'enviado' && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">WhatsApp enviado</span>}
-              {marca === 'no_enviado' && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">No se envió</span>}
-              {marca === 'saltado' && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Saltado</span>}
+              <h4 className="font-bold text-sm text-slate-800 uppercase leading-none">{nombrePaciente(c.pacientes)}</h4>
+              {f.veces > 1 && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200">Faltó {f.veces} veces</span>}
+              {esEnCurso && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">Abierto en WhatsApp</span>}
+              {!esEnCurso && esSiguiente && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Siguiente</span>}
+              {marca === 'enviado' && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">WhatsApp enviado</span>}
+              {marca === 'no_enviado' && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">No se envió</span>}
+              {marca === 'saltado' && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Saltado</span>}
             </div>
             <p className="text-[11px] font-bold text-slate-500 mt-1.5">
               Faltó a: {c.motivo || 'Cita'} · Dr(a). {formatNombreDoctor(doctor?.nombre, doctor?.apellido)}
@@ -241,7 +241,7 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
                   : <>{s.estado === 'atendido' ? 'Vino' : 'Tuvo hora'} el {fechaCorta(s.inicio)} {horaDeStr(s.inicio)}</>}
               </p>
             ) : (
-              <div className="flex flex-wrap items-center gap-2 mt-1 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+              <div className="flex flex-wrap items-center gap-2 mt-1 text-[10px] font-bold text-slate-500 uppercase tracking-wide">
                 {c.pacientes?.telefono ? <span>Tel: {c.pacientes.telefono}</span> : <span className="text-rose-500">Sin teléfono</span>}
                 {estadoCorreo(f) === 'enviado' && (
                   <span className="normal-case tracking-normal text-[11px] text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full flex items-center gap-1">
@@ -265,13 +265,13 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
         </div>
         {esEnCurso ? (
           <div className="flex gap-2 w-full sm:w-auto shrink-0">
-            <button onClick={() => marcarWhatsApp(f, false)} className="flex-1 sm:flex-none px-3 py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5"><X size={15} /> No se envió</button>
-            <button onClick={() => marcarWhatsApp(f, true)} className="flex-1 sm:flex-none px-3 py-2.5 rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 shadow-sm"><CheckCircle2 size={15} /> Sí, se envió</button>
+            <button onClick={() => marcarWhatsApp(f, false)} className="flex-1 sm:flex-none px-3 py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-[10px] font-bold tracking-wide flex items-center justify-center gap-1.5"><X size={15} /> No se envió</button>
+            <button onClick={() => marcarWhatsApp(f, true)} className="flex-1 sm:flex-none px-3 py-2.5 rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 text-[10px] font-bold tracking-wide flex items-center justify-center gap-1.5 shadow-sm"><CheckCircle2 size={15} /> Sí, se envió</button>
           </div>
         ) : (
         <div className="flex gap-2 w-full sm:w-auto shrink-0">
           {!s && (
-            <button onClick={() => onReagendar(c)} className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#C9A24B] text-[#0A111F] hover:bg-[#B38D3A] text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 shadow-sm">
+            <button onClick={() => onReagendar(c)} className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#0596AF] text-[#071B39] hover:bg-[#04869D] text-[10px] font-bold tracking-wide flex items-center justify-center gap-1.5 shadow-sm">
               <CalendarPlus size={15} /> Reagendar
             </button>
           )}
@@ -299,7 +299,7 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
     );
   };
 
-  const chip = (activo: boolean) => `px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest border transition-colors ${activo ? 'bg-[#0A111F] text-white border-[#0A111F]' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100'}`;
+  const chip = (activo: boolean) => `px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wide border transition-colors ${activo ? 'bg-[#071B39] text-white border-[#071B39]' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-100'}`;
 
   return (
     <ModalShell
@@ -318,7 +318,7 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
           <button type="button" onClick={() => setPestana('reagendados')} className={chip(pestana === 'reagendados')}>Ya tienen hora · {reagendados.length}</button>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Últimos</span>
+          <span className="text-[10px] font-bold tracking-wide text-slate-400">Últimos</span>
           {PERIODOS.map(d => (
             <button key={d} type="button" onClick={() => setDias(d)} className={chip(dias === d)}>{d} días</button>
           ))}
@@ -326,7 +326,7 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
       </div>
       {porEnlace && (
         <div className="px-6 md:px-8 py-3 border-b border-slate-100 bg-emerald-50/70 flex items-center gap-3">
-          <div className="shrink-0 min-w-[44px] h-11 px-2 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg font-black tabular-nums">{porEnlace.reagendaron}</div>
+          <div className="shrink-0 min-w-[44px] h-11 px-2 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg font-bold tabular-nums">{porEnlace.reagendaron}</div>
           <p className="text-xs font-bold text-slate-700 leading-snug">
             {porEnlace.reagendaron === 1 ? 'paciente se reagendó solo' : 'pacientes se reagendaron solos'} con el enlace en los últimos {dias} días
             <span className="block text-[10px] font-semibold text-slate-500">
@@ -339,7 +339,7 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
       )}
       {pestana === 'pendientes' && !cargando && pendientes.length > 0 && (
         <div className="px-6 md:px-8 py-2.5 border-b border-slate-100 bg-white flex flex-wrap items-center gap-1.5">
-          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mr-1">Correo</span>
+          <span className="text-[10px] font-bold tracking-wide text-slate-400 mr-1">Correo</span>
           <button type="button" onClick={() => setFiltroCorreo('todos')} className={chip(filtroCorreo === 'todos')}>Todos · {pendientes.length}</button>
           <button type="button" onClick={() => setFiltroCorreo('sin_correo')} className={chip(filtroCorreo === 'sin_correo')}>Sin correo o falló · {sinCorreoOFallo.length}</button>
           <button type="button" onClick={() => setFiltroCorreo('sin_respuesta')} className={chip(filtroCorreo === 'sin_respuesta')}>Correo enviado, no reagendó · {sinRespuesta.length}</button>
@@ -357,7 +357,7 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
             </span>
           </span>
           <button type="button" onClick={mandarCorreoATodos} disabled={!!masivo || paraCorreoMasivo.length === 0}
-            className="shrink-0 px-4 py-2.5 rounded-xl bg-sky-600 text-white hover:bg-sky-700 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50">
+            className="shrink-0 px-4 py-2.5 rounded-xl bg-sky-600 text-white hover:bg-sky-700 text-[10px] font-bold uppercase tracking-wide flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50">
             {masivo ? <Loader2 size={15} className="animate-spin" /> : <Mail size={15} />}
             {masivo ? `${masivo.hechos}/${masivo.total}` : paraCorreoMasivo.length ? `Enviar a ${paraCorreoMasivo.length} por correo` : 'Ya se les envió'}
           </button>
@@ -373,11 +373,11 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
           </span>
         </label>
       )}
-      <div ref={listaRef} className="flex-1 p-6 md:p-8 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-3">
+      <div ref={listaRef} className="flex-1 p-4 md:p-6 overflow-y-auto bg-slate-50/50 custom-scrollbar space-y-3">
         {cargando ? (
           <div className="flex flex-col items-center justify-center py-16 text-slate-400 gap-3">
-            <Loader2 className="animate-spin text-[#C9A24B]" size={28} />
-            <p className="text-[11px] font-black uppercase tracking-widest">Revisando inasistencias...</p>
+            <Loader2 className="animate-spin text-[#0596AF]" size={28} />
+            <p className="text-[11px] font-bold tracking-wide">Revisando inasistencias...</p>
           </div>
         ) : lista.length === 0 ? (
           <p className="text-center text-sm font-bold text-slate-400 py-10">
@@ -389,28 +389,28 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
         <div className="px-6 md:px-8 py-4 border-t border-slate-100 bg-white shrink-0">
           {filaEnCurso ? (
             <div className="rounded-2xl border-2 border-violet-200 bg-violet-50 p-3 md:p-4">
-              <p className="text-center text-xs font-black uppercase tracking-widest text-violet-800 mb-3">¿Se envió el WhatsApp a {nombrePaciente(filaEnCurso.cita.pacientes)}?</p>
+              <p className="text-center text-xs font-bold tracking-wide text-violet-800 mb-3">¿Se envió el WhatsApp a {nombrePaciente(filaEnCurso.cita.pacientes)}?</p>
               <div className="grid grid-cols-2 gap-3">
-                <button onClick={() => marcarWhatsApp(filaEnCurso, false)} className="py-3.5 rounded-xl border border-rose-200 bg-white text-rose-600 font-black text-[11px] uppercase tracking-widest hover:bg-rose-50 flex items-center justify-center gap-2"><X size={16} /> No se envió</button>
-                <button onClick={() => marcarWhatsApp(filaEnCurso, true)} className="py-3.5 rounded-xl bg-emerald-500 text-white font-black text-[11px] uppercase tracking-widest hover:bg-emerald-600 shadow-md flex items-center justify-center gap-2"><CheckCircle2 size={16} /> Sí, se envió</button>
+                <button onClick={() => marcarWhatsApp(filaEnCurso, false)} className="py-3.5 rounded-xl border border-rose-200 bg-white text-rose-600 font-bold text-[11px] tracking-wide hover:bg-rose-50 flex items-center justify-center gap-2"><X size={16} /> No se envió</button>
+                <button onClick={() => marcarWhatsApp(filaEnCurso, true)} className="py-3.5 rounded-xl bg-emerald-500 text-white font-bold text-[11px] tracking-wide hover:bg-emerald-600 shadow-md flex items-center justify-center gap-2"><CheckCircle2 size={16} /> Sí, se envió</button>
               </div>
             </div>
           ) : siguiente ? (
             <div className="flex gap-2">
               <button onClick={() => enviarWhatsApp(siguiente)} disabled={!!generando}
-                className="flex-1 min-w-0 py-3.5 md:py-4 px-3 bg-emerald-500 text-white rounded-2xl font-black text-[11px] md:text-xs uppercase tracking-widest shadow-md hover:bg-emerald-600 transition-all flex items-center justify-center gap-2 disabled:opacity-60">
+                className="flex-1 min-w-0 py-3.5 md:py-4 px-3 bg-emerald-500 text-white rounded-2xl font-bold text-[11px] md:text-xs tracking-wide shadow-md hover:bg-emerald-600 transition-all flex items-center justify-center gap-2 disabled:opacity-60">
                 {generando ? <Loader2 size={16} className="animate-spin shrink-0" /> : <Send size={16} className="shrink-0" />}
                 <span className="truncate">Siguiente: {nombrePaciente(siguiente.cita.pacientes)}</span>
                 <span className="shrink-0 px-2 py-0.5 rounded-full bg-white/20 text-[10px]">{porEnviar.length} {porEnviar.length === 1 ? 'queda' : 'quedan'}</span>
                 <ChevronRight size={16} className="shrink-0" />
               </button>
               <button onClick={() => saltar(siguiente)} disabled={!!generando} title="Saltar a este paciente por ahora"
-                className="shrink-0 px-4 rounded-2xl border border-slate-200 text-slate-500 hover:bg-slate-50 font-black text-[10px] uppercase tracking-widest flex items-center gap-1.5 disabled:opacity-60">
+                className="shrink-0 px-4 rounded-2xl border border-slate-200 text-slate-500 hover:bg-slate-50 font-bold text-[10px] tracking-wide flex items-center gap-1.5 disabled:opacity-60">
                 <SkipForward size={15} /> Saltar
               </button>
             </div>
           ) : (
-            <div className="w-full py-3.5 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-700 font-black text-[11px] uppercase tracking-widest flex items-center justify-center gap-2 text-center px-3">
+            <div className="w-full py-3.5 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-700 font-bold text-[11px] tracking-wide flex items-center justify-center gap-2 text-center px-3">
               <CheckCircle2 size={16} className="shrink-0" />
               {noEnviadosAhora > 0 ? `Listo · ${noEnviadosAhora} no se pudieron enviar (puedes reintentar en su tarjeta)` : 'No quedan WhatsApp por enviar en esta lista'}
             </div>
