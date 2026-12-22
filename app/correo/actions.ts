@@ -12,6 +12,7 @@ import { LOGO_BASE64, LOGO_CID } from '@/lib/correo/logo'
 import { cobranzaActiva, enviarAvisosDeuda } from '@/lib/correo/cobranza'
 import { enviarCorreoEnlace } from '@/lib/correo/reagendar'
 import { enviarConfirmacionCitas, enviarRecordatoriosDelDia, fechaChile, registrarCorreo } from '@/lib/correo/citas'
+import { ubicarArchivo } from '@/lib/archivosPrivados'
 
 const BUCKET = 'correos_adjuntos'
 const ROLES_EQUIPO = ['ADMIN', 'ASISTENTE', 'DENTISTA', 'RECEPCIONISTA']
@@ -189,12 +190,13 @@ export async function enviarArchivosPacientePorCorreo(p: { pacienteId: string; p
     for (const d of docs) {
       const ruta = String(d.url_archivo || '')
       let buf: Buffer
-      if (ruta.startsWith('http')) {
+      const ubicacion = ubicarArchivo(ruta, 'pacientes_docs')
+      if (!ubicacion) {
         const r = await fetch(ruta)
         if (!r.ok) return { ok: false, error: `No se pudo leer “${d.titulo || d.nombre_archivo}”.` }
         buf = Buffer.from(await r.arrayBuffer())
       } else {
-        const { data: f, error } = await supabaseAdmin.storage.from('pacientes_docs').download(ruta)
+        const { data: f, error } = await supabaseAdmin.storage.from(ubicacion.bucket).download(ubicacion.ruta)
         if (error || !f) return { ok: false, error: `No se pudo leer “${d.titulo || d.nombre_archivo}”.` }
         buf = Buffer.from(await f.arrayBuffer())
       }

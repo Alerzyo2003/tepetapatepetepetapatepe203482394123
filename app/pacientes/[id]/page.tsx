@@ -15,6 +15,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import BotonDictar from '@/components/Voz/BotonDictar'
 import { autorEvolucion, cargarDatosAutores, ESTILO_AUTOR, sinMarcaRegistrado } from '@/lib/autorEvolucion'
+import { firmarArchivos } from '@/lib/archivosPrivados'
 
 // El comentario de los pagos guarda en JSON qué prestaciones se pagaron: se muestra legible
 const textoPago = (comentario?: string | null) => {
@@ -134,14 +135,7 @@ export default function HistorialPage() {
       }))
 
       // Los archivos se guardan como ruta en el bucket privado "pacientes_docs": se firman para poder verlos
-      const rutasArchivos = Array.from(new Set((archivos || []).flatMap((a: any) => [a.url_archivo, a.url_miniatura])
-        .filter((r: any) => r && !String(r).startsWith('http')))) as string[]
-      const firmadas: Record<string, string> = {}
-      if (rutasArchivos.length) {
-        const { data: urls } = await supabase.storage.from('pacientes_docs').createSignedUrls(rutasArchivos, 3600)
-        ;(urls || []).forEach((u: any) => { if (u.path && u.signedUrl) firmadas[u.path] = u.signedUrl })
-      }
-      const urlFirmada = (r: any) => (!r ? null : String(r).startsWith('http') ? r : firmadas[r] || null)
+      const urlFirmada = await firmarArchivos(supabase, (archivos || []).flatMap((a: any) => [a.url_archivo, a.url_miniatura]), 'pacientes_docs')
 
       // Archivos: radiografía, foto/imagen o documento (PDF) se ven distintos
       const arcs = (archivos || []).map(a => {

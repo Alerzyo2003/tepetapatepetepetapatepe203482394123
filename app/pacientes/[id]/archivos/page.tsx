@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch"
 import { procesarImagen, ES_IMAGEN, tipoDeArchivo, tipoPermitido } from '@/lib/imagenes'
+import { firmarArchivos } from '@/lib/archivosPrivados'
 
 // Bucket privado donde se guardan los archivos (el mismo que usa "RX y Multimedia")
 const BUCKET = 'pacientes_docs'
@@ -80,14 +81,7 @@ export default function PacienteArchivosPage() {
 
   // Los registros guardan la ruta dentro del bucket privado: hay que firmarla para poder verla
   async function conUrlsFirmadas(docs: any[]) {
-    const rutas = Array.from(new Set(docs.flatMap(d => [d.url_archivo, d.url_miniatura])
-      .filter((r: any) => r && !String(r).startsWith('http'))))
-    const firmadas: Record<string, string> = {}
-    if (rutas.length) {
-      const { data: urls } = await supabase.storage.from(BUCKET).createSignedUrls(rutas as string[], 3600)
-      ;(urls || []).forEach((u: any) => { if (u.path && u.signedUrl) firmadas[u.path] = u.signedUrl })
-    }
-    const url = (r: any) => (!r ? null : String(r).startsWith('http') ? r : firmadas[r] || null)
+    const url = await firmarArchivos(supabase, docs.flatMap(d => [d.url_archivo, d.url_miniatura]), BUCKET)
     return docs.map(d => ({ ...d, signedUrl: url(d.url_archivo), miniUrl: url(d.url_miniatura) }))
   }
 
