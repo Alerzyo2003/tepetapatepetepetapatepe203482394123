@@ -37,12 +37,50 @@ export default function CorreosPage() {
   const [para, setPara] = useState('')
   const [probando, setProbando] = useState(false)
 
+  // Historial: filtros en el servidor y carga por páginas (antes solo se veían los últimos 500)
+  const POR_PAGINA = 200
+  const [estadoFiltro, setEstadoFiltro] = useState('')
+  const [desde, setDesde] = useState('')
+  const [hasta, setHasta] = useState('')
+  const [buscarAplicado, setBuscarAplicado] = useState('')
+  const [paginas, setPaginas] = useState(1)
+  const [totalFiltrado, setTotalFiltrado] = useState(0)
+  const [conteoTipos, setConteoTipos] = useState<Record<string, number>>({})
+  useEffect(() => { const t = setTimeout(() => setBuscarAplicado(filtroTexto.trim()), 400); return () => clearTimeout(t) }, [filtroTexto])
+  useEffect(() => { setPaginas(1) }, [tipo, estadoFiltro, desde, hasta, buscarAplicado])
+
   const cargar = useCallback(async () => {
     setCargando(true)
-    let q = supabase.from('correos_enviados').select('*').order('creado_en', { ascending: false }).limit(500)
-    if (tipo) q = q.eq('tipo', tipo)
-    const { data } = await q
+    // Búsqueda por paciente (nombre/apellido), correo o asunto
+    let idsBusqueda: string[] = []
+    const qtxt = buscarAplicado.replace(/[%,()"\\]/g, ' ').trim()
+    if (qtxt) {
+      const palabras = qtxt.split(/\s+/).filter(Boolean)
+      let qp = supabase.from('pacientes').select('id').limit(300)
+      for (const w of palabras) qp = qp.or(`nombre.ilike."%${w}%",apellido.ilike."%${w}%"`)
+      const { data: ps } = await qp
+      idsBusqueda = (ps || []).map((p: any) => p.id)
+    }
+    const aplicarFiltros = (q: any, conTipo: boolean) => {
+      if (conTipo && tipo) q = q.eq('tipo', tipo)
+      if (estadoFiltro) q = q.eq('estado', estadoFiltro)
+      if (desde) q = q.gte('creado_en', new Date(`${desde}T00:00:00`).toISOString())
+      if (hasta) q = q.lte('creado_en', new Date(`${hasta}T23:59:59.999`).toISOString())
+      if (qtxt) q = q.or([`para.ilike."%${qtxt}%"`, `asunto.ilike."%${qtxt}%"`, ...(idsBusqueda.length ? [`paciente_id.in.(${idsBusqueda.join(',')})`] : [])].join(','))
+      return q
+    }
+    const { data, count } = await aplicarFiltros(supabase.from('correos_enviados').select('*', { count: 'exact' }), true)
+      .order('creado_en', { ascending: false }).range(0, paginas * POR_PAGINA - 1)
     setFilas(data || [])
+    setTotalFiltrado(count || 0)
+    // Cuántos hay de cada tipo (con los demás filtros), para el selector
+    const ct: Record<string, number> = {}
+    for (let k = 0; ; k += 1000) {
+      const { data: ts } = await aplicarFiltros(supabase.from('correos_enviados').select('tipo'), false).order('creado_en', { ascending: false }).range(k, k + 999)
+      ;(ts || []).forEach((t: any) => { ct[t.tipo] = (ct[t.tipo] || 0) + 1 })
+      if (!ts || ts.length < 1000) break
+    }
+    setConteoTipos(ct)
     // Estado de confirmación de las citas avisadas (recordatorio / confirmación)
     const citaIds = Array.from(new Set((data || []).map((f: any) => f.cita_id).filter(Boolean)))
     const mc: Record<string, any> = {}
@@ -67,14 +105,14 @@ export default function CorreosPage() {
     }
     setResumenConf(r)
     const ids = Array.from(new Set((data || []).map((f: any) => f.paciente_id).filter(Boolean)))
-    if (ids.length) {
-      const { data: ps } = await supabase.from('pacientes').select('id, nombre, apellido').in('id', ids)
-      const m: Record<string, string> = {}
+    const m: Record<string, string> = {}
+    for (let k = 0; k < ids.length; k += 150) {
+      const { data: ps } = await supabase.from('pacientes').select('id, nombre, apellido').in('id', ids.slice(k, k + 150))
       ;(ps || []).forEach((p: any) => { m[p.id] = `${p.nombre} ${p.apellido}` })
-      setPacientes(m)
     }
+    setPacientes(m)
     setCargando(false)
-  }, [tipo])
+  }, [tipo, estadoFiltro, desde, hasta, buscarAplicado, paginas])
 
   useEffect(() => { estadoCorreo().then(setEstado).catch(() => setEstado({ configurado: false, casilla: null, automaticos: false, soloA: [] })) }, [])
   const cargarDeudores = useCallback(async () => {
@@ -133,7 +171,13 @@ export default function CorreosPage() {
     else toast.error('No se pudo enviar la prueba', { description: r.error })
   }
 
-  const hoy = filas.filter(f => new Date(f.creado_en).toDateString() === new Date().toDateString())
+  const [hoyCuenta, setHoyCuenta] = useState({ enviados: 0, errores: 0 })
+  useEffect(() => {
+    const ini = new Date(); ini.setHours(0, 0, 0, 0)
+    supabase.from('correos_enviados').select('estado').gte('creado_en', ini.toISOString()).then(({ data }) => {
+      setHoyCuenta({ enviados: (data || []).filter((f: any) => f.estado === 'enviado').length, errores: (data || []).filter((f: any) => f.estado === 'error').length })
+    })
+  }, [filas])
 
   return (
     <div className="mx-auto max-w-5xl p-4 md:p-6">
@@ -160,7 +204,7 @@ export default function CorreosPage() {
                 : <p className="text-slate-400">Sin modo prueba: se envía a todos los pacientes con email</p>}
             </div>
           )}
-          <p className="mt-3 text-[11px] font-semibold text-slate-400">Enviados hoy: {hoy.filter(f => f.estado === 'enviado').length} · con error: {hoy.filter(f => f.estado === 'error').length}</p>
+          <p className="mt-3 text-[11px] font-semibold text-slate-400">Enviados hoy: {hoyCuenta.enviados} · con error: {hoyCuenta.errores}</p>
         </div>
         <div className="rounded-2xl border border-slate-100 bg-white p-5">
           <p className="text-[11px] font-bold tracking-wide text-slate-400">Enviar correo de prueba</p>
@@ -297,13 +341,32 @@ export default function CorreosPage() {
         )}
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        <select value={tipo} onChange={e => setTipo(e.target.value)} className={`${inputCls} w-auto`}>
-          <option value="">Todos los tipos</option>
-          {Object.entries(TIPOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
-        <input value={filtroTexto} onChange={e => setFiltroTexto(e.target.value)} placeholder="Buscar paciente o correo…" className={`${inputCls} w-auto min-w-[220px]`} />
-        <button onClick={cargar} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[11px] font-bold tracking-wide text-slate-500 hover:border-[#0596AF]"><RefreshCcw size={13} /> Actualizar</button>
+      <div className="mt-6 rounded-2xl border border-slate-100 bg-white p-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-[15px] font-bold text-[#071B39]">Historial de correos enviados</p>
+            <p className="text-[11px] font-semibold text-slate-400">{cargando ? 'Cargando…' : `${totalFiltrado.toLocaleString('es-CL')} correo(s) con estos filtros`}</p>
+          </div>
+          {(tipo || estadoFiltro || desde || hasta || filtroTexto) && (
+            <button onClick={() => { setTipo(''); setEstadoFiltro(''); setDesde(''); setHasta(''); setFiltroTexto('') }} className="text-[12px] font-bold text-[#0596AF] hover:underline">Quitar filtros</button>
+          )}
+        </div>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_0.9fr_0.9fr_auto]">
+          <input value={filtroTexto} onChange={e => setFiltroTexto(e.target.value)} placeholder="Buscar paciente, correo o asunto…" className={inputCls} />
+          <select value={tipo} onChange={e => setTipo(e.target.value)} className={inputCls}>
+            <option value="">Todos los tipos</option>
+            {Object.entries(TIPOS).map(([k, v]) => <option key={k} value={k}>{v} ({conteoTipos[k] || 0})</option>)}
+            {Object.keys(conteoTipos).filter(k => !TIPOS[k]).map(k => <option key={k} value={k}>{k} ({conteoTipos[k]})</option>)}
+          </select>
+          <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400">Desde<input type="date" value={desde} onChange={e => setDesde(e.target.value)} className={inputCls} /></label>
+          <label className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400">Hasta<input type="date" value={hasta} onChange={e => setHasta(e.target.value)} className={inputCls} /></label>
+          <button onClick={cargar} className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[11px] font-bold tracking-wide text-slate-500 hover:border-[#0596AF]"><RefreshCcw size={13} /> Actualizar</button>
+        </div>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {[['', 'Todos'], ['enviado', 'Enviados'], ['error', 'Con error']].map(([v, l]) => (
+            <button key={v} onClick={() => setEstadoFiltro(v)} className={`rounded-full border px-3 py-1 text-[12px] font-bold transition ${estadoFiltro === v ? 'border-[#071B39] bg-[#071B39] text-white' : 'border-slate-200 bg-white text-slate-500 hover:border-[#0596AF]'}`}>{l}</button>
+          ))}
+        </div>
       </div>
 
       <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-100 bg-white">
@@ -312,12 +375,12 @@ export default function CorreosPage() {
             <th className="px-4 py-3">Fecha</th><th>Tipo</th><th>Paciente</th><th>Para</th><th>Estado</th><th className="pr-4">¿Confirmó?</th>
           </tr></thead>
           <tbody>
-            {cargando && <tr><td colSpan={6} className="px-4 py-6 text-sm font-semibold text-slate-400"><Loader2 size={16} className="inline animate-spin" /> Cargando…</td></tr>}
-            {!cargando && !filas.length && <tr><td colSpan={6} className="px-4 py-6 text-sm font-semibold text-slate-400"><Mail size={16} className="mr-2 inline" />Aún no hay correos enviados.</td></tr>}
-            {!cargando && filas.filter(f => { const q = filtroTexto.trim().toLowerCase(); return !q || `${pacientes[f.paciente_id] || ''} ${f.para || ''} ${f.asunto || ''}`.toLowerCase().includes(q) }).map(f => (
+            {cargando && !filas.length && <tr><td colSpan={6} className="px-4 py-6 text-sm font-semibold text-slate-400"><Loader2 size={16} className="inline animate-spin" /> Cargando…</td></tr>}
+            {!cargando && !filas.length && <tr><td colSpan={6} className="px-4 py-6 text-sm font-semibold text-slate-400"><Mail size={16} className="mr-2 inline" />No hay correos con estos filtros.</td></tr>}
+            {filas.map(f => (
               <tr key={f.id} className="border-b border-slate-50 text-[12px] font-semibold text-slate-600">
-                <td className="whitespace-nowrap px-4 py-2.5">{new Date(f.creado_en).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
-                <td>{TIPOS[f.tipo] || f.tipo}</td>
+                <td className="whitespace-nowrap px-4 py-2.5">{new Date(f.creado_en).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
+                <td className="max-w-[220px]"><span className="block">{TIPOS[f.tipo] || f.tipo}</span>{f.asunto && <span className="block truncate text-[11px] font-medium text-slate-400" title={f.asunto}>{f.asunto}</span>}</td>
                 <td>{pacientes[f.paciente_id] || '—'}</td>
                 <td className="max-w-[200px] truncate">{f.para}</td>
                 <td className="pr-4">{f.estado === 'enviado'
@@ -328,6 +391,13 @@ export default function CorreosPage() {
             ))}
           </tbody>
         </table>
+        {filas.length < totalFiltrado && (
+          <div className="border-t border-slate-100 p-3 text-center">
+            <button onClick={() => setPaginas(n => n + 1)} disabled={cargando} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-[12px] font-bold text-slate-600 hover:border-[#0596AF] disabled:opacity-50">
+              {cargando && <Loader2 size={14} className="animate-spin" />} Ver más ({filas.length.toLocaleString('es-CL')} de {totalFiltrado.toLocaleString('es-CL')})
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )
