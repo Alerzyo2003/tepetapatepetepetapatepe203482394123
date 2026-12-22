@@ -18,6 +18,7 @@ import Link from 'next/link'
 import './globals.css'
 import ChatGlobal from '@/components/ChatEnVivo'
 import AvisoSolicitudes from '@/components/Solicitudes/AvisoSolicitudes'
+import PuertaDosPasos, { useDosPasos } from '@/components/Seguridad/PuertaDosPasos'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   
   const [session, setSession] = useState<any>(null)
   const [perfil, setPerfil] = useState<any>(null)
+  const { estado: dosPasos, noDisponible: dosPasosNoDisponible } = useDosPasos(session, perfil?.rol)
   const [solPend, setSolPend] = useState({ total: 0, general: 0, recepcion: 0 })
   const [mounted, setMounted] = useState(false)
   const [menuPerfil, setMenuPerfil] = useState(false)
@@ -199,8 +201,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="bg-[#F4F6F9] h-dvh w-full font-sans antialiased text-slate-800 overflow-hidden flex">
         <Toaster richColors position="bottom-center" />
+
+        {!isAuthPage && session && dosPasos !== 'listo' && <PuertaDosPasos estado={dosPasos} onNoDisponible={dosPasosNoDisponible} onSalir={handleSignOut} />}
         
-        {!isAuthPage && session && (
+        {!isAuthPage && session && dosPasos === 'listo' && (
           <>
             {/* --- SIDEBAR OSCURO --- */}
             <aside 
@@ -532,8 +536,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         {isAuthPage && <main className="flex-1 w-full bg-[#F4F6F9]">{children}</main>}
         
-        {!isAuthPage && session && <ChatGlobal session={session} />}
-        {!isAuthPage && session && perfil && <AvisoSolicitudes userId={session.user.id} rol={perfil.rol} onPendientes={(total, general, recepcion) => setSolPend({ total, general, recepcion })} />}
+        {!isAuthPage && session && dosPasos === 'listo' && <ChatGlobal session={session} />}
+        {!isAuthPage && session && dosPasos === 'listo' && perfil && <AvisoSolicitudes userId={session.user.id} rol={perfil.rol} onPendientes={(total, general, recepcion) => setSolPend({ total, general, recepcion })} />}
       </body>
     </html>
   )

@@ -422,8 +422,9 @@ export default function EvolucionesPage() {
           ) : (
             evolucionesFiltradas.map((ev) => {
               const esAdmin = sessionUserProfile?.rol === 'ADMIN';
-              const esCreadorOriginal = ev.creado_por === sessionUser?.id;
-              const puedeModificar = true;
+              // La base de datos aplica la misma regla (evolucion_solo_su_autor)
+              const esSuya = !!sessionUser && (ev.creado_por === sessionUser.id || ev.profesional_id === sessionUser.id) || (!!especialistaId && ev.especialista_id === especialistaId);
+              const puedeModificar = esAdmin || esSuya;
               const isHtml = /<[a-z][\s\S]*>/i.test(ev.descripcion_limpia);
               const estilo = ESTILO_AUTOR[ev.autor.tipo as keyof typeof ESTILO_AUTOR];
               const esDoctor = ev.autor.tipo === 'doctor';

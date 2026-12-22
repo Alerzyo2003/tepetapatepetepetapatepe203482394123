@@ -8,6 +8,8 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useRole } from '@/app/hooks/useRole'
+import TarjetaDosPasos from '@/components/Seguridad/TarjetaDosPasos'
+import { quitarDosPasos } from '@/app/administracion/actions'
 
 export default function PerfilPage() {
   const { user: currentUser, rol: hookRole } = useRole()
@@ -105,6 +107,17 @@ export default function PerfilPage() {
     } finally {
       setGuardando(false)
     }
+  }
+
+  const handleQuitarDosPasos = async () => {
+    if (!usuarioAEditar) return
+    if (!window.confirm(`¿Quitar la verificación en dos pasos de ${usuarioAEditar.nombre}? Úsalo solo si perdió o cambió el teléfono.`)) return
+    setGuardando(true)
+    const r = await quitarDosPasos(usuarioAEditar.id)
+    setGuardando(false)
+    if (r.error) return toast.error('No se pudo quitar', { description: r.error })
+    toast.success(r.tenia ? 'Verificación quitada' : 'Esta persona no tenía verificación en dos pasos')
+    setUsuarioAEditar(null)
   }
 
   const handleUpdateOwnPassword = async (e: React.FormEvent) => {
@@ -240,6 +253,8 @@ export default function PerfilPage() {
               </div>
             </div>
           </section>
+
+          <TarjetaDosPasos obligatoria={esAdmin} />
 
           {/* FIRMA DIGITAL (DENTISTAS) */}
           {puedeFirmar && (
@@ -394,6 +409,9 @@ export default function PerfilPage() {
                     {guardando ? <Loader2 className="animate-spin" size={14}/> : null} Confirmar Cambio
                   </button>
                 </div>
+                <button type="button" onClick={handleQuitarDosPasos} disabled={guardando} className="w-full text-center text-xs font-semibold text-slate-500 hover:text-red-600 disabled:opacity-60">
+                  ¿Perdió el teléfono? Quitar verificación en dos pasos
+                </button>
               </div>
             </div>
           </div>

@@ -16,6 +16,7 @@ import { toast } from 'sonner'
 import BotonDictar from '@/components/Voz/BotonDictar'
 import { autorEvolucion, cargarDatosAutores, ESTILO_AUTOR, sinMarcaRegistrado } from '@/lib/autorEvolucion'
 import { firmarArchivos } from '@/lib/archivosPrivados'
+import { useRole } from '@/app/hooks/useRole'
 
 // El comentario de los pagos guarda en JSON qué prestaciones se pagaron: se muestra legible
 const textoPago = (comentario?: string | null) => {
@@ -35,6 +36,10 @@ export default function HistorialPage() {
   const [bitacora, setBitacora] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+  // Para saber qué evoluciones puede editar: las suyas, o todas si es administración (la base de datos aplica la misma regla)
+  const { isAdmin } = useRole()
+  const [miProfesionalId, setMiProfesionalId] = useState<string | null>(null)
+  const puedeEditarEvolucion = (ev: any) => isAdmin || (!!currentUserId && (ev.creado_por === currentUserId || ev.profesional_id === currentUserId)) || (!!miProfesionalId && ev.especialista_id === miProfesionalId)
   const [filtro, setFiltro] = useState<'todas' | 'mias'>('todas')
   const [mounted, setMounted] = useState(false)
   const [imprimiendo, setImprimiendo] = useState(false)
@@ -67,7 +72,10 @@ export default function HistorialPage() {
     setLoading(true)
     try {
       const { data: { user } } = await supabase.auth.getUser()
-      if (user) setCurrentUserId(user.id)
+      if (user) {
+        setCurrentUserId(user.id)
+        supabase.from('profesionales').select('id').eq('user_id', user.id).maybeSingle().then(({ data }) => setMiProfesionalId(data?.id || null))
+      }
 
       const [
         { data: evoluciones },
@@ -284,12 +292,14 @@ export default function HistorialPage() {
 
     setGuardandoEdicion(true)
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('evoluciones')
-        .update({ descripcion_procedimiento: textoEdicion }) // Guardamos con formato HTML
+        .update({ descripcion_procedimiento: textoEdicion }) // Guardamos con formato HTML. El texto anterior queda en ficha_historial
         .eq('id', evolucionAEditar.id)
+        .select('id')
 
       if (error) throw error
+      if (!data?.length) throw new Error('Sin permiso para editar esta evolución')
 
       toast.success("Evolución actualizada correctamente")
       setEvolucionAEditar(null)
@@ -297,7 +307,7 @@ export default function HistorialPage() {
       obtenerTodoElHistorial()
     } catch (error) {
       console.error(error)
-      toast.error("Error al actualizar la evolución")
+      toast.error("No se pudo actualizar la evolución", { description: (error as any)?.message })
     } finally {
       setGuardandoEdicion(false)
     }
@@ -445,7 +455,7 @@ export default function HistorialPage() {
                         <div className="flex items-center gap-2 self-end sm:self-auto w-full sm:w-auto justify-end sm:justify-start pt-1 sm:pt-0">
                           
                           {/* BOTÓN EDITAR EVOLUCIÓN */}
-                          {item.tipo === 'evolucion' && (
+                          {item.tipo === 'evolucion' && puedeEditarEvolucion(item) && (
                             <button 
                               onClick={() => setEvolucionAEditar(item)}
                               className="w-8 h-8 md:w-10 md:h-10 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition-colors"

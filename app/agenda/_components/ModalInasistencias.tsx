@@ -163,6 +163,7 @@ export default function ModalInasistencias({ abierto, onClose, profesionales, us
       const r = await enviarEnlaceInasistenciaPorCorreo(c.id, enlace.token);
       if (!r.enviado) {
         if (!silencioso) toast.error(
+          r.motivo === 'sin_avisos' ? 'El paciente pidió no recibir avisos' :
           r.motivo === 'sin_email' ? 'El paciente no tiene un correo válido' :
           r.motivo === 'no_configurado' ? 'El correo no está configurado' :
           r.motivo === 'modo_prueba' ? 'Correo en modo prueba: ese destinatario no está permitido' :

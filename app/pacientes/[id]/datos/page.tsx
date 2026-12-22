@@ -7,7 +7,7 @@ import { buscarPacientesMismoRut, esRutChileno, rutParaGuardar, rutParaMostrar }
 import { 
   Save, Loader2, Info, User, FileDigit, CalendarDays, 
   Building2, MapPin, Map, Smartphone, Phone, Mail, 
-  Briefcase, Users, UserCircle2, ChevronDown, CheckCircle2, HeartPulse
+  Briefcase, Users, UserCircle2, ChevronDown, CheckCircle2, HeartPulse, BellOff
 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { toast } from 'sonner'
@@ -159,7 +159,8 @@ export default function DatosPersonalesPage() {
       apoderado_nombre: datos.apoderado_nombre || null,
       apoderado_rut: datos.apoderado_rut || null,
       referencia: datos.referencia || null,
-      numero_interno: datos.numero_interno || null
+      numero_interno: datos.numero_interno || null,
+      no_recibir_avisos: !!datos.no_recibir_avisos
     }
 
     try {
@@ -298,6 +299,14 @@ export default function DatosPersonalesPage() {
           <InputGroup label="Nombre Apoderado" value={datos.apoderado_nombre} onChange={(v:any) => setDatos({...datos, apoderado_nombre: v})} icon={User} />
           <InputGroup label="RUT Apoderado" value={datos.apoderado_rut} onChange={(v:any) => setDatos({...datos, apoderado_rut: v})} icon={FileDigit} />
         </div>
+
+        <label className={`mt-5 flex items-start gap-3 p-4 rounded-2xl border cursor-pointer transition-colors ${datos.no_recibir_avisos ? 'border-[#B01B48]/40 bg-[#B01B48]/[0.05]' : 'border-slate-200 hover:bg-slate-50'}`}>
+          <input type="checkbox" checked={!!datos.no_recibir_avisos} onChange={(e) => setDatos({...datos, no_recibir_avisos: e.target.checked})} className="mt-0.5 w-5 h-5 shrink-0 accent-[#B01B48]" />
+          <span className="text-left">
+            <span className="flex items-center gap-2 text-sm font-bold text-slate-800"><BellOff size={16} /> No quiere recibir avisos</span>
+            <span className="block mt-0.5 text-xs text-slate-500">No se le envían correos automáticos (recordatorios, presupuestos, deudas, cumpleaños) y aparece marcado en los recordatorios de WhatsApp. Los documentos que él mismo pida sí se pueden enviar.</span>
+          </span>
+        </label>
 
         <div className="mt-5 space-y-1.5 group">
           <label className="text-[11px] font-bold text-slate-500 tracking-wide ml-1 block group-focus-within:text-blue-600 transition-colors">Observaciones Internas</label>

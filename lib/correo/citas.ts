@@ -50,7 +50,7 @@ export async function enviarRecordatoriosDelDia(fechaISO = fechaChile(1), opcion
   const pausaMs = opciones.pausaMs ?? 6000
   const { data, error } = await supabaseAdmin
     .from('citas')
-    .select('id, inicio, estado, estado_confirmacion, motivo, paciente_id, profesional_id, pacientes(id, nombre, apellido, email, activo)')
+    .select('id, inicio, estado, estado_confirmacion, motivo, paciente_id, profesional_id, pacientes(id, nombre, apellido, email, activo, no_recibir_avisos)')
     .gte('inicio', `${fechaISO}T00:00:00`).lte('inicio', `${fechaISO}T23:59:59`)
     .order('inicio')
   if (error) throw error
@@ -64,10 +64,11 @@ export async function enviarRecordatoriosDelDia(fechaISO = fechaChile(1), opcion
   const doctores = await nombresDoctores(Array.from(new Set(vigentes.map((c: any) => c.profesional_id).filter(Boolean))))
   const grupos = agruparPorPaciente(vigentes.filter((c: any) => !yaEnviadas.has(c.id)))
 
-  const resumen = { fecha: fechaISO, citas: vigentes.length, enviados: 0, sinEmail: 0, omitidosPrueba: 0, errores: 0, pendientes: 0 }
+  const resumen = { fecha: fechaISO, citas: vigentes.length, enviados: 0, sinEmail: 0, sinAvisos: 0, omitidosPrueba: 0, errores: 0, pendientes: 0 }
   let intentos = 0
   for (const g of grupos) {
     const email = String(g.paciente.email || '').trim()
+    if (g.paciente.no_recibir_avisos) { resumen.sinAvisos++; continue }
     if (g.paciente.activo === false || !emailValido(email)) { resumen.sinEmail++; continue }
     if (!destinoPermitido(email)) { resumen.omitidosPrueba++; continue }
     if (intentos >= max) { resumen.pendientes++; continue }
@@ -92,13 +93,14 @@ export async function enviarConfirmacionCitas(citaIds: string[], enviadoPor?: st
   if (!citaIds.length) return { enviado: false, motivo: 'sin_citas' as const }
   const { data, error } = await supabaseAdmin
     .from('citas')
-    .select('id, inicio, estado, estado_confirmacion, motivo, paciente_id, profesional_id, pacientes(id, nombre, apellido, email, activo)')
+    .select('id, inicio, estado, estado_confirmacion, motivo, paciente_id, profesional_id, pacientes(id, nombre, apellido, email, activo, no_recibir_avisos)')
     .in('id', citaIds).order('inicio')
   if (error) throw error
   const vigentes = (data || []).filter(citaVigente)
   const g = agruparPorPaciente(vigentes)[0]
   if (!g) return { enviado: false, motivo: 'sin_citas' as const }
   const email = String(g.paciente.email || '').trim()
+  if (g.paciente.no_recibir_avisos) return { enviado: false, motivo: 'sin_avisos' as const }
   if (!emailValido(email)) return { enviado: false, motivo: 'sin_email' as const }
   if (!destinoPermitido(email)) return { enviado: false, motivo: 'modo_prueba' as const }
   const doctores = await nombresDoctores(Array.from(new Set(g.citas.map((c: any) => c.profesional_id).filter(Boolean))))
