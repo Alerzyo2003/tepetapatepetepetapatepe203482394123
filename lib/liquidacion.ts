@@ -7,6 +7,7 @@
 //   completó es posterior al último cierre.
 // - Convenios en cuotas (sindicatos): cada cuota pagada después del último cierre, con su %.
 // - Atenciones directas: las realizadas después del último cierre.
+// - Si la prestación tiene monto_clinica (ej: Rx incluidas en Fonasa), ese monto es de la clínica y el % se calcula sobre el resto.
 // Las liquidaciones ya cerradas no se recalculan.
 
 const ms = (f: any) => (f ? new Date(String(f).replace(' ', 'T')).getTime() : 0)
@@ -26,6 +27,10 @@ export function ultimoCierre(cierres: any[], corte: string): string | null {
   }
   return valor
 }
+
+// Monto fijo que se queda la clínica antes del % del doctor (ej: endodoncias Fonasa: 3 Rx = $10.500).
+// El doctor cobra su % sobre (precio - monto_clinica).
+export const montoClinica = (item: any) => Math.max(0, Number(item?.monto_clinica || 0))
 
 const pctItem = (item: any, pctDoctor: number) => {
   if (item?.tipo_reparto === 'doctor') return 1
@@ -78,6 +83,8 @@ export function liquidacionEnCurso({ pagos, pagosPosteriores = [], atenciones = 
     const pct = pctItem(item, pctDoctor)
     const costoLab = Number(item.costo_laboratorio || 0)
     const reembolsaLab = Boolean(item.lab_pagado_por_dr)
+    const paraClinica = Math.min(precio, montoClinica(item))
+    const fraccionDoctor = (precio - paraClinica) / precio
     const paciente = ps[0]?.pacientes
     const nombrePaciente = paciente ? `${paciente.nombre} ${paciente.apellido}` : 'Paciente'
     const base = {
@@ -111,8 +118,8 @@ export function liquidacionEnCurso({ pagos, pagosPosteriores = [], atenciones = 
           fecha: p.fecha_pago,
           montoPago: monto,
           descuentoLab: lab,
-          imponible: monto,
-          honorario: terminado ? monto * pct + (reembolsaLab ? lab : 0) : 0,
+          imponible: monto * fraccionDoctor,
+          honorario: terminado ? monto * fraccionDoctor * pct + (reembolsaLab ? lab : 0) : 0,
         })
       }
       continue
@@ -134,8 +141,8 @@ export function liquidacionEnCurso({ pagos, pagosPosteriores = [], atenciones = 
       fecha: new Date(fechaLista).toISOString(),
       montoPago: precio,
       descuentoLab: costoLab,
-      imponible: precio,
-      honorario: precio * pct + (reembolsaLab ? costoLab : 0),
+      imponible: precio - paraClinica,
+      honorario: (precio - paraClinica) * pct + (reembolsaLab ? costoLab : 0),
     })
   }
 

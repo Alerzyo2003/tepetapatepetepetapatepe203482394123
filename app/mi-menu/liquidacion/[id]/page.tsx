@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '@/lib/supabase'
 import { conveniosEnCuotas, esConvenioEnCuotas } from '@/lib/convenios'
-import { liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion, detalleDeCierres } from '@/lib/liquidacion'
+import { montoClinica, liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion, detalleDeCierres } from '@/lib/liquidacion'
 import { descargarExcel } from '@/lib/excel'
 import { xmlLiquidacion, porcentajePagado, textoConvenio } from '@/lib/liquidacionExcel'
 import { ChevronLeft, Printer, Download, DollarSign, Loader2, CheckCircle2, History, AlertCircle, Eye, X, Wallet } from 'lucide-react'
@@ -89,7 +89,7 @@ export default function MiDetalleLiquidacionPage() {
           .select(`
             id, monto, fecha_pago, profesional_id, paciente_id,
             pacientes ( id, nombre, apellido, prevision ),
-            presupuesto_items ( id, presupuesto_id, profesional_id, nombre_prestacion, precio_pactado, costo_laboratorio, lab_pagado_por_dr, estado, tipo_reparto, porcentaje_forzado, progreso, abonado, diente_id, cara, observacion )
+            presupuesto_items ( id, presupuesto_id, profesional_id, nombre_prestacion, precio_pactado, costo_laboratorio, lab_pagado_por_dr, estado, tipo_reparto, porcentaje_forzado, monto_clinica, progreso, abonado, diente_id, cara, observacion )
           `)
           .or('estado.is.null,estado.neq.Anulado') // incluye pagos sin estado
           .lte('fecha_pago', finMes)
@@ -164,7 +164,8 @@ export default function MiDetalleLiquidacionPage() {
         if (fraccionPago > 1) fraccionPago = 1;
 
         const labAplicado = costoLab * fraccionPago;
-        let montoImponible = montoPago;
+        // Lo que se queda la clínica (ej: Rx de Fonasa) no entra al % del doctor
+        let montoImponible = montoPago * (1 - Math.min(1, montoClinica(pItem) / precioPactado));
         if (montoImponible < 0) montoImponible = 0;
 
         const tipoReparto = pItem.tipo_reparto || 'general';

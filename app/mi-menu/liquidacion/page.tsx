@@ -10,7 +10,7 @@ import { ChevronLeft, Printer, DollarSign, Loader2, FlaskConical, CheckCircle2, 
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { conveniosEnCuotas, esConvenioEnCuotas } from '@/lib/convenios'
-import { liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion, detalleDeCierres } from '@/lib/liquidacion'
+import { montoClinica, liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion, detalleDeCierres } from '@/lib/liquidacion'
 import { motion, AnimatePresence } from 'framer-motion'
 
 // Función para evitar que caracteres especiales rompan el formato del Excel
@@ -137,7 +137,7 @@ export default function MiDetalleLiquidacionPage() {
             presupuesto_items ( 
               id, presupuesto_id, profesional_id, nombre_prestacion, precio_pactado, 
               abonado, costo_laboratorio, lab_pagado_por_dr, 
-              estado, tipo_reparto, porcentaje_forzado, diente_id, cara, observacion, progreso
+              estado, tipo_reparto, porcentaje_forzado, monto_clinica, diente_id, cara, observacion, progreso
             )
           `)
           .or('estado.is.null,estado.neq.Anulado') // incluye pagos sin estado
@@ -216,7 +216,8 @@ export default function MiDetalleLiquidacionPage() {
         if (fraccionPago > 1) fraccionPago = 1;
 
         const labAplicado = costoLab * fraccionPago;
-        let montoImponible = montoPago;
+        // Lo que se queda la clínica (ej: Rx de Fonasa) no entra al % del doctor
+        let montoImponible = montoPago * (1 - Math.min(1, montoClinica(pItem) / precioPactado));
         if (montoImponible < 0) montoImponible = 0;
 
         const tipoReparto = pItem.tipo_reparto || 'general';
