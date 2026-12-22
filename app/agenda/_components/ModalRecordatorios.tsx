@@ -180,7 +180,9 @@ export default function ModalRecordatorios({ abierto, onClose, profesionales, us
     setEnCurso(null);
   };
 
-  const vigentes = grupos.filter(g => !g.yaPaso);
+  // Quienes pidieron no recibir avisos quedan aparte: no entran en "Enviar siguiente"
+  const sinAvisos = grupos.filter(g => !g.yaPaso && g.paciente?.no_recibir_avisos);
+  const vigentes = grupos.filter(g => !g.yaPaso && !g.paciente?.no_recibir_avisos);
   const pendientes = vigentes.filter(g => g.estado === 'pendiente' && g.tieneTelefono);
   const sinTelefono = vigentes.filter(g => g.estado === 'pendiente' && !g.tieneTelefono);
   const fallidos = vigentes.filter(g => g.estado === 'fallido');
@@ -229,6 +231,7 @@ export default function ModalRecordatorios({ abierto, onClose, profesionales, us
           <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">{confirmadosTotal} confirmados</span>
           {fallidos.length > 0 && <span className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-100">{fallidos.length} no se pudo enviar</span>}
           {sinTelefono.length > 0 && <span className="px-2.5 py-1 rounded-full bg-red-50 text-red-600 border border-red-100">{sinTelefono.length} sin teléfono</span>}
+          {sinAvisos.length > 0 && <span className="px-2.5 py-1 rounded-full bg-[#B01B48]/10 text-[#B01B48] border border-[#B01B48]/20">{sinAvisos.length} no quiere avisos</span>}
           {esHoy && yaLlegaron > 0 && <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200">{yaLlegaron} ya en la clínica</span>}
           {esHoy && pasados.length > 0 && <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200">{pasados.length} ya pasó la hora</span>}
         </div>
@@ -245,11 +248,12 @@ export default function ModalRecordatorios({ abierto, onClose, profesionales, us
             <CalendarIcon size={48} className="text-slate-300" />
             <p className="text-sm font-bold uppercase tracking-wide text-slate-600">{esHoy && yaLlegaron > 0 ? 'Todos los pacientes de hoy ya llegaron' : 'Sin citas ese día'}</p>
           </div>
-        ) : [...pendientes, ...fallidos, ...sinTelefono, ...enviados, ...confirmados, ...pasados].map(g => {
+        ) : [...pendientes, ...fallidos, ...sinTelefono, ...enviados, ...confirmados, ...sinAvisos, ...pasados].map(g => {
           const esEnCurso = enCurso === g.key;
           const esSiguiente = !enCurso && pendientes[0]?.key === g.key;
           const badge =
             esEnCurso ? { txt: 'Abierto en WhatsApp', cls: 'bg-violet-100 text-violet-700' } :
+            !g.yaPaso && g.paciente?.no_recibir_avisos ? { txt: 'No quiere avisos', cls: 'bg-[#B01B48]/10 text-[#B01B48]' } :
             g.yaPaso ? { txt: g.estado === 'enviado' ? 'Ya pasó la hora · enviado' : 'Ya pasó la hora', cls: 'bg-slate-100 text-slate-500' } :
             g.estado === 'confirmado' ? { txt: 'Confirmado', cls: 'bg-emerald-100 text-emerald-700' } :
             g.estado === 'enviado' ? { txt: esHoy ? 'Enviado hoy' : 'Enviado · esperando', cls: 'bg-blue-100 text-blue-700' } :
@@ -299,6 +303,8 @@ export default function ModalRecordatorios({ abierto, onClose, profesionales, us
                   <CheckCircle2 className="text-emerald-500" size={22} />
                 ) : g.yaPaso ? (
                   <span className="text-[10px] font-bold tracking-wide text-slate-400 flex items-center gap-1.5"><Clock size={14} /> Llamar si no llega</span>
+                ) : g.paciente?.no_recibir_avisos ? (
+                  <span className="text-[11px] font-semibold text-slate-500">No enviar</span>
                 ) : (
                   <button
                     onClick={() => enviar(g)}

@@ -16,11 +16,12 @@ export async function enviarCorreoEnlace(citaId: string, token: string, motivoEn
     .eq('token_hash', hash).eq('cita_id', citaId).eq('estado', 'activo').maybeSingle()
   if (!enlace) return { enviado: false, motivo: 'error', error: 'Enlace no válido' }
   const { data: cita, error } = await supabaseAdmin.from('citas')
-    .select('id, inicio, estado, paciente_id, profesional_id, pacientes(id, nombre, email, activo)').eq('id', citaId).single()
+    .select('id, inicio, estado, paciente_id, profesional_id, pacientes(id, nombre, email, activo, no_recibir_avisos)').eq('id', citaId).single()
   if (error || !cita) return { enviado: false, motivo: 'error', error: error?.message || 'Cita no encontrada' }
   if (motivoEnlace === 'inasistencia' && cita.estado !== 'no_asiste') return { enviado: false, motivo: 'error', error: 'La cita no está marcada como No asiste' }
   const pac: any = Array.isArray(cita.pacientes) ? cita.pacientes[0] : cita.pacientes
   const email = String(pac?.email || '').trim()
+  if (pac?.no_recibir_avisos) return { enviado: false, motivo: 'sin_avisos' }
   if (!emailValido(email)) return { enviado: false, motivo: 'sin_email' }
   if (!destinoPermitido(email)) return { enviado: false, motivo: 'modo_prueba' }
   const { data: prof } = await supabaseAdmin.from('profesionales').select('nombre, apellido').eq('user_id', cita.profesional_id).maybeSingle()
@@ -62,7 +63,7 @@ export async function enviarCorreosInasistencia(opciones: { max?: number; pausaM
   const desde = `${fechaChile(-3)}T00:00:00`
 
   const { data: faltas, error } = await supabaseAdmin.from('citas')
-    .select('id, inicio, paciente_id, pacientes(email, activo)')
+    .select('id, inicio, paciente_id, pacientes(email, activo, no_recibir_avisos)')
     .eq('estado', 'no_asiste').gte('inicio', desde).lte('inicio', ahoraChile)
     .order('inicio', { ascending: false }).range(0, 1999)
   if (error) throw error
@@ -71,7 +72,7 @@ export async function enviarCorreosInasistencia(opciones: { max?: number; pausaM
   const porPaciente = new Map<string, any>()
   for (const c of faltas || []) {
     const pac: any = Array.isArray(c.pacientes) ? c.pacientes[0] : c.pacientes
-    if (!c.paciente_id || porPaciente.has(c.paciente_id) || pac?.activo === false || !emailValido(pac?.email)) continue
+    if (!c.paciente_id || porPaciente.has(c.paciente_id) || pac?.activo === false || pac?.no_recibir_avisos || !emailValido(pac?.email)) continue
     porPaciente.set(c.paciente_id, c)
   }
   const candidatos = [...porPaciente.values()]

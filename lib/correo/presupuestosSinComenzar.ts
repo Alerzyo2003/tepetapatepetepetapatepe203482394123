@@ -33,7 +33,7 @@ export async function candidatosPresupuesto(ahora = Date.now()): Promise<Candida
   const pacIds = Array.from(new Set(enEtapa.map(p => p.paciente_id)))
   const [{ data: items }, { data: pacs }, { data: futuras }, { data: aprobados }, { data: previos }] = await Promise.all([
     supabaseAdmin.from('presupuesto_items').select('presupuesto_id, nombre_prestacion, precio_pactado, cantidad, estado, progreso, abonado').in('presupuesto_id', ids),
-    supabaseAdmin.from('pacientes').select('id, nombre, apellido, email, activo').in('id', pacIds),
+    supabaseAdmin.from('pacientes').select('id, nombre, apellido, email, activo, no_recibir_avisos').in('id', pacIds),
     supabaseAdmin.from('citas').select('paciente_id, estado').in('paciente_id', pacIds).gte('inicio', new Date(ahora).toISOString()),
     supabaseAdmin.from('presupuestos').select('paciente_id, created_at').in('paciente_id', pacIds).eq('aprobado', true),
     supabaseAdmin.from('correos_enviados').select('paciente_id, referencia_id, creado_en').eq('tipo', 'presupuesto_recordatorio').eq('estado', 'enviado').in('paciente_id', pacIds),
@@ -48,7 +48,7 @@ export async function candidatosPresupuesto(ahora = Date.now()): Promise<Candida
   const out = new Map<string, CandidatoPresupuesto>()
   for (const p of enEtapa) {
     const pac: any = pacientes.get(p.paciente_id)
-    if (!pac || pac.activo === false || !emailValido(pac.email)) continue
+    if (!pac || pac.activo === false || pac.no_recibir_avisos || !emailValido(pac.email)) continue
     if (conHora.has(p.paciente_id) || avisoReciente.has(p.paciente_id)) continue
     if (yaAvisado.has(`${p.id}:${p.etapa}`)) continue
     // Ya comenzó otro tratamiento después de este presupuesto

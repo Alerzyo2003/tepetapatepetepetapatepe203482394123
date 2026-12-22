@@ -8,6 +8,8 @@ import Link from 'next/link'
 import { motion } from 'framer-motion'
 import dynamic from 'next/dynamic'
 import { obtenerFinanzasPacientes } from '@/app/agenda/_components/data'
+import { useAccesoFicha } from '@/components/Seguridad/useAccesoFicha'
+import MotivoFichaAjena from '@/components/Seguridad/MotivoFichaAjena'
 
 // --- LAZY LOADING DE MODALES ---
 const ModalAgendarCita = dynamic(() => import('@/components/Modales/ModalAgendarCita'), { ssr: false })
@@ -17,7 +19,16 @@ const ModalHistorialCitas = dynamic(() => import('@/components/Modales/DropdownH
 const ModalProximasCitas = dynamic(() => import('@/components/Modales/DropdownProximasCitas'), { ssr: false })
 const ModalRxTomada = dynamic(() => import('@/components/Modales/ModalRxTomada'), { ssr: false })
 
+// Registra quién abre la ficha y, si es un doctor con un paciente que no es suyo, pide antes el motivo (Ley 20.584)
 export default function PacienteLayout({ children }: { children: React.ReactNode }) {
+  const id = useParams().id as string
+  const { acceso, abrirConMotivo } = useAccesoFicha(id)
+  if (acceso === 'pide_motivo') return <MotivoFichaAjena pacienteId={id} onAbrir={abrirConMotivo} />
+  if (acceso === 'revisando') return <CargandoFicha />
+  return <FichaPaciente>{children}</FichaPaciente>
+}
+
+function FichaPaciente({ children }: { children: React.ReactNode }) {
   const params = useParams()
   const id = params.id as string
   const pathname = usePathname()
@@ -119,7 +130,7 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
     try {
       const hoy = new Date().toISOString();
       const [resPac, resAnt, resCitasProx, resCitasAnt, resProfs] = await Promise.all([
-        supabase.from('pacientes').select('id, nombre, apellido, rut, sexo, fecha_nacimiento, prevision, tramo_fonasa, telefono, activo').eq('id', id).maybeSingle(),
+        supabase.from('pacientes').select('id, nombre, apellido, rut, sexo, fecha_nacimiento, prevision, tramo_fonasa, telefono, activo, no_recibir_avisos').eq('id', id).maybeSingle(),
         supabase.from('antecedentes').select('id, categoria, contenido').eq('paciente_id', id),
         supabase.from('citas').select('id, inicio, fin, estado, estado_confirmacion, motivo, profesional_id')
           .eq('paciente_id', id).gte('inicio', hoy).neq('estado', 'cancelada').order('inicio', { ascending: true }).limit(3),
@@ -165,24 +176,7 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
   const hoyLocal = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santiago' });
   const citaDeHoy = [...citasAnteriores, ...proximasCitas].find((c: any) => String(c.inicio || '').startsWith(hoyLocal) && !['cancelada', 'no_asiste'].includes(c.estado));
 
-  if (!paciente) return (
-    <div className="min-h-screen w-full bg-[#F4F6F9]" aria-busy="true" aria-label="Cargando ficha">
-      <div className="bg-white border-b border-slate-200 px-4 py-3 animate-pulse">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-full bg-slate-200" />
-          <div className="flex-1 space-y-2">
-            <div className="h-4 w-48 rounded bg-slate-200" />
-            <div className="h-3 w-72 max-w-full rounded bg-slate-100" />
-          </div>
-          <div className="hidden xl:flex gap-1.5">{[0, 1, 2].map(k => <div key={k} className="w-36 h-12 rounded-xl bg-slate-100" />)}</div>
-        </div>
-        <div className="flex gap-2 mt-3">{[0, 1, 2, 3, 4].map(k => <div key={k} className="h-9 w-24 rounded-xl bg-slate-100" />)}</div>
-      </div>
-      <div className="p-4 grid gap-4 md:grid-cols-2 animate-pulse">
-        {[0, 1, 2, 3].map(k => <div key={k} className="h-40 rounded-2xl bg-white border border-slate-200" />)}
-      </div>
-    </div>
-  )
+  if (!paciente) return <CargandoFicha />
 
   if (paciente && paciente.activo === false) return (
     <div className="h-screen flex items-center justify-center bg-[#F4F6F9] p-6 selection:bg-red-100">
@@ -229,6 +223,12 @@ export default function PacienteLayout({ children }: { children: React.ReactNode
                   <>
                     <span className="hidden sm:inline text-slate-300">|</span>
                     <span className="whitespace-nowrap font-semibold text-sky-700" title="Tramo de Fonasa (se cambia en Perfil)">Fonasa {paciente.tramo_fonasa}</span>
+                  </>
+                )}
+                {paciente.no_recibir_avisos && (
+                  <>
+                    <span className="hidden sm:inline text-slate-300">|</span>
+                    <span className="whitespace-nowrap font-semibold text-[#B01B48]" title="Pidió no recibir recordatorios ni correos (se cambia en Perfil)">No quiere avisos</span>
                   </>
                 )}
               </div>
@@ -439,5 +439,26 @@ function SubTabLink({ href, active, label }: any) {
     >
       {label}
     </Link>
+  )
+}
+
+function CargandoFicha() {
+  return (
+    <div className="min-h-screen w-full bg-[#F4F6F9]" aria-busy="true" aria-label="Cargando ficha">
+      <div className="bg-white border-b border-slate-200 px-4 py-3 animate-pulse">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-full bg-slate-200" />
+          <div className="flex-1 space-y-2">
+            <div className="h-4 w-48 rounded bg-slate-200" />
+            <div className="h-3 w-72 max-w-full rounded bg-slate-100" />
+          </div>
+          <div className="hidden xl:flex gap-1.5">{[0, 1, 2].map(k => <div key={k} className="w-36 h-12 rounded-xl bg-slate-100" />)}</div>
+        </div>
+        <div className="flex gap-2 mt-3">{[0, 1, 2, 3, 4].map(k => <div key={k} className="h-9 w-24 rounded-xl bg-slate-100" />)}</div>
+      </div>
+      <div className="p-4 grid gap-4 md:grid-cols-2 animate-pulse">
+        {[0, 1, 2, 3].map(k => <div key={k} className="h-40 rounded-2xl bg-white border border-slate-200" />)}
+      </div>
+    </div>
   )
 }

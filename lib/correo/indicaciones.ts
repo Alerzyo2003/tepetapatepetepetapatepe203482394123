@@ -69,7 +69,7 @@ export async function enviarIndicacionesPostAtencion(opciones: { max?: number; p
   if (!grupos.size) return resumen
   const pacIds = Array.from(new Set([...grupos.values()].map(g => g.pacienteId)))
   const [{ data: pacs }, { data: previos }] = await Promise.all([
-    supabaseAdmin.from('pacientes').select('id, nombre, email, activo').in('id', pacIds),
+    supabaseAdmin.from('pacientes').select('id, nombre, email, activo, no_recibir_avisos').in('id', pacIds),
     supabaseAdmin.from('correos_enviados').select('paciente_id, referencia_id').eq('tipo', 'indicaciones').eq('estado', 'enviado')
       .in('paciente_id', pacIds).gte('creado_en', new Date(ahora - 3 * 86400000).toISOString()),
   ])
@@ -84,7 +84,7 @@ export async function enviarIndicacionesPostAtencion(opciones: { max?: number; p
   let intentos = 0
   for (const g of grupos.values()) {
     const p: any = pacientes.get(g.pacienteId)
-    if (!p || p.activo === false) continue
+    if (!p || p.activo === false || p.no_recibir_avisos) continue
     const cats = ORDEN.filter(c => g.cats.has(c) && !enviado.has(`${g.pacienteId}|${g.fecha}|${c}`))
     if (!cats.length) { resumen.yaEnviados++; continue }
     const email = String(p.email || '').trim()

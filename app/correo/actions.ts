@@ -28,8 +28,12 @@ async function usuarioActual() {
   })
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('No autenticado')
-  const { data: perfil } = await supabaseAdmin.from('perfiles').select('rol, nombre_completo').eq('id', user.id).single()
-  if (!perfil || !ROLES_EQUIPO.includes(perfil.rol)) throw new Error('Sin permisos')
+  // get_my_rol no entrega el rol si la cuenta tiene verificación en dos pasos y falta el código
+  const [{ data: perfil }, { data: rol }] = await Promise.all([
+    supabaseAdmin.from('perfiles').select('rol, nombre_completo').eq('id', user.id).single(),
+    supabase.rpc('get_my_rol'),
+  ])
+  if (!perfil || !ROLES_EQUIPO.includes(rol)) throw new Error('Sin permisos')
   return { id: user.id, rol: perfil.rol as string, nombre: perfil.nombre_completo as string }
 }
 

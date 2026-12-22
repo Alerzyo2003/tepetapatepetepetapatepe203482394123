@@ -30,8 +30,34 @@ async function verificarAdmin() {
   
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('No autenticado')
-  const { data: perfil } = await supabase.from('perfiles').select('rol').eq('id', user.id).single()
-  if (perfil?.rol !== 'ADMIN') throw new Error('Sin permisos')
+  // get_my_rol no entrega el rol si la cuenta tiene verificación en dos pasos y falta el código
+  const { data: rol } = await supabase.rpc('get_my_rol')
+  if (rol !== 'ADMIN') throw new Error('Sin permisos')
+  return user.id
+}
+
+// Quita la verificación en dos pasos a alguien del equipo (perdió o cambió el teléfono)
+export async function quitarDosPasos(userId: string) {
+  try {
+    const adminId = await verificarAdmin()
+    const { data, error } = await supabaseAdmin.auth.admin.mfa.listFactors({ userId })
+    if (error) throw error
+    if (!data.factors.length) return { success: true, tenia: false }
+    for (const f of data.factors) {
+      const { error: errQuitar } = await supabaseAdmin.auth.admin.mfa.deleteFactor({ id: f.id, userId })
+      if (errQuitar) throw errQuitar
+    }
+    const { data: perfiles } = await supabaseAdmin.from('perfiles').select('id, nombre_completo, rol, rut').in('id', [adminId, userId])
+    const admin = perfiles?.find(p => p.id === adminId)
+    await supabaseAdmin.from('auditoria_clinica').insert([{
+      usuario_id: adminId, nombre_usuario: admin?.nombre_completo, rol_al_momento: admin?.rol, rut_usuario: admin?.rut,
+      accion: 'QUITAR VERIFICACIÓN EN DOS PASOS', tabla: 'perfiles', registro_afectado_id: userId,
+      detalles: `Quitó la verificación en dos pasos de ${perfiles?.find(p => p.id === userId)?.nombre_completo || userId}`,
+    }])
+    return { success: true, tenia: true }
+  } catch (err: any) {
+    return { error: err.message as string }
+  }
 }
 
 export async function crearCuentaProfesional(formData: any) {
