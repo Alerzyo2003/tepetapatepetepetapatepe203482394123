@@ -427,7 +427,7 @@ export default function AgendaPage() {
   if (cargandoPagina) return <PantallaCarga />;
 
   const botonCabecera = "justify-center px-3 md:px-4 h-10 rounded-lg border text-sm font-semibold transition-colors flex items-center gap-2 bg-white whitespace-nowrap";
-  const pendientesMas = citasOnlinePendientes.length + (puedeVerAgendaCompleta ? inasistenciasPorReagendar + citasSinProximaHora.length + enListaEspera : 0);
+  const pendientesMas = puedeVerAgendaCompleta ? inasistenciasPorReagendar + citasSinProximaHora.length + enListaEspera : 0;
   const itemMas = (abrir: () => void, icono: ReactNode, texto: string, cuenta: number, colorCuenta: string) => (
     <button onClick={() => { setMasAbierto(false); abrir(); }} className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-slate-700 font-semibold hover:bg-[#F4F6F9]">
       {icono} <span className="flex-1">{texto}</span>
@@ -454,11 +454,19 @@ export default function AgendaPage() {
             </button>
           )}
 
+          {/* Citas web: siempre a la vista para no perder ninguna solicitud */}
+          <button onClick={() => setModal('web')} title="Validar citas pedidas por la web" className={`relative ${botonCabecera} ${citasOnlinePendientes.length > 0 ? 'border-[#B01B48] !bg-[#B01B48] text-white hover:!bg-[#951640] shadow-md shadow-[#B01B48]/25' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+            <Globe size={15} /> <span className="hidden sm:inline">Citas web</span>
+            {citasOnlinePendientes.length > 0 && (
+              <span className="min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full bg-white text-[#B01B48] text-[11px] font-bold animate-pulse">{citasOnlinePendientes.length}</span>
+            )}
+          </button>
+
           <div className="relative flex-1 sm:flex-none">
             <button onClick={() => setMasAbierto(v => !v)} aria-expanded={masAbierto} className={`relative w-full ${botonCabecera} border-slate-200 text-slate-600 hover:bg-slate-50 ${masAbierto ? 'bg-slate-50' : ''}`}>
-              <MoreHorizontal size={15} /> <span>Más</span> <ChevronDown size={13} className={`transition-transform ${masAbierto ? 'rotate-180' : ''}`} />
+              <MoreHorizontal size={15} /> <span className="hidden min-[400px]:inline sm:inline">Más</span> <ChevronDown size={13} className={`transition-transform ${masAbierto ? 'rotate-180' : ''}`} />
               {pendientesMas > 0 && (
-                <span className={`absolute -top-2 -right-2 text-white text-[10px] min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full font-bold shadow-md ${citasOnlinePendientes.length > 0 ? 'bg-[#B01B48] animate-pulse' : 'bg-[#0596AF]'}`}>{pendientesMas}</span>
+                <span className={`absolute -top-2 -right-2 text-white text-[10px] min-w-[1.25rem] h-5 px-1 flex items-center justify-center rounded-full font-bold shadow-md bg-[#0596AF]`}>{pendientesMas}</span>
               )}
             </button>
             {masAbierto && (
@@ -468,7 +476,6 @@ export default function AgendaPage() {
                   {itemMas(() => { setCitaReprogramar(null); setModal('buscarHora'); }, <Search size={16} className="text-[#0596AF]" />, 'Buscar hora libre', 0, '')}
                   <div className="my-1 border-t border-slate-100" />
                   <p className="px-3 pt-1.5 pb-1 text-xs font-semibold text-slate-400">Por revisar</p>
-                  {itemMas(() => setModal('web'), <Globe size={16} className="text-[#0596AF]" />, 'Validar citas web', citasOnlinePendientes.length, 'bg-[#B01B48]')}
                   {puedeVerAgendaCompleta && itemMas(() => setModal('inasistencias'), <CalendarX size={16} className="text-[#B01B48]" />, 'No asistieron', inasistenciasPorReagendar, 'bg-[#B01B48]')}
                   {puedeVerAgendaCompleta && itemMas(() => setModal('sinHora'), <CalendarPlus size={16} className="text-[#B7790A]" />, 'Sin próxima hora', citasSinProximaHora.length, 'bg-[#FCB62C] !text-[#071B39]')}
                   {puedeVerAgendaCompleta && itemMas(() => setModal('listaEspera'), <Hourglass size={16} className="text-[#0596AF]" />, 'Lista de espera', enListaEspera, 'bg-[#0596AF]')}
