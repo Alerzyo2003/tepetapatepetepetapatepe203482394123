@@ -320,3 +320,17 @@ export const escapeHtml = (s: any) => String(s ?? '').replace(/[&<>"']/g, c => (
 
 // Quita caracteres que rompen el filtro .or() de PostgREST
 export const limpiarParaFiltro = (s: string) => s.replace(/[,()*%\\"']/g, '');
+
+// Nombres guardados en MAYÚSCULAS (importados de Dentalink) se muestran como nombre propio: "MARÍA DE LA CRUZ" → "María de la Cruz".
+// "S/N" y siglas de una letra quedan igual.
+const PARTICULAS = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'e', 'da', 'do', 'van', 'von']);
+export const nombrePropio = (texto?: string | null) => {
+  if (!texto) return '';
+  let primera = true;
+  return texto.replace(/\p{L}+/gu, (palabra) => {
+    const minus = palabra.toLocaleLowerCase('es-CL');
+    const fuera = !primera && PARTICULAS.has(minus);
+    primera = false;
+    return fuera ? minus : minus.charAt(0).toLocaleUpperCase('es-CL') + minus.slice(1);
+  });
+};

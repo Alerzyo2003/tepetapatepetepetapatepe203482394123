@@ -238,7 +238,7 @@ export default function ChatGlobal({ session }: { session: any }) {
   const isChatActivoOnline = usuariosConectados.includes(otroEnChatActivoId);
 
   return (
-    <div className="fixed bottom-6 right-6 md:bottom-8 md:right-8 z-[99999] font-sans flex flex-col items-end">
+    <div className="fixed bottom-3 right-3 md:bottom-6 md:right-6 z-[99999] font-sans flex flex-col items-end">
       
       
       <input type="file" accept="image/*" ref={fileInputRef} onChange={subirImagen} className="hidden" />
@@ -471,13 +471,13 @@ export default function ChatGlobal({ session }: { session: any }) {
                setUnread(false); 
             }
         }}
-        className={`w-14 h-14 rounded-full flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] relative z-50 border-2 border-[#047C91]
+        className={`w-11 h-11 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] relative z-50 border-2 border-[#047C91]
           ${isOpen 
             ? 'bg-white text-[#12294F] shadow-lg rotate-90 scale-95' 
             : 'bg-[#12294F] text-[#047C91] hover:scale-105 shadow-[0_10px_25px_-5px_rgba(26,36,56,0.5)]'}
         `}
       >
-        {isOpen ? <X size={26} strokeWidth={2} /> : <MessageSquareText size={26} strokeWidth={2} />}
+        {isOpen ? <X size={22} strokeWidth={2} /> : <MessageSquareText size={22} strokeWidth={2} />}
         
         {unread && !isOpen && (
           <span className="absolute -top-1 -right-1 flex h-4 w-4">
