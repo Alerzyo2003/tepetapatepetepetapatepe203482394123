@@ -8,7 +8,7 @@ import {
   Stethoscope, Plus, Save, X, Loader2, 
   Clipboard, Trash2, Edit3, 
   Printer, EyeOff, User, Calendar, Clock,
-  Bold, Italic, Underline, Highlighter, Eraser, List, CheckCircle2, ClipboardPen
+  Bold, Italic, Underline, Highlighter, Eraser, List, CheckCircle2, ClipboardPen, XCircle
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
@@ -19,7 +19,7 @@ import { autorEvolucion, cargarDatosAutores, ESTILO_AUTOR, sinMarcaRegistrado, t
 // Las evoluciones hechas desde el presupuesto guardan la lista en la columna "prestaciones".
 // Las anteriores (o si esa columna no existe) se reconstruyen con la fecha de evolución (EvoFec)
 // que queda en cada prestación del presupuesto indicado en "observaciones".
-type PrestacionEvo = { id?: string; nombre: string; pieza?: number | string | null; cara?: string | null; zona?: string | null; avance?: number | null }
+type PrestacionEvo = { id?: string; nombre: string; pieza?: number | string | null; cara?: string | null; zona?: string | null; avance?: number | null; anulada?: boolean; anulada_motivo?: string | null; antes?: string | null }
 const RE_AUTO = /^Evolución de (\d+) prestacion\(es\) al (\d+)% en presupuesto (\S+)/i
 const RE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const metaItem = (item: any, clave: string) => {
@@ -60,7 +60,7 @@ async function reconstruirPrestaciones(evs: any[]): Promise<Record<string, Prest
   return out
 }
 const textoPrestacion = (p: PrestacionEvo) =>
-  `${p.nombre}${p.pieza ? ` · pieza ${p.pieza}` : ''}${p.cara ? ` · cara ${p.cara}` : ''}${!p.pieza && p.zona ? ` · ${p.zona}` : ''}${p.avance != null ? ` · ${p.avance}%` : ''}`
+  `${p.nombre}${p.pieza ? ` · pieza ${p.pieza}` : ''}${p.cara ? ` · cara ${p.cara}` : ''}${!p.pieza && p.zona ? ` · ${p.zona}` : ''}${p.avance != null ? ` · ${p.avance}%` : ''}${p.antes ? ` (antes: ${p.antes})` : ''}${p.anulada ? ` · ANULADA${p.anulada_motivo ? `: ${p.anulada_motivo}` : ''}` : ''}`
 
 export default function EvolucionesPage() {
   const { id: paciente_id } = useParams()
@@ -489,8 +489,8 @@ export default function EvolucionesPage() {
                         {ev.prestaciones_evo.length > 0 ? (
                           <div className="flex flex-wrap gap-1.5">
                             {ev.prestaciones_evo.map((p: PrestacionEvo, i: number) => (
-                              <span key={p.id || i} className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded-lg px-2.5 py-1 shadow-sm">
-                                <CheckCircle2 size={12} className="text-emerald-500 shrink-0" /> {textoPrestacion(p)}
+                              <span key={p.id || i} className={`inline-flex items-center gap-1.5 text-[11px] font-bold border rounded-lg px-2.5 py-1 shadow-sm ${p.anulada ? 'text-red-700 bg-red-50 border-red-200' : 'text-slate-700 bg-white border-slate-200'}`}>
+                                {p.anulada ? <XCircle size={12} className="text-red-500 shrink-0" /> : <CheckCircle2 size={12} className="text-emerald-500 shrink-0" />} {textoPrestacion(p)}
                               </span>
                             ))}
                           </div>

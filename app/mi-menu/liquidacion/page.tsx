@@ -10,7 +10,7 @@ import { ChevronLeft, Printer, DollarSign, Loader2, FlaskConical, CheckCircle2, 
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { conveniosEnCuotas, esConvenioEnCuotas } from '@/lib/convenios'
-import { montoClinica, liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion, detalleDeCierres } from '@/lib/liquidacion'
+import { montoClinica, liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion, detalleDeCierres, honorariosDeAnuladas } from '@/lib/liquidacion'
 import { motion, AnimatePresence } from 'framer-motion'
 
 // Función para evitar que caracteres especiales rompan el formato del Excel
@@ -316,6 +316,7 @@ export default function MiDetalleLiquidacionPage() {
       });
       const posterioresAlMes = await pagosPosterioresAlCorte(supabase, finMes);
       const realizadoEnMap = await fechasRealizacion(supabase);
+      const anuladasDoctor = await honorariosDeAnuladas(prof.user_id);
       const pendientesFinal = liquidacionEnCurso({
         pagos: pagosDelDoctor,
         pagosPosteriores: posterioresAlMes,
@@ -325,6 +326,7 @@ export default function MiDetalleLiquidacionPage() {
         desde: ultimoCierre(liqsCerradas, finMes),
         corte: finMes,
         realizadoEn: realizadoEnMap,
+        anuladas: anuladasDoctor,
       });
 
       // Cierres hechos con la regla actual: se muestra exactamente lo que se pagó en cada uno
@@ -336,6 +338,7 @@ export default function MiDetalleLiquidacionPage() {
         pctDoctor: porcentajeDr,
         esEnCuotas: (prevision: any) => esConvenioEnCuotas(prevision, setCuotas),
         realizadoEn: realizadoEnMap,
+        anuladas: anuladasDoctor,
       });
       cierresList.forEach((c: any) => { const d = detalleCierres.get(c.id); if (d) c.items = d; });
 

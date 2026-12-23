@@ -160,7 +160,8 @@ export default function ListaTratamientosPage() {
     setPlanes(listaFinal);
   }
 
-  function procesarPlan(plan: any, items: any[]) {
+  function procesarPlan(plan: any, todos: any[]) {
+    const items = todos.filter(i => String(i.estado).toLowerCase() !== 'cancelada'); // lo anulado no suma
     const totalItems = items.length;
 
     const sumaProgresos = items.reduce((acc, item) => {

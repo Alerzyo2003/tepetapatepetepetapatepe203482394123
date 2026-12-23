@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect, useMemo, Suspense } from 'react'
-import { useParams, usePathname } from 'next/navigation'
+import { useParams, usePathname, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { createPortal } from 'react-dom'
 import { 
@@ -14,6 +14,8 @@ import Link from 'next/link'
 import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
 import { DienteDibujo, IconoZona, type ElementoPieza, LogoTratamiento } from '@/components/DienteDibujo'
 import BotonDictar from '@/components/Voz/BotonDictar'
+import ModalAnular, { type ResultadoAnular } from '@/components/Tratamientos/ModalAnular'
+import ListaAnuladas from '@/components/Tratamientos/ListaAnuladas'
 import { numerarPaginas, pdfDeElementoAncho } from '@/lib/correo/pdfCliente'
 
 // DENTICIÓN PERMANENTE
@@ -163,6 +165,9 @@ export default function DetalleTratamientoPage() {
   const [guardandoMulti, setGuardandoMulti] = useState(false);
   const [modalConfirmarPrestacion, setModalConfirmarPrestacion] = useState<{abierto: boolean, prestacion: any}>({abierto: false, prestacion: null});
   const [procesandoId, setProcesandoId] = useState<string | null>(null);
+  const [itemAnular, setItemAnular] = useState<any>(null);
+  const [versionAnuladas, setVersionAnuladas] = useState(0);
+  const router = useRouter();
 
   const [modalIcono, setModalIcono] = useState<{abierto: boolean, prestacion: any, autoAdd?: boolean}>({
     abierto: false, prestacion: null, autoAdd: false
@@ -285,8 +290,8 @@ export default function DetalleTratamientoPage() {
     }
   };
 
-  async function fetchDatosFinales() {
-    setCargando(true)
+  async function fetchDatosFinales(sinPantallaDeCarga = false) {
+    if (!sinPantallaDeCarga) setCargando(true)
     try {
       const { data: pres } = await supabase.from('presupuestos').select(`
         *, 
@@ -512,7 +517,7 @@ export default function DetalleTratamientoPage() {
     const { data: { session } } = await supabase.auth.getSession();
     if (session?.user) {
        setUsuarioLogueado(session.user);
-       const { data: pData } = await supabase.from('perfiles').select('rol').eq('id', session.user.id).maybeSingle();
+       const { data: pData } = await supabase.from('perfiles').select('rol, nombre_completo').eq('id', session.user.id).maybeSingle();
        if (pData) {
           setPerfil(pData);
           if (pData.rol !== 'ADMIN' && pData.rol !== 'RECEPCIONISTA') {
@@ -875,42 +880,40 @@ export default function DetalleTratamientoPage() {
     }
   }
 
-  const handleCancelarPrestacion = async (item: any) => {
-    if (!item || !item.id) return;
+  // Anulada desde la ventana: se vuelve a leer el plan y se cuenta qué pasó con el dinero
+  const alAnular = (r: ResultadoAnular) => {
+    setItemAnular(null);
+    setItemsAEvolucionar([]);
+    setVersionAnuladas(v => v + 1);
+    refrescarSaldoPaciente();
+    fetchDatosFinales(true);
+    const pesos = (n: number) => `$${n.toLocaleString('es-CL')}`;
+    toast.success(r.cambiadaPor ? `Cambiada por ${r.cambiadaPor}.` : 'Prestación anulada.', {
+      description: [
+        r.aplicado > 0 && !r.cambiadaPor ? `${pesos(r.aplicado)} pasaron a la otra prestación.` : '',
+        r.quedaEnSaldo > 0 ? `${pesos(r.quedaEnSaldo)} quedaron como saldo a favor del paciente.` : '',
+        r.doctorYaPagado ? 'El doctor ya la había cobrado: quedó en Liquidaciones para revisar.' : '',
+      ].filter(Boolean).join(' ') || undefined,
+      duration: 8000,
+    });
+    if (r.pedirDevolucion) router.push(`/devoluciones?paciente=${presupuestoData?.paciente_id}`);
+  }
 
-    const abonado = Number(item.abonado || 0);
-    const confirmMessage = `¿Estás seguro de ANULAR la prestación "${item.display_nombre}"?\n\n` +
-      `Esta acción marcará el tratamiento como "Cancelado" y no se podrá revertir.\n\n` +
-      (abonado > 0 ? `Se han detectado $${abonado.toLocaleString('es-CL')} en pagos. Ese dinero quedará en la Billetera Virtual (Saldo a Favor) del paciente y seguirá contado en la caja del día en que se cobró.` : 'No se han detectado pagos asociados a esta prestación.') +
-      `\n\n¿Deseas continuar?`;
-
-    if (!window.confirm(confirmMessage)) {
-      return;
-    }
-
+  // Marcado por error hoy: vuelve al avance anterior y la evolución queda anulada en la ficha
+  const deshacerEvolucion = async (item: any) => {
+    if (!window.confirm(`¿Deshacer la evolución de hoy de "${item.display_nombre}"?\n\nVuelve al avance que tenía antes. Los pagos no cambian.`)) return;
     setProcesandoId(item.id);
-    try {
-      const { data: resultado, error: errCancelar } = await supabase.rpc('cancelar_prestacion', {
-        p_item_id: String(item.id),
-        p_motivo: `Prestación "${item.display_nombre}" cancelada`,
-      });
-      if (errCancelar) throw errCancelar;
-      const movido = Number((resultado as any)?.pasado_a_saldo || 0);
-
-      await supabase.from('auditoria_clinica').insert([{
-        usuario_id: usuarioLogueado?.id,
-        accion: 'CANCEL / PRESTACIÓN',
-        tabla: 'presupuesto_items, pagos, pacientes',
-        detalles: `Canceló la prestación "${item.display_nombre}" (ID: ${item.id}). ${movido > 0 ? `Se movieron $${movido.toLocaleString('es-CL')} a saldo a favor.` : ''}`
-      }]);
-
-      const { data: itemDb } = await supabase.from('presupuesto_items').select('abonado').eq('id', item.id).maybeSingle();
-      const abonadoQueda = Number(itemDb?.abonado || 0);
-      setAcciones(prev => prev.map(a => a.id === item.id ? { ...a, estado: 'cancelada', abonado: abonadoQueda, display_abonado: abonadoQueda, display_saldo: Number(a.display_pactado || 0) - abonadoQueda } : a));
-      if (movido > 0) refrescarSaldoPaciente();
-      toast.success("Prestación anulada correctamente.");
-
-    } catch (err: any) { toast.error("Error al anular la prestación: " + err.message); } finally { setProcesandoId(null); }
+    const { data, error } = await supabase.rpc('deshacer_evolucion', { p_item: item.id });
+    setProcesandoId(null);
+    if (error) return toast.error('No se pudo deshacer', { description: error.message });
+    toast.success(`Evolución deshecha. Volvió al ${(data as any)?.avance ?? 0}%.`);
+    fetchDatosFinales(true);
+  }
+  const evolucionadaHoy = (item: any) => {
+    if (!(item.avance > 0) || !item.evo_fecha || item.estado === 'cancelada') return false;
+    if (perfil?.rol === 'DENTISTA' && item.evo_doc !== usuarioLogueado?.id) return false;
+    const dia = (f: any) => new Date(f).toLocaleDateString('es-CL', { timeZone: 'America/Santiago' });
+    return dia(item.evo_fecha) === dia(new Date());
   }
 
   const eliminarHallazgoEspecifico = async (diente: number, hallazgoNombre: string) => {
@@ -933,78 +936,34 @@ export default function DetalleTratamientoPage() {
     const item = acciones.find(a => a.id === id || a.tempId === tempId);
     if (!item) return;
 
-    if (item.avance > 0 || item.progreso > 0) {
-      return toast.error("No se puede eliminar un tratamiento que ya ha sido iniciado.");
+    // Con pagos o evoluciones no se elimina: se anula, para que quede el respaldo
+    if (item.avance > 0 || item.progreso > 0 || Number(item.abonado || 0) > 0) {
+      return toast.error("Ya tiene pagos o evoluciones: hay que anularla, no eliminarla.");
     }
 
     if (id && item.presupuesto_id) {
-      const pesos = (n: number) => `$${n.toLocaleString('es-CL')}`;
-      let movido = 0;
+      if (!window.confirm(`¿Estás seguro de que quieres eliminar la prestación "${item.display_nombre}"? Esta acción no se puede deshacer.`)) return;
       setProcesandoId(id);
       try {
-        const [{ data: pagosItem, error: errPagos }, { data: itemDb, error: errItem }] = await Promise.all([
-          supabase.from('pagos').select('id, monto, estado').eq('item_id', id),
-          supabase.from('presupuesto_items').select('abonado').eq('id', id).maybeSingle(),
-        ]);
+        const { count, error: errPagos } = await supabase.from('pagos').select('id', { count: 'exact', head: true }).eq('item_id', id);
         if (errPagos) throw errPagos;
-        if (errItem) throw errItem;
-        const pagos = pagosItem || [];
-        const montoPagos = pagos.filter((p: any) => p.estado !== 'Anulado').reduce((s: number, p: any) => s + Number(p.monto || 0), 0);
-        const abonoSinPago = Math.max(0, Number(itemDb?.abonado || 0) - montoPagos);
-
-        const mensaje = `¿Estás seguro de que quieres eliminar la prestación "${item.display_nombre}"? Esta acción no se puede deshacer.` +
-          (montoPagos > 0 ? `\n\nTiene ${pesos(montoPagos)} en pagos: ese dinero pasará a la Billetera Virtual (Saldo a Favor) del paciente y seguirá contado en la caja del día en que se cobró.` : '') +
-          (abonoSinPago > 0 ? `\n\nAdemás figura con ${pesos(abonoSinPago)} abonados que no tienen un pago registrado en el sistema (por ejemplo, abonos traídos de Dentalink). Ese monto NO pasa al saldo a favor: se quita del presupuesto junto con la prestación.` : '');
-        if (!window.confirm(mensaje)) return;
-
-        if (montoPagos > 0) {
-          const { data: resultado, error: errCancelar } = await supabase.rpc('cancelar_prestacion', {
-            p_item_id: String(id),
-            p_motivo: `Prestación "${item.display_nombre}" eliminada`,
-          });
-          if (errCancelar) throw errCancelar;
-          movido = Number((resultado as any)?.pasado_a_saldo || 0);
-        }
-
-        if (pagos.length > 0) {
-          const { error: errSoltar } = await supabase.from('pagos').update({ item_id: null }).eq('item_id', id);
-          if (errSoltar) throw errSoltar;
-        }
+        if (count) return toast.error("Esta prestación tuvo pagos: anúlala en vez de eliminarla.");
 
         const { data: borrados, error } = await supabase.from('presupuesto_items').delete().eq('id', id).select('id');
         if (error) throw error;
         if (!borrados || borrados.length === 0) throw new Error('Tu usuario no tiene permiso para eliminar prestaciones.');
-
-        if (abonoSinPago > 0) {
-          const { data: pres } = await supabase.from('presupuestos').select('total_abonado').eq('id', item.presupuesto_id).maybeSingle();
-          if (pres) await supabase.from('presupuestos').update({ total_abonado: Math.max(0, Number(pres.total_abonado || 0) - abonoSinPago) }).eq('id', item.presupuesto_id);
-        }
 
         setAcciones(prev => prev.filter(a => a.id !== id));
 
         await supabase.from('auditoria_clinica').insert([{
           usuario_id: usuarioLogueado?.id,
           accion: 'DELETE / PRESTACIÓN',
-          tabla: movido > 0 ? 'presupuesto_items, pagos, pacientes' : 'presupuesto_items',
-          detalles: `Eliminó la prestación "${item.display_nombre}" (ID: ${item.id}) del presupuesto #${idURL} del paciente ${pacienteInfo?.nombre} ${pacienteInfo?.apellido}.` +
-            (movido > 0 ? ` Se movieron ${pesos(movido)} a saldo a favor.` : '') +
-            (abonoSinPago > 0 ? ` Se quitaron ${pesos(abonoSinPago)} abonados sin pago registrado.` : '')
+          tabla: 'presupuesto_items',
+          detalles: `Eliminó la prestación "${item.display_nombre}" (ID: ${item.id}) del presupuesto #${idURL} del paciente ${pacienteInfo?.nombre} ${pacienteInfo?.apellido}.`
         }]);
-
-        if (movido > 0) {
-          refrescarSaldoPaciente();
-          toast.success("Prestación eliminada.", { description: `${pesos(movido)} pasaron al saldo a favor del paciente.` });
-        } else {
-          toast.info("Acción eliminada del presupuesto.");
-        }
+        toast.info("Acción eliminada del presupuesto.");
       } catch (err: any) {
-        const yaAnulada = movido > 0 ? ` La prestación quedó anulada y sus pagos (${pesos(movido)}) ya están en el saldo a favor.` : '';
-        if (err?.code === '23503') {
-          toast.error("No se pudo eliminar la prestación.", { description: `Está incluida en una liquidación de un doctor u otro registro que la usa.${yaAnulada}` });
-        } else {
-          toast.error("Error al eliminar la prestación.", { description: `${err?.message || ''}${yaAnulada}` });
-        }
-        if (movido > 0) { refrescarSaldoPaciente(); fetchDatosFinales(); }
+        toast.error("Error al eliminar la prestación.", { description: err?.message });
       } finally {
         setProcesandoId(null);
       }
@@ -1329,7 +1288,7 @@ export default function DetalleTratamientoPage() {
     if (!item) return;
 
     if (item.avance === 100 && avanceInicial < 100) {
-      if (!window.confirm(`⚠️ Atención: Estás a punto de revertir un tratamiento que ya estaba finalizado. Esto puede afectar las liquidaciones ya pagadas. ¿Deseas continuar?`)) {
+      if (!window.confirm(`⚠️ Este tratamiento ya estaba terminado y vas a bajar su avance.\n\nSi se marcó por error hoy, usa "Deshacer". Si no corresponde, anúlalo: el dinero y la evolución se arreglan solos.\n\n¿Quieres bajar el avance de todas formas?`)) {
         return;
       }
     }
@@ -1645,17 +1604,19 @@ export default function DetalleTratamientoPage() {
     }
   };
 
-  const totalPlan = acciones.reduce((acc, curr) => acc + curr.display_pactado, 0) || Number(presupuestoData?.total || 0);
-  const abonadoPlan = acciones.reduce((acc, curr) => acc + curr.display_abonado, 0) || Number(presupuestoData?.total_abonado || 0);
+  // Lo anulado no suma ni se lista con lo vigente: queda en "Anuladas"
+  const vigentes = acciones.filter(a => a.estado !== 'cancelada');
+  const totalPlan = vigentes.reduce((acc, curr) => acc + curr.display_pactado, 0) || Number(presupuestoData?.total || 0);
+  const abonadoPlan = vigentes.reduce((acc, curr) => acc + curr.display_abonado, 0) || Number(presupuestoData?.total_abonado || 0);
 
-  const totalBasePlan = acciones.reduce((acc, curr) => acc + (Number(curr.precio_base) || Number(curr.display_pactado)), 0);
+  const totalBasePlan = vigentes.reduce((acc, curr) => acc + (Number(curr.precio_base) || Number(curr.display_pactado)), 0);
   const porcentajeDctoGlobal = totalBasePlan > 0 ? Math.round(((totalBasePlan - totalPlan) / totalBasePlan) * 100) : 0;
 
-  const deudaRealizada = acciones
+  const deudaRealizada = vigentes
     .filter(a => (a.estado === 'realizado' || (a.progreso && a.progreso > 0)))
     .reduce((acc, curr) => acc + curr.display_saldo, 0);
 
-  const totalPorSeccion = (seccion: string) => { return acciones.filter(a => a.seccion_nombre === seccion && !a.es_oculto).reduce((acc, curr) => acc + curr.display_pactado, 0); }
+  const totalPorSeccion = (seccion: string) => { return vigentes.filter(a => a.seccion_nombre === seccion && !a.es_oculto).reduce((acc, curr) => acc + curr.display_pactado, 0); }
 
   const seccionesVisibles = listaSecciones;
 
@@ -1871,7 +1832,7 @@ export default function DetalleTratamientoPage() {
                   </tr>
                 </thead>
                 {listaSecciones.map((seccion) => {
-                  const itemsSeccion = acciones.filter(a => a.seccion_nombre === seccion && !a.es_oculto);
+                  const itemsSeccion = vigentes.filter(a => a.seccion_nombre === seccion && !a.es_oculto);
                   if (itemsSeccion.length === 0) return null;
                   
                   return (
@@ -1886,7 +1847,7 @@ export default function DetalleTratamientoPage() {
                         if (item.costo_laboratorio > 0) {
                           labInfo = item.estado === 'realizado' ? ' - Lab: Solicitado' : ' - Lab: Por solicitar';
                         }
-                        let estadoBase = item.estado === 'cancelada' ? 'Cancelado' : (item.estado === 'realizado' ? 'Realizado' : 'Pendiente');
+                        const estadoBase = item.estado === 'realizado' ? 'Realizado' : 'Pendiente';
                         
                         return (
                           <tr key={`print-item-${idx}`} style={{ borderBottom: '1px solid #e2e8f0' }}>
@@ -2181,7 +2142,7 @@ export default function DetalleTratamientoPage() {
             </div>
           ) : (
             seccionesVisibles.map((seccion) => {
-              const itemsSeccion = acciones.filter(a => a.seccion_nombre === seccion && !a.es_oculto);
+              const itemsSeccion = vigentes.filter(a => a.seccion_nombre === seccion && !a.es_oculto);
               return (
               <div 
                 key={seccion} 
@@ -2333,6 +2294,11 @@ export default function DetalleTratamientoPage() {
                                     />
                                   )})}
                               </div>
+                              {evolucionadaHoy(item) && (
+                                <button onClick={() => deshacerEvolucion(item)} disabled={procesandoId === item.id} className="mt-2 mx-auto flex items-center gap-1 whitespace-nowrap text-[11px] font-bold text-slate-500 hover:text-red-600 transition-colors" title="Se marcó por error hoy: volver al avance anterior">
+                                  <Undo2 size={12} /> Deshacer evolución
+                                </button>
+                              )}
                             </td>
 
                             {puedeVerFinanzas && (
@@ -2362,15 +2328,9 @@ export default function DetalleTratamientoPage() {
                             )}
 
                             <td className="px-6 py-5 text-center">
-                              {item.estado === 'cancelada' ? (
-                                <span className="px-3 py-1 rounded-full text-[11px] font-bold border bg-red-100 text-red-600 border-red-200">
-                                    Cancelado
-                                </span>
-                              ) : (
-                                <span className={`px-4 py-1.5 rounded-full text-[11px] font-bold uppercase border ${item.estado === 'realizado' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
-                                  {item.estado || 'Pendiente'}
-                                </span>
-                              )}
+                              <span className={`px-4 py-1.5 rounded-full text-[11px] font-bold uppercase border ${item.estado === 'realizado' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
+                                {item.estado || 'Pendiente'}
+                              </span>
                             </td>
                             <td className="px-6 py-5 text-center">
                               <div className="flex items-center justify-center gap-1">
@@ -2383,14 +2343,16 @@ export default function DetalleTratamientoPage() {
                                         <Settings size={14}/>
                                       </button>
                                     )}
-                                    {item.estado !== 'cancelada' && (
-                                      <button onClick={() => handleCancelarPrestacion(item)} className="text-slate-400 hover:text-red-500 transition-colors p-2 bg-white rounded-lg border border-slate-100 shadow-sm" title="Anular Prestación (Mueve pagos a Saldo a Favor)">
+                                    {item.presupuesto_id && (perfil?.rol === 'ADMIN' || !(Number(item.abonado) > 0)) && (
+                                      <button onClick={() => setItemAnular(item)} className="text-slate-400 hover:text-red-500 transition-colors p-2 bg-white rounded-lg border border-slate-100 shadow-sm" title="Anular o cambiar por otra">
                                         <Ban size={14}/>
                                       </button>
                                     )}
-                                    <button onClick={() => eliminarPrestacionLocal(item.id, item.tempId)} disabled={item.avance > 0} className="text-red-400 hover:text-red-600 transition-colors p-2 bg-white rounded-lg border border-slate-100 shadow-sm disabled:text-slate-300 disabled:cursor-not-allowed disabled:hover:bg-white" title={item.avance > 0 ? "No se puede eliminar un tratamiento iniciado" : Number(item.display_abonado || 0) > 0 ? "Eliminar Prestación (sus pagos pasan a Saldo a Favor)" : "Eliminar Prestación"}>
-                                      <Trash2 size={14}/>
-                                    </button>
+                                    {!(item.avance > 0) && !(Number(item.abonado) > 0) && (
+                                      <button onClick={() => eliminarPrestacionLocal(item.id, item.tempId)} className="text-red-400 hover:text-red-600 transition-colors p-2 bg-white rounded-lg border border-slate-100 shadow-sm" title="Eliminar">
+                                        <Trash2 size={14}/>
+                                      </button>
+                                    )}
                                   </>
                                 )}
                               </div>
@@ -2406,10 +2368,15 @@ export default function DetalleTratamientoPage() {
             })
           )}
         </div>
+        <ListaAnuladas presupuestoId={idURL} version={versionAnuladas} verDinero={puedeVerFinanzas} />
       </div>
 
       {mounted && typeof document !== 'undefined' && createPortal(
         <>
+          {itemAnular && (
+            <ModalAnular item={itemAnular} vigentes={vigentes} catalogo={Object.values(seccionesPrests).flat()} esAdmin={perfil?.rol === 'ADMIN'}
+              usuario={{ id: usuarioLogueado?.id, email: usuarioLogueado?.email, nombre: perfil?.nombre_completo }} onCerrar={() => setItemAnular(null)} onListo={alAnular} />
+          )}
           <AnimatePresence>
             {modalExportar.abierto && (
               <div className="fixed inset-0 z-[1100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -3041,13 +3008,13 @@ export default function DetalleTratamientoPage() {
                       <div className="space-y-6">
                         <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide border-b border-slate-100 pb-2">1. Procedimientos a Evolucionar</h4>
                         <div className="space-y-3 max-h-64 overflow-y-auto custom-scrollbar pr-2">
-                          {acciones.filter(a => a.estado !== 'realizado').length === 0 ? (
+                          {vigentes.filter(a => a.estado !== 'realizado').length === 0 ? (
                             <div className="p-8 bg-slate-50 rounded-3xl text-center border-2 border-dashed border-slate-200">
                               <CheckCircle2 className="mx-auto text-emerald-400 mb-2" size={32}/>
                               <p className="text-[11px] font-bold text-slate-400">No hay procedimientos pendientes</p>
                             </div>
                           ) : (
-                            acciones.filter(a => a.estado !== 'realizado').map(item => {
+                            vigentes.filter(a => a.estado !== 'realizado').map(item => {
                               const isSelected = itemsAEvolucionar.includes(item.id);
                               return (
                                 <div key={item.id} onClick={() => setItemsAEvolucionar(prev => isSelected ? prev.filter(i => i !== item.id) : [...prev, item.id])} className={`p-4 rounded-2xl border-2 cursor-pointer transition-all flex items-center gap-4 ${isSelected ? 'border-blue-600 bg-blue-50' : 'border-slate-100 hover:border-blue-200'}`}>
@@ -3243,7 +3210,7 @@ export default function DetalleTratamientoPage() {
                                 >
                                     <RefreshCcw size={14}/>
                                 </button>
-                                {item.estado !== 'realizado' && item.avance === 0 && item.presupuesto_id === idURL && (
+                                {item.estado !== 'realizado' && item.avance === 0 && !(Number(item.abonado) > 0) && item.presupuesto_id === idURL && (
                                     <button onClick={() => eliminarPrestacionLocal(item.id, item.tempId)} className="text-red-400 hover:text-red-600 transition-all bg-white rounded-full p-1.5 shadow-sm border border-slate-100" title="Eliminar Prestación">
                                       <Trash2 size={14}/>
                                     </button>

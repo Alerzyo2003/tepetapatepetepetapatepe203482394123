@@ -8,7 +8,11 @@
 // - Convenios en cuotas (sindicatos): cada cuota pagada después del último cierre, con su %.
 // - Atenciones directas: las realizadas después del último cierre.
 // - Si la prestación tiene monto_clinica (ej: Rx incluidas en Fonasa), ese monto es de la clínica y el % se calcula sobre el resto.
+// - Prestaciones anuladas: si el doctor ya la había cobrado, no se le descuenta y sigue en el detalle de ese cierre.
+//   Si administración decidió que la cobra igual, entra en la liquidación en curso con la fecha en que se anuló.
 // Las liquidaciones ya cerradas no se recalculan.
+
+import { supabase } from '@/lib/supabase'
 
 const ms = (f: any) => (f ? new Date(String(f).replace(' ', 'T')).getTime() : 0)
 const ESTADOS_TERMINADO = ['realizado', 'atendido', 'terminado', 'finalizado', 'completado']
@@ -48,9 +52,10 @@ type Opciones = {
   desde: string | null      // último cierre (exclusivo)
   realizadoEn?: Map<string, string> // prestación → fecha en que quedó realizada al 100% (primera evolución al 100%)
   corte: string             // fin del período consultado (inclusivo)
+  anuladas?: any[]          // de honorariosDeAnuladas()
 }
 
-export function liquidacionEnCurso({ pagos, pagosPosteriores = [], atenciones = [], pctDoctor, esEnCuotas, desde, corte, realizadoEn }: Opciones) {
+export function liquidacionEnCurso({ pagos, pagosPosteriores = [], atenciones = [], pctDoctor, esEnCuotas, desde, corte, realizadoEn, anuladas = [] }: Opciones) {
   const desdeMs = desde ? ms(desde) : -Infinity
   const corteMs = ms(corte)
   const lineas: any[] = []
@@ -58,6 +63,18 @@ export function liquidacionEnCurso({ pagos, pagosPosteriores = [], atenciones = 
   for (const a of atenciones) {
     const t = ms(a.fecha)
     if (t > desdeMs && t <= corteMs) lineas.push(a)
+  }
+
+  for (const a of anuladas) {
+    const t = ms(a.honorario_fecha)
+    if (t <= desdeMs || t > corteMs) continue
+    const precio = Number(a.precio || 0)
+    lineas.push({
+      id_origen: `anulada-${a.id}`, tratamiento_id: a.item_id || a.id, presupuesto_id: a.presupuesto_id, paciente_id: a.paciente_id,
+      paciente: a.paciente || 'Paciente', prestacion: `${a.prestacion} (anulada el ${new Date(a.creado_en).toLocaleDateString('es-CL', { timeZone: 'America/Santiago' })})`,
+      tipo: 'Abono Plan', fecha: a.honorario_fecha, diente: a.diente_id, estaEvolucionado: true, paymentStatus: 'paid', costoTotalPrestacion: precio, pagadoTotalPrestacion: precio,
+      montoPago: precio, descuentoLab: 0, imponible: precio, honorario: Number(a.honorario || 0), esReembolso: false, convenio: '', anulada: true,
+    })
   }
 
   const pagadoDespues = new Map<string, number>()
@@ -168,6 +185,13 @@ export async function pagosPosterioresAlCorte(supabase: any, corte: string) {
   return filas
 }
 
+// Prestaciones anuladas que el doctor ya había cobrado o que cobra igual. Sin doctor: todas (solo administración).
+export async function honorariosDeAnuladas(doctorId?: string): Promise<any[]> {
+  const { data, error } = await supabase.rpc('honorarios_de_anuladas', { p_doctor: doctorId || null })
+  if (error) { console.error('honorariosDeAnuladas', error); return [] }
+  return data || []
+}
+
 // Fecha en que cada prestación quedó realizada al 100% (la PRIMERA evolución al 100%, para que
 // re-evolucionar una prestación ya terminada no la mueva de mes). Evoluciones anuladas no cuentan.
 export async function fechasRealizacion(supabase: any): Promise<Map<string, string>> {
@@ -183,7 +207,7 @@ export async function fechasRealizacion(supabase: any): Promise<Map<string, stri
     for (const e of data) {
       if (e.estado === 'anulada' || !Array.isArray(e.prestaciones)) continue
       for (const p of e.prestaciones) {
-        if (!p?.id || Number(p.avance || 0) < 100) continue
+        if (!p?.id || p.anulada || Number(p.avance || 0) < 100) continue
         const prev = mapa.get(p.id)
         if (!prev || ms(e.fecha_registro) < ms(prev)) mapa.set(p.id, e.fecha_registro)
       }
