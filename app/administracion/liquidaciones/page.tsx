@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { conveniosEnCuotas, esConvenioEnCuotas } from '@/lib/convenios'
-import { montoClinica, liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion } from '@/lib/liquidacion'
+import AnuladasPorRevisar from '@/components/Liquidaciones/AnuladasPorRevisar'
+import { montoClinica, liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion, honorariosDeAnuladas } from '@/lib/liquidacion'
 // 1. IMPORTAMOS CREATEPORTAL
 import { createPortal } from 'react-dom'
 import { 
@@ -37,7 +38,7 @@ const fechaMs = (f: any) => new Date(f ? String(f).replace(' ', 'T') : 0).getTim
 // Lo pendiente de pagar a un doctor (liquidación en curso), con la MISMA regla que la página de detalle:
 // prestaciones completadas (100% pagadas y realizadas) después del último cierre, con el % sobre el total;
 // convenios en cuotas cuota a cuota; atenciones directas después del último cierre.
-function pendienteDelDoctor(prof: any, atenciones: any[], pagos: any[], cierres: any[], setCuotas: Set<string>, pagosPosteriores: any[], corte: string, realizadoEn: Map<string, string>) {
+function pendienteDelDoctor(prof: any, atenciones: any[], pagos: any[], cierres: any[], setCuotas: Set<string>, pagosPosteriores: any[], corte: string, realizadoEn: Map<string, string>, anuladas: any[]) {
   const porcentajeDr = pctComision(prof.porcentaje_comision) / 100
   const atencionesDoc = atenciones
     .filter(a => a.profesional_id === prof.user_id)
@@ -55,6 +56,7 @@ function pendienteDelDoctor(prof: any, atenciones: any[], pagos: any[], cierres:
     desde: ultimoCierre(cierres.filter(c => c.profesional_id === prof.id), corte),
     corte,
     realizadoEn,
+    anuladas: anuladas.filter(a => a.doctor_id === prof.user_id),
   })
   return lineas.reduce((acc, x) => acc + x.honorario, 0)
 }
@@ -158,6 +160,7 @@ export default function LiquidacionesPage() {
       ])
       const pagosPosteriores = await pagosPosterioresAlCorte(supabase, finRango)
       const realizadoEn = await fechasRealizacion(supabase)
+      const anuladas = await honorariosDeAnuladas()
 
       const abonosItems: any[] = abonosData || [];
       const cerradas = liquidacionesCerradas || [];
@@ -246,7 +249,7 @@ if (tipoReparto === 'doctor') {
 
         const totalYaPagadoHistorico = historialPagosMap[p.id] || 0;
         // Solo prestaciones pagadas al 100% y evolucionadas, menos lo ya liquidado (igual que el detalle del doctor)
-        const saldoPendienteDoctor = Math.round(pendienteDelDoctor(p, atencionesHistoricas, pagosHistoricos, cierresHistoricos, setCuotasAdm, pagosPosteriores, finRango, realizadoEn));
+        const saldoPendienteDoctor = Math.round(pendienteDelDoctor(p, atencionesHistoricas, pagosHistoricos, cierresHistoricos, setCuotasAdm, pagosPosteriores, finRango, realizadoEn, anuladas));
 
         const completamentePagado = totalYaPagadoHistorico > 0 && saldoPendienteDoctor <= 0;
 
@@ -388,6 +391,8 @@ if (tipoReparto === 'doctor') {
           <StatCard label="Pendiente de Pago" value={globalHonorarios} icon={<Users size={20}/>} type="gold" />
           <StatCard label="Margen Clínica Neta" value={globalUtilidad} icon={<ArrowUpRight size={20}/>} type="dark" />
         </div>
+
+        <AnuladasPorRevisar />
 
         {/* TABLA DE LIQUIDACIONES */}
         <div className="bg-white/95 backdrop-blur-sm rounded-3xl shadow-sm border border-slate-100 overflow-hidden text-left">

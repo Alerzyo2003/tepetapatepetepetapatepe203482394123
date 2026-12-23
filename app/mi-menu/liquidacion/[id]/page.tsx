@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from '@/lib/supabase'
 import { conveniosEnCuotas, esConvenioEnCuotas } from '@/lib/convenios'
-import { montoClinica, liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion, detalleDeCierres } from '@/lib/liquidacion'
+import { montoClinica, liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion, detalleDeCierres, honorariosDeAnuladas } from '@/lib/liquidacion'
 import { descargarExcel } from '@/lib/excel'
 import { xmlLiquidacion, porcentajePagado, textoConvenio } from '@/lib/liquidacionExcel'
 import { ChevronLeft, Printer, Download, DollarSign, Loader2, CheckCircle2, History, AlertCircle, Eye, X, Wallet } from 'lucide-react'
@@ -259,6 +259,7 @@ export default function MiDetalleLiquidacionPage() {
       });
       const posterioresAlMes = await pagosPosterioresAlCorte(supabase, finMes);
       const realizadoEnMap = await fechasRealizacion(supabase);
+      const anuladasDoctor = await honorariosDeAnuladas(prof.user_id);
       const pendientesFinal = liquidacionEnCurso({
         pagos: pagosDelDoctor,
         pagosPosteriores: posterioresAlMes,
@@ -268,6 +269,7 @@ export default function MiDetalleLiquidacionPage() {
         desde: ultimoCierre(todasLasLiqs, finMes),
         corte: finMes,
         realizadoEn: realizadoEnMap,
+        anuladas: anuladasDoctor,
       });
 
       // Cierres hechos con la regla actual: se muestra exactamente lo que se pagó en cada uno
@@ -279,6 +281,7 @@ export default function MiDetalleLiquidacionPage() {
         pctDoctor: porcentajeDr,
         esEnCuotas: (prevision: any) => esConvenioEnCuotas(prevision, setCuotas),
         realizadoEn: realizadoEnMap,
+        anuladas: anuladasDoctor,
       });
       cierresList.forEach((c: any) => { const d = detalleCierres.get(c.id); if (d) c.items = d; });
 

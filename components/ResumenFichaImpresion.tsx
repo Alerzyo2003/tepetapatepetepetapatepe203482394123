@@ -346,7 +346,7 @@ export default function ResumenFichaImpresion({ pacienteId, onTerminar }: { paci
         <h2>5. Evoluciones clínicas</h2>
         {datos.evoluciones.length === 0 && <p className="rf-vacio">Sin evoluciones registradas.</p>}
         {datos.evoluciones.map(ev => {
-          const prestaciones = Array.isArray(ev.prestaciones) ? ev.prestaciones : []
+          const prestaciones = Array.isArray(ev.prestaciones) ? ev.prestaciones.filter((pp: any) => !pp?.anulada) : []
           return (
             <div key={ev.id} className="rf-evolucion">
               <div className="rf-evo-cab">
@@ -356,7 +356,7 @@ export default function ResumenFichaImpresion({ pacienteId, onTerminar }: { paci
               {prestaciones.length > 0 && (
                 <ul className="rf-evo-prest">
                   {prestaciones.map((pp: any, k: number) => (
-                    <li key={k}>{limpiarNombre(pp.nombre)}{pp.pieza || pp.cara || pp.zona ? ` — ${piezaTexto(pp.pieza, pp.cara, pp.zona)}` : ''}{pp.avance != null ? ` · avance ${pp.avance}%` : ''}</li>
+                    <li key={k}>{limpiarNombre(pp.nombre)}{pp.pieza || pp.cara || pp.zona ? ` — ${piezaTexto(pp.pieza, pp.cara, pp.zona)}` : ''}{pp.avance != null ? ` · avance ${pp.avance}%` : ''}{pp.antes ? ` (antes: ${limpiarNombre(pp.antes)})` : ''}</li>
                   ))}
                 </ul>
               )}
