@@ -15,7 +15,7 @@ import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
 import { DienteDibujo, IconoZona, type ElementoPieza, LogoTratamiento } from '@/components/DienteDibujo'
 import BotonDictar from '@/components/Voz/BotonDictar'
 import ModalAnular, { type ResultadoAnular } from '@/components/Tratamientos/ModalAnular'
-import ListaAnuladas from '@/components/Tratamientos/ListaAnuladas'
+import ListaAnuladas, { FilaAnulada } from '@/components/Tratamientos/ListaAnuladas'
 import { numerarPaginas, pdfDeElementoAncho } from '@/lib/correo/pdfCliente'
 
 // DENTICIÓN PERMANENTE
@@ -167,6 +167,7 @@ export default function DetalleTratamientoPage() {
   const [procesandoId, setProcesandoId] = useState<string | null>(null);
   const [itemAnular, setItemAnular] = useState<any>(null);
   const [versionAnuladas, setVersionAnuladas] = useState(0);
+  const [detalleAnuladas, setDetalleAnuladas] = useState<any[]>([]);
   const router = useRouter();
 
   const [modalIcono, setModalIcono] = useState<{abierto: boolean, prestacion: any, autoAdd?: boolean}>({
@@ -1288,7 +1289,7 @@ export default function DetalleTratamientoPage() {
     if (!item) return;
 
     if (item.avance === 100 && avanceInicial < 100) {
-      if (!window.confirm(`⚠️ Este tratamiento ya estaba terminado y vas a bajar su avance.\n\nSi se marcó por error hoy, usa "Deshacer". Si no corresponde, anúlalo: el dinero y la evolución se arreglan solos.\n\n¿Quieres bajar el avance de todas formas?`)) {
+      if (!window.confirm(`⚠️ Este tratamiento ya estaba terminado y vas a bajar su avance.\n\nSi se marcó por error hoy, usa "Deshacer evolución". Si no corresponde, anúlalo: el dinero y la evolución se arreglan solos.\n\n¿Quieres bajar el avance de todas formas?`)) {
         return;
       }
     }
@@ -2143,6 +2144,7 @@ export default function DetalleTratamientoPage() {
           ) : (
             seccionesVisibles.map((seccion) => {
               const itemsSeccion = vigentes.filter(a => a.seccion_nombre === seccion && !a.es_oculto);
+              const filasSeccion = acciones.filter(a => a.seccion_nombre === seccion && !a.es_oculto); // con las anuladas, que quedan tachadas en su lugar
               return (
               <div 
                 key={seccion} 
@@ -2187,7 +2189,7 @@ export default function DetalleTratamientoPage() {
                   </div>
                 </h3>
                 
-                {itemsSeccion.length === 0 ? (
+                {filasSeccion.length === 0 ? (
                   <div className="px-8 py-6 border-2 border-dashed border-slate-100 rounded-3xl text-center pointer-events-none">
                      <p className="text-[11px] font-bold text-slate-300">Arrastra tratamientos aquí</p>
                   </div>
@@ -2200,9 +2202,10 @@ export default function DetalleTratamientoPage() {
                               <input 
                                 type="checkbox" 
                                 className="w-5 h-5 accent-blue-600" 
+                                disabled={itemsSeccion.length === 0}
                                 ref={el => {
                                   if (el) {
-                                    const allSelected = itemsSeccion.every(i => itemsAEvolucionar.includes(i.id));
+                                    const allSelected = itemsSeccion.length > 0 && itemsSeccion.every(i => itemsAEvolucionar.includes(i.id));
                                     const someSelected = itemsSeccion.some(i => itemsAEvolucionar.includes(i.id));
                                     el.checked = allSelected;
                                     el.indeterminate = someSelected && !allSelected;
@@ -2235,7 +2238,9 @@ export default function DetalleTratamientoPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-50">
-                        {itemsSeccion.map((item, idx) => (
+                        {filasSeccion.map((item, idx) => item.estado === 'cancelada' ? (
+                          <FilaAnulada key={idx} item={item} detalle={detalleAnuladas.find(d => d.item_id === item.id)} verDinero={puedeVerFinanzas} />
+                        ) : (
                           <tr 
                             key={idx} 
                             draggable
@@ -2368,7 +2373,7 @@ export default function DetalleTratamientoPage() {
             })
           )}
         </div>
-        <ListaAnuladas presupuestoId={idURL} version={versionAnuladas} verDinero={puedeVerFinanzas} />
+        <ListaAnuladas presupuestoId={idURL} version={versionAnuladas} verDinero={puedeVerFinanzas} alCargar={setDetalleAnuladas} />
       </div>
 
       {mounted && typeof document !== 'undefined' && createPortal(

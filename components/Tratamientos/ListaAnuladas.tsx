@@ -7,18 +7,56 @@ import { supabase } from '@/lib/supabase'
 const pesos = (n: any) => `$${Math.round(Number(n || 0)).toLocaleString('es-CL')}`
 const fecha = (f: any) => new Date(f).toLocaleDateString('es-CL', { timeZone: 'America/Santiago' })
 
-export default function ListaAnuladas({ presupuestoId, version, verDinero }: { presupuestoId: string; version: number; verDinero: boolean }) {
+// Lo que pasó con el dinero de la prestación anulada
+const textoPlata = (f: any) => {
+  const quedo = Number(f.monto_movido) - Number(f.monto_aplicado)
+  return [
+    Number(f.monto_aplicado) > 0 && `${pesos(f.monto_aplicado)} pasaron a "${f.prestacion_nueva}"`,
+    quedo > 0 && `${pesos(quedo)} quedaron como saldo a favor`,
+    Number(f.abono_sin_pago) > 0 && `tenía ${pesos(f.abono_sin_pago)} abonados sin pago en la app`,
+  ].filter(Boolean).join(' · ')
+}
+
+// La prestación anulada se queda en su lugar dentro del plan, tachada y sin botones.
+export function FilaAnulada({ item, detalle, verDinero }: { item: any; detalle?: any; verDinero: boolean }) {
+  const plata = verDinero && detalle ? textoPlata(detalle) : ''
+  return (
+    <tr className="bg-slate-50/70">
+      <td className="px-4 py-5" />
+      <td className="px-6 py-5 text-center text-xs font-bold text-slate-500 line-through">{item.zona || item.diente_id || ''}</td>
+      <td className="px-6 py-5 text-[11px] font-bold text-slate-500">
+        <span className="uppercase line-through">{item.display_nombre}</span>
+        <div className="flex flex-col gap-0.5 mt-1 font-semibold">
+          {detalle && <span>Anulada el {fecha(detalle.creado_en)}{detalle.anulada_por_nombre ? ` por ${detalle.anulada_por_nombre}` : ''}</span>}
+          {detalle?.tipo === 'cambio' && detalle.prestacion_nueva && <span className="text-[#047C91]">Cambiada por {detalle.prestacion_nueva}</span>}
+          {detalle?.motivo && <span>Motivo: {detalle.motivo}</span>}
+          {plata && <span className="first-letter:uppercase">{plata}</span>}
+        </div>
+      </td>
+      <td className="px-6 py-5 text-center text-[11px] font-semibold text-slate-500">{Number(detalle?.avance) > 0 ? `Estaba al ${detalle.avance}%` : '—'}</td>
+      {verDinero && <>
+        <td className="px-6 py-5 text-right text-[11px] font-bold text-slate-500 line-through">{pesos(item.display_pactado)}</td>
+        <td className="px-6 py-5 text-right text-[11px] font-bold text-slate-500">—</td>
+        <td className="px-6 py-5 text-right text-[11px] font-bold text-slate-500">—</td>
+      </>}
+      <td className="px-6 py-5 text-center"><span className="px-4 py-1.5 rounded-full text-[11px] font-bold uppercase border bg-red-50 text-red-700 border-red-200">Anulada</span></td>
+      <td className="px-6 py-5" />
+    </tr>
+  )
+}
+
+export default function ListaAnuladas({ presupuestoId, version, verDinero, alCargar }: { presupuestoId: string; version: number; verDinero: boolean; alCargar?: (filas: any[]) => void }) {
   const [filas, setFilas] = useState<any[]>([])
   const [abierta, setAbierta] = useState(false)
 
   useEffect(() => {
     let vigente = true
     supabase.from('prestaciones_anuladas')
-      .select('id, creado_en, prestacion, prestacion_nueva, diente_id, precio, avance, tipo, motivo, monto_movido, monto_aplicado, abono_sin_pago, anulada_por_nombre')
+      .select('id, item_id, creado_en, prestacion, prestacion_nueva, diente_id, precio, avance, tipo, motivo, monto_movido, monto_aplicado, abono_sin_pago, anulada_por_nombre')
       .eq('presupuesto_id', presupuestoId).order('creado_en', { ascending: false })
-      .then(({ data }) => { if (vigente) setFilas(data || []) })
+      .then(({ data }) => { if (vigente) { setFilas(data || []); alCargar?.(data || []) } })
     return () => { vigente = false }
-  }, [presupuestoId, version])
+  }, [presupuestoId, version, alCargar])
 
   if (!filas.length) return null
 
@@ -31,12 +69,7 @@ export default function ListaAnuladas({ presupuestoId, version, verDinero }: { p
       {abierta && (
         <ul className="divide-y divide-slate-100 border-t border-slate-100">
           {filas.map(f => {
-            const quedo = Number(f.monto_movido) - Number(f.monto_aplicado)
-            const plata = [
-              Number(f.monto_aplicado) > 0 && `${pesos(f.monto_aplicado)} pasaron a "${f.prestacion_nueva}"`,
-              quedo > 0 && `${pesos(quedo)} quedaron como saldo a favor`,
-              Number(f.abono_sin_pago) > 0 && `tenía ${pesos(f.abono_sin_pago)} abonados sin pago en la app`,
-            ].filter(Boolean).join(' · ')
+            const plata = textoPlata(f)
             return (
               <li key={f.id} className="px-5 sm:px-8 py-4 flex flex-wrap items-start justify-between gap-x-6 gap-y-1">
                 <div className="min-w-0 flex-1 basis-64">
