@@ -1,10 +1,13 @@
 'use client'
-// Visor de scanner dental (CBCT en DICOM). El archivo se abre en este computador: no se sube ni se guarda.
+// Visor de scanner dental (CBCT en DICOM). El archivo se abre en este computador y solo se sube al apretar "Guardar en la ficha".
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { AlertTriangle, Box, Contrast, Crosshair, FileArchive, FolderOpen, Loader2, Move, RotateCw, RotateCcw, Ruler, SlidersHorizontal, Trash2, X, ZoomIn } from 'lucide-react'
+import { AlertTriangle, Box, Check, Save, Contrast, Crosshair, FileArchive, FolderOpen, Loader2, Move, RotateCw, RotateCcw, Ruler, SlidersHorizontal, Trash2, X, ZoomIn } from 'lucide-react'
 import { abrirZip, armarVolumen, leerEstudio, type Archivo, type Serie, type Volumen } from '@/lib/scanner/dicom'
 import { SIN_GIRO, desgirar, girar, matriz, mismos, nivelar, type Angulos } from '@/lib/scanner/alinear'
+import { borrarScanner, descargarScanner, guardarScanner, guardarVista, listarScanners, type ScannerGuardado } from '@/lib/scanner/guardar'
+import { supabase } from '@/lib/supabase'
+import { toast } from 'sonner'
 import type { Modo3D, Vista3D } from '@/lib/scanner/render3d'
 import PanelCorte, { PLANOS, textoMm, type Herramienta, type Medida, type P3, type Plano } from './PanelCorte'
 import Panel3D, { type Medida3D } from './Panel3D'
@@ -30,7 +33,8 @@ async function archivosDeCarpeta(items: DataTransferItemList): Promise<File[]> {
   return salida
 }
 
-export default function VisorScanner({ paciente, onCerrar }: { paciente?: string; onCerrar: () => void }) {
+export default function VisorScanner({ pacienteId, paciente, onCerrar }: { pacienteId: string; paciente?: string; onCerrar: () => void }) {
+  const [lista, setLista] = useState<ScannerGuardado[]>([]), [guardado, setGuardado] = useState<ScannerGuardado | null>(null), [guardando, setGuardando] = useState(''), [esAdmin, setEsAdmin] = useState(false), [vistaGuardada, setVistaGuardada] = useState('')
   const [series, setSeries] = useState<Serie[]>([]), [serie, setSerie] = useState<Serie | null>(null), [vol, setVol] = useState<Volumen | null>(null)
   const [avance, setAvance] = useState(''), [error, setError] = useState(''), [encima, setEncima] = useState(false)
   const [cursor, setCursor] = useState<P3>([0, 0, 0]), [ventana, setVentana] = useState<[number, number]>([0, 1]), [preset, setPreset] = useState('auto'), [invertir, setInvertir] = useState(false)
@@ -47,18 +51,34 @@ export default function VisorScanner({ paciente, onCerrar }: { paciente?: string
     return () => { q.removeEventListener('change', f); document.body.style.overflow = antes; turno.current++ }
   }, [])
   useEffect(() => {
-    const t = (e: KeyboardEvent) => { if (e.key === 'Escape') onCerrar() }
+    listarScanners(pacienteId).then(setLista).catch(e => toast.error(e.message))
+    supabase.rpc('get_my_rol').then(({ data }) => setEsAdmin(data === 'ADMIN'))
+  }, [pacienteId])
+  // Lo que se guarda junto al scanner: mediciones y enderezado
+  const paraGuardar = { medidas, medidas3d, ang }, firma = JSON.stringify(paraGuardar), conCambios = !!guardado && !!vol && firma !== vistaGuardada
+  const salirDe = () => guardando ? window.confirm('El scanner se está guardando. Si sales ahora, no quedará en la ficha. ¿Salir igual?') : !conCambios || window.confirm('Hay cambios sin guardar en las mediciones o el enderezado. ¿Salir igual?')
+  const cerrar = () => { if (salirDe()) onCerrar() }
+  const cerrarRef = useRef(cerrar); cerrarRef.current = cerrar
+  useEffect(() => {
+    const t = (e: KeyboardEvent) => { if (e.key === 'Escape') cerrarRef.current() }
     window.addEventListener('keydown', t); return () => window.removeEventListener('keydown', t)
-  }, [onCerrar])
+  }, [])
+  useEffect(() => {
+    if (!guardando) return
+    const f = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', f); return () => window.removeEventListener('beforeunload', f)
+  }, [guardando])
 
-  const cargarSerie = async (s: Serie, t: number) => {
-    setSerie(s); setVol(null); setMedidas([]); setMedidas3d([]); setError('')
+  const cargarSerie = async (s: Serie, t: number, g: ScannerGuardado | null = lista.find(x => x.serie === s.id && !s.id.startsWith('sin-serie')) || null) => {
+    setGuardado(null); setSerie(s); setVol(null); setMedidas([]); setMedidas3d([]); setError('')
     const di = (x: string) => { if (turno.current === t) setAvance(x) }
     di('Armando el volumen'); await new Promise(r => setTimeout(r, 30))
     const v = await armarVolumen(s, di, window.innerWidth < 768 ? 64e6 : 160e6)
     if (turno.current !== t) return
     setCursor(v.dims.map(n => n >> 1) as P3); setVentana(v.ventanaEstudio || v.ventanaAuto); setPreset(v.ventanaEstudio ? 'estudio' : 'auto')
-    setInvertir(false); setVista(VISTA_INICIAL); setAng(SIN_GIRO); setVol(v); setAvance('')
+    setInvertir(false); setVista(VISTA_INICIAL); 
+    const de = g?.vista || {}, m2 = de.medidas || [], m3 = de.medidas3d || [], a = de.ang || SIN_GIRO
+    setMedidas(m2); setMedidas3d(m3); setAng(a); setGuardado(g); setVistaGuardada(JSON.stringify({ medidas: m2, medidas3d: m3, ang: a })); setVol(v); setAvance('')
   }
   const intentar = async (f: (t: number) => Promise<void>) => {
     const t = ++turno.current
@@ -82,6 +102,35 @@ export default function VisorScanner({ paciente, onCerrar }: { paciente?: string
       : 'No encontré un scanner en formato DICOM en esos archivos. Si el centro lo entregó como proyecto de su programa, pídeles el estudio "en DICOM".')
     setSeries(s); await cargarSerie(s[0], t)
   })
+
+  const abrirGuardado = (g: ScannerGuardado) => intentar(async t => {
+    setError(''); setVol(null); setSerie(null); setSeries([]); setAvance('Descargando')
+    const di = (x: string) => { if (turno.current === t) setAvance(x) }
+    const s = await leerEstudio(await descargarScanner(g, di), di)
+    if (turno.current !== t) return
+    if (!s.length) throw new Error('El scanner guardado no se pudo leer.')
+    setSeries(s); await cargarSerie(s[0], t, g)
+  })
+  const guardar = async () => {
+    if (!serie || !vol || guardando) return
+    const t = turno.current, vista = paraGuardar, f = firma
+    try {
+      if (guardado) { setGuardando('Guardando'); await guardarVista(guardado, vista); setLista(l => l.map(x => x.id === guardado.id ? { ...x, vista } : x)); toast.success('Mediciones guardadas en la ficha') }
+      else {
+        if (otraPersona && !window.confirm(`El archivo dice “${serie.paciente}” y esta ficha es de ${paciente}.\n\n¿Guardarlo igual en esta ficha?`)) return
+        const nombre = window.prompt('Nombre para el scanner', `Scanner ${fechaDicom(serie.fecha)}`.trim())
+        if (nombre === null) return
+        setGuardando('Guardando')
+        const g = await guardarScanner(pacienteId, serie, nombre, vista, setGuardando, () => turno.current === t)
+        setLista(l => [g, ...l]); setGuardado(g); toast.success('Scanner guardado en la ficha')
+      }
+      setVistaGuardada(f)
+    } catch (e: any) { toast.error(e?.message || 'No se pudo guardar.') } finally { setGuardando('') }
+  }
+  const eliminar = async (g: ScannerGuardado) => {
+    if (!window.confirm(`¿Eliminar “${g.nombre}” de la ficha? No se puede recuperar.`)) return
+    try { await borrarScanner(g); setLista(l => l.filter(x => x.id !== g.id)); toast.success('Scanner eliminado') } catch (e: any) { toast.error(e.message) }
+  }
 
   const elegirPreset = (p: string) => {
     if (!vol) return
@@ -107,7 +156,7 @@ export default function VisorScanner({ paciente, onCerrar }: { paciente?: string
 
   const planos: Plano[] = ['axial', 'coronal', 'sagital']
   const corte = (p: Plano) => <PanelCorte key={p} vol={vol!} plano={p} cursor={cursor} alCursor={setCursor} ventana={ventana} alVentana={alVentana} invertir={invertir} herramienta={herramienta} medidas={medidas} alMedir={medir} grande={solo === p} alAgrandar={() => setSolo(solo === p ? null : p)} version={version} ang={ang} alNivelar={(h, v, dh, dv) => enderezar(nivelar(ang, h, v, dh, dv))} />
-  const titulo = 'mb-2 text-sm font-bold text-slate-800', lista = 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 outline-none focus:border-[#0596AF]'
+  const titulo = 'mb-2 text-sm font-bold text-slate-800', selector = 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 outline-none focus:border-[#0596AF]'
   const chico = (activo: boolean) => `min-h-10 rounded-xl border px-2 text-xs font-bold transition-colors ${activo ? 'border-[#0596AF] bg-[#E6F6F9] text-[#036477]' : 'border-slate-200 bg-white text-slate-700 hover:border-[#0596AF]'}`
 
   const selectores = (
@@ -120,16 +169,19 @@ export default function VisorScanner({ paciente, onCerrar }: { paciente?: string
 
   return createPortal(
     <div ref={raiz} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Visor de scanner" className="fixed inset-0 z-[100000] flex flex-col bg-white text-left outline-none"
-      onDragOver={e => { e.preventDefault(); setEncima(true) }} onDragLeave={() => setEncima(false)} onDrop={async e => { e.preventDefault(); setEncima(false); abrir(await archivosDeCarpeta(e.dataTransfer.items)) }}>
+      onDragOver={e => { e.preventDefault(); setEncima(true) }} onDragLeave={() => setEncima(false)} onDrop={async e => { e.preventDefault(); setEncima(false); if (salirDe()) abrir(await archivosDeCarpeta(e.dataTransfer.items)) }}>
       <input ref={carpeta} type="file" multiple className="hidden" data-carpeta onChange={e => { abrir(Array.from(e.target.files || [])); e.target.value = '' }} />
       <header className="flex items-center gap-3 border-b border-slate-200 px-3 py-2 sm:px-4">
         <div className="hidden h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#E6F6F9] text-[#047C91] sm:grid"><Box size={20} /></div>
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-base font-bold text-slate-800">Scanner{paciente ? ` · ${paciente}` : ''}</h2>
-          <p className="truncate text-xs font-medium text-slate-600">{vol && serie ? [serie.paciente && `En el archivo: ${serie.paciente}`, fechaDicom(serie.fecha), vol.conMedidas && `Detalle ${Math.max(...vol.mm).toLocaleString('es-CL', { maximumFractionDigits: 2 })} mm`].filter(Boolean).join(' · ') : 'Se abre en este computador. No se sube ni se guarda.'}</p>
+          <p className="truncate text-xs font-medium text-slate-600">{vol && serie ? [serie.paciente && `En el archivo: ${serie.paciente}`, fechaDicom(serie.fecha), vol.conMedidas && `Detalle ${Math.max(...vol.mm).toLocaleString('es-CL', { maximumFractionDigits: 2 })} mm`].filter(Boolean).join(' · ') : 'Se abre en este computador. Solo se sube si lo guardas en la ficha.'}</p>
         </div>
-        {vol && <button type="button" onClick={() => { turno.current++; setVol(null); setSerie(null); setSeries([]) }} className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-bold text-slate-700 hover:border-[#0596AF]"><FolderOpen size={17} /><span className="hidden sm:inline">Abrir otro</span></button>}
-        <button type="button" onClick={onCerrar} aria-label="Cerrar visor" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-slate-600 hover:bg-slate-100"><X size={20} /></button>
+        {vol && (guardando || conCambios || !guardado
+          ? <button type="button" onClick={guardar} disabled={!!guardando} className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-[#047C91] px-3 text-sm font-bold text-white hover:bg-[#036477] disabled:opacity-80">{guardando ? <Loader2 size={17} className="animate-spin" /> : <Save size={17} />}<span className={guardando ? '' : 'hidden sm:inline'}>{guardando || (guardado ? 'Guardar cambios' : 'Guardar en la ficha')}</span></button>
+          : <span className="flex min-h-11 shrink-0 items-center gap-2 px-2 text-sm font-bold text-emerald-700"><Check size={17} /><span className="hidden sm:inline">Guardado</span></span>)}
+        {vol && <button type="button" onClick={() => { if (!salirDe()) return; turno.current++; setVol(null); setSerie(null); setSeries([]); setGuardado(null) }} className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-bold text-slate-700 hover:border-[#0596AF]"><FolderOpen size={17} /><span className="hidden sm:inline">Abrir otro</span></button>}
+        <button type="button" onClick={cerrar} aria-label="Cerrar visor" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-slate-600 hover:bg-slate-100"><X size={20} /></button>
       </header>
 
       {!vol ? (
@@ -137,13 +189,19 @@ export default function VisorScanner({ paciente, onCerrar }: { paciente?: string
           {avance ? (
             <div className="text-center" role="status"><Loader2 className="mx-auto mb-4 animate-spin text-[#0596AF]" size={36} /><p className="text-sm font-bold text-slate-700">{avance}</p></div>
           ) : (
-            <div className="w-full max-w-xl rounded-3xl border-2 border-dashed border-slate-300 bg-white p-8 text-center">
+            <div className="w-full max-w-xl">
+              {lista.length > 0 && <section className="mb-5 overflow-hidden rounded-3xl border border-slate-200 bg-white"><h3 className="border-b border-slate-200 px-5 py-3 text-sm font-bold text-slate-800">Guardados en esta ficha</h3>
+                <ul className="divide-y divide-slate-100">{lista.map(g => (
+                  <li key={g.id} className="flex items-center pr-2"><button type="button" onClick={() => abrirGuardado(g)} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 px-5 py-2 text-left hover:bg-slate-50"><Box size={20} className="shrink-0 text-[#047C91]" />
+                    <span className="min-w-0"><b className="block truncate text-sm text-slate-800">{g.nombre}</b><span className="block text-xs font-medium text-slate-600">{[`${g.cortes} cortes`, `${Math.max(1, Math.round(g.bytes / 1048576))} MB`, `Guardado el ${new Date(g.creado_en).toLocaleDateString('es-CL', { timeZone: 'America/Santiago' })}${g.subido_por_nombre ? ` por ${g.subido_por_nombre}` : ''}`].join(' · ')}</span></span></button>
+                    {esAdmin && <button type="button" onClick={() => eliminar(g)} aria-label={`Eliminar ${g.nombre}`} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-slate-500 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button>}</li>))}</ul></section>}
+            <div className="rounded-3xl border-2 border-dashed border-slate-300 bg-white p-8 text-center">
               <Box className="mx-auto mb-4 text-[#0596AF]" size={40} />
               <h3 className="text-lg font-bold text-slate-800">Abre el scanner del paciente</h3>
               <p className="mx-auto mb-6 mt-2 max-w-md text-sm font-medium text-slate-600">Elige la carpeta completa del CD o pendrive, o el ZIP que envió el centro. También puedes arrastrarlo aquí.</p>
               {selectores}
               {error && <p role="alert" className="mt-6 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-left text-sm font-semibold text-red-700"><AlertTriangle size={18} className="mt-0.5 shrink-0" />{error}</p>}
-            </div>
+            </div></div>
           )}
         </div>
       ) : (<>
@@ -166,10 +224,10 @@ export default function VisorScanner({ paciente, onCerrar }: { paciente?: string
           {panel && (
             <aside className="absolute inset-y-0 left-0 z-10 w-72 space-y-6 overflow-y-auto border-r border-slate-200 bg-white p-4 shadow-xl md:static md:shrink-0 md:shadow-none">
               {series.length > 1 && <div><label htmlFor="sc-serie" className={`block ${titulo}`}>Serie del estudio</label>
-                <select id="sc-serie" className={lista} value={serie?.id} onChange={e => { const s = series.find(x => x.id === e.target.value); if (s) intentar(t => cargarSerie(s, t)) }}>
+                <select id="sc-serie" disabled={!!guardando} className={selector} value={serie?.id} onChange={e => { const s = series.find(x => x.id === e.target.value); if (s && salirDe()) intentar(t => cargarSerie(s, t)) }}>
                   {series.map(s => <option key={s.id} value={s.id}>{s.descripcion || s.modalidad || 'Serie'} · {s.total} cortes</option>)}</select></div>}
               <div><label htmlFor="sc-contraste" className={`block ${titulo}`}>Contraste de los cortes</label>
-                <select id="sc-contraste" className={lista} value={preset} onChange={e => elegirPreset(e.target.value)}>
+                <select id="sc-contraste" className={selector} value={preset} onChange={e => elegirPreset(e.target.value)}>
                   {vol.ventanaEstudio && <option value="estudio">Original del estudio</option>}<option value="auto">Automático</option><option value="hueso">Hueso</option><option value="dientes">Dientes</option><option value="suave">Más claro</option>{preset === 'manual' && <option value="manual">Manual</option>}</select>
                 <label className="mt-3 flex min-h-10 cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#0596AF]" checked={invertir} onChange={e => setInvertir(e.target.checked)} /> Invertir colores</label></div>
               {(herramienta === 'enderezar' || !mismos(ang, SIN_GIRO)) && <div><h3 className={titulo}>Enderezar</h3>
@@ -185,7 +243,7 @@ export default function VisorScanner({ paciente, onCerrar }: { paciente?: string
               {vol.conLados && <div><h3 className={titulo}>Mirar desde</h3>
                 <div className="grid grid-cols-3 gap-2">{LADOS.map(([n, giro, inclinacion]) => <button key={n} type="button" className={chico(vista.giro === giro && vista.inclinacion === inclinacion)} onClick={() => setVista(v => ({ ...v, giro, inclinacion, dx: 0, dy: 0 }))}>{n}</button>)}</div></div>}
               {vol.conMedidas && <div><h3 className={titulo}>Mediciones</h3>
-                {medidas.length + medidas3d.length === 0 ? <p className="text-sm font-medium text-slate-600">Elige “Medir” y arrastra sobre un corte, o toca dos puntos en el 3D. No se guardan al cerrar.</p> : (
+                {medidas.length + medidas3d.length === 0 ? <p className="text-sm font-medium text-slate-600">Elige “Medir” y arrastra sobre un corte, o toca dos puntos en el 3D.</p> : (
                   <ul className="space-y-1.5">{medidas.map(m => (
                     <li key={m.id} className="flex items-center rounded-xl border border-slate-200 pl-3"><button type="button" onClick={() => irA(m)} className="min-h-11 flex-1 text-left text-sm font-bold text-slate-800">{textoMm(m.mm)} <span className="text-xs font-medium text-slate-600">{PLANOS[m.plano].nombre} {m.corte + 1}</span></button>
                       <button type="button" aria-label={`Borrar medición de ${textoMm(m.mm)}`} onClick={() => setMedidas(l => l.filter(x => x.id !== m.id))} className="grid h-11 w-11 place-items-center text-slate-500 hover:text-red-600"><Trash2 size={15} /></button></li>))}
