@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from 'react'
 import { Loader2, Maximize2, Minimize2 } from 'lucide-react'
 import type { Volumen } from '@/lib/scanner/dicom'
 import { textoMm } from './PanelCorte'
+import type { Malla } from '@/lib/scanner/marcas'
 import { Render3D, ejesDeVista, proyectar, tocar, type Punto3D, type Vista3D } from '@/lib/scanner/render3d'
 
 export type Medida3D = { id: number; a: Punto3D; b: Punto3D; mm: number }
 
 const EJES: [string, string, number[], string][] = [['I', 'D', [1, 0, 0], '#FACC15'], ['P', 'A', [0, 1, 0], '#4ADE80'], ['S', 'Inf', [0, 0, 1], '#38BDF8']]
 
-export default function Panel3D({ vol, vista, alVista, mover, medir, medidas, alMedir, grande, alAgrandar }: { medir: boolean; medidas: Medida3D[]; alMedir: (m: Omit<Medida3D, 'id'>) => void; vol: Volumen; vista: Vista3D; alVista: (v: Vista3D) => void; mover: boolean; grande: boolean; alAgrandar: () => void }) {
+export default function Panel3D({ vol, vista, alVista, mover, medir, medidas, alMedir, mallas, grande, alAgrandar }: { mallas: Malla[]; medir: boolean; medidas: Medida3D[]; alMedir: (m: Omit<Medida3D, 'id'>) => void; vol: Volumen; vista: Vista3D; alVista: (v: Vista3D) => void; mover: boolean; grande: boolean; alAgrandar: () => void }) {
   const lienzo = useRef<HTMLCanvasElement>(null), caja = useRef<HTMLDivElement>(null), motor = useRef<Render3D | null>(null)
   const [estado, setEstado] = useState<'cargando' | 'listo' | 'no'>('cargando')
   const [tam, setTam] = useState<[number, number]>([0, 0])
@@ -47,11 +48,11 @@ export default function Panel3D({ vol, vista, alVista, mover, medir, medidas, al
 
   useEffect(() => {
     if (estado !== 'listo') return
-    const r = Math.min(window.devicePixelRatio || 1, 1.5), pinta = (rapido: boolean) => motor.current?.dibujar(vistaRef.current, tam[0] * r, tam[1] * r, rapido)
+    const r = Math.min(window.devicePixelRatio || 1, 1.5), pinta = (rapido: boolean) => motor.current?.dibujar(vistaRef.current, tam[0] * r, tam[1] * r, rapido, mallas)
     const cuadro = requestAnimationFrame(() => pinta(true)) // rápido al mover; nítido al soltar
     clearTimeout(nitido.current); nitido.current = setTimeout(() => pinta(false), 160)
     return () => cancelAnimationFrame(cuadro)
-  }, [estado, vista, tam])
+  }, [estado, vista, tam, mallas])
 
   useEffect(() => {
     const c = caja.current!, f = (e: WheelEvent) => { e.preventDefault(); const v = vistaRef.current; alVista({ ...v, zoom: Math.min(8, Math.max(0.4, v.zoom * (e.deltaY < 0 ? 1.1 : 0.9))) }) }
@@ -84,7 +85,7 @@ export default function Panel3D({ vol, vista, alVista, mover, medir, medidas, al
   const lineas = estado === 'listo' && tam[0] ? medidas.map(m => ({ id: m.id, mm: m.mm, a: enPantalla(m.a), b: enPantalla(m.b) })) : []
   const inicio = estado === 'listo' && primero ? enPantalla(primero) : null
   return (
-    <div ref={caja} data-plano="3d" onPointerDown={abajo} onPointerMove={mueve} onPointerUp={suelta} onPointerCancel={suelta} onContextMenu={e => e.preventDefault()} className={`relative h-full min-h-0 w-full touch-none select-none overflow-hidden bg-[#05070d] ${medir ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'}`}>
+    <div ref={caja} data-plano="3d" data-captura="3D" onPointerDown={abajo} onPointerMove={mueve} onPointerUp={suelta} onPointerCancel={suelta} onContextMenu={e => e.preventDefault()} className={`relative h-full min-h-0 w-full touch-none select-none overflow-hidden bg-[#05070d] ${medir ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'}`}>
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-1 bg-gradient-to-b from-black/80 to-transparent py-1 pl-3 pr-1 text-white">
         <span className="h-4 w-1 rounded-full bg-[#A78BFA]" /><b className="ml-1.5 text-sm">3D</b><span className="ml-1.5 text-xs text-white/80">{medir ? (primero ? 'Toca el segundo punto' : 'Toca dos puntos · arrastra para girar') : 'Arrastra para girar'}</span>
         <button type="button" onClick={alAgrandar} aria-label={grande ? 'Volver a las 4 vistas' : 'Agrandar 3D'} className="pointer-events-auto ml-auto hidden h-9 w-9 place-items-center rounded-lg hover:bg-white/15 md:grid">{grande ? <Minimize2 size={16} /> : <Maximize2 size={16} />}</button>

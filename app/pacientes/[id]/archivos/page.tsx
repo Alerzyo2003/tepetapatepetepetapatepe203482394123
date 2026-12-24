@@ -294,7 +294,7 @@ export default function PacienteArchivosPage() {
             />
           </div>
           
-          <BotonScanner className="bg-white border border-slate-200 text-slate-700 hover:border-[#0596AF] px-5 py-3 rounded-2xl font-bold text-[11px] uppercase transition-all flex items-center gap-2 shrink-0" />
+          <BotonScanner alCapturar={fetchArchivos} className="bg-white border border-slate-200 text-slate-700 hover:border-[#0596AF] px-5 py-3 rounded-2xl font-bold text-[11px] uppercase transition-all flex items-center gap-2 shrink-0" />
 
           <label className="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl font-bold text-[11px] uppercase shadow-lg shadow-blue-100 transition-all flex items-center gap-2 shrink-0">
             {subiendo ? <Loader2 className="animate-spin" size={16}/> : <UploadCloud size={16}/>}

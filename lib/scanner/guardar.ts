@@ -89,6 +89,35 @@ export async function descargarScanner(s: ScannerGuardado, avance: (t: string) =
   return abrirZip(zip, avance)
 }
 
+// Modelos STL: van comprimidos en la misma carpeta del scanner
+export async function subirModelo(s: ScannerGuardado, id: string, archivo: Blob) {
+  const { gzipSync } = await import('fflate'), z = new Blob([gzipSync(new Uint8Array(await archivo.arrayBuffer()), { level: 4 }) as Uint8Array<ArrayBuffer>])
+  if (z.size > 50 * 1024 * 1024) throw new Error('El modelo STL es demasiado grande para guardarlo. Expórtalo con menos resolución.')
+  await conReintento(() => supabase.storage.from(BUCKET).upload(`${s.paciente_id}/${s.id}/m-${id}`, z, { contentType: 'application/octet-stream', cacheControl: '31536000' }) as any, 'No se pudo subir el modelo STL.')
+}
+export async function bajarModelo(s: ScannerGuardado, id: string): Promise<ArrayBuffer> {
+  const b: Blob = await conReintento(() => supabase.storage.from(BUCKET).download(`${s.paciente_id}/${s.id}/m-${id}`) as any, 'No se pudo descargar un modelo STL.')
+  const { gunzipSync } = await import('fflate')
+  return gunzipSync(new Uint8Array(await b.arrayBuffer())).slice().buffer as ArrayBuffer
+}
+
+// La captura queda como una imagen más en "RX y Multimedia"
+export async function guardarCaptura(paciente: string, lienzo: HTMLCanvasElement, titulo: string) {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error('No hay sesión activa.')
+  const png = await new Promise<Blob | null>(r => lienzo.toBlob(r, 'image/png'))
+  if (!png) throw new Error('No se pudo crear la imagen.')
+  const { procesarImagen } = await import('@/lib/imagenes'), img = await procesarImagen(new File([png], 'captura.png', { type: 'image/png' }))
+  const st = supabase.storage.from('pacientes_docs'), base = `${paciente}/${Date.now()}_scanner`, ruta1 = `${base}.${img.extension}`
+  const { error } = await st.upload(ruta1, img.archivo, { contentType: img.tipo, cacheControl: '31536000' })
+  if (error) throw new Error('No se pudo guardar la captura.')
+  let mini: string | null = null
+  if (img.miniatura) { const { error: e } = await st.upload(`${base}_mini.webp`, img.miniatura, { contentType: img.miniatura.type || 'image/webp', cacheControl: '31536000' }); if (!e) mini = `${base}_mini.webp` }
+  const { data, error: e2 } = await supabase.from('documentos_pacientes').insert([{ paciente_id: paciente, nombre_archivo: `${titulo}.${img.extension}`, url_archivo: ruta1, url_miniatura: mini, tipo_archivo: img.tipo, titulo, profesional_id: user.id }]).select('id')
+  if (e2) { await st.remove([ruta1, ...(mini ? [mini] : [])]); throw new Error('No se pudo registrar la captura en la ficha.') }
+  await anotar('CREAR', `Guardó una captura del scanner: "${titulo}"`, paciente, data?.[0]?.id || '')
+}
+
 export async function guardarVista(s: ScannerGuardado, vista: any) {
   const { data, error } = await supabase.from('scanners').update({ vista }).eq('id', s.id).select('id')
   if (error || !data?.length) throw new Error('No se pudieron guardar las mediciones.')
@@ -97,7 +126,8 @@ export async function guardarVista(s: ScannerGuardado, vista: any) {
 export async function borrarScanner(s: ScannerGuardado) {
   const { data, error } = await supabase.from('scanners').delete().eq('id', s.id).select('id')
   if (error || !data?.length) throw new Error('No se pudo eliminar. Solo administración puede hacerlo.')
-  const { error: e2 } = await supabase.storage.from(BUCKET).remove(rutas(s.paciente_id, s.id, s.partes))
+  const { data: otros } = await supabase.storage.from(BUCKET).list(`${s.paciente_id}/${s.id}`, { limit: 1000 })
+  const { error: e2 } = await supabase.storage.from(BUCKET).remove([...new Set([...rutas(s.paciente_id, s.id, s.partes), ...(otros || []).map(o => `${s.paciente_id}/${s.id}/${o.name}`)])])
   if (e2) console.warn('Quedaron partes del scanner sin borrar', s.id, e2.message)
   await anotar('ELIMINAR', `Eliminó el scanner "${s.nombre}" de la ficha`, s.paciente_id, s.id)
 }

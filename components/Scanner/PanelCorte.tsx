@@ -3,10 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, Maximize2, Minimize2 } from 'lucide-react'
 import type { Volumen } from '@/lib/scanner/dicom'
+import { dibujarMarcas, suavizar, type Malla, type Marcas, type PlanoLibre, type Seleccion, type V3 } from '@/lib/scanner/marcas'
+import { aEnderezado, aOriginal } from '@/lib/scanner/arco'
 import { SIN_GIRO, matriz, mismos, type Angulos } from '@/lib/scanner/alinear'
 
 export type Plano = 'axial' | 'coronal' | 'sagital'
-export type Herramienta = 'cruz' | 'contraste' | 'mover' | 'acercar' | 'medir' | 'enderezar'
+export type Herramienta = 'cruz' | 'contraste' | 'mover' | 'acercar' | 'medir' | 'enderezar' | 'angulo' | 'nota' | 'nervio' | 'implante' | 'arco'
+// Herramientas que marcan puntos sobre el paciente: las maneja el visor
+export const DE_PUNTOS: Herramienta[] = ['angulo', 'nota', 'nervio', 'implante', 'arco']
+export type AlPuntero = (fase: 'abajo' | 'mueve' | 'arriba', p: V3, tol: number, pl: PlanoLibre, donde: Plano | 'transversal') => void
 export type P3 = [number, number, number]
 export type Medida = { id: number; plano: Plano; corte: number; a: [number, number]; b: [number, number]; mm: number; ang: Angulos }
 
@@ -19,7 +24,8 @@ export const PLANOS: Record<Plano, { nombre: string; ayuda: string; color: strin
 const COLOR_EJE = [PLANOS.sagital.color, PLANOS.coronal.color, PLANOS.axial.color]
 const limitar = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 
-export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVentana, invertir, herramienta, medidas, alMedir, grande, alAgrandar, version, ang, alNivelar }: {
+export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVentana, invertir, herramienta, medidas, alMedir, grande, alAgrandar, version, ang, alNivelar, marcas, modelos, sel, alPuntero, arco }: {
+  marcas: Marcas; modelos: Malla[]; sel: Seleccion; alPuntero: AlPuntero; arco: V3[]
   ang: Angulos; alNivelar: (h: number, v: number, dh: number, dv: number) => void
   vol: Volumen; plano: Plano; cursor: P3; alCursor: (c: P3) => void
   ventana: [number, number]; alVentana: (v: [number, number]) => void; invertir: boolean
@@ -45,6 +51,11 @@ export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVe
   const x0 = tam[0] / 2 + vista.dx - (W * mh * escala) / 2, y0 = tam[1] / 2 + vista.dy - (H * mv * escala) / 2
   const aPantalla = useCallback((h: number, v: number): [number, number] => [x0 + h * mh * escala, y0 + (arriba ? H - v : v) * mv * escala], [x0, y0, mh, mv, escala, arriba, H])
   const aVolumen = (px: number, py: number): [number, number] => { const v = (py - y0) / (mv * escala); return [limitar((px - x0) / (mh * escala), 0, W), limitar(arriba ? H - v : v, 0, H)] }
+
+  // Este corte dentro del estudio original
+  const m = matriz(ang), centro = [0, 0, 0] as V3; centro[P.n] = (corte + 0.5) * vol.mm[P.n]
+  const pl: PlanoLibre = { o: aOriginal(vol, m, centro), u: [m[P.h], m[3 + P.h], m[6 + P.h]], v: [m[P.v], m[3 + P.v], m[6 + P.v]], n: [m[P.n], m[3 + P.n], m[6 + P.n]] }
+  const aPaciente = (x: number, y: number): V3 => { const [h, v] = aVolumen(x, y), q = centro.slice() as V3; q[P.h] = h * mh; q[P.v] = v * mv; return aOriginal(vol, m, q) }
 
   // Imagen del corte (solo cambia con el corte o el contraste)
   useEffect(() => {
@@ -111,6 +122,12 @@ export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVe
       g.fillStyle = 'rgba(7,27,57,.9)'; g.fillRect(tx - 4, ty - 11, an + 8, 20); g.fillStyle = '#fff'; g.fillText(t, tx, ty + 4)
     }
     for (const m of medidas) if (m.plano === plano && m.corte === corte && mismos(m.ang, ang)) linea(m.a, m.b, textoMm(m.mm))
+    dibujarMarcas(g, pl, (h, v) => aPantalla(h / mh, v / mv), Math.max(0.6, vol.mm[P.n] * 0.6), marcas, modelos, sel, tam[0], tam[1])
+    if (plano === 'axial' && arco.length && herramienta === 'arco') {
+      const q = arco.map(p => aEnderezado(vol, m, p)), px = (p: V3) => aPantalla(p[0] / mh, p[1] / mv)
+      g.strokeStyle = '#A78BFA'; g.lineWidth = 2.5; g.beginPath(); suavizar(q.map(p => [p[0], p[1], 0] as V3), 1).forEach((p, i) => i ? g.lineTo(...px(p)) : g.moveTo(...px(p))); g.stroke()
+      for (const p of q) { g.beginPath(); g.arc(...px(p), 5.5, 0, 7); g.fillStyle = '#A78BFA'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke() }
+    }
     if (enCurso) linea(enCurso.a, enCurso.b, herramienta === 'enderezar' ? 'Suelta para nivelar' : textoMm(largo(enCurso.a, enCurso.b, mh, mv)))
   })
 
@@ -141,6 +158,7 @@ export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVe
     }
     const que = e.button === 1 ? 'mover' : e.button === 2 ? 'acercar' : herramienta
     gesto.current = { que, x, y, vista, ventana }
+    if (DE_PUNTOS.includes(que)) { if (que === 'arco' && plano !== 'axial') { gesto.current = null; return } alPuntero('abajo', aPaciente(x, y), 14 / escala, pl, plano); return }
     if (que === 'cruz') llevarCruz(x, y)
     if (que === 'medir' || que === 'enderezar') { const a = aVolumen(x, y); setEnCurso({ a, b: a }) }
   }
@@ -148,6 +166,7 @@ export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVe
     const g = gesto.current; if (!g || !dedos.current.has(e.pointerId)) return
     const [x, y] = lugar(e); dedos.current.set(e.pointerId, [x, y])
     if (g.que === 'pellizco') { const [a, b] = [...dedos.current.values()]; if (b) setVista({ ...g.vista, zoom: limitar(g.vista.zoom * Math.hypot(a[0] - b[0], a[1] - b[1]) / Math.max(20, g.d), 0.5, 12) }); return }
+    if (DE_PUNTOS.includes(g.que)) { alPuntero('mueve', aPaciente(x, y), 14 / escala, pl, plano); return }
     const dx = x - g.x, dy = y - g.y
     if (g.que === 'cruz') llevarCruz(x, y)
     else if (g.que === 'mover') setVista({ ...g.vista, dx: g.vista.dx + dx, dy: g.vista.dy + dy })
@@ -157,6 +176,7 @@ export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVe
   }
   const suelta = (e: React.PointerEvent) => {
     dedos.current.delete(e.pointerId)
+    if (e.type === 'pointerup' && DE_PUNTOS.includes(gesto.current?.que)) { const [x, y] = lugar(e); alPuntero('arriba', aPaciente(x, y), 14 / escala, pl, plano) }
     if (gesto.current?.que === 'medir' && enCurso && e.type === 'pointerup') {
       const mm = largo(enCurso.a, enCurso.b, mh, mv)
       if (mm * escala > 6) alMedir({ plano, corte, ...enCurso, mm })
@@ -171,8 +191,8 @@ export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVe
   const boton = 'grid h-9 w-9 place-items-center rounded-lg text-white hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white'
   const letra = 'pointer-events-none absolute text-xs font-bold text-white/80 [text-shadow:0_1px_3px_#000]'
   return (
-    <div ref={caja} data-plano={plano} onPointerDown={abajo} onPointerMove={mueve} onPointerUp={suelta} onPointerCancel={suelta} onContextMenu={e => e.preventDefault()}
-      className={`relative h-full min-h-0 w-full touch-none select-none overflow-hidden bg-black ${{ cruz: 'cursor-crosshair', medir: 'cursor-crosshair', enderezar: 'cursor-crosshair', mover: 'cursor-move', acercar: 'cursor-zoom-in', contraste: 'cursor-ns-resize' }[herramienta]}`}>
+    <div ref={caja} data-plano={plano} data-captura={`${P.nombre} · corte ${corte + 1}`} data-bordes={vol.conLados ? P.bordes.join() : ''} onPointerDown={abajo} onPointerMove={mueve} onPointerUp={suelta} onPointerCancel={suelta} onContextMenu={e => e.preventDefault()}
+      className={`relative h-full min-h-0 w-full touch-none select-none overflow-hidden bg-black ${{ cruz: 'cursor-crosshair', medir: 'cursor-crosshair', enderezar: 'cursor-crosshair', angulo: 'cursor-crosshair', nota: 'cursor-crosshair', nervio: 'cursor-crosshair', implante: 'cursor-crosshair', arco: plano === 'axial' ? 'cursor-crosshair' : 'cursor-not-allowed', mover: 'cursor-move', acercar: 'cursor-zoom-in', contraste: 'cursor-ns-resize' }[herramienta]}`}>
       <canvas ref={lienzo} className="absolute inset-0 h-full w-full" aria-label={`Corte ${P.nombre} ${corte + 1} de ${N}`} />
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-1 bg-gradient-to-b from-black/80 to-transparent py-1 pl-3 pr-1 text-white">
         <span className="h-4 w-1 rounded-full" style={{ background: P.color }} />

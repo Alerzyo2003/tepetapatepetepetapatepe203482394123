@@ -377,7 +377,7 @@ export default function DocumentosPage() {
               {modoSeleccion ? 'Cancelar Selección' : 'Selección Múltiple'}
             </button>
 
-            <BotonScanner className="w-full sm:w-auto px-6 py-3.5 rounded-[1rem] md:rounded-2xl font-bold text-[11px] uppercase transition-all flex justify-center items-center gap-2 shadow-sm bg-white/90 border border-white/80 text-slate-700 hover:bg-white" />
+            <BotonScanner alCapturar={fetchDocumentos} className="w-full sm:w-auto px-6 py-3.5 rounded-[1rem] md:rounded-2xl font-bold text-[11px] uppercase transition-all flex justify-center items-center gap-2 shadow-sm bg-white/90 border border-white/80 text-slate-700 hover:bg-white" />
 
             <label className="flex items-center justify-center gap-2 px-4 py-3 rounded-[1rem] md:rounded-2xl bg-white/90 border border-white/80 text-[11px] font-bold uppercase text-slate-600 cursor-pointer select-none shadow-sm" title="Sin marcar: las imágenes se guardan en WebP de alta calidad (pesan mucho menos). Marcar solo si necesitas el archivo exacto.">
               <input type="checkbox" className="accent-blue-600 w-4 h-4" checked={calidadOriginal} onChange={(e) => setCalidadOriginal(e.target.checked)} disabled={subiendo} />
