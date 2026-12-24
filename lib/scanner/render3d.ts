@@ -1,8 +1,9 @@
 // Vista 3D del scanner: recorre el volumen con rayos en la tarjeta gráfica (WebGL2).
 import type { Volumen } from './dicom'
+import { girar } from './alinear'
 
 export type Modo3D = 'hueso' | 'tejidos' | 'transparente'
-export type Vista3D = { giro: number; inclinacion: number; zoom: number; dx: number; dy: number; modo: Modo3D; nivel: number }
+export type Vista3D = { giro: number; inclinacion: number; zoom: number; dx: number; dy: number; modo: Modo3D; nivel: number; base?: number[] } // base: giro de "Enderezar"
 
 const VERT = `#version 300 es
 in vec2 p; out vec2 uv; void main(){ uv=p; gl_Position=vec4(p,0.,1.); }`
@@ -54,7 +55,8 @@ type Camara = { caja: number[]; der: number[]; arr: number[]; fre: number[]; mar
 const medidasCaja = (vol: Volumen, factor: number[]) => vol.dims.map((n, i) => Math.floor(n / factor[i]) * factor[i] * vol.mm[i])
 function camara(caja: number[], v: Vista3D, ancho: number, alto: number): Camara {
   const medio = (Math.hypot(...caja) / 2) * 0.82 / v.zoom, m = Math.min(ancho, alto), marco = [medio * ancho / m, medio * alto / m]
-  return { caja, ...ejesDeVista(v.giro, v.inclinacion), marco, corre: [v.dx * marco[0] * 2, -v.dy * marco[1] * 2] }
+  const e = ejesDeVista(v.giro, v.inclinacion), g = (x: number[]) => v.base ? girar(v.base, x) : x
+  return { caja, der: g(e.der), arr: g(e.arr), fre: g(e.fre), marco, corre: [v.dx * marco[0] * 2, -v.dy * marco[1] * 2] }
 }
 const por = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 

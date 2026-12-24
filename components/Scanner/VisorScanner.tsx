@@ -1,14 +1,15 @@
 'use client'
 // Visor de scanner dental (CBCT en DICOM). El archivo se abre en este computador: no se sube ni se guarda.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { AlertTriangle, Box, Contrast, Crosshair, FileArchive, FolderOpen, Loader2, Move, RotateCcw, Ruler, SlidersHorizontal, Trash2, X, ZoomIn } from 'lucide-react'
+import { AlertTriangle, Box, Contrast, Crosshair, FileArchive, FolderOpen, Loader2, Move, RotateCw, RotateCcw, Ruler, SlidersHorizontal, Trash2, X, ZoomIn } from 'lucide-react'
 import { abrirZip, armarVolumen, leerEstudio, type Archivo, type Serie, type Volumen } from '@/lib/scanner/dicom'
+import { SIN_GIRO, desgirar, girar, matriz, mismos, nivelar, type Angulos } from '@/lib/scanner/alinear'
 import type { Modo3D, Vista3D } from '@/lib/scanner/render3d'
 import PanelCorte, { PLANOS, textoMm, type Herramienta, type Medida, type P3, type Plano } from './PanelCorte'
 import Panel3D, { type Medida3D } from './Panel3D'
 
-const HERRAMIENTAS: [Herramienta, string, typeof Move][] = [['cruz', 'Recorrer', Crosshair], ['contraste', 'Contraste', Contrast], ['mover', 'Desplazar', Move], ['acercar', 'Acercar', ZoomIn], ['medir', 'Medir', Ruler]]
+const HERRAMIENTAS: [Herramienta, string, typeof Move][] = [['cruz', 'Recorrer', Crosshair], ['contraste', 'Contraste', Contrast], ['mover', 'Desplazar', Move], ['acercar', 'Acercar', ZoomIn], ['medir', 'Medir', Ruler], ['enderezar', 'Enderezar', RotateCw]]
 const R = Math.PI / 2
 const LADOS: [string, number, number][] = [['Frontal', 0, 0], ['Posterior', 2 * R, 0], ['Superior', 0, R], ['Derecha', -R, 0], ['Izquierda', R, 0], ['Inferior', 0, -R]]
 const VISTA_INICIAL: Vista3D = { giro: -0.45, inclinacion: 0.2, zoom: 1, dx: 0, dy: 0, modo: 'hueso', nivel: 0.42 }
@@ -35,6 +36,7 @@ export default function VisorScanner({ paciente, onCerrar }: { paciente?: string
   const [cursor, setCursor] = useState<P3>([0, 0, 0]), [ventana, setVentana] = useState<[number, number]>([0, 1]), [preset, setPreset] = useState('auto'), [invertir, setInvertir] = useState(false)
   const [herramienta, setHerramienta] = useState<Herramienta>('cruz'), [medidas, setMedidas] = useState<Medida[]>([]), [medidas3d, setMedidas3d] = useState<Medida3D[]>([]), [vista, setVista] = useState<Vista3D>(VISTA_INICIAL)
   const [solo, setSolo] = useState<Cual | null>(null), [movil, setMovil] = useState(false), [panel, setPanel] = useState(true), [version, setVersion] = useState(0)
+  const [ang, setAng] = useState<Angulos>(SIN_GIRO)
   const turno = useRef(0), carpeta = useRef<HTMLInputElement>(null), raiz = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export default function VisorScanner({ paciente, onCerrar }: { paciente?: string
     const v = await armarVolumen(s, di, window.innerWidth < 768 ? 64e6 : 160e6)
     if (turno.current !== t) return
     setCursor(v.dims.map(n => n >> 1) as P3); setVentana(v.ventanaEstudio || v.ventanaAuto); setPreset(v.ventanaEstudio ? 'estudio' : 'auto')
-    setInvertir(false); setVista(VISTA_INICIAL); setVol(v); setAvance('')
+    setInvertir(false); setVista(VISTA_INICIAL); setAng(SIN_GIRO); setVol(v); setAvance('')
   }
   const intentar = async (f: (t: number) => Promise<void>) => {
     const t = ++turno.current
@@ -88,16 +90,23 @@ export default function VisorScanner({ paciente, onCerrar }: { paciente?: string
     setVentana(p === 'estudio' && vol.ventanaEstudio ? vol.ventanaEstudio : p === 'hueso' ? [lo + r * 0.55, r * 0.7] : p === 'dientes' ? [lo + r * 0.7, r * 0.6] : p === 'suave' ? [lo + r * 0.35, r * 0.7] : vol.ventanaAuto)
   }
   const alVentana = useCallback((v: [number, number]) => { setVentana(v); setPreset('manual') }, [])
-  const medir = (m: Omit<Medida, 'id'>) => setMedidas(l => [...l, { ...m, id: Date.now() }])
-  const irA = (m: Medida) => { const c = [...cursor] as P3; c[PLANOS[m.plano].n] = m.corte; setCursor(c); if (solo && solo !== m.plano) setSolo(m.plano) }
-  const restablecer = () => { if (!vol) return; setCursor(vol.dims.map(n => n >> 1) as P3); elegirPreset(vol.ventanaEstudio ? 'estudio' : 'auto'); setInvertir(false); setVista(VISTA_INICIAL); setVersion(v => v + 1) }
+  const medir = (m: Omit<Medida, 'id' | 'ang'>) => setMedidas(l => [...l, { ...m, ang, id: Date.now() }])
+  const vista3d = useMemo(() => ({ ...vista, base: matriz(ang) }), [vista, ang])
+  // Al enderezar, la cruz sigue sobre el mismo punto del paciente
+  const enderezar = (nuevo: Angulos) => {
+    if (!vol) return
+    const medio = vol.dims.map((n, i) => n * vol.mm[i] / 2), p = cursor.map((x, i) => (x + 0.5) * vol.mm[i] - medio[i]), q = desgirar(matriz(nuevo), girar(matriz(ang), p))
+    setAng(nuevo); setCursor(q.map((x, i) => Math.min(vol.dims[i] - 1, Math.max(0, Math.round((x + medio[i]) / vol.mm[i] - 0.5)))) as P3)
+  }
+  const irA = (m: Medida) => { const c = [...cursor] as P3; c[PLANOS[m.plano].n] = m.corte; setAng(m.ang); setCursor(c); if (solo && solo !== m.plano) setSolo(m.plano) }
+  const restablecer = () => { if (!vol) return; setCursor(vol.dims.map(n => n >> 1) as P3); elegirPreset(vol.ventanaEstudio ? 'estudio' : 'auto'); setInvertir(false); setVista(VISTA_INICIAL); setAng(SIN_GIRO); setVersion(v => v + 1) }
 
   // Aviso si el nombre del scanner no se parece al de la ficha
   const palabras = (s: string) => sinTildes(s).split(/[^a-z]+/).filter(p => p.length > 2)
   const otraPersona = !!(vol && paciente && serie?.paciente && palabras(serie.paciente).length && !palabras(serie.paciente).some(p => palabras(paciente).includes(p)))
 
   const planos: Plano[] = ['axial', 'coronal', 'sagital']
-  const corte = (p: Plano) => <PanelCorte key={p} vol={vol!} plano={p} cursor={cursor} alCursor={setCursor} ventana={ventana} alVentana={alVentana} invertir={invertir} herramienta={herramienta} medidas={medidas} alMedir={medir} grande={solo === p} alAgrandar={() => setSolo(solo === p ? null : p)} version={version} />
+  const corte = (p: Plano) => <PanelCorte key={p} vol={vol!} plano={p} cursor={cursor} alCursor={setCursor} ventana={ventana} alVentana={alVentana} invertir={invertir} herramienta={herramienta} medidas={medidas} alMedir={medir} grande={solo === p} alAgrandar={() => setSolo(solo === p ? null : p)} version={version} ang={ang} alNivelar={(h, v, dh, dv) => enderezar(nivelar(ang, h, v, dh, dv))} />
   const titulo = 'mb-2 text-sm font-bold text-slate-800', lista = 'h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 outline-none focus:border-[#0596AF]'
   const chico = (activo: boolean) => `min-h-10 rounded-xl border px-2 text-xs font-bold transition-colors ${activo ? 'border-[#0596AF] bg-[#E6F6F9] text-[#036477]' : 'border-slate-200 bg-white text-slate-700 hover:border-[#0596AF]'}`
 
@@ -163,6 +172,12 @@ export default function VisorScanner({ paciente, onCerrar }: { paciente?: string
                 <select id="sc-contraste" className={lista} value={preset} onChange={e => elegirPreset(e.target.value)}>
                   {vol.ventanaEstudio && <option value="estudio">Original del estudio</option>}<option value="auto">Automático</option><option value="hueso">Hueso</option><option value="dientes">Dientes</option><option value="suave">Más claro</option>{preset === 'manual' && <option value="manual">Manual</option>}</select>
                 <label className="mt-3 flex min-h-10 cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#0596AF]" checked={invertir} onChange={e => setInvertir(e.target.checked)} /> Invertir colores</label></div>
+              {(herramienta === 'enderezar' || !mismos(ang, SIN_GIRO)) && <div><h3 className={titulo}>Enderezar</h3>
+                <p className="mb-2 text-xs font-medium text-slate-600">Traza una línea sobre lo que debe quedar derecho, o ajusta con las barras. No cambia el archivo.</p>
+                {(['axial', 'coronal', 'sagital'] as Plano[]).map((p, i) => { const s = i === 0 ? -1 : 1, g = ang[i] * s * 180 / Math.PI + 0; return (
+                  <label key={p} className="mt-2 block text-xs font-semibold text-slate-600"><span className="flex justify-between"><span>{PLANOS[p].nombre}</span><span className="tabular-nums text-slate-800">{g.toLocaleString('es-CL', { maximumFractionDigits: 1 }).replace(/^-0$/, '0')}°</span></span>
+                    <input type="range" aria-label={`Girar ${PLANOS[p].nombre}`} min={-45} max={45} step={0.5} value={g} onChange={e => { const n = [...ang] as Angulos; n[i] = Number(e.target.value) * s * Math.PI / 180; enderezar(n) }} className="h-8 w-full accent-[#0596AF]" /></label>) })}
+                <button type="button" disabled={mismos(ang, SIN_GIRO)} onClick={() => enderezar(SIN_GIRO)} className={`mt-2 w-full disabled:opacity-40 ${chico(false)}`}>Volver al original</button></div>}
               <div><h3 className={titulo}>Vista 3D</h3>
                 <div className="grid grid-cols-3 gap-2">{([['hueso', 'Hueso'], ['tejidos', 'Con tejidos'], ['transparente', 'Rayos X']] as [Modo3D, string][]).map(([m, n]) => <button key={m} type="button" aria-pressed={vista.modo === m} className={chico(vista.modo === m)} onClick={() => setVista(v => ({ ...v, modo: m }))}>{n}</button>)}</div>
                 <label htmlFor="sc-nivel" className="mt-4 flex justify-between text-xs font-semibold text-slate-600"><span>Más tejido</span><span>Solo lo más duro</span></label>
@@ -185,7 +200,7 @@ export default function VisorScanner({ paciente, onCerrar }: { paciente?: string
             {movil && <div className="flex shrink-0 gap-1 bg-[#071B39] p-1" role="group" aria-label="Vista">{([...planos, '3d'] as Cual[]).map(c => <button key={c} type="button" aria-pressed={solo === c} onClick={() => setSolo(c)} className={`min-h-11 flex-1 rounded-lg text-xs font-bold ${solo === c ? 'bg-white text-[#071B39]' : 'text-white'}`}>{c === '3d' ? '3D' : PLANOS[c].nombre}</button>)}</div>}
             <div className={`grid min-h-0 flex-1 gap-px ${solo ? 'grid-cols-1 grid-rows-1' : 'grid-cols-2 grid-rows-2'}`}>
               {planos.filter(p => !solo || solo === p).map(corte)}
-              {(!solo || solo === '3d') && <Panel3D vol={vol} vista={vista} alVista={setVista} mover={herramienta === 'mover'} medir={herramienta === 'medir'} medidas={medidas3d} alMedir={m => setMedidas3d(l => [...l, { ...m, id: Date.now() }])} grande={solo === '3d'} alAgrandar={() => setSolo(solo === '3d' ? null : '3d')} />}
+              {(!solo || solo === '3d') && <Panel3D vol={vol} vista={vista3d} alVista={setVista} mover={herramienta === 'mover'} medir={herramienta === 'medir'} medidas={medidas3d} alMedir={m => setMedidas3d(l => [...l, { ...m, id: Date.now() }])} grande={solo === '3d'} alAgrandar={() => setSolo(solo === '3d' ? null : '3d')} />}
             </div>
             <p className="hidden shrink-0 bg-[#071B39] px-4 py-2 text-xs font-medium text-white/90 md:block"><b>Rueda</b> recorrer cortes (3D: acercar) <b className="ml-4">Botón derecho</b> acercar <b className="ml-4">Botón central</b> desplazar</p>
           </div>

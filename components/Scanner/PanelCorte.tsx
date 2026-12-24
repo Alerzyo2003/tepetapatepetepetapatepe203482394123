@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, Maximize2, Minimize2 } from 'lucide-react'
 import type { Volumen } from '@/lib/scanner/dicom'
+import { SIN_GIRO, matriz, mismos, type Angulos } from '@/lib/scanner/alinear'
 
 export type Plano = 'axial' | 'coronal' | 'sagital'
-export type Herramienta = 'cruz' | 'contraste' | 'mover' | 'acercar' | 'medir'
+export type Herramienta = 'cruz' | 'contraste' | 'mover' | 'acercar' | 'medir' | 'enderezar'
 export type P3 = [number, number, number]
-export type Medida = { id: number; plano: Plano; corte: number; a: [number, number]; b: [number, number]; mm: number }
+export type Medida = { id: number; plano: Plano; corte: number; a: [number, number]; b: [number, number]; mm: number; ang: Angulos }
 
 // h/v: qué eje del volumen va en horizontal y vertical. Radiológico: la DERECHA del paciente queda a la izquierda de la pantalla.
 export const PLANOS: Record<Plano, { nombre: string; ayuda: string; color: string; h: 0 | 1; v: 1 | 2; n: 0 | 1 | 2; bordes: [string, string, string, string] }> = {
@@ -18,10 +19,11 @@ export const PLANOS: Record<Plano, { nombre: string; ayuda: string; color: strin
 const COLOR_EJE = [PLANOS.sagital.color, PLANOS.coronal.color, PLANOS.axial.color]
 const limitar = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 
-export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVentana, invertir, herramienta, medidas, alMedir, grande, alAgrandar, version }: {
+export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVentana, invertir, herramienta, medidas, alMedir, grande, alAgrandar, version, ang, alNivelar }: {
+  ang: Angulos; alNivelar: (h: number, v: number, dh: number, dv: number) => void
   vol: Volumen; plano: Plano; cursor: P3; alCursor: (c: P3) => void
   ventana: [number, number]; alVentana: (v: [number, number]) => void; invertir: boolean
-  herramienta: Herramienta; medidas: Medida[]; alMedir: (m: Omit<Medida, 'id'>) => void
+  herramienta: Herramienta; medidas: Medida[]; alMedir: (m: Omit<Medida, 'id' | 'ang'>) => void
   grande: boolean; alAgrandar: () => void; version: number // cambia al restablecer la vista
 }) {
   const P = PLANOS[plano], W = vol.dims[P.h], H = vol.dims[P.v], N = vol.dims[P.n], mh = vol.mm[P.h], mv = vol.mm[P.v], corte = cursor[P.n]
@@ -51,7 +53,29 @@ export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVe
     const ctx = c.getContext('2d')!, im = ctx.createImageData(W, H), px = new Uint32Array(im.data.buffer), d = vol.datos
     const [nx, ny] = vol.dims, salto = [1, nx, nx * ny], sh = salto[P.h], sv = salto[P.v]
     const lo = ventana[0] - ventana[1] / 2, k = 255 / Math.max(1, ventana[1])
-    for (let y = 0, o = 0; y < H; y++) {
+    if (!mismos(ang, SIN_GIRO)) {
+      // Corte enderezado: se calcula entre los puntos del estudio original
+      const m = matriz(ang), nz = vol.dims[2], q = [0, 0, 0], ph = P.h, pv = P.v, medio = vol.dims.map((n, i) => n * vol.mm[i] / 2)
+      const paso = [0, 1, 2].map(i => m[i * 3 + ph] * vol.mm[ph] / vol.mm[i])
+      q[P.n] = (corte + 0.5) * vol.mm[P.n] - medio[P.n]; q[ph] = 0.5 * vol.mm[ph] - medio[ph]
+      const nxy = nx * ny
+      for (let y = 0, o = 0; y < H; y++) {
+        q[pv] = ((arriba ? H - 1 - y : y) + 0.5) * vol.mm[pv] - medio[pv]
+        let [a, b, e] = [0, 1, 2].map(i => (m[i * 3] * q[0] + m[i * 3 + 1] * q[1] + m[i * 3 + 2] * q[2] + medio[i]) / vol.mm[i] - 0.5)
+        for (let x = 0; x < W; x++, a += paso[0], b += paso[1], e += paso[2]) {
+          let g = 0
+          const ia = Math.floor(a), ib = Math.floor(b), ie = Math.floor(e)
+          if (ia >= 0 && ib >= 0 && ie >= 0 && ia < nx - 1 && ib < ny - 1 && ie < nz - 1) {
+            const fa = a - ia, fb = b - ib, fe = e - ie, i = ia + nx * ib + nxy * ie, j = i + nxy
+            const u = (d[i] * (1 - fa) + d[i + 1] * fa) * (1 - fb) + (d[i + nx] * (1 - fa) + d[i + nx + 1] * fa) * fb
+            const w = (d[j] * (1 - fa) + d[j + 1] * fa) * (1 - fb) + (d[j + nx] * (1 - fa) + d[j + nx + 1] * fa) * fb
+            g = (u * (1 - fe) + w * fe - lo) * k; g = g < 0 ? 0 : g > 255 ? 255 : g | 0
+            if (invertir) g = 255 - g
+          }
+          px[o++] = 0xff000000 | (g << 16) | (g << 8) | g
+        }
+      }
+    } else for (let y = 0, o = 0; y < H; y++) {
       let i = corte * salto[P.n] + (arriba ? H - 1 - y : y) * sv
       for (let x = 0; x < W; x++, i += sh) {
         let g = (d[i] - lo) * k; g = g < 0 ? 0 : g > 255 ? 255 : g | 0
@@ -60,7 +84,7 @@ export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVe
       }
     }
     ctx.putImageData(im, 0, 0)
-  }, [vol, corte, ventana, invertir, P, W, H, arriba])
+  }, [vol, corte, ventana, invertir, P, W, H, arriba, ang])
 
   useEffect(() => {
     const c = lienzo.current!, r = Math.min(window.devicePixelRatio || 1, 2)
@@ -74,6 +98,11 @@ export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVe
     g.strokeStyle = COLOR_EJE[P.h]; g.beginPath(); g.moveTo(cx, 0); g.lineTo(cx, cy - hueco); g.moveTo(cx, cy + hueco); g.lineTo(cx, tam[1]); g.stroke()
     g.strokeStyle = COLOR_EJE[P.v]; g.beginPath(); g.moveTo(0, cy); g.lineTo(cx - hueco, cy); g.moveTo(cx + hueco, cy); g.lineTo(tam[0], cy); g.stroke()
     g.globalAlpha = 1
+    if (herramienta === 'enderezar') { // cuadrícula de guía
+      g.strokeStyle = 'rgba(255,255,255,.22)'; g.beginPath()
+      for (let i = 1; i < 8; i++) { g.moveTo(tam[0] * i / 8, 0); g.lineTo(tam[0] * i / 8, tam[1]); g.moveTo(0, tam[1] * i / 8); g.lineTo(tam[0], tam[1] * i / 8) }
+      g.stroke()
+    }
     const linea = (a: [number, number], b: [number, number], t: string) => {
       const [ax, ay] = aPantalla(...a), [bx, by] = aPantalla(...b)
       for (const [col, an] of [['rgba(0,0,0,.7)', 4], ['#FCB62C', 2]] as const) { g.strokeStyle = col; g.lineWidth = an; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke() }
@@ -81,8 +110,8 @@ export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVe
       g.font = '700 13px system-ui, sans-serif'; const an = g.measureText(t).width, tx = limitar(Math.max(ax, bx) + 8, 4, tam[0] - an - 12), ty = limitar((ax > bx ? ay : by), 50, tam[1] - 14)
       g.fillStyle = 'rgba(7,27,57,.9)'; g.fillRect(tx - 4, ty - 11, an + 8, 20); g.fillStyle = '#fff'; g.fillText(t, tx, ty + 4)
     }
-    for (const m of medidas) if (m.plano === plano && m.corte === corte) linea(m.a, m.b, textoMm(m.mm))
-    if (enCurso) linea(enCurso.a, enCurso.b, textoMm(largo(enCurso.a, enCurso.b, mh, mv)))
+    for (const m of medidas) if (m.plano === plano && m.corte === corte && mismos(m.ang, ang)) linea(m.a, m.b, textoMm(m.mm))
+    if (enCurso) linea(enCurso.a, enCurso.b, herramienta === 'enderezar' ? 'Suelta para nivelar' : textoMm(largo(enCurso.a, enCurso.b, mh, mv)))
   })
 
   const pasar = (d: number) => { const c = [...cursor] as P3; c[P.n] = limitar(c[P.n] + d, 0, N - 1); alCursor(c) }
@@ -113,7 +142,7 @@ export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVe
     const que = e.button === 1 ? 'mover' : e.button === 2 ? 'acercar' : herramienta
     gesto.current = { que, x, y, vista, ventana }
     if (que === 'cruz') llevarCruz(x, y)
-    if (que === 'medir') { const a = aVolumen(x, y); setEnCurso({ a, b: a }) }
+    if (que === 'medir' || que === 'enderezar') { const a = aVolumen(x, y); setEnCurso({ a, b: a }) }
   }
   const mueve = (e: React.PointerEvent) => {
     const g = gesto.current; if (!g || !dedos.current.has(e.pointerId)) return
@@ -124,13 +153,17 @@ export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVe
     else if (g.que === 'mover') setVista({ ...g.vista, dx: g.vista.dx + dx, dy: g.vista.dy + dy })
     else if (g.que === 'acercar') setVista({ ...g.vista, zoom: limitar(g.vista.zoom * Math.exp(-dy / 150), 0.5, 12) })
     else if (g.que === 'contraste') { const r = (vol.rango[1] - vol.rango[0]) / 400; alVentana([g.ventana[0] + dy * r, Math.max(r * 4, g.ventana[1] + dx * r)]) }
-    else if (g.que === 'medir') setEnCurso(m => m && { ...m, b: aVolumen(x, y) })
+    else if (g.que === 'medir' || g.que === 'enderezar') setEnCurso(m => m && { ...m, b: aVolumen(x, y) })
   }
   const suelta = (e: React.PointerEvent) => {
     dedos.current.delete(e.pointerId)
     if (gesto.current?.que === 'medir' && enCurso && e.type === 'pointerup') {
       const mm = largo(enCurso.a, enCurso.b, mh, mv)
       if (mm * escala > 6) alMedir({ plano, corte, ...enCurso, mm })
+    }
+    if (gesto.current?.que === 'enderezar' && enCurso && e.type === 'pointerup') {
+      const dh = (enCurso.b[0] - enCurso.a[0]) * mh, dv = (enCurso.b[1] - enCurso.a[1]) * mv
+      if (Math.hypot(dh, dv) * escala > 25) alNivelar(P.h, P.v, dh, dv)
     }
     setEnCurso(null); gesto.current = null
   }
@@ -139,7 +172,7 @@ export default function PanelCorte({ vol, plano, cursor, alCursor, ventana, alVe
   const letra = 'pointer-events-none absolute text-xs font-bold text-white/80 [text-shadow:0_1px_3px_#000]'
   return (
     <div ref={caja} data-plano={plano} onPointerDown={abajo} onPointerMove={mueve} onPointerUp={suelta} onPointerCancel={suelta} onContextMenu={e => e.preventDefault()}
-      className={`relative h-full min-h-0 w-full touch-none select-none overflow-hidden bg-black ${{ cruz: 'cursor-crosshair', medir: 'cursor-crosshair', mover: 'cursor-move', acercar: 'cursor-zoom-in', contraste: 'cursor-ns-resize' }[herramienta]}`}>
+      className={`relative h-full min-h-0 w-full touch-none select-none overflow-hidden bg-black ${{ cruz: 'cursor-crosshair', medir: 'cursor-crosshair', enderezar: 'cursor-crosshair', mover: 'cursor-move', acercar: 'cursor-zoom-in', contraste: 'cursor-ns-resize' }[herramienta]}`}>
       <canvas ref={lienzo} className="absolute inset-0 h-full w-full" aria-label={`Corte ${P.nombre} ${corte + 1} de ${N}`} />
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-1 bg-gradient-to-b from-black/80 to-transparent py-1 pl-3 pr-1 text-white">
         <span className="h-4 w-1 rounded-full" style={{ background: P.color }} />
