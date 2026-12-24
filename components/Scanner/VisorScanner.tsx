@@ -6,7 +6,7 @@ import { AlertTriangle, Box, Contrast, Crosshair, FileArchive, FolderOpen, Loade
 import { abrirZip, armarVolumen, leerEstudio, type Archivo, type Serie, type Volumen } from '@/lib/scanner/dicom'
 import type { Modo3D, Vista3D } from '@/lib/scanner/render3d'
 import PanelCorte, { PLANOS, textoMm, type Herramienta, type Medida, type P3, type Plano } from './PanelCorte'
-import Panel3D from './Panel3D'
+import Panel3D, { type Medida3D } from './Panel3D'
 
 const HERRAMIENTAS: [Herramienta, string, typeof Move][] = [['cruz', 'Recorrer', Crosshair], ['contraste', 'Contraste', Contrast], ['mover', 'Desplazar', Move], ['acercar', 'Acercar', ZoomIn], ['medir', 'Medir', Ruler]]
 const R = Math.PI / 2
@@ -33,7 +33,7 @@ export default function VisorScanner({ paciente, onCerrar }: { paciente?: string
   const [series, setSeries] = useState<Serie[]>([]), [serie, setSerie] = useState<Serie | null>(null), [vol, setVol] = useState<Volumen | null>(null)
   const [avance, setAvance] = useState(''), [error, setError] = useState(''), [encima, setEncima] = useState(false)
   const [cursor, setCursor] = useState<P3>([0, 0, 0]), [ventana, setVentana] = useState<[number, number]>([0, 1]), [preset, setPreset] = useState('auto'), [invertir, setInvertir] = useState(false)
-  const [herramienta, setHerramienta] = useState<Herramienta>('cruz'), [medidas, setMedidas] = useState<Medida[]>([]), [vista, setVista] = useState<Vista3D>(VISTA_INICIAL)
+  const [herramienta, setHerramienta] = useState<Herramienta>('cruz'), [medidas, setMedidas] = useState<Medida[]>([]), [medidas3d, setMedidas3d] = useState<Medida3D[]>([]), [vista, setVista] = useState<Vista3D>(VISTA_INICIAL)
   const [solo, setSolo] = useState<Cual | null>(null), [movil, setMovil] = useState(false), [panel, setPanel] = useState(true), [version, setVersion] = useState(0)
   const turno = useRef(0), carpeta = useRef<HTMLInputElement>(null), raiz = useRef<HTMLDivElement>(null)
 
@@ -50,7 +50,7 @@ export default function VisorScanner({ paciente, onCerrar }: { paciente?: string
   }, [onCerrar])
 
   const cargarSerie = async (s: Serie, t: number) => {
-    setSerie(s); setVol(null); setMedidas([]); setError('')
+    setSerie(s); setVol(null); setMedidas([]); setMedidas3d([]); setError('')
     const di = (x: string) => { if (turno.current === t) setAvance(x) }
     di('Armando el volumen'); await new Promise(r => setTimeout(r, 30))
     const v = await armarVolumen(s, di, window.innerWidth < 768 ? 64e6 : 160e6)
@@ -170,10 +170,14 @@ export default function VisorScanner({ paciente, onCerrar }: { paciente?: string
               {vol.conLados && <div><h3 className={titulo}>Mirar desde</h3>
                 <div className="grid grid-cols-3 gap-2">{LADOS.map(([n, giro, inclinacion]) => <button key={n} type="button" className={chico(vista.giro === giro && vista.inclinacion === inclinacion)} onClick={() => setVista(v => ({ ...v, giro, inclinacion, dx: 0, dy: 0 }))}>{n}</button>)}</div></div>}
               {vol.conMedidas && <div><h3 className={titulo}>Mediciones</h3>
-                {medidas.length === 0 ? <p className="text-sm font-medium text-slate-600">Elige “Medir” y arrastra sobre un corte. No se guardan al cerrar.</p> : (
+                {medidas.length + medidas3d.length === 0 ? <p className="text-sm font-medium text-slate-600">Elige “Medir” y arrastra sobre un corte, o toca dos puntos en el 3D. No se guardan al cerrar.</p> : (
                   <ul className="space-y-1.5">{medidas.map(m => (
                     <li key={m.id} className="flex items-center rounded-xl border border-slate-200 pl-3"><button type="button" onClick={() => irA(m)} className="min-h-11 flex-1 text-left text-sm font-bold text-slate-800">{textoMm(m.mm)} <span className="text-xs font-medium text-slate-600">{PLANOS[m.plano].nombre} {m.corte + 1}</span></button>
-                      <button type="button" aria-label={`Borrar medición de ${textoMm(m.mm)}`} onClick={() => setMedidas(l => l.filter(x => x.id !== m.id))} className="grid h-11 w-11 place-items-center text-slate-500 hover:text-red-600"><Trash2 size={15} /></button></li>))}</ul>)}</div>}
+                      <button type="button" aria-label={`Borrar medición de ${textoMm(m.mm)}`} onClick={() => setMedidas(l => l.filter(x => x.id !== m.id))} className="grid h-11 w-11 place-items-center text-slate-500 hover:text-red-600"><Trash2 size={15} /></button></li>))}
+                    {medidas3d.map(m => (
+                    <li key={m.id} className="flex items-center rounded-xl border border-slate-200 pl-3"><button type="button" onClick={() => solo && setSolo('3d')} className="min-h-11 flex-1 text-left text-sm font-bold text-slate-800">≈ {textoMm(m.mm)} <span className="text-xs font-medium text-slate-600">3D, aproximada</span></button>
+                      <button type="button" aria-label={`Borrar medición 3D de ${textoMm(m.mm)}`} onClick={() => setMedidas3d(l => l.filter(x => x.id !== m.id))} className="grid h-11 w-11 place-items-center text-slate-500 hover:text-red-600"><Trash2 size={15} /></button></li>))}</ul>)}
+                {medidas3d.length > 0 && <p className="mt-2 text-xs font-medium text-slate-600">La medida en 3D es en línea recta y depende de cuánto hueso se muestra. Para decidir, mide en los cortes.</p>}</div>}
               <p className="border-t border-slate-200 pt-4 text-xs font-medium text-slate-600">Para revisar y mostrar al paciente. No reemplaza el informe ni el programa del centro para planificar implantes.</p>
             </aside>
           )}
@@ -181,7 +185,7 @@ export default function VisorScanner({ paciente, onCerrar }: { paciente?: string
             {movil && <div className="flex shrink-0 gap-1 bg-[#071B39] p-1" role="group" aria-label="Vista">{([...planos, '3d'] as Cual[]).map(c => <button key={c} type="button" aria-pressed={solo === c} onClick={() => setSolo(c)} className={`min-h-11 flex-1 rounded-lg text-xs font-bold ${solo === c ? 'bg-white text-[#071B39]' : 'text-white'}`}>{c === '3d' ? '3D' : PLANOS[c].nombre}</button>)}</div>}
             <div className={`grid min-h-0 flex-1 gap-px ${solo ? 'grid-cols-1 grid-rows-1' : 'grid-cols-2 grid-rows-2'}`}>
               {planos.filter(p => !solo || solo === p).map(corte)}
-              {(!solo || solo === '3d') && <Panel3D vol={vol} vista={vista} alVista={setVista} mover={herramienta === 'mover'} grande={solo === '3d'} alAgrandar={() => setSolo(solo === '3d' ? null : '3d')} />}
+              {(!solo || solo === '3d') && <Panel3D vol={vol} vista={vista} alVista={setVista} mover={herramienta === 'mover'} medir={herramienta === 'medir'} medidas={medidas3d} alMedir={m => setMedidas3d(l => [...l, { ...m, id: Date.now() }])} grande={solo === '3d'} alAgrandar={() => setSolo(solo === '3d' ? null : '3d')} />}
             </div>
             <p className="hidden shrink-0 bg-[#071B39] px-4 py-2 text-xs font-medium text-white/90 md:block"><b>Rueda</b> recorrer cortes (3D: acercar) <b className="ml-4">Botón derecho</b> acercar <b className="ml-4">Botón central</b> desplazar</p>
           </div>
