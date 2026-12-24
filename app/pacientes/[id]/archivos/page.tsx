@@ -14,6 +14,7 @@ import { toast } from 'sonner'
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch"
 import { procesarImagen, ES_IMAGEN, tipoDeArchivo, tipoPermitido } from '@/lib/imagenes'
 import { firmarArchivos } from '@/lib/archivosPrivados'
+import BotonScanner from '@/components/Scanner/BotonScanner'
 
 // Bucket privado donde se guardan los archivos (el mismo que usa "RX y Multimedia")
 const BUCKET = 'pacientes_docs'
@@ -281,8 +282,8 @@ export default function PacienteArchivosPage() {
           <p className="text-[11px] font-bold text-slate-400 tracking-wide mt-1 text-left">Gestión de Radiografías y Documentos</p>
         </div>
 
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <div className="relative flex-1 md:w-64 text-left">
+        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+          <div className="relative flex-1 basis-full sm:basis-auto md:w-64 text-left">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
             <input 
               type="text"
@@ -293,6 +294,8 @@ export default function PacienteArchivosPage() {
             />
           </div>
           
+          <BotonScanner alCapturar={fetchArchivos} className="bg-white border border-slate-200 text-slate-700 hover:border-[#0596AF] px-5 py-3 rounded-2xl font-bold text-[11px] uppercase transition-all flex items-center gap-2 shrink-0" />
+
           <label className="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl font-bold text-[11px] uppercase shadow-lg shadow-blue-100 transition-all flex items-center gap-2 shrink-0">
             {subiendo ? <Loader2 className="animate-spin" size={16}/> : <UploadCloud size={16}/>}
             {subiendo ? 'Subiendo...' : 'Subir Archivo'}

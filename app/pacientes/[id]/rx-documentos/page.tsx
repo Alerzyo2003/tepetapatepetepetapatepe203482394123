@@ -14,6 +14,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import { procesarImagen, ES_IMAGEN, formatoPeso, tipoDeArchivo, tipoPermitido } from '@/lib/imagenes'
 import { firmarArchivos } from '@/lib/archivosPrivados'
+import BotonScanner from '@/components/Scanner/BotonScanner'
 
 export default function DocumentosPage() {
   const { id: paciente_id } = useParams()
@@ -375,6 +376,8 @@ export default function DocumentosPage() {
               {modoSeleccion ? <X size={16} strokeWidth={2.5} /> : <ListChecks size={16} strokeWidth={2.5}/>}
               {modoSeleccion ? 'Cancelar Selección' : 'Selección Múltiple'}
             </button>
+
+            <BotonScanner alCapturar={fetchDocumentos} className="w-full sm:w-auto px-6 py-3.5 rounded-[1rem] md:rounded-2xl font-bold text-[11px] uppercase transition-all flex justify-center items-center gap-2 shadow-sm bg-white/90 border border-white/80 text-slate-700 hover:bg-white" />
 
             <label className="flex items-center justify-center gap-2 px-4 py-3 rounded-[1rem] md:rounded-2xl bg-white/90 border border-white/80 text-[11px] font-bold uppercase text-slate-600 cursor-pointer select-none shadow-sm" title="Sin marcar: las imágenes se guardan en WebP de alta calidad (pesan mucho menos). Marcar solo si necesitas el archivo exacto.">
               <input type="checkbox" className="accent-blue-600 w-4 h-4" checked={calidadOriginal} onChange={(e) => setCalidadOriginal(e.target.checked)} disabled={subiendo} />
