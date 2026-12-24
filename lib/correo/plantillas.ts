@@ -296,6 +296,20 @@ export function plantillaCumpleanos(nombre: string) {
   return { asunto, html, texto }
 }
 
+// ---------- Saludo de Navidad ----------
+export function plantillaNavidad(nombre: string) {
+  const asunto = nombre ? `¡Feliz Navidad, ${nombre}! 🎄` : '¡Feliz Navidad! 🎄'
+  const html = layout('Feliz Navidad', `
+    <p style="margin:0 0 10px;text-align:center;font-size:44px;line-height:52px">🎄</p>
+    <p style="margin:0 0 14px;text-align:center;font-size:24px;font-weight:800;color:${C.navy}">¡Feliz Navidad${nombre ? `, ${esc(nombre)}` : ''}!</p>
+    ${parrafo(`Todo el equipo de <b>${CLINICA.nombre}</b> te desea una muy feliz Navidad junto a tus seres queridos. Gracias por confiar en nosotros este año.`, 'text-align:center')}
+    ${parrafo('¡Un abrazo grande y felices fiestas!', 'text-align:center')}
+    <p style="margin:0;text-align:center;font-size:12px;color:${C.gris}">Si no quieres recibir saludos, responde este correo y te sacamos de la lista.</p>`,
+    `Todo el equipo de ${CLINICA.nombre} te desea una muy feliz Navidad.`)
+  const texto = `¡Feliz Navidad${nombre ? `, ${nombre}` : ''}! Todo el equipo de ${CLINICA.nombre} te desea una muy feliz Navidad junto a tus seres queridos. Gracias por confiar en nosotros este año. ¡Un abrazo grande y felices fiestas!\n\nSi no quieres recibir saludos, responde este correo y te sacamos de la lista.`
+  return { asunto, html, texto }
+}
+
 // ---------- Indicaciones después de la atención ----------
 // Textos generales por tipo de atención. Siempre se aclara que mandan las indicaciones que dio su doctor(a).
 export type CategoriaIndicaciones = 'cirugia' | 'endodoncia' | 'ortodoncia' | 'blanqueamiento' | 'periodoncia' | 'protesis'
