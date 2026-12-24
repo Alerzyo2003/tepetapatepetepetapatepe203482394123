@@ -19,7 +19,7 @@ export default function BotonScanner({ className, alCapturar }: { className: str
     if (!paciente) supabase.from('pacientes').select('nombre, apellido').eq('id', id).maybeSingle().then(({ data }) => { if (data) setPaciente(`${data.nombre || ''} ${data.apellido || ''}`.trim()) })
   }
   return <>
-    <button type="button" onClick={abrir} className={className} title="Ver o guardar un scanner dental (DICOM)"><Box size={16} strokeWidth={2.5} /> {cuantos > 0 ? `Scanners (${cuantos})` : 'Abrir scanner'}</button>
+    <button type="button" onClick={abrir} className={className} title="Ver o guardar un scanner dental (DICOM) o modelos STL"><Box size={16} strokeWidth={2.5} /> {cuantos > 0 ? `Scanners (${cuantos})` : 'Scanner o STL'}</button>
     {abierto && <VisorScanner alCapturar={() => { hubo.current = true }} pacienteId={String(id)} paciente={paciente} onCerrar={cerrar} />}
   </>
 }

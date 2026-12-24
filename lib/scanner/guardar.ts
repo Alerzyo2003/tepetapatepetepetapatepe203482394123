@@ -4,6 +4,8 @@ import type { Archivo, Serie } from './dicom'
 
 const BUCKET = 'scanners', PARTE = 40 * 1024 * 1024
 export type ScannerGuardado = { id: string; paciente_id: string; nombre: string; serie: string; paciente_archivo: string | null; fecha_estudio: string | null; cortes: number; bytes: number; partes: number; vista: any; subido_por_nombre: string | null; creado_en: string }
+export const esSoloStl = (s: { serie: string }) => s.serie.startsWith('sin-serie-stl')
+type ParaSubir = Pick<Serie, 'id' | 'paciente' | 'fecha' | 'total'> & { cortes: { blob: Blob; sintaxis: string }[]; extension?: string }
 const respirar = () => new Promise<void>(r => setTimeout(r, 0))
 const ruta = (paciente: string, id: string, n: number) => `${paciente}/${id}/${String(n).padStart(4, '0')}`
 const rutas = (paciente: string, id: string, partes: number) => Array.from({ length: partes }, (_, i) => ruta(paciente, id, i + 1))
@@ -33,7 +35,7 @@ async function conReintento<T>(f: () => Promise<{ data: T; error: any }>, mensaj
   throw new Error(mensaje)
 }
 
-export async function guardarScanner(paciente: string, serie: Serie, nombre: string, vista: any, avance: (t: string) => void, seguir: () => boolean): Promise<ScannerGuardado> {
+export async function guardarScanner(paciente: string, serie: ParaSubir, nombre: string, vista: any, avance: (t: string) => void, seguir: () => boolean): Promise<ScannerGuardado> {
   const { Zip, ZipDeflate, ZipPassThrough } = await import('fflate')
   const id = crypto.randomUUID(), archivos = serie.cortes, total = archivos.reduce((a, c) => a + c.blob.size, 0)
   let pendiente: Uint8Array[] = [], peso = 0, partes = 0, bytes = 0, leido = 0, falla: any = null
@@ -49,7 +51,7 @@ export async function guardarScanner(paciente: string, serie: Serie, nombre: str
   }
   try {
     for (let i = 0; i < archivos.length; i++) {
-      const c = archivos[i], simple = /^1\.2\.840\.10008\.1\.2(\.[12])?$/.test(c.sintaxis), nombreZip = `${String(i + 1).padStart(5, '0')}.dcm`
+      const c = archivos[i], simple = /^1\.2\.840\.10008\.1\.2(\.[12])?$/.test(c.sintaxis), nombreZip = `${String(i + 1).padStart(5, '0')}.${serie.extension || 'dcm'}`
       const f = simple ? new ZipDeflate(nombreZip, { level: 4 }) : new ZipPassThrough(nombreZip)
       zip.add(f)
       for (let p = 0; p < c.blob.size; p += 4194304) {
@@ -68,7 +70,7 @@ export async function guardarScanner(paciente: string, serie: Serie, nombre: str
       fecha_estudio: /^\d{8}$/.test(f) && !Number.isNaN(Date.parse(`${f.slice(0, 4)}-${f.slice(4, 6)}-${f.slice(6)}`)) ? `${f.slice(0, 4)}-${f.slice(4, 6)}-${f.slice(6)}` : null, cortes: serie.total, bytes, partes, vista,
     }]).select('*').single()
     if (error) throw new Error(error.code === '23505' ? 'Este scanner ya estaba guardado en la ficha.' : 'No se pudo registrar el scanner en la ficha.')
-    await anotar('CREAR', `Guardó el scanner "${data.nombre}" (${serie.total} cortes) en la ficha`, paciente, id)
+    await anotar('CREAR', `Guardó ${serie.total ? 'el scanner' : 'los modelos STL'} "${data.nombre}"${serie.total ? ` (${serie.total} cortes)` : ''} en la ficha`, paciente, id)
     return data
   } catch (e) {
     // No dejar partes sueltas ocupando espacio
@@ -86,7 +88,7 @@ export async function descargarScanner(s: ScannerGuardado, avance: (t: string) =
   const zip = new File(partes, 'scanner.zip')
   if (zip.size !== Number(s.bytes)) throw new Error('El scanner guardado está incompleto. Vuelve a abrirlo; si sigue igual, avisa a administración.')
   anotar('VER', `Abrió el scanner "${s.nombre}"`, s.paciente_id, s.id)
-  return abrirZip(zip, avance)
+  return (await abrirZip(zip, avance)).sort((a, b) => a.nombre.localeCompare(b.nombre))
 }
 
 // Modelos STL: van comprimidos en la misma carpeta del scanner

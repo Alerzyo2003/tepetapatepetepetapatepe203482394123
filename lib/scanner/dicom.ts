@@ -29,7 +29,7 @@ export async function abrirZip(zip: File, avance: (t: string) => void): Promise<
   const salida: Archivo[] = []
   let fallo: any = null
   const un = new Unzip(f => {
-    if (f.name.endsWith('/') || DESCARTAR.test(f.name) || f.name.startsWith('__MACOSX')) return
+    if (f.name.endsWith('/') || (DESCARTAR.test(f.name) && !/\.stl$/i.test(f.name)) || f.name.startsWith('__MACOSX')) return
     const partes: BlobPart[] = []
     f.ondata = (err, dato, fin) => {
       if (err) { fallo = err; return }

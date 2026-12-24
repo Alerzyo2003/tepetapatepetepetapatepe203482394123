@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { AlertTriangle, Box, Camera, Check, Drill, FlipVertical2, MessageSquareText, Save, Spline, Triangle, Waves, Contrast, Crosshair, FileArchive, FolderOpen, Loader2, Move, RotateCw, RotateCcw, Ruler, SlidersHorizontal, Trash2, X, ZoomIn } from 'lucide-react'
 import { abrirZip, armarVolumen, leerEstudio, type Archivo, type Serie, type Volumen } from '@/lib/scanner/dicom'
 import { SIN_GIRO, desgirar, girar, matriz, mismos, nivelar, type Angulos } from '@/lib/scanner/alinear'
-import { borrarScanner, descargarScanner, bajarModelo, guardarCaptura, guardarScanner, guardarVista, subirModelo, listarScanners, type ScannerGuardado } from '@/lib/scanner/guardar'
+import { borrarScanner, descargarScanner, esSoloStl, bajarModelo, guardarCaptura, guardarScanner, guardarVista, subirModelo, listarScanners, type ScannerGuardado } from '@/lib/scanner/guardar'
 import { supabase } from '@/lib/supabase'
 import { toast } from 'sonner'
 import type { Modo3D, Vista3D } from '@/lib/scanner/render3d'
@@ -13,6 +13,8 @@ import { SIN_MARCAS, distanciaNervio, enPlano, grados, largo, leerStl, mallaCach
 import { aEnderezado, aOriginal, enPanoramica, hacerCurva, puntoDeCurva } from '@/lib/scanner/arco'
 import { Panoramica, Transversal } from './VistaPanoramica'
 import UnirModelo from './UnirModelo'
+import VisorModelos, { type ModeloAbierto } from './VisorModelos'
+import { componerCaptura } from '@/lib/scanner/captura'
 import PanelCorte, { type AlPuntero, PLANOS, textoMm, type Herramienta, type Medida, type P3, type Plano } from './PanelCorte'
 import Panel3D, { type Medida3D } from './Panel3D'
 
@@ -54,6 +56,7 @@ export default function VisorScanner({ pacienteId, paciente, onCerrar, alCaptura
   const [marcas, setMarcas] = useState<Marcas>(SIN_MARCAS), [arco, setArco] = useState<V3[]>([]), [modelos, setModelos] = useState<Modelo[]>([]), [tris, setTris] = useState<Record<string, Float32Array>>({})
   const [pano, setPano] = useState(false), [sitio, setSitio] = useState({ s: 0, z: 0 }), [grosor, setGrosor] = useState(10), [separacion, setSeparacion] = useState(2), [zoomT, setZoomT] = useState(1)
   const [elegido, setElegido] = useState<string>(), [pendientes, setPendientes] = useState<V3[]>([]), [lineaActual, setLineaActual] = useState<Linea | null>(null), [lado, setLado] = useState<Nervio['lado']>('Derecho')
+  const [soloStl, setSoloStl] = useState<{ lista: ModeloAbierto[]; guardado: ScannerGuardado | null } | null>(null)
   const [uniendo, setUniendo] = useState<{ nombre: string; tris: Float32Array; archivo: Blob } | null>(null), [capturando, setCapturando] = useState(false)
   const agarre = useRef<any>(null), archivosStl = useRef(new Map<string, Blob>()), zona = useRef<HTMLDivElement>(null)
   const turno = useRef(0), carpeta = useRef<HTMLInputElement>(null), raiz = useRef<HTMLDivElement>(null)
@@ -73,9 +76,10 @@ export default function VisorScanner({ pacienteId, paciente, onCerrar, alCaptura
   const paraGuardar = paraFicha({ medidas, medidas3d, ang, marcas, arco, modelos }), firma = JSON.stringify(paraGuardar), conCambios = !!guardado && !!vol && firma !== vistaGuardada
   const salirDe = () => guardando ? window.confirm('El scanner se está guardando. Si sales ahora, no quedará en la ficha. ¿Salir igual?') : !conCambios || window.confirm('Hay marcas o mediciones sin guardar. ¿Salir igual?')
   const cerrar = () => { if (uniendo) setUniendo(null); else if (salirDe()) onCerrar() }
+  const conStl = useRef(false); conStl.current = !!soloStl // ese visor maneja su propio cierre
   const cerrarRef = useRef(cerrar); cerrarRef.current = cerrar
   useEffect(() => {
-    const t = (e: KeyboardEvent) => { if (e.key === 'Escape') cerrarRef.current() }
+    const t = (e: KeyboardEvent) => { if (e.key === 'Escape' && !conStl.current) cerrarRef.current() }
     window.addEventListener('keydown', t); return () => window.removeEventListener('keydown', t)
   }, [])
   useEffect(() => {
@@ -104,9 +108,23 @@ export default function VisorScanner({ pacienteId, paciente, onCerrar, alCaptura
       setAvance(''); setError(e instanceof RangeError ? 'No hay memoria suficiente en este equipo para abrir el scanner.' : e?.message || 'No se pudo abrir el scanner.')
     }
   }
+  // STL sin scanner: escaneos intraorales, modelos de ortodoncia, coronas
+  const verModelos = async (lista: Archivo[], t: number, g: ScannerGuardado | null = null) => {
+    if (lista.length > 8) throw new Error('Abre hasta 8 modelos a la vez.')
+    const l: ModeloAbierto[] = []
+    for (const [i, a] of lista.entries()) {
+      if (a.blob.size > 150 * 1024 * 1024) throw new Error(`“${a.nombre}” es demasiado grande. Expórtalo con menos resolución.`)
+      if (turno.current === t) setAvance(`Abriendo modelo ${i + 1} de ${lista.length}`)
+      l.push({ nombre: g?.vista?.modelos?.[i]?.nombre || a.nombre.split('/').pop()!.replace(/\.stl$/i, '').slice(0, 60), tris: leerStl(await a.blob.arrayBuffer()), blob: a.blob })
+    }
+    if (turno.current !== t) return
+    setAvance(''); setSoloStl({ lista: l, guardado: g })
+  }
   const abrir = (files: File[]) => files.length && intentar(async t => {
     setError(''); setVol(null); setSerie(null); setSeries([]); setAvance('Leyendo archivos')
     const di = (x: string) => { if (turno.current === t) setAvance(x) }
+    const stl = files.filter(f => /\.stl$/i.test(f.name))
+    if (stl.length === files.length) { await verModelos(stl.map(f => ({ nombre: f.name, blob: f })), t); return }
     const lista: Archivo[] = []
     for (const f of files) {
       if (/\.zip$/i.test(f.name)) lista.push(...await abrirZip(f, di))
@@ -114,6 +132,7 @@ export default function VisorScanner({ pacienteId, paciente, onCerrar, alCaptura
     }
     const s = await leerEstudio(lista, di)
     if (turno.current !== t) return
+    if (!s.length && lista.some(a => /\.stl$/i.test(a.nombre))) { await verModelos(lista.filter(a => /\.stl$/i.test(a.nombre)), t); return }
     if (!s.length) throw new Error(files.some(f => /\.(rar|7z)$/i.test(f.name))
       ? 'Ese archivo está en RAR o 7z. Descomprímelo y elige la carpeta.'
       : 'No encontré un scanner en formato DICOM en esos archivos. Si el centro lo entregó como proyecto de su programa, pídeles el estudio "en DICOM".')
@@ -123,7 +142,9 @@ export default function VisorScanner({ pacienteId, paciente, onCerrar, alCaptura
   const abrirGuardado = (g: ScannerGuardado) => intentar(async t => {
     setError(''); setVol(null); setSerie(null); setSeries([]); setAvance('Descargando')
     const di = (x: string) => { if (turno.current === t) setAvance(x) }
-    const s = await leerEstudio(await descargarScanner(g, di), di)
+    const partes = await descargarScanner(g, di)
+    if (esSoloStl(g)) { await verModelos(partes, t, g); return }
+    const s = await leerEstudio(partes, di)
     if (turno.current !== t) return
     if (!s.length) throw new Error('El scanner guardado no se pudo leer.')
     setSeries(s); await cargarSerie(s[0], t, g)
@@ -238,23 +259,7 @@ export default function VisorScanner({ pacienteId, paciente, onCerrar, alCaptura
     if (otraPersona && !window.confirm(`El archivo dice “${serie.paciente}” y esta ficha es de ${paciente}.\n\n¿Guardar la captura igual en esta ficha?`)) return
     setCapturando(true)
     try {
-      const z = zona.current.getBoundingClientRect(), e = Math.min(2, 2800 / z.width), pie = 34, c = document.createElement('canvas'); c.width = Math.round(z.width * e); c.height = Math.round((z.height + pie) * e)
-      const g = c.getContext('2d')!; g.scale(e, e); g.fillStyle = '#1e293b'; g.fillRect(0, 0, z.width, z.height + pie)
-      for (const el of Array.from(zona.current.querySelectorAll<HTMLElement>('[data-captura]'))) {
-        const r = el.getBoundingClientRect(), x = r.left - z.left, y = r.top - z.top
-        g.save(); g.beginPath(); g.rect(x, y, r.width, r.height); g.clip(); g.fillStyle = '#000'; g.fillRect(x, y, r.width, r.height)
-        const l = el.querySelector('canvas'); if (l) g.drawImage(l, x, y, r.width, r.height)
-        for (const s of Array.from(el.querySelectorAll('svg[aria-hidden]')).filter(s => !s.closest('button'))) {
-          const q = s.getBoundingClientRect(), k = s.cloneNode(true) as SVGElement; k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); k.setAttribute('width', String(q.width)); k.setAttribute('height', String(q.height)); k.setAttribute('font-family', 'sans-serif')
-          const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(k)); await im.decode(); g.drawImage(im, q.left - z.left, q.top - z.top, q.width, q.height)
-        }
-        g.font = '700 14px system-ui, sans-serif'; g.fillStyle = '#fff'; g.shadowColor = '#000'; g.shadowBlur = 4; g.fillText(el.dataset.captura || '', x + 12, y + 22)
-        const [a, b, d, h] = (el.dataset.bordes || '').split(','); g.font = '700 13px system-ui, sans-serif'
-        if (a) g.fillText(a, x + 8, y + r.height / 2); if (b) g.fillText(b, x + r.width - 10 - g.measureText(b).width, y + r.height / 2); if (d) g.fillText(d, x + r.width / 2 + 4, y + 50); if (h) g.fillText(h, x + r.width / 2 + 4, y + r.height - 8)
-        g.restore()
-      }
-      g.fillStyle = '#071B39'; g.fillRect(0, z.height, z.width, pie); g.fillStyle = '#fff'; g.font = '600 13px system-ui, sans-serif'
-      g.fillText([paciente, serie.fecha && `Scanner del ${fechaDicom(serie.fecha)}`, 'Imagen de referencia'].filter(Boolean).join('  ·  '), 12, z.height + 22, z.width - 24)
+      const c = await componerCaptura(zona.current, [paciente, serie.fecha && `Scanner del ${fechaDicom(serie.fecha)}`, 'Imagen de referencia'].filter(Boolean).join('  ·  '))
       await guardarCaptura(pacienteId, c, `Captura scanner ${fechaDicom(serie.fecha)}`.trim()); toast.success('Captura guardada en RX y Multimedia'); alCapturar?.()
     } catch (e: any) { toast.error(e?.message || 'No se pudo guardar la captura.') } finally { setCapturando(false) }
   }
@@ -274,10 +279,13 @@ export default function VisorScanner({ pacienteId, paciente, onCerrar, alCaptura
   const selectores = (
     <div className="flex flex-wrap justify-center gap-3">
       <button type="button" onClick={() => carpeta.current?.click()} className="flex min-h-12 items-center gap-2 rounded-xl bg-[#047C91] px-5 text-sm font-bold text-white hover:bg-[#036477]"><FolderOpen size={18} /> Elegir carpeta</button>
-      <label className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-700 hover:border-[#0596AF]"><FileArchive size={18} /> Elegir ZIP o archivos
+      <label className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-700 hover:border-[#0596AF]"><FileArchive size={18} /> Elegir ZIP o STL
         <input type="file" multiple className="sr-only" data-zip onChange={e => { abrir(Array.from(e.target.files || [])); e.target.value = '' }} /></label>
     </div>
   )
+
+  if (soloStl) return createPortal(<VisorModelos pacienteId={pacienteId} paciente={paciente} iniciales={soloStl.lista} guardado={soloStl.guardado} alCapturar={alCapturar} onCerrar={onCerrar}
+    alGuardar={g => setLista(l => l.some(x => x.id === g.id) ? l.map(x => x.id === g.id ? g : x) : [g, ...l])} alVolver={() => setSoloStl(null)} />, document.body)
 
   return createPortal(
     <div ref={raiz} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Visor de scanner" className="fixed inset-0 z-[100000] flex flex-col bg-white text-left outline-none"
@@ -305,12 +313,12 @@ export default function VisorScanner({ pacienteId, paciente, onCerrar, alCaptura
               {lista.length > 0 && <section className="mb-5 overflow-hidden rounded-3xl border border-slate-200 bg-white"><h3 className="border-b border-slate-200 px-5 py-3 text-sm font-bold text-slate-800">Guardados en esta ficha</h3>
                 <ul className="divide-y divide-slate-100">{lista.map(g => (
                   <li key={g.id} className="flex items-center pr-2"><button type="button" onClick={() => abrirGuardado(g)} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 px-5 py-2 text-left hover:bg-slate-50"><Box size={20} className="shrink-0 text-[#047C91]" />
-                    <span className="min-w-0"><b className="block truncate text-sm text-slate-800">{g.nombre}</b><span className="block text-xs font-medium text-slate-600">{[`${g.cortes} cortes`, `${Math.max(1, Math.round(g.bytes / 1048576))} MB`, `Guardado el ${new Date(g.creado_en).toLocaleDateString('es-CL', { timeZone: 'America/Santiago' })}${g.subido_por_nombre ? ` por ${g.subido_por_nombre}` : ''}`].join(' · ')}</span></span></button>
+                    <span className="min-w-0"><b className="block truncate text-sm text-slate-800">{g.nombre}</b><span className="block text-xs font-medium text-slate-600">{[esSoloStl(g) ? 'Modelo STL' : `${g.cortes} cortes`, `${Math.max(1, Math.round(g.bytes / 1048576))} MB`, `Guardado el ${new Date(g.creado_en).toLocaleDateString('es-CL', { timeZone: 'America/Santiago' })}${g.subido_por_nombre ? ` por ${g.subido_por_nombre}` : ''}`].join(' · ')}</span></span></button>
                     {esAdmin && <button type="button" onClick={() => eliminar(g)} aria-label={`Eliminar ${g.nombre}`} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-slate-500 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button>}</li>))}</ul></section>}
             <div className="rounded-3xl border-2 border-dashed border-slate-300 bg-white p-8 text-center">
               <Box className="mx-auto mb-4 text-[#0596AF]" size={40} />
-              <h3 className="text-lg font-bold text-slate-800">Abre el scanner del paciente</h3>
-              <p className="mx-auto mb-6 mt-2 max-w-md text-sm font-medium text-slate-600">Elige la carpeta completa del CD o pendrive, o el ZIP que envió el centro. También puedes arrastrarlo aquí.</p>
+              <h3 className="text-lg font-bold text-slate-800">Abre un scanner o un modelo STL</h3>
+              <p className="mx-auto mb-6 mt-2 max-w-md text-sm font-medium text-slate-600">Elige la carpeta completa del CD o pendrive, o el ZIP que envió el centro. También puedes abrir uno o varios modelos STL, o arrastrar los archivos aquí.</p>
               {selectores}
               {error && <p role="alert" className="mt-6 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-left text-sm font-semibold text-red-700"><AlertTriangle size={18} className="mt-0.5 shrink-0" />{error}</p>}
             </div></div>
