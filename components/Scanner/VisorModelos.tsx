@@ -37,7 +37,7 @@ export default function VisorModelos({ pacienteId, paciente, iniciales, guardado
   const mallas = useMemo<Malla[]>(() => locales.flatMap((tris, i) => modelos[i]?.visible ? [{ tris, color: COLORES[i % 4], clave: String(i) }] : []), [locales, visibles]) // eslint-disable-line react-hooks/exhaustive-deps
   const tamano = Math.max(...caja), raro = tamano < 4 || tamano > 300
 
-  const paraGuardar = { modelos: modelos.map(m => ({ nombre: m.nombre, visible: m.visible })), lineas }, firma = JSON.stringify(paraGuardar), [firmaGuardada, setFirmaGuardada] = useState(inicial ? firma : '')
+  const paraGuardar = { ...(inicial?.vista?.piezas ? { piezas: inicial.vista.piezas } : {}), modelos: modelos.map(m => ({ nombre: m.nombre, visible: m.visible })), lineas }, firma = JSON.stringify(paraGuardar), [firmaGuardada, setFirmaGuardada] = useState(inicial ? firma : '')
   const conCambios = !!guardado && firma !== firmaGuardada
   const salirDe = () => ocupado ? window.confirm('Los modelos se están guardando. Si sales ahora, no quedarán en la ficha. ¿Salir igual?') : !conCambios || window.confirm('Hay cambios sin guardar. ¿Salir igual?')
   const cerrarRef = useRef(() => {}); cerrarRef.current = () => { if (salirDe()) onCerrar() }

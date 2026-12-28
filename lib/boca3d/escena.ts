@@ -4,6 +4,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { Diente, ENCIA, INFLAMADA, lin, materiales, suave } from './diente'
 import { LEJOS, crearInstrumento, type Instrumento } from './instrumentos'
+import { colorSaco, valorEn, type Perio, type PiezaPerio } from './encias'
+import { corridoEn, type CasoOrto } from './ortodoncia'
 import { logosDe, texturaDe } from './logos'
 import { COLOR, conImplante, esExtraccion, falta, type BocaPaciente } from './estado'
 import { GENERAL, PIEZA_SANA, esDelantero, vecinas, type General, type Paso, type Pieza, type Procedimiento } from './procedimientos'
@@ -77,7 +79,7 @@ export class EscenaBoca {
   private seVe(o: THREE.Object3D | null) { for (; o; o = o.parent) if (!o.visible) return false; return true }
 
   // ---------- Boca del paciente ----------
-  ponerBoca(b: BocaPaciente) { b = Object.fromEntries(Object.entries(b).map(([d, l]) => [d, l.filter(m => !m.zona)])); /* lo de una zona va solo en la lista */ this.boca = b; if (!this.enProc) this.volverABoca() }
+  ponerBoca(b: BocaPaciente) { b = Object.fromEntries(Object.entries(b).map(([d, l]) => [d, l.filter(m => !m.zona)])); /* lo de una zona va solo en la lista */ this.boca = b; if (!this.enProc && !this.orto) this.volverABoca() }
   private volverABoca() {
     const fin = new Map<number, Pieza>()
     for (const t of this.dientes.values()) {
@@ -97,7 +99,7 @@ export class EscenaBoca {
   }
   private sellados = new Map<number, string>()
   private generalDeCapas(): General { const c = this.capas; return { ...GENERAL, encia: c.encia ? (c.transparente ? 0.28 : 1) : 0, hueso: c.hueso ? (c.transparente ? 0.28 : 1) : 0 } }
-  capasA(c: Capas) { this.capas = c; if (this.enProc) return; const fin = this.linea?.fin || new Map([...this.dientes].map(([d, t]) => [d, t.p])); this.animar(fin, this.generalDeCapas(), c.abierta ? 0.24 : 0, 1, null, 0, 0.9) }
+  capasA(c: Capas) { this.capas = c; if (this.enProc || this.orto) return; const fin = this.linea?.fin || new Map([...this.dientes].map(([d, t]) => [d, t.p])); this.animar(fin, this.generalDeCapas(), c.abierta ? 0.24 : 0, 1, null, 0, 0.9) }
   refrescar() { this.pedir() }
   elegir(l: number[]) { this.elegidas = l; for (const t of this.dientes.values()) (t.fuera.material as THREE.MeshStandardMaterial).emissive.set(l.includes(t.d) ? '#0b5566' : '#000000'); this.pedir() }
 
@@ -119,6 +121,79 @@ export class EscenaBoca {
     if (paso?.gesto && t < dura) this.gesto(paso, L)
   }
   private brillo(t: Diente, c: string) { (t.fuera.material as THREE.MeshStandardMaterial).emissive.set(c) }
+
+  // ---------- Encías (periodontograma) y ortodoncia ----------
+  // Para cada punto de la encía y del hueso, a qué dientes sigue y en qué lado de ellos está
+  private mapas = new Map<THREE.Mesh, { base: Float32Array; de: Int8Array; w: Float32Array; u: Float32Array; v: Float32Array; y: Float32Array; ejes: V3[]; mats: THREE.Matrix4[]; ts: Diente[] }>()
+  private mapa(o: THREE.Mesh, arriba: boolean) {
+    let m = this.mapas.get(o); if (m) return m
+    const ts = [...this.dientes.values()].filter(t => t.arriba === arriba), base = (o.geometry.getAttribute('position').array as Float32Array).slice(), n = base.length / 3, inv = ts.map(t => t.grupo.matrix.clone().invert()), v = new THREE.Vector3(), p = new THREE.Vector3()
+    m = { base, de: new Int8Array(n * 3).fill(-1), w: new Float32Array(n * 3), u: new Float32Array(n * 3), v: new Float32Array(n * 3), y: new Float32Array(n * 3), ejes: ts.map(t => new THREE.Vector3(0, t.oc, 0).applyMatrix4(new THREE.Matrix4().extractRotation(t.grupo.matrix)).normalize()), mats: ts.map(t => t.grupo.matrix.clone()), ts }
+    for (let i = 0; i < n; i++) {
+      p.fromArray(base, i * 3); const l: [number, number, number, number, number][] = []
+      ts.forEach((t, k) => { v.copy(p).applyMatrix4(inv[k]); const x = v.dot(t.mes) / t.ancho, z = v.dot(t.ves) / t.fondo, d = Math.max(0, Math.hypot(x, z) - 1) * 4; if (d < 7) l.push([Math.exp(-((d / 1.7) ** 2)), k, Math.max(-1, Math.min(1, x)), suave((z + 0.35) / 0.7), v.y * t.oc]) })
+      l.sort((a, b) => b[0] - a[0]); const s = Math.max(1e-6, l.slice(0, 3).reduce((a, x) => a + x[0], 0)), cerca = Math.min(1, s * 3); l.slice(0, 3).forEach((x, j) => { m!.w[i * 3 + j] = x[0] / s * cerca; m!.de[i * 3 + j] = x[1]; m!.u[i * 3 + j] = x[2]; m!.v[i * 3 + j] = x[3]; m!.y[i * 3 + j] = x[4] })
+    }
+    this.mapas.set(o, m); return m
+  }
+  // Se calculan con los dientes en su lugar. La encía se dibuja apenas por delante, para que el hueso no la atraviese al deformarla
+  private mapas3() { [...this.partes.encia, ...this.partes.hueso].forEach((e, i) => this.mapa(e, i % 2 === 0)); this.mapa(this.partes.craneo, true) }
+  private encimaDelHueso(si: boolean) { for (const e of this.partes.encia) { const m = e.material as THREE.MeshStandardMaterial; m.polygonOffset = si; m.polygonOffsetFactor = 0; m.polygonOffsetUnits = -1600 } }
+  private perio: Perio | null = null; private senales: THREE.Object3D[] = []
+  ponerPerio(perio: Perio | null) {
+    if (!perio && !this.perio) return
+    this.perio = perio; this.mapas3(); this.encimaDelHueso(!!perio); for (const o of this.senales) { o.removeFromParent(); o.traverse(x => { if (x instanceof THREE.Mesh) { x.geometry.dispose(); (x.material as THREE.Material).dispose() } }) } this.senales = []
+    const sano: PiezaPerio | null = null, dato = (t: Diente) => { const x = perio?.[String(t.d)]; return x && !x.ausente ? x : sano }
+    for (const [lista, hueso] of [[this.partes.encia, false], [this.partes.hueso, true], [[this.partes.craneo], true]] as [THREE.Mesh[], boolean][]) lista.forEach((o, i) => {
+      const m = this.mapa(o, i === 0), pos = o.geometry.getAttribute('position') as THREE.BufferAttribute, P = pos.array as Float32Array, n = m.base.length / 3; P.set(m.base)
+      if (!hueso && !o.geometry.getAttribute('color')) o.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3))
+      const col = hueso ? null : o.geometry.getAttribute('color') as THREE.BufferAttribute, C = col?.array as Float32Array | undefined, c = new THREE.Color(), rojo = lin('#c11225'), naranjo = lin('#f0953a'); C?.fill(1)
+      const mat = o.material as THREE.MeshStandardMaterial; if (!hueso && mat.vertexColors !== !!perio) { mat.vertexColors = !!perio; mat.needsUpdate = true }
+      if (perio) for (let k = 0; k < n; k++) {
+        let saco = 0, yy = 0, mg = 0, W = 0
+        for (let j = 0; j < 3; j++) { const a = k * 3 + j, w = m.w[a], t = m.ts[m.de[a]]; if (!w || !t) continue; const x = dato(t); if (!x) continue
+          const margen = valorEn(x, m.u[a], m.v[a], s => s.margen), s = valorEn(x, m.u[a], m.v[a], s => s.saco ?? 0), y = m.y[a], baja = hueso ? -Math.min(9, Math.max(0, s - margen - 2)) : margen, largo = 7 + 1.6 * Math.abs(baja), f = suave((y + largo + 1) / largo), e = m.ejes[m.de[a]]
+          P[k * 3] += e.x * baja * f * w; P[k * 3 + 1] += e.y * baja * f * w; P[k * 3 + 2] += e.z * baja * f * w
+          if (baja < 0) { const v = new THREE.Vector3().setFromMatrixPosition(m.mats[m.de[a]]), q = new THREE.Vector3().fromArray(P, k * 3).sub(v); q.addScaledVector(e, -q.dot(e)); const h = q.length() || 1; const adentro = hueso ? 0.34 : 0.1; P[k * 3] -= q.x / h * -baja * adentro * f * w; P[k * 3 + 2] -= q.z / h * -baja * adentro * f * w } // la raíz es más angosta: la encía se ajusta a ella
+          saco += s * w; yy += (y + baja * f) * w; mg += margen * w; W += w }
+        if (C && W > 0.05) { saco /= W; yy /= W; mg /= W; const banda = suave((yy - (mg - saco - 1.5)) / 1.5) * W, a = suave((saco - 3) / 1.4), b = suave((saco - 5) / 1.3); if (a > 0) { c.copy(ENCIA).lerp(naranjo, a * 0.85 * banda).lerp(rojo, b * 0.92 * banda); C[k * 3] = c.r / ENCIA.r; C[k * 3 + 1] = c.g / ENCIA.g; C[k * 3 + 2] = c.b / ENCIA.b } }
+      }
+      pos.needsUpdate = true; if (col) col.needsUpdate = true; o.geometry.computeVertexNormals()
+    })
+    if (perio) for (const t of this.dientes.values()) { const x = dato(t); if (!x) continue
+      const g = new THREE.Group(), barras = new THREE.Group(); barras.name = 'barras'; g.add(barras)
+      for (const s of x.sitios) {
+        const an = s.lado === 0 ? 0 : 0.95, px = Math.sin(an) * s.lado, pz = Math.cos(an) * (s.cara === 'V' ? 1 : -1), en = (r: number, y: number) => t.mes.clone().multiplyScalar(px * t.ancho * r).addScaledVector(t.ves, pz * t.fondo * r).add(new THREE.Vector3(0, y * t.oc, 0))
+        if (s.saco) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.3, s.saco, 10), new THREE.MeshStandardMaterial({ color: colorSaco(s.saco), roughness: 0.5, emissive: colorSaco(s.saco), emissiveIntensity: 0.25 })); b.position.copy(en(1.04, s.margen - s.saco / 2)); if (t.oc < 0) b.rotation.x = Math.PI; barras.add(b) } // se ven al hacer transparente la encía
+        if (s.sale) { const q = new THREE.Mesh(new THREE.SphereGeometry(0.46, 16, 12), new THREE.MeshStandardMaterial({ color: s.sale === 1 ? '#b3000f' : '#e7c94a', roughness: 0.12 })); q.scale.set(1, 1.5, 1); q.position.copy(en(1.2, s.margen + 0.35)); g.add(q) }
+      }
+      t.grupo.add(g); this.senales.push(g) }
+    this.pedir()
+  }
+  // Acerca la cámara a un diente (o vuelve a la boca completa)
+  irA(d: number | null, desdeAdentro = false) { if (d === null) { this.mirar(this.ultima); return } const t = this.dientes.get(d); if (!t) return; const m = this.marco(t); this.volar(m.c.clone().addScaledVector(m.oc, 1), m.ves.clone().multiplyScalar(desdeAdentro ? -1 : 1).addScaledVector(m.oc, desdeAdentro ? 0.9 : 0.12).normalize(), 88 * Math.max(1, 0.9 / this.cam.aspect)) }
+
+  private orto: { caso: CasoOrto; k: number } | null = null; private arcos: THREE.Mesh[] = []; private brackets = new Map<number, THREE.Group>(); private metal?: THREE.MeshStandardMaterial
+  ortodoncia(o: { caso: CasoOrto; k: number; brackets: boolean } | null) {
+    const primera = !!o && !this.orto; if (!o && !this.orto) return; this.orto = o; this.encimaDelHueso(!!o)
+    if (primera) { for (const t of this.dientes.values()) { t.caras.clear(); t.todo = null; t.raizColor = null; t.sucio = true } this.animar(new Map([...this.dientes.values()].map(t => [t.d, falta(this.boca[String(t.d)]) ? { ...PIEZA_SANA, ver: 0, cicatriz: 1 } : { ...PIEZA_SANA }])), { ...GENERAL }, 0.05, 1, null, 0, 0.6); this.mirar('frente') }
+    this.mapas3(); for (const t of this.dientes.values()) t.correr(o && corridoEn(o.caso, t.d, o.k))
+    // La encía y el hueso acompañan a cada diente
+    ;[...this.partes.encia.map((e, i) => [e, i === 0, false] as const), ...this.partes.hueso.map((e, i) => [e, i === 0, true] as const), [this.partes.craneo, true, true] as const].forEach(([e, arr, hueso]) => { const m = this.mapa(e, arr), pos = e.geometry.getAttribute('position') as THREE.BufferAttribute, P = pos.array as Float32Array; P.set(m.base)
+      if (o) { const d = m.ts.map((t, k) => t.grupo.matrix.clone().multiply(m.mats[k].clone().invert())), v = new THREE.Vector3(), b = new THREE.Vector3(); for (let k = 0; k < P.length / 3; k++) { b.fromArray(m.base, k * 3); for (let j = 0; j < 3; j++) { const a = k * 3 + j, w = m.w[a]; if (!w) continue; v.copy(b).applyMatrix4(d[m.de[a]]).sub(b).multiplyScalar(w * (hueso ? 1.12 * suave((m.y[a] + 24) / 9) : 1)); P[k * 3] += v.x; P[k * 3 + 1] += v.y; P[k * 3 + 2] += v.z } } }
+      pos.needsUpdate = true; e.geometry.computeVertexNormals() })
+    for (const a of this.arcos) { a.removeFromParent(); a.geometry.dispose() } this.arcos = []; const con = !!o?.brackets && o.k < 0.995 && o.k > 0.015
+    for (const t of this.dientes.values()) { const si = con && t.d % 10 <= 6 && !falta(this.boca[String(t.d)]); let g = this.brackets.get(t.d); if (si && !g) { g = this.bracket(t); this.brackets.set(t.d, g); t.grupo.add(g) } if (g) g.visible = si }
+    if (con) for (const arr of [true, false]) { const l = (arr ? [16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26] : [46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36]).filter(d => this.brackets.get(d)?.visible).map(d => { const t = this.dientes.get(d)!; return t.puntoFrente().clone().addScaledVector(t.ves, 1.05).applyMatrix4(t.grupo.matrix) }); if (l.length < 3) continue
+      const a = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l, false, 'centripetal'), 140, 0.22, 7), this.mat.acero); (arr ? this.arriba : this.abajo).add(a); this.arcos.push(a) }
+    if (!o) this.volverABoca(); this.pedir()
+  }
+  private bracket(t: Diente) {
+    const g = new THREE.Group(), pon = (x: THREE.BufferGeometry, m: THREE.Material, y: number, z: number) => { const o = new THREE.Mesh(x, m); o.position.set(0, y, z); g.add(o) }, an = Math.min(2.7, t.ancho * 0.8), metal = this.metal ||= new THREE.MeshStandardMaterial({ color: '#d3dae0', roughness: 0.3, metalness: 0.55 })
+    pon(new THREE.BoxGeometry(an, 2.7, 0.6), metal, 0, 0.1); for (const s of [-1, 1]) for (const l of [-1, 1]) { const o = new THREE.Mesh(new THREE.BoxGeometry(an * 0.34, 0.85, 0.9), metal); o.position.set(l * an * 0.27, s * 0.82, 0.75); g.add(o) }
+    if (t.d % 10 <= 5) pon(new THREE.TorusGeometry(0.98, 0.15, 8, 24), this.mat.acento, 0, 1.12)
+    const z = t.ves.clone().normalize(), y = new THREE.Vector3(0, 1, 0), x = y.clone().cross(z).normalize(); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); g.position.copy(t.puntoFrente()); return g
+  }
 
   // ---------- Procedimientos ----------
   private estado(p: Procedimiento, d: number, k: number) {
@@ -238,12 +313,13 @@ export class EscenaBoca {
       if (sigue || this.pausa || !this.puesta || this.puesta.L !== L || this.puesta.t !== L.t) { this.aplicar(L); this.puesta = { L, t: L.t } }
     }
     const huella = [this.gen.sarro, this.gen.blanco, this.gen.sarro ? this.gen.barrido : 0].join(), pintaTodo = huella !== this.huella; this.huella = huella; const deArriba = this.enProc && this.otra < 1 ? this.dientes.get(this.enProc.d)!.arriba : null
-    for (const t of this.dientes.values()) { t.velo = deArriba === null || t.arriba === deArriba ? 1 : this.otra; if (t.grupo.parent!.visible || t.sucio || t.velo > 0) t.pintar(this.gen, this.mat, pintaTodo && t.velo > 0); t.mirarSello(this.cam.position, !this.enProc && t.velo > 0.5 && Math.max(t.p.ver, t.p.corona) > 0.5) }
+    for (const t of this.dientes.values()) { t.velo = deArriba === null || t.arriba === deArriba ? 1 : this.otra; if (t.grupo.parent!.visible || t.sucio || t.velo > 0) t.pintar(this.gen, this.mat, pintaTodo && t.velo > 0); t.mirarSello(this.cam.position, !this.enProc && !this.orto && !this.perio && t.velo > 0.5 && Math.max(t.p.ver, t.p.corona) > 0.5) }
     const alpha = (o: THREE.Mesh, a: number, orden: number) => { const m = o.material as THREE.MeshStandardMaterial, t = a < 0.995; o.visible = a > 0.02; m.opacity = a; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true } m.depthWrite = !t; o.renderOrder = t ? orden : 0 }
     // En un procedimiento la arcada contraria se desvanece para no estorbar
     const e = this.enProc, vA = deArriba === false ? this.otra : 1, vB = deArriba === true ? this.otra : 1; this.arriba.visible = vA > 0.01 && (!!e || this.ultima !== 'inferior'); this.abajo.visible = vB > 0.01 && (!!e || this.ultima !== 'superior')
     this.partes.encia.forEach((o, i) => { alpha(o, this.gen.encia * (i ? vB : vA), 6); (o.material as THREE.MeshStandardMaterial).color.copy(ENCIA).lerp(INFLAMADA, this.gen.inflamada * 0.75) }); this.partes.hueso.forEach((o, i) => alpha(o, this.gen.hueso * (i ? vB : vA), 5)); alpha(this.partes.craneo, this.gen.hueso * (e ? this.otra : 1), 5); alpha(this.partes.lengua, (e ? this.otra : 1) * suave(this.gen.encia * 2 - 0.6), 4)
     this.mat.tapon.opacity = Math.max(0.35, this.gen.encia); if (this.mat.tapon.transparent !== this.gen.encia < 0.99) { this.mat.tapon.transparent = this.gen.encia < 0.99; this.mat.tapon.needsUpdate = true } this.mat.tapon.depthWrite = this.gen.encia > 0.6
+    for (const o of this.senales) o.children[0].visible = this.gen.encia < 0.9 // los sacos se ven con la encía transparente
     if (this.viaje) { const v = this.viaje; if (!this.pausa) v.k = Math.min(1, v.k + dt / 1.1); const s = suave(v.k), t = v.t0.clone().lerp(v.t1, s), a = v.desde.clone().sub(v.t0), b = v.hasta.clone().sub(v.t1), l = a.length() + (b.length() - a.length()) * s, o = new THREE.Spherical().setFromVector3(a), q = new THREE.Spherical().setFromVector3(b); let dth = q.theta - o.theta; dth -= Math.round(dth / (2 * Math.PI)) * 2 * Math.PI; this.cam.position.copy(t).add(new THREE.Vector3().setFromSpherical(new THREE.Spherical(l, o.phi + (q.phi - o.phi) * s, o.theta + dth * s))); this.ctrl.target.copy(t); const fin = v.k >= 1; if (fin) this.viaje = null; this.ctrl.update(); sigue = true }
     else if (L?.paso && !this.libre && !this.quieto && !this.pausa && L.t < L.dura && L.paso.camara !== 'boca') { const w = Math.cos(L.t / L.dura * Math.PI * 2) * 0.05 * dt, o = this.cam.position.clone().sub(this.ctrl.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), w); this.cam.position.copy(this.ctrl.target).add(o) } // gira apenas, para dar profundidad
     if (this.ctrl.update()) sigue = true // la vista frena suave al soltar
@@ -254,7 +330,7 @@ export class EscenaBoca {
   private moviendo = false; private quedate = false; private huella = ''; private puesta: { L: Linea; t: number } | null = null
   private etiquetar() {
     if (!this.alEtiquetas) return
-    if (this.enProc) { this.alEtiquetas([]); return }
+    if (this.enProc || this.orto) { this.alEtiquetas([]); return }
     const l: Etiqueta[] = [], w = this.caja.clientWidth, h = this.caja.clientHeight
     for (const t of this.dientes.values()) { if (!t.grupo.parent!.visible || !this.conEtiqueta(t.d)) continue; const m = this.marco(t), p = m.c.clone().addScaledVector(m.ves, 6.5).addScaledVector(m.oc, t.alto * 0.35), haciaCam = this.cam.position.clone().sub(p).normalize(), q = p.project(this.cam); l.push({ d: t.d, x: (q.x + 1) / 2 * w, y: (1 - q.y) / 2 * h, atras: m.ves.clone().addScaledVector(m.oc, 0.6).dot(haciaCam) < 0.12 }) }
     this.alEtiquetas(l)

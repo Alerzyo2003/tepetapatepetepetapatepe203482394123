@@ -86,6 +86,21 @@ export class Diente {
     const ix = this.fuera.geometry.index!.array, t: number[] = []; for (let i = 0; i < ix.length; i += 3) if (si(ix[i]) && si(ix[i + 1]) && si(ix[i + 2])) t.push(ix[i], ix[i + 1], ix[i + 2])
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(t); return g
   }
+  // Corre el diente de su lugar (simulación de ortodoncia): mm y grados en los ejes del propio diente
+  private base0?: THREE.Matrix4
+  correr(c: { mes: number; ves: number; oc: number; giro: number; inclina: number } | null) {
+    this.base0 ||= this.grupo.matrix.clone(); const m = this.grupo.matrix.copy(this.base0); this.fijo = undefined; this.grupo.matrixWorldNeedsUpdate = true; if (!c) return
+    const r = Math.PI / 180, y = new THREE.Vector3(0, 1, 0), p = this.mes.clone().multiplyScalar(c.mes).addScaledVector(y, this.oc * c.oc), eje = new THREE.Vector3(0, this.oc, 0).cross(this.ves).normalize()
+    const q = new THREE.Quaternion().setFromAxisAngle(eje, c.inclina * r + Math.atan(c.ves / 17)).multiply(new THREE.Quaternion().setFromAxisAngle(y, c.giro * r)), piv = new THREE.Vector3(0, -this.oc * 12, 0) // se inclina desde la punta de la raíz, para que no se salga del hueso
+    m.multiply(new THREE.Matrix4().makeTranslation(p.x, p.y, p.z)).multiply(new THREE.Matrix4().makeTranslation(piv.x, piv.y, piv.z)).multiply(new THREE.Matrix4().makeRotationFromQuaternion(q)).multiply(new THREE.Matrix4().makeTranslation(-piv.x, -piv.y, -piv.z))
+  }
+  // Centro de la cara de adelante, donde va pegado el bracket
+  private frente?: V3
+  puntoFrente() {
+    if (this.frente) return this.frente
+    const v = new THREE.Vector3(); let z = 0; for (let i = 0; i < this.cara.length; i++) if (this.esCorona[i]) { v.fromArray(this.base, i * 3); if (Math.abs(v.dot(this.mes)) < this.ancho * 0.3 && Math.abs(v.y * this.oc / this.alto - 0.52) < 0.14) z = Math.max(z, v.dot(this.ves)) }
+    return this.frente = this.ves.clone().multiplyScalar(z || this.fondo).add(new THREE.Vector3(0, this.oc * this.alto * 0.52, 0))
+  }
   // Piezas del implante y limas: se crean solo si hacen falta
   armarImplante(mat: Materiales) {
     if (this.implante) return
