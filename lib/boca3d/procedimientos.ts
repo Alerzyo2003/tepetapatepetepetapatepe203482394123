@@ -3,67 +3,70 @@ import { conImplante, falta, type BocaPaciente, type Marca } from './estado'
 
 // Pieza: ver = se ve el diente · sube = mm fuera de su lugar · vidrio = transparente para ver el nervio · hoyo = cavidad preparada
 // Lo que entra desde fuera (corona, implante, pilar, carilla) lleva dos valores: si se ve y a cuántos mm está
-export type Pieza = { ver: number; sube: number; vidrio: number; caries: number; hoyo: number; resina: number; tallado: number; nervio: number; cicatriz: number; sangre: number; corona: number; coronaLejos: number; implante: number; implanteLejos: number; pilar: number; pilarLejos: number; carilla: number; carillaLejos: number; limas: number; limasLejos: number }
-export type General = { encia: number; hueso: number; sarro: number; blanco: number; inflamada: number }
-export type Util = 'turbina' | 'fresa' | 'lampara' | 'ultrasonido' | null
-export type Paso = { titulo: string; texto: string; pieza?: Partial<Pieza>; vecinas?: Partial<Pieza>; general?: Partial<General>; util?: Util; camara?: 'normal' | 'lado' | 'boca' }
-export type Procedimiento = { id: string; nombre: string; resumen: string; pasos: Paso[]; para: (d: number) => boolean; busca: (m: Marca) => boolean; defecto: number; sinPieza?: boolean }
+export type Pieza = { ver: number; sube: number; vidrio: number; caries: number; hoyo: number; resina: number; tallado: number; nervio: number; cicatriz: number; sangre: number; corona: number; coronaLejos: number; implante: number; implanteLejos: number; pilar: number; pilarLejos: number; carilla: number; carillaLejos: number; frente: number; lecho: number; union: number; holo: number; gel: number; ladeo: number }
+export type General = { encia: number; hueso: number; sarro: number; blanco: number; inflamada: number; barrido: number }
+// Lo que hace el doctor en cada paso (la escena sabe mover los instrumentos). Sin gesto, solo cambia la pieza.
+export type Gesto = 'fresar' | 'fresarHueso' | 'atornillar' | 'cerrar' | 'apretar' | 'bajarCorona' | 'limar' | 'conos' | 'rellenar' | 'pulir' | 'tallar' | 'tallarVecinas' | 'escanear' | 'luxar' | 'sacar' | 'cicatrizar' | 'desgastar' | 'carilla' | 'barrer' | 'pulirArco' | 'gel' | 'retirarGel'
+export type Tiempo = [number, number] // parte en el segundo… y dura…
+export type Paso = { titulo: string; texto: string; pieza?: Partial<Pieza>; vecinas?: Partial<Pieza>; general?: Partial<General>; gesto?: Gesto; dura?: number; tiempos?: Partial<Record<keyof Pieza | keyof General, Tiempo>>; camara?: 'normal' | 'lado' | 'boca' }
+export type Procedimiento = { id: string; nombre: string; resumen: string; pasos: Paso[]; para: (d: number) => boolean; busca: (m: Marca) => boolean; defecto: number; sinPieza?: boolean; inicio?: Partial<Pieza>; general?: Partial<General> }
 
-export const PIEZA_SANA: Pieza = { ver: 1, sube: 0, vidrio: 0, caries: 0, hoyo: 0, resina: 0, tallado: 0, nervio: 0, cicatriz: 0, sangre: 0, corona: 0, coronaLejos: 16, implante: 0, implanteLejos: 22, pilar: 0, pilarLejos: 16, carilla: 0, carillaLejos: 12, limas: 0, limasLejos: 14 }
-export const GENERAL: General = { encia: 1, hueso: 1, sarro: 0, blanco: 0, inflamada: 0 }
+export const PIEZA_SANA: Pieza = { ver: 1, sube: 0, vidrio: 0, caries: 0, hoyo: 0, resina: 0, tallado: 0, nervio: 0, cicatriz: 0, sangre: 0, corona: 0, coronaLejos: 16, implante: 0, implanteLejos: 22, pilar: 0, pilarLejos: 16, carilla: 0, carillaLejos: 12, frente: 0, lecho: 0, union: 0, holo: 0, gel: 0, ladeo: 0 }
+export const GENERAL: General = { encia: 1, hueso: 1, sarro: 0, blanco: 0, inflamada: 0, barrido: 99 }
 const n = (d: number) => d % 10, permanente = (d: number) => d < 50, delantero = (d: number) => n(d) <= 3
 const VER = { encia: 0.2, hueso: 0.22 }
 
+const IMPL: Partial<Pieza> = { ver: 0, implante: 1, implanteLejos: 0 }
 export const PROCEDIMIENTOS: Procedimiento[] = [
-  { id: 'implante', nombre: 'Implante dental', resumen: 'Un tornillo de titanio reemplaza la raíz y sobre él va una corona.', para: permanente, busca: m => /ausente|implant|residuo radicular/i.test(m.nombre), defecto: 46, pasos: [
-    { titulo: 'Evaluación', texto: 'Se revisa el espacio, la encía y el hueso con radiografía o scanner. A veces falta hueso y hay que agregar.', pieza: { ver: 0, cicatriz: 1 } },
-    { titulo: 'Preparación del hueso', texto: 'Con anestesia, se abre la encía y se prepara el lugar en el hueso con fresas, de menor a mayor.', pieza: { ver: 0, cicatriz: 0 }, general: VER, util: 'fresa', camara: 'lado' },
-    { titulo: 'Colocación del implante', texto: 'El implante se atornilla en el hueso, donde estaba la raíz.', pieza: { ver: 0, implante: 1, implanteLejos: 0 }, general: VER, camara: 'lado' },
-    { titulo: 'Unión con el hueso', texto: 'La encía se cierra y el hueso se pega al implante. Suele tomar algunos meses; el doctor indica cuánto en cada caso.', pieza: { ver: 0, implante: 1, implanteLejos: 0, cicatriz: 1 }, general: VER, camara: 'lado' },
-    { titulo: 'Pilar', texto: 'Se conecta una pieza que asoma por la encía y va a sostener la corona.', pieza: { ver: 0, implante: 1, implanteLejos: 0, pilar: 1, pilarLejos: 0 }, general: VER, camara: 'lado' },
-    { titulo: 'Corona', texto: 'Se fabrica a medida, con la forma y el color de los otros dientes, y se fija sobre el pilar.', pieza: { ver: 0, implante: 1, implanteLejos: 0, pilar: 1, pilarLejos: 0, corona: 1, coronaLejos: 0 }, general: { encia: 0.35, hueso: 0.3 }, camara: 'lado' },
-    { titulo: 'Resultado', texto: 'Se ve y funciona como un diente. Necesita buen cepillado y controles.', pieza: { ver: 0, implante: 1, implanteLejos: 0, pilar: 1, pilarLejos: 0, corona: 1, coronaLejos: 0 } } ] },
+  { id: 'implante', nombre: 'Implante dental', resumen: 'Un tornillo de titanio reemplaza la raíz y sobre él va una corona.', para: permanente, busca: m => /ausente|implant|residuo radicular/i.test(m.nombre), defecto: 46, inicio: { ver: 0, cicatriz: 1 }, pasos: [
+    { titulo: 'Evaluación', texto: 'Se revisa el espacio, la encía y el hueso con radiografía o scanner. A veces falta hueso y hay que agregar.', pieza: { ver: 0, cicatriz: 1 }, dura: 2.4 },
+    { titulo: 'Preparación del hueso', texto: 'Con anestesia, se abre la encía y se prepara el lugar en el hueso con fresas, de menor a mayor.', pieza: { ver: 0, lecho: 10.5 }, general: VER, gesto: 'fresarHueso', dura: 7.6, tiempos: { cicatriz: [1.1, 0.7], encia: [0.2, 0.9], hueso: [0.2, 0.9] }, camara: 'lado' },
+    { titulo: 'Colocación del implante', texto: 'El implante se atornilla en el hueso, donde estaba la raíz.', pieza: IMPL, general: VER, gesto: 'atornillar', dura: 6.6, tiempos: { lecho: [4.4, 0.5] }, camara: 'lado' },
+    { titulo: 'Unión con el hueso', texto: 'La encía se cierra y el hueso se pega al implante. Suele tomar algunos meses; el doctor indica cuánto en cada caso.', pieza: { ...IMPL, cicatriz: 1, union: 1 }, general: VER, dura: 3.8, tiempos: { cicatriz: [0.3, 1.4], union: [1.5, 2] }, camara: 'lado' },
+    { titulo: 'Pilar', texto: 'Se conecta una pieza que asoma por la encía y va a sostener la corona.', pieza: { ...IMPL, union: 0.6, pilar: 1, pilarLejos: 0 }, general: VER, gesto: 'apretar', dura: 6, tiempos: { cicatriz: [0.2, 0.8] }, camara: 'lado' },
+    { titulo: 'Corona', texto: 'Se fabrica a medida, con la forma y el color de los otros dientes, y se fija sobre el pilar.', pieza: { ...IMPL, union: 0.6, pilar: 1, pilarLejos: 0, corona: 1, coronaLejos: 0 }, general: { encia: 0.35, hueso: 0.3 }, gesto: 'bajarCorona', dura: 3.6, camara: 'lado' },
+    { titulo: 'Resultado', texto: 'Se ve y funciona como un diente. Necesita buen cepillado y controles.', pieza: { ...IMPL, pilar: 1, pilarLejos: 0, corona: 1, coronaLejos: 0 }, dura: 2.6, tiempos: { union: [0, 0.4], encia: [0.5, 1], hueso: [0.5, 1] }, camara: 'normal' } ] },
   { id: 'endodoncia', nombre: 'Endodoncia (tratamiento de conducto)', resumen: 'Limpia y sella el interior del diente cuando el nervio está dañado, para conservarlo.', para: () => true, busca: m => /endodon|pulpar|pulpec|pulpot|conducto|trepana/i.test(m.nombre), defecto: 36, pasos: [
-    { titulo: 'El nervio está dañado', texto: 'La caries o un golpe llegó al nervio. Por eso puede doler o infectarse.', pieza: { vidrio: 1, nervio: 1, caries: 1 }, general: VER, camara: 'lado' },
-    { titulo: 'Abrir el diente', texto: 'Con anestesia, se saca la caries y se hace una entrada pequeña para llegar al nervio.', pieza: { vidrio: 1, nervio: 1, hoyo: 1 }, general: VER, util: 'turbina', camara: 'lado' },
-    { titulo: 'Limpiar los conductos', texto: 'Con instrumentos muy finos se retira el nervio dañado y se limpia cada raíz.', pieza: { vidrio: 1, nervio: 2, hoyo: 1, limas: 1, limasLejos: 0 }, general: VER, camara: 'lado' },
-    { titulo: 'Sellar', texto: 'Los conductos limpios se rellenan para que no vuelvan a entrar bacterias.', pieza: { vidrio: 1, nervio: 3, hoyo: 1 }, general: VER, camara: 'lado' },
-    { titulo: 'Cerrar el diente', texto: 'Se reconstruye la entrada. En muelas muchas veces se recomienda una corona, porque el diente queda más frágil.', pieza: { vidrio: 0.75, nervio: 3, resina: 1 }, general: { encia: 0.5, hueso: 0.5 }, camara: 'lado' } ] },
+    { titulo: 'El nervio está dañado', texto: 'La caries o un golpe llegó al nervio. Por eso puede doler o infectarse.', pieza: { vidrio: 1, nervio: 1, caries: 1 }, general: VER, dura: 4.4, tiempos: { encia: [0.2, 1], hueso: [0.2, 1], caries: [0.9, 1.3], vidrio: [0.6, 1], nervio: [2.2, 1.9] }, camara: 'lado' },
+    { titulo: 'Abrir el diente', texto: 'Con anestesia, se saca la caries y se hace una entrada pequeña para llegar al nervio.', pieza: { vidrio: 1, nervio: 1, hoyo: 1 }, general: VER, gesto: 'fresar', dura: 5.4, tiempos: { hoyo: [1.7, 2.5], caries: [2, 1.8] }, camara: 'lado' },
+    { titulo: 'Limpiar los conductos', texto: 'Con instrumentos muy finos se retira el nervio dañado y se limpia cada raíz.', pieza: { vidrio: 1, nervio: 2, hoyo: 1 }, general: VER, gesto: 'limar', dura: 7, camara: 'lado' },
+    { titulo: 'Sellar', texto: 'Los conductos limpios se rellenan para que no vuelvan a entrar bacterias.', pieza: { vidrio: 1, nervio: 3, hoyo: 1 }, general: VER, gesto: 'conos', dura: 5, tiempos: { nervio: [2.2, 2] }, camara: 'lado' },
+    { titulo: 'Cerrar el diente', texto: 'Se reconstruye la entrada. En muelas muchas veces se recomienda una corona, porque el diente queda más frágil.', pieza: { vidrio: 0.6, nervio: 3, resina: 1 }, general: { encia: 0.5, hueso: 0.5 }, gesto: 'rellenar', dura: 6.6, tiempos: { vidrio: [5.6, 0.9], encia: [5.6, 0.9], hueso: [5.6, 0.9] }, camara: 'lado' } ] },
   { id: 'tapadura', nombre: 'Tapadura (resina)', resumen: 'Saca la caries y reconstruye el diente con un material del mismo color.', para: () => true, busca: m => /caries|restaura|resina|obtura|amalgama|composite|sellante/i.test(m.nombre), defecto: 36, pasos: [
-    { titulo: 'Hay una caries', texto: 'Las bacterias fueron ablandando el diente. Si no se trata, puede seguir hacia el nervio.', pieza: { caries: 1 } },
-    { titulo: 'Sacar la caries', texto: 'Con anestesia si hace falta, se retira solo la parte dañada.', pieza: { hoyo: 1 }, util: 'turbina' },
-    { titulo: 'Poner la resina', texto: 'Se rellena por capas y cada una se endurece con una luz azul.', pieza: { resina: 1 }, util: 'lampara' },
-    { titulo: 'Resultado', texto: 'Se ajusta la mordida y se pule. Queda del color del diente.', pieza: { resina: 0.35 } } ] },
+    { titulo: 'Hay una caries', texto: 'Las bacterias fueron ablandando el diente. Si no se trata, puede seguir hacia el nervio.', pieza: { caries: 1 }, dura: 3.2, tiempos: { caries: [1.1, 1.9] } },
+    { titulo: 'Sacar la caries', texto: 'Con anestesia si hace falta, se retira solo la parte dañada.', pieza: { hoyo: 1 }, gesto: 'fresar', dura: 5.4, tiempos: { hoyo: [1.7, 2.5], caries: [2, 1.8] } },
+    { titulo: 'Poner la resina', texto: 'Se rellena por capas y cada una se endurece con una luz azul.', pieza: { resina: 1 }, gesto: 'rellenar', dura: 6.4 },
+    { titulo: 'Resultado', texto: 'Se ajusta la mordida y se pule. Queda del color del diente.', pieza: { resina: 0.2 }, gesto: 'pulir', dura: 4.8, tiempos: { resina: [1.6, 1.8] } } ] },
   { id: 'corona', nombre: 'Corona', resumen: 'Cubre y protege un diente muy dañado o frágil.', para: permanente, busca: m => /corona|fractura|perno|mu[ñn]on/i.test(m.nombre), defecto: 46, pasos: [
-    { titulo: 'Diente debilitado', texto: 'Cuando queda poco diente sano, una tapadura no basta y puede quebrarse.', pieza: { caries: 1 } },
-    { titulo: 'Preparar el diente', texto: 'Con anestesia, se rebaja un poco por todos lados para hacerle espacio a la corona.', pieza: { tallado: 1 }, util: 'turbina' },
-    { titulo: 'Tomar el molde', texto: 'Se toma una impresión o un escaneo para fabricarla a medida. Mientras tanto se usa una corona provisoria.', pieza: { tallado: 1 } },
-    { titulo: 'Colocar la corona', texto: 'Se prueba, se ajusta la mordida y se pega.', pieza: { tallado: 1, corona: 1, coronaLejos: 0 } },
-    { titulo: 'Resultado', texto: 'El diente queda cubierto y protegido. Se cepilla igual que los demás, con cuidado en el borde de la encía.', pieza: { tallado: 1, corona: 1, coronaLejos: 0 }, camara: 'boca' } ] },
+    { titulo: 'Diente debilitado', texto: 'Cuando queda poco diente sano, una tapadura no basta y puede quebrarse.', pieza: { caries: 1 }, dura: 3, tiempos: { caries: [1.1, 1.7] } },
+    { titulo: 'Preparar el diente', texto: 'Con anestesia, se rebaja un poco por todos lados para hacerle espacio a la corona.', pieza: { tallado: 1 }, gesto: 'tallar', dura: 6.6, tiempos: { tallado: [1.7, 3.8], caries: [1.7, 1.6] } },
+    { titulo: 'Tomar el molde', texto: 'Se toma una impresión o un escaneo para fabricarla a medida. Mientras tanto se usa una corona provisoria.', pieza: { tallado: 1, holo: 1 }, gesto: 'escanear', dura: 5.6, tiempos: { holo: [3.4, 1.5] } },
+    { titulo: 'Colocar la corona', texto: 'Se prueba, se ajusta la mordida y se pega.', pieza: { tallado: 1, corona: 1, coronaLejos: 0 }, gesto: 'bajarCorona', dura: 3.6, tiempos: { holo: [0, 0.6] } },
+    { titulo: 'Resultado', texto: 'El diente queda cubierto y protegido. Se cepilla igual que los demás, con cuidado en el borde de la encía.', pieza: { tallado: 1, corona: 1, coronaLejos: 0 }, dura: 2.2, camara: 'boca' } ] },
   { id: 'extraccion', nombre: 'Extracción', resumen: 'Retira un diente que ya no se puede conservar.', para: () => true, busca: m => /extrac|exodon|residuo|tercer molar/i.test(m.nombre), defecto: 36, pasos: [
-    { titulo: 'Por qué se saca', texto: 'Se hace cuando el diente no se puede reparar, tiene mucha infección o no tiene espacio.', pieza: { caries: 1 }, general: { encia: 0.35, hueso: 0.35 }, camara: 'lado' },
-    { titulo: 'Soltar el diente', texto: 'Con anestesia, se separa con cuidado de la encía y del hueso. Se siente presión, no dolor.', pieza: { caries: 1, sube: 2.5 }, general: { encia: 0.35, hueso: 0.35 }, camara: 'lado' },
-    { titulo: 'Retirar', texto: 'El diente sale completo, con su raíz. A veces hay que sacarlo por partes.', pieza: { caries: 1, sube: 12, sangre: 1 }, camara: 'lado' },
-    { titulo: 'Cicatrización', texto: 'Se forma un coágulo que protege la herida y después la encía se cierra. Hay que seguir las indicaciones del doctor.', pieza: { ver: 0, cicatriz: 1 } } ] },
-  { id: 'puente', nombre: 'Puente fijo', resumen: 'Reemplaza un diente que falta apoyándose en los dos de al lado.', para: d => permanente(d) && n(d) >= 2 && n(d) <= 7, busca: m => /puente|ausente/i.test(m.nombre), defecto: 46, pasos: [
-    { titulo: 'Falta un diente', texto: 'Los de al lado se pueden ir inclinando hacia el espacio y se mastica peor.', pieza: { ver: 0, cicatriz: 1 } },
-    { titulo: 'Preparar los vecinos', texto: 'Con anestesia, se rebajan los dos dientes de al lado para que sostengan el puente.', pieza: { ver: 0, cicatriz: 1 }, vecinas: { tallado: 1 } },
-    { titulo: 'Colocar el puente', texto: 'Son tres coronas unidas: las de los lados se pegan y la del medio reemplaza al diente que falta.', pieza: { ver: 0, cicatriz: 1, corona: 1, coronaLejos: 0 }, vecinas: { tallado: 1, corona: 1, coronaLejos: 0 } },
-    { titulo: 'Resultado', texto: 'Queda fijo. Hay que limpiar por debajo con seda especial o cepillo interdental.', pieza: { ver: 0, cicatriz: 1, corona: 1, coronaLejos: 0 }, vecinas: { tallado: 1, corona: 1, coronaLejos: 0 }, camara: 'boca' } ] },
+    { titulo: 'Por qué se saca', texto: 'Se hace cuando el diente no se puede reparar, tiene mucha infección o no tiene espacio.', pieza: { caries: 1 }, general: { encia: 0.35, hueso: 0.35 }, dura: 3, tiempos: { caries: [1.1, 1.6] }, camara: 'lado' },
+    { titulo: 'Soltar el diente', texto: 'Con anestesia, se separa con cuidado de la encía y del hueso. Se siente presión, no dolor.', pieza: { caries: 1, sube: 2.2 }, general: { encia: 0.35, hueso: 0.35 }, gesto: 'luxar', dura: 5.6, tiempos: { sube: [2.2, 3] }, camara: 'lado' },
+    { titulo: 'Retirar', texto: 'El diente sale completo, con su raíz. A veces hay que sacarlo por partes.', pieza: { ver: 0, sangre: 1, caries: 1, sube: 60 }, gesto: 'sacar', dura: 4.4, tiempos: { sangre: [0.9, 0.6], encia: [0.2, 0.9], hueso: [0.2, 0.9] }, camara: 'lado' },
+    { titulo: 'Cicatrización', texto: 'Se forma un coágulo que protege la herida y después la encía se cierra. Hay que seguir las indicaciones del doctor.', pieza: { ver: 0, cicatriz: 1 }, dura: 4.2, tiempos: { cicatriz: [1.4, 2.4], sangre: [3.2, 0.8] }, camara: 'normal' } ] },
+  { id: 'puente', nombre: 'Puente fijo', resumen: 'Reemplaza un diente que falta apoyándose en los dos de al lado.', para: d => permanente(d) && n(d) >= 2 && n(d) <= 7, busca: m => /puente|ausente/i.test(m.nombre), defecto: 46, inicio: { ver: 0, cicatriz: 1 }, pasos: [
+    { titulo: 'Falta un diente', texto: 'Los de al lado se pueden ir inclinando hacia el espacio y se mastica peor.', pieza: { ver: 0, cicatriz: 1 }, dura: 2.2 },
+    { titulo: 'Preparar los vecinos', texto: 'Con anestesia, se rebajan los dos dientes de al lado para que sostengan el puente.', pieza: { ver: 0, cicatriz: 1 }, vecinas: { tallado: 1 }, gesto: 'tallarVecinas', dura: 9 },
+    { titulo: 'Colocar el puente', texto: 'Son tres coronas unidas: las de los lados se pegan y la del medio reemplaza al diente que falta.', pieza: { ver: 0, cicatriz: 1, corona: 1, coronaLejos: 0 }, vecinas: { tallado: 1, corona: 1, coronaLejos: 0 }, gesto: 'bajarCorona', dura: 3.6 },
+    { titulo: 'Resultado', texto: 'Queda fijo. Hay que limpiar por debajo con seda especial o cepillo interdental.', pieza: { ver: 0, cicatriz: 1, corona: 1, coronaLejos: 0 }, vecinas: { tallado: 1, corona: 1, coronaLejos: 0 }, dura: 2.2, camara: 'boca' } ] },
   { id: 'carilla', nombre: 'Carilla', resumen: 'Lámina delgada que mejora la forma o el color de un diente de adelante.', para: d => permanente(d) && n(d) <= 5, busca: m => /carilla/i.test(m.nombre), defecto: 11, pasos: [
-    { titulo: 'Evaluación', texto: 'Se ve la forma, el color y la mordida para decidir si la carilla es buena opción.' },
-    { titulo: 'Preparar el diente', texto: 'Se pule apenas la cara de adelante. A veces casi no hay que desgastar.', pieza: { tallado: 0.35 }, util: 'turbina' },
-    { titulo: 'Pegar la carilla', texto: 'La lámina se prueba y se pega sobre el diente.', pieza: { tallado: 0.35, carilla: 1, carillaLejos: 0 } },
-    { titulo: 'Resultado', texto: 'Cambia la sonrisa sin cubrir el diente completo.', pieza: { tallado: 0.35, carilla: 1, carillaLejos: 0 }, camara: 'boca' } ] },
+    { titulo: 'Evaluación', texto: 'Se ve la forma, el color y la mordida para decidir si la carilla es buena opción.', dura: 2 },
+    { titulo: 'Preparar el diente', texto: 'Se pule apenas la cara de adelante. A veces casi no hay que desgastar.', pieza: { frente: 1 }, gesto: 'desgastar', dura: 5.4, tiempos: { frente: [1.7, 2.6] } },
+    { titulo: 'Pegar la carilla', texto: 'La lámina se prueba y se pega sobre el diente.', pieza: { frente: 1, carilla: 1, carillaLejos: 0 }, gesto: 'carilla', dura: 3.6 },
+    { titulo: 'Resultado', texto: 'Cambia la sonrisa sin cubrir el diente completo.', pieza: { frente: 1, carilla: 1, carillaLejos: 0 }, dura: 2.2, camara: 'boca' } ] },
   { id: 'limpieza', nombre: 'Limpieza dental', resumen: 'Saca el sarro y ayuda a que la encía deje de sangrar.', para: d => permanente(d), busca: m => /limpieza|destartraje|profilaxis|pulido|periodon/i.test(m.nombre), defecto: 41, sinPieza: true, pasos: [
-    { titulo: 'Sarro y encía inflamada', texto: 'El sarro se pega junto a la encía y el cepillo no lo saca. La encía se inflama y puede sangrar.', general: { sarro: 1, inflamada: 1 }, camara: 'normal' },
-    { titulo: 'Sacar el sarro', texto: 'Un instrumento que vibra con agua lo va soltando.', general: { sarro: 0.35, inflamada: 1 }, util: 'ultrasonido', camara: 'normal' },
-    { titulo: 'Pulir', texto: 'Se pule la superficie para que la placa se pegue menos.', general: { inflamada: 0.4 }, camara: 'normal' },
-    { titulo: 'Resultado', texto: 'Con buen cepillado, la encía se va desinflamando en los días siguientes.', camara: 'boca' } ] },
-  { id: 'blanqueamiento', nombre: 'Blanqueamiento', resumen: 'Aclara el color de los dientes naturales.', para: d => permanente(d), busca: m => /blanquea/i.test(m.nombre), defecto: 11, sinPieza: true, pasos: [
-    { titulo: 'Color inicial', texto: 'Se registra el color y se revisa que no haya caries ni encías inflamadas.', general: { blanco: -1 }, camara: 'boca' },
-    { titulo: 'Aplicar el gel', texto: 'Se protege la encía y se pone un gel sobre los dientes. Puede haber sensibilidad por unos días.', general: { blanco: 0 }, camara: 'boca' },
-    { titulo: 'Resultado', texto: 'Los dientes quedan más claros; cuánto cambia depende de cada persona. No aclara coronas ni resinas.', general: { blanco: 1 }, camara: 'boca' } ] },
+    { titulo: 'Sarro y encía inflamada', texto: 'El sarro se pega junto a la encía y el cepillo no lo saca. La encía se inflama y puede sangrar.', general: { sarro: 1, inflamada: 1 }, dura: 3.4, tiempos: { sarro: [1, 1.6], inflamada: [1.4, 1.8] } },
+    { titulo: 'Sacar el sarro', texto: 'Un instrumento que vibra con agua lo va soltando.', general: { inflamada: 1 }, gesto: 'barrer', dura: 7.4, tiempos: { sarro: [6.9, 0.3] } },
+    { titulo: 'Pulir', texto: 'Se pule la superficie para que la placa se pegue menos.', general: { inflamada: 0.45 }, gesto: 'pulirArco', dura: 6.4, tiempos: { inflamada: [2, 3.6] } },
+    { titulo: 'Resultado', texto: 'Con buen cepillado, la encía se va desinflamando en los días siguientes.', dura: 2.4, camara: 'boca' } ] },
+  { id: 'blanqueamiento', nombre: 'Blanqueamiento', resumen: 'Aclara el color de los dientes naturales.', para: d => permanente(d), busca: m => /blanquea/i.test(m.nombre), defecto: 11, sinPieza: true, general: { blanco: -1 }, pasos: [
+    { titulo: 'Color inicial', texto: 'Se registra el color y se revisa que no haya caries ni encías inflamadas.', general: { blanco: -1 }, dura: 2.2 },
+    { titulo: 'Aplicar el gel', texto: 'Se protege la encía y se pone un gel sobre los dientes. Puede haber sensibilidad por unos días.', general: { blanco: -1 }, gesto: 'gel', dura: 6.4 },
+    { titulo: 'Resultado', texto: 'Los dientes quedan más claros; cuánto cambia depende de cada persona. No aclara coronas ni resinas.', general: { blanco: 1 }, gesto: 'retirarGel', dura: 4, tiempos: { blanco: [1.2, 2.4] }, camara: 'boca' } ] },
 ]
 
 export const vecinas = (d: number): number[] => { const q = Math.floor(d / 10), k = n(d); return [k === 1 ? ({ 1: 21, 2: 11, 3: 41, 4: 31 } as Record<number, number>)[q] : q * 10 + k - 1, q * 10 + k + 1] }

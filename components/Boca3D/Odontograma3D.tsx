@@ -2,7 +2,7 @@
 // Odontograma en 3D: muestra la boca del paciente y explica procedimientos paso a paso. Es un modelo general, no la anatomía real.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowLeft, ArrowRight, Check, Loader2, Play, X, ZoomIn, ZoomOut } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Loader2, Play, RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react'
 import type { Capas, EscenaBoca, VistaBoca } from '@/lib/boca3d/escena'
 import { CARA, COLOR, NOMBRE, type BocaPaciente, type Condicion } from '@/lib/boca3d/estado'
 import { PROCEDIMIENTOS, dondeMostrar, type Procedimiento } from '@/lib/boca3d/procedimientos'
@@ -21,7 +21,7 @@ export default function Odontograma3D({ paciente, boca, temporal, onCerrar }: { 
     let vivo = true; setListo(false); setFalla('')
     import('@/lib/boca3d/escena').then(m => m.EscenaBoca.crear(caja.current!, ninos)).then(e => {
       if (!vivo) { e.soltar(); return }
-      escena.current = e; e.alTocar = d => { if (!activoRef.current) setElegida(x => x === d ? null : d) }
+      escena.current = e; if (process.env.NODE_ENV !== 'production') (window as any).__boca = e; e.alTocar = d => { if (!activoRef.current) setElegida(x => x === d ? null : d) }
       e.alEtiquetas = l => { const hay = new Set<number>(); for (const q of l) { hay.add(q.d); const b = chapas.current.get(q.d); if (b) { b.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px) translate(-50%, -50%)`; b.style.opacity = q.atras ? '0' : '1'; b.style.pointerEvents = q.atras ? 'none' : 'auto' } } for (const [d, b] of chapas.current) if (!hay.has(d)) { b.style.opacity = '0'; b.style.pointerEvents = 'none' } }
       setListo(true)
     }).catch(e => { console.warn(e); if (vivo) setFalla(/webgl|context/i.test(String(e?.message)) ? 'Este equipo no puede mostrar el modelo 3D.' : 'No se pudo cargar el modelo 3D. Revisa el internet e intenta de nuevo.') })
@@ -75,7 +75,7 @@ export default function Odontograma3D({ paciente, boca, temporal, onCerrar }: { 
             <div className="min-h-0 flex-1 overflow-y-auto p-4">
               <button type="button" onClick={() => setActivo(null)} className="-ml-2 mb-1 flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-bold text-[#036477] hover:bg-[#E6F6F9]"><ArrowLeft size={16} /> Volver a la boca</button>
               <h3 className="text-lg font-bold text-slate-900">{activo.p.nombre}</h3>{!activo.p.sinPieza && <p className="text-sm font-semibold text-slate-600">Pieza {pieza(activo.d)}</p>}
-              <div aria-live="polite" className="my-4 rounded-2xl bg-[#E6F6F9] p-4"><p className="text-xs font-bold text-[#036477]">Paso {activo.paso + 1} de {activo.p.pasos.length}</p><p className="mt-1 text-lg font-bold text-slate-900">{activo.p.pasos[activo.paso].titulo}</p><p className="mt-1 text-base font-medium leading-snug text-slate-700">{activo.p.pasos[activo.paso].texto}</p></div>
+              <div aria-live="polite" className="my-4 rounded-2xl bg-[#E6F6F9] p-4"><p className="text-xs font-bold text-[#036477]">Paso {activo.paso + 1} de {activo.p.pasos.length}</p><p className="mt-1 text-lg font-bold text-slate-900">{activo.p.pasos[activo.paso].titulo}</p><p className="mt-1 text-base font-medium leading-snug text-slate-700">{activo.p.pasos[activo.paso].texto}</p><button type="button" onClick={() => escena.current?.repetir()} className="-mb-2 -ml-2 mt-1 flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-bold text-[#036477] hover:bg-white/70"><RotateCcw size={16} /> Repetir animación</button></div>
               <ol>{activo.p.pasos.map((x, i) => <li key={x.titulo}><button type="button" aria-current={i === activo.paso ? 'step' : undefined} onClick={() => setActivo(a => a && { ...a, paso: i })} className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-left text-sm font-bold hover:bg-slate-50 ${i > activo.paso ? 'text-slate-500' : 'text-slate-800'}`}><span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs ${i <= activo.paso ? 'bg-[#047C91] text-white' : 'bg-slate-200 text-slate-600'}`}>{i < activo.paso ? <Check size={13} strokeWidth={3} /> : i + 1}</span>{x.titulo}</button></li>)}</ol>
             </div>
             <div className="flex gap-2 border-t border-slate-200 p-3"><button type="button" disabled={activo.paso === 0} onClick={() => mover(-1)} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 disabled:opacity-40"><ArrowLeft size={16} /> Anterior</button>
