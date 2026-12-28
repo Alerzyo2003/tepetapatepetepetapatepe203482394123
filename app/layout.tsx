@@ -362,6 +362,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                               <SidebarSubLink href="/administracion/convenios" label="Convenios" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/administracion/convenios/cuotas" label="Cuotas de convenios" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/administracion/convenios/fonasa" label="Pagos Fonasa" onClick={() => setMobileMenuOpen(false)} />
+                              <SidebarSubLink href="/administracion/convenios/dental-assist" label="Dental Assist" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/administracion/box" label="Gestión de Box" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/administracion/correos" label="Correos automáticos" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/administracion/correos/navidad" label="Saludo de Navidad" onClick={() => setMobileMenuOpen(false)} />
@@ -576,6 +577,7 @@ const NOMBRES_RUTA: Record<string, [string, string]> = {
   '/administracion/convenios': ['Convenios', 'Administración'],
   '/administracion/convenios/cuotas': ['Cuotas de convenios', 'Administración'],
   '/administracion/convenios/fonasa': ['Pagos Fonasa', 'Administración'],
+  '/administracion/convenios/dental-assist': ['Dental Assist', 'Administración'],
   '/administracion/box': ['Gestión de box', 'Administración'],
   '/administracion/correos': ['Correos automáticos', 'Administración'],
   '/administracion/correos/navidad': ['Saludo de Navidad', 'Administración'],
