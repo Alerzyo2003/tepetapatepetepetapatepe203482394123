@@ -9,7 +9,7 @@ import { GENERAL, PIEZA_SANA, esDelantero, vecinas, type General, type Paso, typ
 type Geo = { v: number; t: number; p: number; i: number; r?: number }
 type Datos = { geos: Record<string, Geo>; dientes: Record<string, { g: number; m: number[]; mes?: number[]; ves?: number[] }>; b: ArrayBuffer; ini: number }
 let pedido: Promise<Datos> | null = null
-const cargar = () => pedido ||= fetch('/modelos/boca.bin').then(async r => {
+const cargar = () => pedido ||= fetch('/modelos/boca.bin?v=2').then(async r => {
   if (!r.ok) throw new Error('No se pudo descargar el modelo.')
   const b = await r.arrayBuffer(), v = new DataView(b); if (v.getUint32(0) !== 0x424f4341) throw new Error('El modelo no es válido.')
   const n = v.getUint32(4, true), c = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))); return { ...c, b, ini: 8 + n }
@@ -29,7 +29,7 @@ class Diente {
   grupo = new THREE.Group(); fuera: THREE.Mesh; interior: THREE.Mesh; nervio: THREE.Mesh; corona: THREE.Mesh; carilla: THREE.Mesh | null = null; extras = new THREE.Group()
   p: Pieza = { ...PIEZA_SANA }; meta: Pieza = { ...PIEZA_SANA }; caras = new Map<string, THREE.Color>(); todo: THREE.Color | null = null; raizColor: THREE.Color | null = null
   implante?: THREE.Object3D; pilar?: THREE.Object3D; tapon: THREE.Mesh; herida: THREE.Mesh; limas?: THREE.Object3D
-  oc: number; arriba: boolean; base: Float32Array; nor: Float32Array; esCorona: Uint8Array; cara: string[] = []; pesoCara: Record<string, Float32Array> = {}; foco = new THREE.Vector3(); dir = new THREE.Vector3(); peso: Float32Array; alto: number; ancho = 4; fondo = 4; ves: V3; sucio = true
+  oc: number; arriba: boolean; base: Float32Array; nor: Float32Array; esCorona: Uint8Array; cara: string[] = []; pesoCara: Record<string, Float32Array> = {}; foco = new THREE.Vector3(); dir = new THREE.Vector3(); peso: Float32Array; alto: number; ancho = 4; fondo = 4; ves: V3; sucio = true; fijo?: { c: V3; oc: V3; ves: V3 }
   constructor(public d: number, geos: THREE.BufferGeometry[], esCorona: Uint8Array, m: number[], ves: number[], mes: number[], mat: Materiales) {
     const q = Math.floor(d / 10); this.arriba = [1, 2, 5, 6].includes(q); this.oc = this.arriba ? -1 : 1; this.esCorona = esCorona; this.ves = new THREE.Vector3(...ves)
     const g = geos[0], pos = g.getAttribute('position') as THREE.BufferAttribute, n = pos.count, M = new THREE.Vector3(...mes)
@@ -91,26 +91,35 @@ class Diente {
     }
     this.extras.add(g)
   }
-  pintar(gen: General, mat: Materiales) {
+  private clave = ''
+  pintar(gen: General, mat: Materiales, repintar = false) {
+    const q = this.p, clave = [q.caries, q.hoyo, q.resina, q.tallado, gen.sarro, gen.blanco].join()
+    if (this.sucio || repintar || clave !== this.clave) { this.clave = clave; this.colorear(gen) }
+    this.ubicar(mat); this.sucio = false
+  }
+  private colorear(gen: General) {
     const p = this.p, pos = this.fuera.geometry.getAttribute('position') as THREE.BufferAttribute, col = this.fuera.geometry.getAttribute('color') as THREE.BufferAttribute, P = pos.array as Float32Array, C = col.array as Float32Array, c = new THREE.Color(), n = this.cara.length
-    const base = gen.blanco < 0 ? ESMALTE.clone().lerp(AMARILLO, -gen.blanco) : ESMALTE.clone().lerp(BLANCO, gen.blanco * 0.9), mueve = p.hoyo > 0.001 || p.tallado > 0.001 || this.fuera.userData.movido
+    const base = gen.blanco < 0 ? ESMALTE.clone().lerp(AMARILLO, -gen.blanco) : ESMALTE.clone().lerp(BLANCO, gen.blanco * 0.9), raiz = this.raizColor ? RAIZ.clone().lerp(this.raizColor, 0.65) : RAIZ, caras = [...this.caras].map(([x, f]) => [this.pesoCara[x], f] as const).filter(x => x[0]), mueve = p.hoyo > 0.001 || p.tallado > 0.001 || this.fuera.userData.movido
     for (let i = 0; i < n; i++) {
       const k = i * 3, w = this.peso[i]
       if (this.esCorona[i]) {
-        c.copy(base); if (this.todo) c.lerp(this.todo, 0.55); for (const [x, f] of this.caras) { const q = this.pesoCara[x]?.[i]; if (q) c.lerp(f, q * 0.88) }
+        c.copy(base); if (this.todo) c.lerp(this.todo, 0.55); for (const [x, f] of caras) if (x[i]) c.lerp(f, x[i] * 0.88)
         if (gen.sarro > 0) { const y = this.base[k + 1] * this.oc, s = suave((2.6 + 0.9 * Math.sin(this.base[k] * 2.3 + this.d) * Math.cos(this.base[k + 2] * 1.7) - y) / 1.1); c.lerp(SARRO, s * gen.sarro * 0.85) }
         if (p.tallado > 0) c.lerp(HOYO, p.tallado * 0.45)
         if (w > 0) { if (p.caries > 0) c.lerp(CARIES, suave(w * 1.6) * p.caries * 0.94); if (p.hoyo > 0) c.lerp(HOYO, w * p.hoyo); if (p.resina > 0) c.lerp(RESINA, w * p.resina) }
-      } else c.copy(this.raizColor ? RAIZ.clone().lerp(this.raizColor, 0.65) : RAIZ)
+      } else c.copy(raiz)
       C[k] = c.r; C[k + 1] = c.g; C[k + 2] = c.b
 if (mueve) { const h = w * p.hoyo * 2.4, y = this.base[k + 1] * this.oc / this.alto, t = this.esCorona[i] ? p.tallado * suave(y / 0.22) * 0.24 : 0; P[k] = this.base[k] * (1 - t) - this.dir.x * h; P[k + 1] = this.base[k + 1] * (1 - t * 0.9) - this.dir.y * h; P[k + 2] = this.base[k + 2] * (1 - t) - this.dir.z * h }
     }
     col.needsUpdate = true; if (mueve) { pos.needsUpdate = true; this.fuera.geometry.computeVertexNormals(); this.fuera.userData.movido = p.hoyo > 0.001 || p.tallado > 0.001 }
-    const alpha = (o: THREE.Mesh, a: number) => { const m = o.material as THREE.MeshPhysicalMaterial, t = a < 0.995; o.visible = a > 0.01; m.opacity = a; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true } m.depthWrite = a > 0.6; o.renderOrder = t ? 3 : 0 }
+  }
+  private ubicar(mat: Materiales) {
+    const p = this.p
+    const alpha = (o: THREE.Mesh, a: number) => { const m = o.material as THREE.MeshStandardMaterial, t = a < 0.995; o.visible = a > 0.01; m.opacity = a; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true } m.depthWrite = a > 0.6; o.renderOrder = t ? 3 : 0 }
     const oc = new THREE.Vector3(0, this.oc, 0)
     for (const o of [this.fuera, this.interior, this.nervio]) o.position.copy(oc).multiplyScalar(p.sube)
     alpha(this.fuera, p.ver * (1 - 0.76 * p.vidrio)); alpha(this.interior, p.ver * p.vidrio * 0.16); alpha(this.nervio, p.ver * suave(p.vidrio * 2)); this.nervio.renderOrder = 1; this.interior.renderOrder = 2
-    const e = Math.min(2.999, Math.max(0, p.nervio)), i0 = Math.floor(e); (this.nervio.material as THREE.MeshPhysicalMaterial).color.copy(NERVIO[i0]).lerp(NERVIO[i0 + 1], e - i0)
+    const e = Math.min(2.999, Math.max(0, p.nervio)), i0 = Math.floor(e); (this.nervio.material as THREE.MeshStandardMaterial).color.copy(NERVIO[i0]).lerp(NERVIO[i0 + 1], e - i0)
     alpha(this.corona, p.corona); this.corona.position.copy(oc).multiplyScalar(p.coronaLejos)
     if (this.carilla) { alpha(this.carilla, p.carilla); this.carilla.position.copy(this.ves).multiplyScalar(p.carillaLejos) }
     for (const [o, s, y] of [[this.tapon, p.cicatriz, -1.7], [this.herida, p.sangre, -2.4]] as [THREE.Mesh, number, number][]) { o.visible = s > 0.01; const x = o.userData.e; o.scale.set(x[0] * (0.6 + 0.4 * s), Math.max(0.01, x[1] * s), x[2] * (0.6 + 0.4 * s)); o.position.set(0, this.oc * y, 0) }
@@ -118,23 +127,22 @@ if (mueve) { const h = w * p.hoyo * 2.4, y = this.base[k + 1] * this.oc / this.a
     if (this.implante && this.pilar) { this.implante.visible = p.implante > 0.05; this.implante.position.set(0, this.oc * (p.implanteLejos - 2), 0); this.implante.rotation.y = p.implanteLejos * 1.6; this.pilar.visible = p.pilar > 0.05; this.pilar.position.set(0, this.oc * (p.pilarLejos - 2), 0) }
     if (p.limas > 0.01) this.armarLimas(mat)
     if (this.limas) { this.limas.visible = p.limas > 0.05; this.limas.position.set(0, this.oc * p.limasLejos, 0) }
-    this.sucio = false
   }
 }
 
 type Materiales = ReturnType<typeof materiales>
 function materiales() {
-  const f = (o: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial(o)
+  const f = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial(o)
   return {
-    diente: f({ vertexColors: true, roughness: 0.3, clearcoat: 0.45, clearcoatRoughness: 0.25, side: THREE.DoubleSide }), dentina: f({ color: '#ecd29a', roughness: 0.6, transparent: true }), nervio: f({ color: '#d8404c', roughness: 0.45, transparent: true }),
-    ceramica: f({ color: '#fbf8f1', roughness: 0.16, clearcoat: 0.9, clearcoatRoughness: 0.08, side: THREE.DoubleSide }), encia: f({ color: ENCIA, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35, side: THREE.DoubleSide }), hueso: f({ color: '#e6dcc4', roughness: 0.82, side: THREE.DoubleSide }),
-    lengua: f({ color: '#cf6f74', roughness: 0.6 }), tapon: f({ color: ENCIA, roughness: 0.42, clearcoat: 0.35 }), herida: f({ color: '#7f1220', roughness: 0.25, clearcoat: 0.8 }), titanio: f({ color: '#9aa5b0', roughness: 0.36, metalness: 0.9, side: THREE.DoubleSide }), pilar: f({ color: '#cfd6dd', roughness: 0.22, metalness: 0.95, side: THREE.DoubleSide }), acero: f({ color: '#dfe5ea', roughness: 0.25, metalness: 0.9 }), mango: f({ color: '#5b6b78', roughness: 0.35, metalness: 0.7 }),
+    diente: f({ vertexColors: true, roughness: 0.26 }), dentina: f({ color: '#ecd29a', roughness: 0.6, transparent: true }), nervio: f({ color: '#d8404c', roughness: 0.45, transparent: true }),
+    ceramica: f({ color: '#fbf8f1', roughness: 0.16, side: THREE.DoubleSide }), encia: f({ color: ENCIA, roughness: 0.36 }), hueso: f({ color: '#e6dcc4', roughness: 0.82 }),
+    lengua: f({ color: '#cf6f74', roughness: 0.6 }), tapon: f({ color: ENCIA, roughness: 0.42 }), herida: f({ color: '#7f1220', roughness: 0.25 }), titanio: f({ color: '#9aa5b0', roughness: 0.36, metalness: 0.9, side: THREE.DoubleSide }), pilar: f({ color: '#cfd6dd', roughness: 0.22, metalness: 0.95, side: THREE.DoubleSide }), acero: f({ color: '#dfe5ea', roughness: 0.25, metalness: 0.9 }), mango: f({ color: '#5b6b78', roughness: 0.35, metalness: 0.7 }),
   }
 }
 
 export class EscenaBoca {
   static async crear(caja: HTMLElement, temporal: boolean) { const d = await cargar(); return new EscenaBoca(caja, d, temporal) }
-  dientes = new Map<number, Diente>(); alTocar?: (d: number | null) => void; alEtiquetas?: (l: Etiqueta[]) => void
+  dientes = new Map<number, Diente>(); conEtiqueta: (d: number) => boolean = () => true; alTocar?: (d: number | null) => void; alEtiquetas?: (l: Etiqueta[]) => void
   private r: THREE.WebGLRenderer; private esc = new THREE.Scene(); private cam = new THREE.PerspectiveCamera(27, 1, 5, 900); private ctrl: OrbitControls; private mat = materiales(); private fondo: THREE.Texture
   private arriba = new THREE.Group(); private abajo = new THREE.Group(); private partes: { encia: THREE.Mesh[]; hueso: THREE.Mesh[]; craneo: THREE.Mesh; lengua: THREE.Mesh }
   private gen: General = { ...GENERAL }; private metaGen: General = { ...GENERAL }; private abre = 0.2; private metaAbre = 0.2; private capas: Capas = { encia: true, hueso: true, transparente: false, abierta: true }
@@ -142,7 +150,7 @@ export class EscenaBoca {
   private viaje: { desde: V3; hasta: V3; t0: V3; t1: V3; k: number } | null = null; private cuadro = 0; private antes = 0; private vivo = true; private ob: ResizeObserver; private reloj = 0; private quieto = matchMedia('(prefers-reduced-motion: reduce)').matches; private toque: [number, number] | null = null; private ultima: VistaBoca = 'frente'
 
   private constructor(private caja: HTMLElement, D: Datos, temporal: boolean) {
-    this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); this.r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 0.92
+    this.r = new THREE.WebGLRenderer({ antialias: (window.devicePixelRatio || 1) < 2, alpha: true, powerPreference: 'high-performance' }); this.r.setPixelRatio(this.nitido);  this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 0.92
     const L = this.r.domElement; L.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none'; caja.prepend(L)
     const pm = new THREE.PMREMGenerator(this.r); this.fondo = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); this.esc.environment = this.fondo; this.esc.environmentIntensity = 0.75
     const l1 = new THREE.DirectionalLight(0xffffff, 1.7), l2 = new THREE.DirectionalLight(0xdfeeff, 0.5); l1.position.set(-40, 70, 110); l2.position.set(80, -30, 60); this.esc.add(l1, l2, this.arriba, this.abajo, this.util); this.util.visible = false
@@ -157,12 +165,22 @@ export class EscenaBoca {
       const o = D.dientes[String(x.g)], t = new Diente(d, c.g, c.c, x.m, o.ves!, o.mes!, this.mat); this.dientes.set(d, t); (t.arriba ? this.arriba : this.abajo).add(t.grupo)
     }
     // El lado izquierdo usa la forma del derecho en espejo
-    this.ctrl = new OrbitControls(this.cam, L); this.ctrl.enableDamping = false; this.ctrl.minDistance = 40; this.ctrl.maxDistance = 420; this.ctrl.enablePan = true; this.ctrl.addEventListener('change', () => this.pedir()); this.ctrl.addEventListener('start', () => { this.viaje = null })
+    this.ctrl = new OrbitControls(this.cam, L); this.ctrl.enableDamping = true; this.ctrl.dampingFactor = 0.14; this.ctrl.minDistance = 40; this.ctrl.maxDistance = 420; this.ctrl.enablePan = true; this.ctrl.addEventListener('change', () => this.pedir()); this.ctrl.addEventListener('start', () => { this.viaje = null })
     L.addEventListener('pointerdown', e => { this.toque = [e.clientX, e.clientY] }); L.addEventListener('pointerup', e => { const t = this.toque; this.toque = null; if (t && Math.hypot(e.clientX - t[0], e.clientY - t[1]) < 5) this.alTocar?.(this.bajo(e)) })
     this.ob = new ResizeObserver(() => { const w = caja.clientWidth, h = caja.clientHeight; if (!w || !h) return; const primera = this.r.domElement.width < 2 || !this.antesTam; this.antesTam = true; this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); if (primera) this.mirar('frente', true); this.pedir() }); this.ob.observe(caja)
     this.mirar('frente', true)
+    const l: THREE.MeshStandardMaterial[] = []; this.esc.traverse(o => { if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshStandardMaterial) l.push(o.material) }); const antes = l.map(m => m.transparent)
+    for (const v of [false, true]) { for (const m of l) { m.transparent = v; m.needsUpdate = true } this.r.compile(this.esc, this.cam) }
+    l.forEach((m, i) => { m.transparent = antes[i]; m.needsUpdate = true })
   }
   private antesTam = false
+  // En reposo se dibuja nítido; mientras algo se mueve baja la resolución hasta que vaya fluido en este equipo
+  private nitido = Math.min(window.devicePixelRatio || 1, 2); private movil = Math.min(this.nitido, 1.25); private lento = 0; private rapido = 0; private reposo: ReturnType<typeof setTimeout> | undefined
+  private escala(x: number) { if (Math.abs(this.r.getPixelRatio() - x) > 0.01) this.r.setPixelRatio(x) }
+  private medir(ms: number) {
+    if (ms > 1000) return
+    if (ms > 24) { this.rapido = 0; this.lento += ms > 60 ? 2 : 1; if (this.lento > 3) { this.lento = 0; this.movil = Math.max(0.5, this.movil * 0.78) } } else { this.lento = Math.max(0, this.lento - 0.5); if (ms < 18 && ++this.rapido > 90) { this.rapido = 0; this.movil = Math.min(this.nitido, 1.5, this.movil * 1.12) } }
+  }
   private bajo(e: PointerEvent) {
     const r = this.caja.getBoundingClientRect(), rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), this.cam)
     const l = [...this.dientes.values()].flatMap(t => [t.fuera, t.corona, t.tapon]).filter(o => o.visible && this.seVe(o)), h = rc.intersectObjects(l, false)[0]; if (!h) return null
@@ -184,7 +202,7 @@ export class EscenaBoca {
       }
       if (conImplante(l)) Object.assign(p, { ver: 0, implante: 1, implanteLejos: 0, pilar: 1, pilarLejos: 0, corona: 1, coronaLejos: 0 })
       else if (falta(l)) Object.assign(p, { ver: 0, cicatriz: 1 })
-      t.meta = p; t.sucio = true; (t.corona.material as THREE.MeshPhysicalMaterial).color.set('#fbf8f1'); if (conImplante(l) && t.todo) (t.corona.material as THREE.MeshPhysicalMaterial).color.lerp(t.todo, 0.5)
+      t.meta = p; t.sucio = true; (t.corona.material as THREE.MeshStandardMaterial).color.set('#fbf8f1'); if (conImplante(l) && t.todo) (t.corona.material as THREE.MeshStandardMaterial).color.lerp(t.todo, 0.5)
     }
     this.metaGen = { ...GENERAL }; this.ponerUtil(null); this.capasA(this.capas)
   }
@@ -193,21 +211,25 @@ export class EscenaBoca {
     if (!this.enProc) this.metaGen = { ...GENERAL, encia: c.encia ? (c.transparente ? 0.28 : 1) : 0, hueso: c.hueso ? (c.transparente ? 0.28 : 1) : 0 }
     this.pedir()
   }
-  elegir(d: number | null) { this.elegida = d; for (const t of this.dientes.values()) (t.fuera.material as THREE.MeshPhysicalMaterial).emissive.set(t.d === d ? '#0b5566' : '#000000'); this.pedir() }
+  refrescar() { this.pedir() }
+  elegir(d: number | null) { this.elegida = d; for (const t of this.dientes.values()) (t.fuera.material as THREE.MeshStandardMaterial).emissive.set(t.d === d ? '#0b5566' : '#000000'); this.pedir() }
 
   // ---------- Procedimientos ----------
   paso(p: Procedimiento, d: number, k: number) {
     const nuevo = this.enProc?.p !== p || this.enProc.d !== d, paso = p.pasos[k]; this.enProc = { p, d }
-    if (nuevo) for (const t of this.dientes.values()) { t.caras.clear(); t.todo = null; t.raizColor = null; t.meta = { ...PIEZA_SANA }; t.sucio = true; (t.corona.material as THREE.MeshPhysicalMaterial).color.set('#fbf8f1') }
+    if (nuevo) for (const t of this.dientes.values()) { t.caras.clear(); t.todo = null; t.raizColor = null; t.meta = { ...PIEZA_SANA }; t.sucio = true; (t.corona.material as THREE.MeshStandardMaterial).color.set('#fbf8f1') }
     if (nuevo) for (const t of this.dientes.values()) if (t.d !== d && falta(this.boca[String(t.d)]) && !p.sinPieza) t.meta = { ...PIEZA_SANA, ver: 0, cicatriz: 1 }
     const poner = (x: number, q?: Partial<Pieza>) => { const t = this.dientes.get(x); if (t) { t.meta = { ...PIEZA_SANA, ...q }; t.sucio = true } }
     if (!p.sinPieza) { poner(d, paso.pieza); if (p.pasos.some(x => x.vecinas)) for (const v of vecinas(d)) poner(v, paso.vecinas) }
-    this.metaGen = { ...GENERAL, ...paso.general }; this.metaAbre = paso.camara === 'boca' ? 0.12 : 0.5; this.elegir(null); this.ponerUtil(paso.util || null); this.acercar(d, paso, nuevo)
+    this.metaGen = { ...GENERAL, ...paso.general }; this.metaAbre = paso.camara === 'boca' ? 0.12 : 0.5; if (nuevo) { this.elegir(null); this.queUtil = null } this.ponerUtil(paso.util || null); this.acercar(d, paso, nuevo)
     if (this.quieto) this.saltar()
     this.pedir()
   }
   salir() { this.enProc = null; this.volverABoca(); this.mirar('frente'); this.pedir() }
-  private marco(t: Diente) { t.grupo.parent!.updateMatrixWorld(true); const w = new THREE.Matrix4().multiplyMatrices(t.grupo.parent!.matrixWorld, t.grupo.matrix), c = new THREE.Vector3().applyMatrix4(w), dir = (v: V3) => v.clone().transformDirection(w); return { c, oc: dir(new THREE.Vector3(0, t.oc, 0)), ves: dir(t.ves) } }
+  private marco(t: Diente) {
+    const g = t.fijo ||= { c: new THREE.Vector3().setFromMatrixPosition(t.grupo.matrix), oc: new THREE.Vector3(0, t.oc, 0).transformDirection(t.grupo.matrix), ves: t.ves.clone().transformDirection(t.grupo.matrix) }, m = (t.arriba ? this.arriba : this.abajo).matrix
+    return { c: g.c.clone().applyMatrix4(m), oc: g.oc.clone().transformDirection(m), ves: g.ves.clone().transformDirection(m) }
+  }
   private acercar(d: number, paso: Paso, nuevo: boolean) {
     const t = this.dientes.get(d)!, clave = paso.camara || 'normal'
     if (clave === 'boca') { this.mirar('frente'); return }
@@ -223,19 +245,20 @@ export class EscenaBoca {
   // ---------- Instrumentos ----------
   private ponerUtil(u: Util) {
     if (u === this.queUtil && this.util.visible === !!u) return
+    for (const t of this.dientes.values()) (t.fuera.material as THREE.MeshStandardMaterial).emissive.set(u === 'lampara' && t.d === this.enProc?.d ? '#123f86' : '#000000')
     this.queUtil = u; this.util.clear(); this.util.visible = !!u; if (!u) return
     const m = this.mat, add = (g: THREE.BufferGeometry, mt: THREE.Material, y: number, padre: THREE.Object3D = this.util) => { const o = new THREE.Mesh(g, mt); o.position.y = y; padre.add(o); return o }
     const punta = new THREE.Group(); punta.name = 'punta'; this.util.add(punta)
     if (u === 'fresa') { const t = new Float32Array(triangulos(a => { const l: [number, number, number][] = [[0, 0, 0]]; for (let i = 0; i <= 60; i++) { const y = 0.2 + i / 60 * 12, r = Math.min(1.5, 0.25 + i * 0.12) * (0.8 + 0.2 * Math.cos(2 * a - y * 1.5)); l.push([r * Math.cos(a), y, r * Math.sin(a)]) } l.push([0, 12.2, 0]); return l }, 0, 2 * Math.PI, 40)), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(t, 3)); g.computeVertexNormals(); punta.add(new THREE.Mesh(g, m.acero)); add(new THREE.CylinderGeometry(1, 1, 4, 20), m.acero, 14, punta) }
     if (u === 'turbina') { add(new THREE.SphereGeometry(0.75, 16, 12), m.acero, 0.6, punta); add(new THREE.CylinderGeometry(0.45, 0.45, 7, 14), m.acero, 4.2, punta) }
     if (u === 'fresa' || u === 'turbina') { const y = u === 'fresa' ? 18 : 10; add(new THREE.CylinderGeometry(2.9, 2.7, 6.4, 28), m.mango, y); const b = add(new THREE.CapsuleGeometry(2.1, 34, 8, 20), m.mango, y + 5); b.rotation.z = -1.25; b.position.x = 17 }
-    if (u === 'lampara') { const luz = new THREE.Mesh(new THREE.ConeGeometry(4.2, 7, 28, 1, true), new THREE.MeshBasicMaterial({ color: '#4aa8ff', transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); luz.position.y = 4.2; luz.name = 'luz'; this.util.add(luz); const q = new THREE.PointLight('#4aa8ff', 260, 40); q.position.y = 6; this.util.add(q); add(new THREE.CylinderGeometry(2.4, 2.2, 5, 24), m.mango, 9.5); const b = add(new THREE.CapsuleGeometry(2.6, 34, 8, 20), m.mango, 15); b.rotation.z = -1.2; b.position.x = 17 }
+    if (u === 'lampara') { const luz = new THREE.Mesh(new THREE.ConeGeometry(4.2, 7, 28, 1, true), new THREE.MeshBasicMaterial({ color: '#4aa8ff', transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false })); luz.position.y = 4.2; luz.name = 'luz'; this.util.add(luz); add(new THREE.CylinderGeometry(2.4, 2.2, 5, 24), m.mango, 9.5); const b = add(new THREE.CapsuleGeometry(2.6, 34, 8, 20), m.mango, 15); b.rotation.z = -1.2; b.position.x = 17 }
     if (u === 'ultrasonido') { const c = new THREE.CatmullRomCurve3([[0, 0, 0], [0.8, 2, 0.4], [0.6, 5, 1.6], [2, 9, 3], [8, 14, 4]].map(p => new THREE.Vector3(...p as [number, number, number]))); punta.add(new THREE.Mesh(new THREE.TubeGeometry(c, 40, 0.42, 10), m.acero)); const b = add(new THREE.CapsuleGeometry(2.6, 34, 8, 20), m.mango, 24); b.rotation.z = -0.95; b.position.set(23, 24.5, 4) }
   }
   private moverUtil() {
     const u = this.queUtil, e = this.enProc; if (!u || !e) return
     const t = this.dientes.get(e.d)!, m = this.marco(t), s = this.quieto ? 0 : this.reloj, eje = u === 'ultrasonido' ? m.ves.clone().addScaledVector(m.oc, 0.55).normalize() : esDelantero(e.d) && u !== 'fresa' ? m.oc.clone().addScaledVector(m.ves, 0.5).normalize() : m.oc
-    const p = t.foco.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(t.grupo.parent!.matrixWorld, t.grupo.matrix))
+    const p = t.foco.clone().applyMatrix4(t.grupo.matrix).applyMatrix4((t.arriba ? this.arriba : this.abajo).matrix)
     if (u === 'fresa') p.copy(m.c).addScaledVector(m.oc, -6.5 + 3.5 * Math.cos(s * 1.4)); else if (u === 'turbina') p.addScaledVector(eje, -1 + 0.7 * Math.sin(s * 2)); else if (u === 'lampara') p.addScaledVector(eje, 3)
     else { const ancho = Math.sin(s * 0.9); p.copy(m.c).addScaledVector(m.ves, 4 - Math.abs(ancho) * 1.4).addScaledVector(m.oc, 1.4 + 0.6 * Math.sin(s * 3)); p.x += ancho * 11; p.z -= ancho * ancho * 2.5 }
     this.util.position.copy(p); this.util.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), eje)
@@ -251,34 +274,37 @@ export class EscenaBoca {
   }
   zoom(k: number) { this.viaje = null; const d = this.cam.position.clone().sub(this.ctrl.target); d.setLength(Math.min(420, Math.max(40, d.length() / k))); this.cam.position.copy(this.ctrl.target).add(d); this.ctrl.update(); this.pedir() }
   private volar(c: V3, dir: V3, dist: number) { this.viaje = { desde: this.cam.position.clone(), hasta: c.clone().addScaledVector(dir, dist), t0: this.ctrl.target.clone(), t1: c.clone(), k: 0 }; if (this.quieto) this.viaje.k = 1; this.pedir() }
-  private abrirA(a: number) { this.abajo.rotation.x = a; this.abajo.position.copy(CONDILO).sub(CONDILO.clone().applyAxisAngle(new THREE.Vector3(1, 0, 0), a)); this.abajo.updateMatrixWorld(true) }
+  private abrirA(a: number) { this.abajo.rotation.x = a; this.abajo.position.copy(CONDILO).sub(CONDILO.clone().applyAxisAngle(new THREE.Vector3(1, 0, 0), a)); this.abajo.updateMatrix() }
 
   // ---------- Dibujo ----------
   private pedir() { if (!this.cuadro && this.vivo) this.cuadro = requestAnimationFrame(t => { this.cuadro = 0; this.pintar(t) }) }
   private pintar(ahora: number) {
-    const dt = Math.min(0.05, (ahora - this.antes) / 1000); this.antes = ahora; this.reloj += dt
+    const ms = ahora - this.antes, dt = Math.min(0.05, ms / 1000); this.antes = ahora; this.reloj += dt; if (this.moviendo) this.medir(ms)
     const k = this.quieto ? 1 : 1 - Math.exp(-dt * 3.6); let sigue = false
     const acerca = <T extends Record<string, number>>(a: T, b: T, lento?: (n: string) => number) => { let c = false; for (const n in b) { const f = b[n] - a[n]; if (Math.abs(f) < 0.004) { if (f) { (a as any)[n] = b[n]; c = true } } else { (a as any)[n] = a[n] + f * (lento ? 1 - Math.pow(1 - k, lento(n)) : k); c = true; sigue = true } } return c }
     const g = acerca(this.gen, this.metaGen), pintaTodo = g && (this.gen.sarro !== this.sarroAntes || this.gen.blanco !== this.blancoAntes); this.sarroAntes = this.gen.sarro; this.blancoAntes = this.gen.blanco
-    for (const t of this.dientes.values()) if (acerca(t.p, t.meta, n => n.endsWith('Lejos') ? 0.62 : n === 'ver' && t.meta.sube > 5 ? 0.35 : 1) || t.sucio || pintaTodo) t.pintar(this.gen, this.mat)
+    for (const t of this.dientes.values()) if (acerca(t.p, t.meta, n => n.endsWith('Lejos') ? 0.62 : n === 'ver' && t.meta.sube > 5 ? 0.35 : 1) || t.sucio || pintaTodo) t.pintar(this.gen, this.mat, pintaTodo)
     if (Math.abs(this.metaAbre - this.abre) > 0.0005) { this.abre += (this.metaAbre - this.abre) * k; sigue = true } else this.abre = this.metaAbre
     this.abrirA(this.abre)
-    const alpha = (o: THREE.Mesh, a: number, orden: number) => { const m = o.material as THREE.MeshPhysicalMaterial, t = a < 0.995; o.visible = a > 0.02; m.opacity = a; if (m.transparent !== t) { m.transparent = t; m.side = t ? THREE.FrontSide : THREE.DoubleSide; m.needsUpdate = true } m.depthWrite = !t; o.renderOrder = t ? orden : 0 }
+    const alpha = (o: THREE.Mesh, a: number, orden: number) => { const m = o.material as THREE.MeshStandardMaterial, t = a < 0.995; o.visible = a > 0.02; m.opacity = a; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true } m.depthWrite = !t; o.renderOrder = t ? orden : 0 }
     // En un procedimiento se muestra solo el maxilar que corresponde
     const e = this.enProc, boca = !e || this.metaAbre < 0.2, arr = boca ? !!e || this.ultima !== 'inferior' : this.dientes.get(e!.d)!.arriba, aba = boca ? !!e || this.ultima !== 'superior' : !this.dientes.get(e!.d)!.arriba; this.arriba.visible = arr; this.abajo.visible = aba
-    this.partes.encia.forEach(o => { alpha(o, this.gen.encia, 6); (o.material as THREE.MeshPhysicalMaterial).color.copy(ENCIA).lerp(INFLAMADA, this.gen.inflamada * 0.75) }); this.partes.hueso.forEach(o => alpha(o, this.gen.hueso, 5)); alpha(this.partes.craneo, e && !boca ? 0 : this.gen.hueso, 5); this.partes.lengua.visible = !e && this.gen.encia > 0.5
+    this.partes.encia.forEach(o => { alpha(o, this.gen.encia, 6); (o.material as THREE.MeshStandardMaterial).color.copy(ENCIA).lerp(INFLAMADA, this.gen.inflamada * 0.75) }); this.partes.hueso.forEach(o => alpha(o, this.gen.hueso, 5)); alpha(this.partes.craneo, e && !boca ? 0 : this.gen.hueso, 5); this.partes.lengua.visible = !e && this.gen.encia > 0.5
     this.mat.tapon.opacity = Math.max(0.35, this.gen.encia); if (this.mat.tapon.transparent !== this.gen.encia < 0.99) { this.mat.tapon.transparent = this.gen.encia < 0.99; this.mat.tapon.needsUpdate = true } this.mat.tapon.depthWrite = this.gen.encia > 0.6
     if (this.viaje) { const v = this.viaje; v.k = Math.min(1, v.k + dt / 0.9); const s = suave(v.k), t = v.t0.clone().lerp(v.t1, s), a = v.desde.clone().sub(v.t0), b = v.hasta.clone().sub(v.t1), l = a.length() + (b.length() - a.length()) * s, o = new THREE.Spherical().setFromVector3(a), q = new THREE.Spherical().setFromVector3(b); let dth = q.theta - o.theta; dth -= Math.round(dth / (2 * Math.PI)) * 2 * Math.PI; this.cam.position.copy(t).add(new THREE.Vector3().setFromSpherical(new THREE.Spherical(l, o.phi + (q.phi - o.phi) * s, o.theta + dth * s))); this.ctrl.target.copy(t); const fin = v.k >= 1; if (fin) this.viaje = null; this.ctrl.update(); sigue = true }
     if (this.queUtil) { this.moverUtil(); if (!this.quieto) sigue = true }
-    this.r.render(this.esc, this.cam); this.etiquetar(); if (sigue) this.pedir(); else this.antes = ahora
+    if (this.ctrl.update()) sigue = true // la vista frena suave al soltar
+    this.escala(this.quedate ? this.nitido : this.movil); this.r.render(this.esc, this.cam); this.etiquetar(); this.moviendo = sigue
+    clearTimeout(this.reposo); if (sigue) this.pedir(); else if (!this.quedate) this.reposo = setTimeout(() => { this.quedate = true; this.pedir() }, 140)
+    this.quedate = false
   }
-  private sarroAntes = 0; private blancoAntes = 0
+  private moviendo = false; private quedate = false; private sarroAntes = 0; private blancoAntes = 0
   private etiquetar() {
     if (!this.alEtiquetas) return
     if (this.enProc) { this.alEtiquetas([]); return }
     const l: Etiqueta[] = [], w = this.caja.clientWidth, h = this.caja.clientHeight
-    for (const t of this.dientes.values()) { if (!t.grupo.parent!.visible) continue; const m = this.marco(t), p = m.c.clone().addScaledVector(m.ves, 6.5).addScaledVector(m.oc, t.alto * 0.35), haciaCam = this.cam.position.clone().sub(p).normalize(), q = p.project(this.cam); l.push({ d: t.d, x: (q.x + 1) / 2 * w, y: (1 - q.y) / 2 * h, atras: m.ves.clone().addScaledVector(m.oc, 0.6).dot(haciaCam) < 0.12 }) }
+    for (const t of this.dientes.values()) { if (!t.grupo.parent!.visible || !this.conEtiqueta(t.d)) continue; const m = this.marco(t), p = m.c.clone().addScaledVector(m.ves, 6.5).addScaledVector(m.oc, t.alto * 0.35), haciaCam = this.cam.position.clone().sub(p).normalize(), q = p.project(this.cam); l.push({ d: t.d, x: (q.x + 1) / 2 * w, y: (1 - q.y) / 2 * h, atras: m.ves.clone().addScaledVector(m.oc, 0.6).dot(haciaCam) < 0.12 }) }
     this.alEtiquetas(l)
   }
-  soltar() { this.vivo = false; cancelAnimationFrame(this.cuadro); this.ob.disconnect(); this.ctrl.dispose(); this.esc.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose() } }); this.fondo.dispose(); this.r.dispose(); this.r.forceContextLoss(); this.r.domElement.remove() }
+  soltar() { this.vivo = false; cancelAnimationFrame(this.cuadro); clearTimeout(this.reposo); this.ob.disconnect(); this.ctrl.dispose(); this.esc.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose() } }); this.fondo.dispose(); this.r.dispose(); this.r.forceContextLoss(); this.r.domElement.remove() }
 }

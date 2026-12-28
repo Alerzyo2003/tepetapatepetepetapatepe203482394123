@@ -27,6 +27,7 @@ export default function Odontograma3D({ paciente, boca, temporal, onCerrar }: { 
     }).catch(e => { console.warn(e); if (vivo) setFalla(/webgl|context/i.test(String(e?.message)) ? 'Este equipo no puede mostrar el modelo 3D.' : 'No se pudo cargar el modelo 3D. Revisa el internet e intenta de nuevo.') })
     return () => { vivo = false; escena.current?.soltar(); escena.current = null }
   }, [ninos, intento])
+  useEffect(() => { if (escena.current) { escena.current.conEtiqueta = d => chapas.current.has(d); escena.current.refrescar() } })
   useEffect(() => { raiz.current?.focus(); const a = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = a } }, [])
   useEffect(() => { if (listo) escena.current?.ponerBoca(boca) }, [listo, boca])
   useEffect(() => { if (listo) escena.current?.capasA(capas) }, [listo, capas])
