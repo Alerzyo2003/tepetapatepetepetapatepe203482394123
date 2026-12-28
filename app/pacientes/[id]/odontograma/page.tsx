@@ -328,7 +328,7 @@ export default function OdontogramaHistorialPage() {
               <p className="text-[10px] font-bold text-slate-400 tracking-wide mt-0.5">Tratamientos Iniciados y Realizados</p>
             </div>
             <button type="button" onClick={() => setVer3D(true)} className="ml-auto flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-[#047C91] px-4 text-sm font-bold text-white hover:bg-[#036477]"><Box size={17} /> <span>Ver en 3D</span></button>
-            {ver3D && <Odontograma3D boca={boca3D} temporal={vistaTemporal} onCerrar={cerrar3D} alAbrirAgregar={cargarParaAgregar} agregar={{
+            {ver3D && <Odontograma3D pacienteId={pacienteId} boca={boca3D} temporal={vistaTemporal} onCerrar={cerrar3D} alAbrirAgregar={cargarParaAgregar} agregar={{
               catalogo: aux?.catalogo || null, profesionales: aux?.profesionales || [], profesional, alProfesional: setProfesional, secciones: planActual?.secciones || ['Plan General'], seccion, alSeccion: setSeccion,
               planes, plan, alPlan: id => { setPlan(id); setSeccion('Plan General') }, crearPlan: `/pacientes/${pacienteId}/tratamientos`, verPrecios: true, lesiones: LESIONES_LISTA, previos: PREEXISTENCIAS_LISTA, agregar: agregar3D, marcar: marcar3D }} />}
           </div>

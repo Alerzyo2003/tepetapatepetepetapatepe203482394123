@@ -1914,7 +1914,7 @@ export default function DetalleTratamientoPage() {
                   <Undo2 size={16}/> <span className="text-[11px] font-bold hidden md:block">Deshacer</span>
               </button>
               <button type="button" onClick={() => setVer3D(true)} className="flex min-h-11 items-center gap-2 rounded-xl bg-[#047C91] px-4 text-sm font-bold text-white hover:bg-[#036477]"><Box size={17}/> Odontograma 3D</button>
-              {ver3D && <Odontograma3D boca={boca3D} temporal={vistaTemporal} onCerrar={cerrar3D} inicial="agregar" agregar={{
+              {ver3D && <Odontograma3D pacienteId={pacienteId || undefined} boca={boca3D} temporal={vistaTemporal} onCerrar={cerrar3D} inicial="agregar" agregar={{
                 catalogo: Object.keys(seccionesPrests).length ? seccionesPrests : null, profesionales, profesional: profesionalSeleccionado, alProfesional: setProfesionalSeleccionado,
                 secciones: listaSecciones, seccion: seccionInput, alSeccion: setSeccionInput, verPrecios: true, lesiones: LESIONES_LISTA, previos: PREEXISTENCIAS_LISTA,
                 agregar: (p, donde) => handleSeleccionarTratamiento(p, true, donde), marcar: marcar3D }} />}
