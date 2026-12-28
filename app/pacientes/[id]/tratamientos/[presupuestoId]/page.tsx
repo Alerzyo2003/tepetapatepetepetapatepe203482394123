@@ -1,22 +1,28 @@
 'use client'
-import { useState, useEffect, useMemo, Suspense } from 'react'
+import { useState, useEffect, useMemo, useCallback, Suspense } from 'react'
 import { useParams, usePathname, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { createPortal } from 'react-dom'
 import { 
   Loader2, Database, Plus, X, Search, Trash2, CheckCircle2, ChevronLeft, ChevronRight, 
   ChevronUp, ChevronDown, Info, Settings, Layers, FileSignature, Stethoscope, Check, Ban,
-  RefreshCcw, Undo2, HelpCircle, Printer, Mail, Download, User, Baby, Activity, Wallet, CalendarClock, Building, FileText, EyeOff, Package, Tag, Minus, Save
+  RefreshCcw, Undo2, HelpCircle, Printer, Mail, Download, User, Baby, Activity, Wallet, CalendarClock, Building, FileText, EyeOff, Package, Tag, Minus, Save, Box
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
+import dynamic from 'next/dynamic'
+import { bocaDelPaciente, marcarHallazgo } from '@/lib/boca3d/estado'
+import { cargarCatalogo, guardarPrestacion, leerPiezas, punto, type Donde } from '@/lib/prestaciones/agregar'
 import { DienteDibujo, IconoZona, type ElementoPieza, LogoTratamiento } from '@/components/DienteDibujo'
 import BotonDictar from '@/components/Voz/BotonDictar'
 import ModalAnular, { type ResultadoAnular } from '@/components/Tratamientos/ModalAnular'
 import ListaAnuladas, { FilaAnulada } from '@/components/Tratamientos/ListaAnuladas'
 import { numerarPaginas, pdfDeElementoAncho } from '@/lib/correo/pdfCliente'
+
+const Odontograma3D = dynamic(() => import('@/components/Boca3D/Odontograma3D'), { ssr: false })
+const esLesion3D = (h: string) => LESIONES_LISTA.some(l => l.toLowerCase() === h.toLowerCase()) || h.toLowerCase().includes('mal estado')
 
 // DENTICIÓN PERMANENTE
 const c1 = [18, 17, 16, 15, 14, 13, 12, 11];
@@ -66,7 +72,7 @@ const ICONOS_DISPONIBLES = [
 
 const obtenerDientesPorZona = (zona: string, temporal: boolean): number[] => {
   if (zona === 'Arcada Superior') return temporal ? [...t1, ...t2] : [...c1, ...c2];
-  if (zona === 'Arcada Inferior') return temporal ? [...c3, ...c4] : [...c3, ...c4];
+  if (zona === 'Arcada Inferior') return temporal ? [...t3, ...t4] : [...c3, ...c4];
   if (!temporal) {
     if (zona === 'Sextante 1') return [18, 17, 16, 15, 14];
     if (zona === 'Sextante 2') return [13, 12, 11, 21, 22, 23];
@@ -200,6 +206,17 @@ export default function DetalleTratamientoPage() {
     return [...historicasFiltradas, ...accionesParaOdontograma];
   }, [acciones, historialPaciente]);
   
+  const [ver3D, setVer3D] = useState(false);
+  const cerrar3D = useCallback(() => setVer3D(false), []);
+  const boca3D = useMemo(() => bocaDelPaciente(odontogramaEstado, todasLasAccionesBoca, esLesion3D, z => [...obtenerDientesPorZona(z, false), ...obtenerDientesPorZona(z, true)]), [odontogramaEstado, todasLasAccionesBoca]);
+  const marcar3D = async (tipo: string, dientes: number[], caras: string[]) => {
+    const antes = odontogramaEstado, nuevo = marcarHallazgo(antes, tipo, dientes, caras);
+    guardarHistorial(); setOdontogramaEstado(nuevo);
+    const { error } = await supabase.from('odontogramas').upsert({ paciente_id: pacienteId, dentadura: nuevo }, { onConflict: 'paciente_id' });
+    if (error) { setOdontogramaEstado(antes); toast.error("No se pudo guardar en el odontograma"); return false; }
+    toast.success(tipo === 'Sano' ? 'Marcado como sano' : `Registrado: ${tipo}`); return true;
+  };
+
   const obtenerItemsDelDiente = (id: number) => {
     return todasLasAccionesBoca.filter(a => 
       String(a.diente_id) === String(id) || 
@@ -536,37 +553,9 @@ export default function DetalleTratamientoPage() {
       setLaboratoriosDB(map);
     }
     
-    const { data: catsData } = await supabase.from('categorias_prestaciones').select('nombre, tipo_reparto, profesional_id, porcentaje_forzado');
-    const mapCategorias: Record<string, any> = {};
-    catsData?.forEach(c => {
-      mapCategorias[c.nombre] = { tipo: c.tipo_reparto, prof_id: c.profesional_id, porcentaje_forzado: c.porcentaje_forzado };
-    });
-
-    let allPrests: any[] = [];
-    let fetchMore = true, from = 0;
-    while (fetchMore) {
-      const { data, error } = await supabase.from('prestaciones').select('*').range(from, from + 999);
-      if (error) break;
-      if (data && data.length > 0) { allPrests = [...allPrests, ...data]; from += 1000; } else fetchMore = false;
-    }
+    const { todas: allPrests, porCategoria: agrupado } = await cargarCatalogo();
 
     if (allPrests.length > 0) {
-      const agrupado = allPrests.reduce((acc: any, curr: any) => {
-        if (String(curr.Habilitado !== undefined ? curr.Habilitado : curr.habilitado || '').trim().toLowerCase() === 'no' || (curr.Habilitado !== undefined ? curr.Habilitado : curr.habilitado) === false) return acc; 
-        
-        const catRegla = mapCategorias[curr["Nombre Categoria"]];
-        curr.tipo_reparto_resuelto = curr.tipo_reparto || (catRegla ? catRegla.tipo : 'general');
-        curr.prof_reparto_resuelto = catRegla ? catRegla.prof_id : null;
-        curr.porcentaje_forzado_resuelto = catRegla ? catRegla.porcentaje_forzado : null;
-
-        const cat = (curr["Nombre Categoria"] || "OTROS").trim();
-        if (!acc[cat]) acc[cat] = [];
-        curr.display_nombre = curr["Nombre Accion"] || curr["Nombre"] || "Prestación sin nombre";
-        acc[cat].push(curr);
-        return acc;
-      }, {});
-      
-      Object.keys(agrupado).forEach(key => agrupado[key].sort((a:any, b:any) => a.display_nombre.localeCompare(b.display_nombre)));
       setSeccionesPrests(agrupado);
 
       setAcciones(prev => prev.map(a => {
@@ -771,9 +760,9 @@ export default function DetalleTratamientoPage() {
   
   const abrirPanelAgregar = (dientePreseleccionado: number | null = null, cara: string = '', zona: string = '') => {
     if (zona) { setDienteInput(''); setZonaInput(zona); setDientesSeleccionados([]); } 
-    else if (dientePreseleccionado !== null) { setDienteInput(dientePreseleccionado.toString()); setZonaInput(''); setDientesSeleccionados([dientePreseleccionado]); } 
+    else if (dientePreseleccionado !== null) { setDienteInput(punto(dientePreseleccionado)); setZonaInput(''); setDientesSeleccionados([dientePreseleccionado]); } 
     else {
-      if (dientesSeleccionados.length > 0) setDienteInput(dientesSeleccionados.join(', ')); else setDienteInput('');
+      if (dientesSeleccionados.length > 0) setDienteInput(dientesSeleccionados.map(punto).join(', ')); else setDienteInput('');
       setZonaInput('');
     }
     setCaraInput(cara); setPanelAgregarAbierto(true);
@@ -789,7 +778,7 @@ export default function DetalleTratamientoPage() {
     if (e?.shiftKey) {
       setDientesSeleccionados(prev => {
         const newSelection = prev.includes(id) ? prev.filter(d => d !== id) : [...prev, id];
-        if (panelAgregarAbierto && !zonaInput && !caraInput) setDienteInput(newSelection.join(', '));
+        if (panelAgregarAbierto && !zonaInput && !caraInput) setDienteInput(newSelection.map(punto).join(', '));
         return newSelection;
       });
     } else {
@@ -986,7 +975,7 @@ export default function DetalleTratamientoPage() {
   const handleCambiarDiente = async (tempId: string, id: string | null, nuevoDiente: string) => {
     setEditandoDienteId(null);
     const val = nuevoDiente.trim();
-    const dId = val ? parseInt(val) : null;
+    const dId = val ? leerPiezas(val)[0] ?? NaN : null;
     if (val !== '' && isNaN(dId as any)) return toast.error("Número de pieza inválido");
     
     const item = acciones.find(a => a.tempId === tempId);
@@ -1066,72 +1055,22 @@ export default function DetalleTratamientoPage() {
     toast.success("Ajustes clínicos guardados correctamente");
   }
 
-  const handleSeleccionarTratamiento = async (prestacion: any, skipIconCheck = false) => {
-    if (!profesionalSeleccionado) return toast.error("Seleccione un dentista responsable");
-    if (!seccionInput.trim()) return toast.error("Defina una fase o sección");
+  const handleSeleccionarTratamiento = async (prestacion: any, skipIconCheck = false, donde?: Donde): Promise<boolean> => {
+    if (!profesionalSeleccionado) { toast.error("Seleccione un dentista responsable"); return false; }
+    if (!seccionInput.trim()) { toast.error("Defina una fase o sección"); return false; }
     
     if (!skipIconCheck && !prestacion.icono_tipo) {
       const h = prestacion.display_nombre.toLowerCase();
       const isKnown = LESIONES_LISTA.some(l => l.toLowerCase() === h) || ["ausente", "extraccion", "extracción", "exodoncia", "sano", "erupcionar", "residuo", "rr", "corona", "endodoncia", "restauración", "restauracion", "tapadura", "implante", "perno", "muñón", "munon", "rayos", "radiografia", "radiografía", "rx", "removible", "protesis", "prótesis", "pulido", "destartraje", "limpieza", "profilaxis", "amalgama", "sellante", "resina", "ionomero", "default", "otro", "ortodoncia", "contención"].some(k => h.includes(k));
-      if (!isKnown) { setModalIcono({ abierto: true, prestacion: prestacion, autoAdd: true }); return; }
+      if (!isKnown) { setModalIcono({ abierto: true, prestacion: prestacion, autoAdd: true }); return false; }
     }
 
-    const dIds = dienteInput.split(',').map(d => parseInt(d.trim())).filter(d => !isNaN(d));
-    const fechaPresupuestada = new Date().toISOString();
-    const observacionFinal = `${prestacion.display_nombre} | Fase: ${seccionInput.trim()}` + (caraInput ? ` | Cara: ${caraInput}` : '') + (zonaInput ? ` | Zona: ${zonaInput}` : '') + (prestacion.icono_tipo ? ` | Icono: ${prestacion.icono_tipo}` : '') + ` | PptoFec: ${fechaPresupuestada}`;
-
-    const dispName = prestacion.display_nombre?.toUpperCase().trim();
-    const labsRequeridos = labPrests.filter(l => l.nombre_prestacion?.toUpperCase().trim() === dispName);
-    let costoLabAuto = 0;
-    if (labsRequeridos.length > 0) {
-      const sorted = [...labsRequeridos].sort((a,b) => (a.costo_clinica || 0) - (b.costo_clinica || 0));
-      costoLabAuto = sorted[0].costo_clinica || 0;
-      toast.info("Costo de laboratorio asignado automáticamente.");
-    }
-
-    const tipoRepartoFinal = prestacion.tipo_reparto_resuelto || 'general';
-    const docFinal = (tipoRepartoFinal === 'doctor' && prestacion.prof_reparto_resuelto) 
-      ? prestacion.prof_reparto_resuelto 
-      : profesionalSeleccionado;
-
-    const baseItem = {
-      presupuesto_id: idURL, 
-      prestacion_id: prestacion.id, 
-      precio_pactado: prestacion["Precio"], 
-      abonado: 0, 
-      estado: 'pendiente', 
-      profesional_id: docFinal, 
-      nombre_prestacion: observacionFinal, 
-      observacion: observacionFinal,
-      cara: caraInput || null,
-      zona: zonaInput || null,
-      tipo_reparto: tipoRepartoFinal,
-      porcentaje_forzado: prestacion.porcentaje_forzado_resuelto || null,
-      costo_laboratorio: costoLabAuto,
-      lab_pagado_por_dr: false
-    };
-
-    let inserts = [];
-    if (dIds.length > 0 && !zonaInput) inserts = dIds.map(dId => ({ ...baseItem, diente_id: dId }));
-    else inserts = [{ ...baseItem, diente_id: null }];
-
-    const { data, error } = await supabase.from('presupuesto_items').insert(inserts).select('*, prestaciones:prestacion_id(*)');
-
-    if (!error && data) {
-      const nuevosItems = data.map((d:any) => ({
-        ...d, seccion_nombre: seccionInput.trim(), cara: caraInput || null, zona: zonaInput || null,
-        display_nombre: prestacion.display_nombre, icono_tipo: prestacion.icono_tipo || d.prestaciones?.icono_tipo, 
-        precio_base: prestacion["Precio"], descuento: 0, avance: 0, tempId: d.id,
-        display_pactado: d.precio_pactado, display_abonado: 0, display_saldo: d.precio_pactado,
-        texto_db: observacionFinal,
-        costo_laboratorio: costoLabAuto,
-        lab_pagado_por_dr: false,
-        ppto_doc: d.profesional_id,
-        ppto_fecha: fechaPresupuestada
-      }));
-      setAcciones(prev => [...prev, ...nuevosItems]);
-      toast.success(`Prestación agregada exitosamente ${inserts.length > 1 ? `(${inserts.length} piezas)` : ''}`);
-    } else toast.error("Error al guardar en base de datos.");
+    const r = await guardarPrestacion({ plan: idURL, prestacion, seccion: seccionInput, profesional: profesionalSeleccionado, labPrests, donde: donde || { dientes: leerPiezas(dienteInput), cara: caraInput, zona: zonaInput } });
+    if (!r) { toast.error("Error al guardar en base de datos."); return false; }
+    if (r.conLaboratorio) toast.info("Costo de laboratorio asignado automáticamente.");
+    setAcciones(prev => [...prev, ...r.items]);
+    toast.success(`Prestación agregada exitosamente ${r.items.length > 1 ? `(${r.items.length} piezas)` : ''}`);
+    return true;
   };
 
   const abrirModalPack = (pack: any) => {
@@ -1182,7 +1121,7 @@ export default function DetalleTratamientoPage() {
   const handleAgregarPackCompletos = async () => {
     if (!profesionalSeleccionado) return toast.error("Seleccione un dentista responsable");
     
-    const dIds = dienteInput.split(',').map(d => parseInt(d.trim())).filter(d => !isNaN(d));
+    const dIds = leerPiezas(dienteInput);
     let inserts: any[] = [];
     
     const { pack, configuraciones } = modalPack;
@@ -1853,7 +1792,7 @@ export default function DetalleTratamientoPage() {
                         return (
                           <tr key={`print-item-${idx}`} style={{ borderBottom: '1px solid #e2e8f0' }}>
                             <td style={{ padding: '8px', fontWeight: 600 }}>{estadoBase}<br/><span style={{fontSize: 9, color: '#64748b', fontWeight: 'normal'}}>{labInfo}</span></td>
-                            <td style={{ padding: '8px', textAlign: 'center' }}>{item.zona ? item.zona : (item.diente_id || '-')}{item.cara ? ` (${item.cara})` : ''}</td>
+                            <td style={{ padding: '8px', textAlign: 'center' }}>{item.zona ? item.zona : (punto(item.diente_id) || '-')}{item.cara ? ` (${item.cara})` : ''}</td>
                             <td style={{ padding: '6px 8px' }}>
                               {item.display_nombre}
                               <br/>
@@ -1974,6 +1913,11 @@ export default function DetalleTratamientoPage() {
               <button onClick={handleDeshacer} className="p-3 bg-slate-50 border border-slate-200 text-slate-500 rounded-xl hover:bg-slate-100 hover:text-slate-800 transition-all shadow-sm flex items-center gap-2" title="Deshacer (Ctrl + Z)">
                   <Undo2 size={16}/> <span className="text-[11px] font-bold hidden md:block">Deshacer</span>
               </button>
+              <button type="button" onClick={() => setVer3D(true)} className="flex min-h-11 items-center gap-2 rounded-xl bg-[#047C91] px-4 text-sm font-bold text-white hover:bg-[#036477]"><Box size={17}/> Odontograma 3D</button>
+              {ver3D && <Odontograma3D boca={boca3D} temporal={vistaTemporal} onCerrar={cerrar3D} inicial="agregar" agregar={{
+                catalogo: Object.keys(seccionesPrests).length ? seccionesPrests : null, profesionales, profesional: profesionalSeleccionado, alProfesional: setProfesionalSeleccionado,
+                secciones: listaSecciones, seccion: seccionInput, alSeccion: setSeccionInput, verPrecios: true, lesiones: LESIONES_LISTA, previos: PREEXISTENCIAS_LISTA,
+                agregar: (p, donde) => handleSeleccionarTratamiento(p, true, donde), marcar: marcar3D }} />}
               <button onClick={() => setMostrarLeyenda(true)} className="p-3 bg-emerald-50 border border-emerald-100 text-emerald-600 rounded-xl hover:bg-emerald-100 transition-all shadow-sm flex items-center gap-2">
                   <HelpCircle size={16}/> <span className="text-[11px] font-bold hidden md:block">Leyenda</span>
               </button>
@@ -2073,7 +2017,7 @@ export default function DetalleTratamientoPage() {
                   {vistaMenu === 'principal' ? (
                       <div className="w-[220px] shrink-0 p-3 space-y-1 text-left">
                         <p className="px-3 py-2 text-[11px] font-bold uppercase text-blue-600 border-b border-slate-100 mb-2 text-center">
-                          {menuContextual.zona || (menuContextual.cara ? `Pieza ${menuContextual.diente} (${menuContextual.cara})` : `Pieza ${menuContextual.diente}`)}
+                          {menuContextual.zona || (menuContextual.cara ? `Pieza ${punto(menuContextual.diente)} (${menuContextual.cara})` : `Pieza ${punto(menuContextual.diente)}`)}
                         </p>
                         <button onClick={() => setVistaMenu('preexistencias')} className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all group hover:bg-blue-50 text-left font-bold uppercase text-[11px] text-slate-700">
                           <span>Agregar Preexistencia</span><ChevronRight size={14}/>
@@ -2257,13 +2201,13 @@ export default function DetalleTratamientoPage() {
                                      type="text" 
                                      autoFocus 
                                      className="w-8 h-6 bg-white text-slate-900 text-center rounded outline-none" 
-                                     defaultValue={item.diente_id || ''} 
+                                     defaultValue={punto(item.diente_id)} 
                                      onBlur={(e) => handleCambiarDiente(item.tempId, item.id, e.target.value)} 
                                      onKeyDown={(e) => { if(e.key === 'Enter') handleCambiarDiente(item.tempId, item.id, e.currentTarget.value) }} 
                                   />
                                 ) : (
                                   <span className="cursor-pointer" onClick={() => setEditandoDienteId(item.tempId)} title="Click para cambiar pieza">
-                                    {item.zona ? item.zona : (item.diente_id || <Plus size={14} strokeWidth={4}/>)}
+                                    {item.zona ? item.zona : (punto(item.diente_id) || <Plus size={14} strokeWidth={4}/>)}
                                   </span>
                                 )}
                                 {item.cara && <span className="text-[11px] opacity-70 mt-1">CARA {item.cara}</span>}
@@ -3028,7 +2972,7 @@ export default function DetalleTratamientoPage() {
                                    </div>
                                   <div>
                                     <p className="text-[11px] font-bold text-slate-400 uppercase leading-none">
-                                      {item.zona ? item.zona : `Pieza ${item.diente_id || 'General'}`} {item.cara && `- Cara ${item.cara}`}
+                                      {item.zona ? item.zona : `Pieza ${punto(item.diente_id) || 'General'}`} {item.cara && `- Cara ${item.cara}`}
                                     </p>
                                     <p className="text-xs font-bold text-slate-800 uppercase mt-1 leading-tight">{item.display_nombre}</p>
                                     <p className="text-[11px] font-bold text-slate-500 mt-1 flex items-center gap-1 normal-case">
@@ -3134,7 +3078,7 @@ export default function DetalleTratamientoPage() {
             {verInfoElemento && (
               <motion.aside initial={{ x: 450, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 450, opacity: 0 }} className="fixed top-0 right-0 h-screen w-[380px] bg-white shadow-2xl z-[1000] border-l border-slate-100 flex flex-col overflow-hidden">
                 <div className="p-6 bg-slate-900 text-white flex justify-between items-center">
-                  <h3 className="font-bold text-lg uppercase tracking-tight">Detalles Pieza {verInfoElemento}</h3>
+                  <h3 className="font-bold text-lg uppercase tracking-tight">Detalles {typeof verInfoElemento === 'number' ? `Pieza ${punto(verInfoElemento)}` : verInfoElemento}</h3>
                   <button onClick={() => setVerInfoElemento(null)} className="p-2 hover:bg-white/10 rounded-full"><X size={20}/></button>
                 </div>
                 <div className="flex-1 overflow-y-auto p-8 space-y-5 text-left text-slate-800">
@@ -3501,10 +3445,10 @@ function DienteVisual({ id, seleccionado, onSelect, onContextMenu, onFaceClick, 
 
   return (
     <div className={`flex flex-col items-center gap-1 group rounded-xl ${invert ? 'flex-col-reverse' : ''} ${seleccionado ? 'ring-2 ring-[#0596AF] bg-[#E6F6F9] px-0.5 py-1' : ''} ${isAusenteManual ? 'opacity-50' : ''}`}>
-      <div onClick={(e) => onSelect && onSelect(id, e)} onContextMenu={onContextMenu} title={`Pieza ${id}`} className="relative w-[38px] sm:w-[42px] h-[76px] sm:h-[84px] cursor-pointer transition-transform duration-200 hover:scale-[1.06]">
+      <div onClick={(e) => onSelect && onSelect(id, e)} onContextMenu={onContextMenu} title={`Pieza ${punto(id)}`} className="relative w-[38px] sm:w-[42px] h-[76px] sm:h-[84px] cursor-pointer transition-transform duration-200 hover:scale-[1.06]">
         <DienteDibujo id={Number(id)} invert={invert} elementos={elementos} ausente={isAusente} colorAusente={colorAusente} />
       </div>
-      <span className="text-[11px] font-semibold text-slate-500 tabular-nums group-hover:text-[#047C91] cursor-pointer" onClick={(e) => onSelect && onSelect(id, e)} onContextMenu={onContextMenu}>{id}</span>
+      <span className="text-[11px] font-semibold text-slate-500 tabular-nums group-hover:text-[#047C91] cursor-pointer" onClick={(e) => onSelect && onSelect(id, e)} onContextMenu={onContextMenu}>{punto(id)}</span>
       <div className={isAusente ? 'pointer-events-none' : ''}>
         <CarasDentales id={id} estado={estadoDiente} itemsDiente={items} onFaceClick={onFaceClick} abrirPanelAgregar={abrirPanelAgregar} invert={invert} />
       </div>
