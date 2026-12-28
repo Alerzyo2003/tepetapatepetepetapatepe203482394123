@@ -8,7 +8,9 @@ import { SIN_GIRO, desgirar, girar, matriz, mismos, nivelar, type Angulos } from
 import { borrarScanner, descargarScanner, esSoloStl, bajarModelo, guardarCaptura, guardarScanner, guardarVista, subirModelo, listarScanners, type ScannerGuardado } from '@/lib/scanner/guardar'
 import { supabase } from '@/lib/supabase'
 import { toast } from 'sonner'
-import type { Modo3D, Vista3D } from '@/lib/scanner/render3d'
+import type { Vista3D } from '@/lib/scanner/render3d'
+import type { Borrado } from '@/lib/scanner/volumen3d'
+import Controles3D, { AJUSTES_INICIALES, type AjustesVista } from './Controles3D'
 import { SIN_MARCAS, distanciaNervio, enPlano, grados, largo, leerStl, mallaCache, mover, nuevoId, puntaImplante, resta, suma, unidad, cortarMalla, type Implante, type Linea, type Malla, type Marcas, type Modelo, type Nervio, type V3 } from '@/lib/scanner/marcas'
 import { aEnderezado, aOriginal, enPanoramica, hacerCurva, puntoDeCurva } from '@/lib/scanner/arco'
 import { Panoramica, Transversal } from './VistaPanoramica'
@@ -24,7 +26,7 @@ const DIAMETROS = [3, 3.3, 3.5, 3.75, 4, 4.3, 4.5, 5, 6], LARGOS = [6, 8, 10, 11
 const COLORES: V3[] = [[0.62, 0.85, 0.55], [0.95, 0.72, 0.45], [0.75, 0.62, 0.95]]
 const mm1 = (n: number) => n.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 // Todo lo que se guarda junto al scanner, siempre con la misma forma
-const paraFicha = (v: any) => ({ medidas: v?.medidas || [], medidas3d: v?.medidas3d || [], ang: v?.ang || SIN_GIRO, marcas: { ...SIN_MARCAS, ...(v?.marcas || {}) } as Marcas, arco: (v?.arco || []) as V3[], modelos: ((v?.modelos || []) as Modelo[]).map(({ id, nombre, m, mover: mo, visible, error }) => ({ id, nombre, m, mover: mo, visible, error })) })
+const paraFicha = (v: any) => ({ medidas: v?.medidas || [], medidas3d: v?.medidas3d || [], ang: v?.ang || SIN_GIRO, marcas: { ...SIN_MARCAS, ...(v?.marcas || {}) } as Marcas, arco: (v?.arco || []) as V3[], borrados: (v?.borrados || []) as Borrado[], modelos: ((v?.modelos || []) as Modelo[]).map(({ id, nombre, m, mover: mo, visible, error }) => ({ id, nombre, m, mover: mo, visible, error })) })
 const R = Math.PI / 2
 const LADOS: [string, number, number][] = [['Frontal', 0, 0], ['Posterior', 2 * R, 0], ['Superior', 0, R], ['Derecha', -R, 0], ['Izquierda', R, 0], ['Inferior', 0, -R]]
 const VISTA_INICIAL: Vista3D = { giro: -0.45, inclinacion: 0.2, zoom: 1, dx: 0, dy: 0, modo: 'hueso', nivel: 0.42 }
@@ -57,6 +59,7 @@ export default function VisorScanner({ pacienteId, paciente, onCerrar, alCaptura
   const [pano, setPano] = useState(false), [sitio, setSitio] = useState({ s: 0, z: 0 }), [grosor, setGrosor] = useState(10), [separacion, setSeparacion] = useState(2), [zoomT, setZoomT] = useState(1)
   const [elegido, setElegido] = useState<string>(), [pendientes, setPendientes] = useState<V3[]>([]), [lineaActual, setLineaActual] = useState<Linea | null>(null), [lado, setLado] = useState<Nervio['lado']>('Derecho')
   const [soloStl, setSoloStl] = useState<{ lista: ModeloAbierto[]; guardado: ScannerGuardado | null } | null>(null)
+  const [ajustes, setAjustes] = useState<AjustesVista>(AJUSTES_INICIALES), [borrados, setBorrados] = useState<Borrado[]>([]), [lazo, setLazo] = useState<{ fuera: boolean } | null>(null), [lineas, setLineas] = useState(true)
   const [uniendo, setUniendo] = useState<{ nombre: string; tris: Float32Array; archivo: Blob } | null>(null), [capturando, setCapturando] = useState(false)
   const agarre = useRef<any>(null), archivosStl = useRef(new Map<string, Blob>()), zona = useRef<HTMLDivElement>(null)
   const turno = useRef(0), carpeta = useRef<HTMLInputElement>(null), raiz = useRef<HTMLDivElement>(null)
@@ -73,9 +76,9 @@ export default function VisorScanner({ pacienteId, paciente, onCerrar, alCaptura
     supabase.rpc('get_my_rol').then(({ data }) => setEsAdmin(data === 'ADMIN'))
   }, [pacienteId])
   // Lo que se guarda junto al scanner: mediciones y enderezado
-  const paraGuardar = paraFicha({ medidas, medidas3d, ang, marcas, arco, modelos }), firma = JSON.stringify(paraGuardar), conCambios = !!guardado && !!vol && firma !== vistaGuardada
+  const paraGuardar = paraFicha({ medidas, medidas3d, ang, marcas, arco, borrados, modelos }), firma = JSON.stringify(paraGuardar), conCambios = !!guardado && !!vol && firma !== vistaGuardada
   const salirDe = () => guardando ? window.confirm('El scanner se está guardando. Si sales ahora, no quedará en la ficha. ¿Salir igual?') : !conCambios || window.confirm('Hay marcas o mediciones sin guardar. ¿Salir igual?')
-  const cerrar = () => { if (uniendo) setUniendo(null); else if (salirDe()) onCerrar() }
+  const cerrar = () => { if (lazo) setLazo(null); else if (uniendo) setUniendo(null); else if (salirDe()) onCerrar() }
   const conStl = useRef(false); conStl.current = !!soloStl // ese visor maneja su propio cierre
   const cerrarRef = useRef(cerrar); cerrarRef.current = cerrar
   useEffect(() => {
@@ -97,7 +100,7 @@ export default function VisorScanner({ pacienteId, paciente, onCerrar, alCaptura
     setCursor(v.dims.map(n => n >> 1) as P3); setVentana(v.ventanaEstudio || v.ventanaAuto); setPreset(v.ventanaEstudio ? 'estudio' : 'auto')
     setInvertir(false); setVista(VISTA_INICIAL); 
     const de = paraFicha(g?.vista)
-    setMedidas(de.medidas); setMedidas3d(de.medidas3d); setAng(de.ang); setMarcas(de.marcas); setArco(de.arco); setModelos(de.modelos.map(x => ({ ...x, subido: true }))); setTris({}); setPano(false); setPendientes([]); setElegido(undefined); archivosStl.current.clear()
+    setMedidas(de.medidas); setMedidas3d(de.medidas3d); setAng(de.ang); setMarcas(de.marcas); setArco(de.arco); setBorrados(de.borrados); setAjustes(AJUSTES_INICIALES); setLazo(null); setModelos(de.modelos.map(x => ({ ...x, subido: true }))); setTris({}); setPano(false); setPendientes([]); setElegido(undefined); archivosStl.current.clear()
     setGuardado(g); setVistaGuardada(JSON.stringify(de)); setVol(v); setAvance('')
     for (const x of de.modelos) bajarModelo(g!, x.id).then(b => { if (turno.current === t) setTris(r => ({ ...r, [x.id]: leerStl(b) })) }).catch(e => toast.error(e.message))
   }
@@ -182,7 +185,12 @@ export default function VisorScanner({ pacienteId, paciente, onCerrar, alCaptura
   }
   const alVentana = useCallback((v: [number, number]) => { setVentana(v); setPreset('manual') }, [])
   const medir = (m: Omit<Medida, 'id' | 'ang'>) => setMedidas(l => [...l, { ...m, ang, id: Date.now() }])
-  const vista3d = useMemo(() => ({ ...vista, base: matriz(ang) }), [vista, ang])
+  // Punto del paciente donde está la cruz de los cortes, en mm del estudio
+  const cruz3d = useMemo<V3>(() => vol ? aOriginal(vol, matriz(ang), cursor.map((x, i) => (x + 0.5) * vol.mm[i]) as V3) : [0, 0, 0], [vol, ang, cursor])
+  const vista3d = useMemo(() => ({ ...vista, base: matriz(ang), cruz: lineas ? cruz3d : undefined }), [vista, ang, lineas, cruz3d]), ajustes3d = useMemo(() => ({ ...ajustes, borrados }), [ajustes, borrados])
+  // El panel 3D devuelve la vista completa: la base y la cruz se calculan aquí
+  const alVista3d = useCallback((v: Vista3D) => setVista({ ...v, base: undefined, cruz: undefined }), [])
+  const encerrar = (b: Borrado) => { setBorrados(l => [...l, b]); setLazo(null); toast.success('Listo. El archivo no cambió.', { action: { label: 'Deshacer', onClick: () => setBorrados(l => l.filter(x => x !== b)) } }) }
   // Al enderezar, la cruz sigue sobre el mismo punto del paciente
   const enderezar = (nuevo: Angulos) => {
     if (!vol) return
@@ -190,7 +198,7 @@ export default function VisorScanner({ pacienteId, paciente, onCerrar, alCaptura
     setAng(nuevo); setCursor(q.map((x, i) => Math.min(vol.dims[i] - 1, Math.max(0, Math.round((x + medio[i]) / vol.mm[i] - 0.5)))) as P3)
   }
   const irA = (m: Medida) => { const c = [...cursor] as P3; c[PLANOS[m.plano].n] = m.corte; setAng(m.ang); setCursor(c); if (solo && solo !== m.plano) setSolo(m.plano) }
-  const restablecer = () => { if (!vol) return; setCursor(vol.dims.map(n => n >> 1) as P3); elegirPreset(vol.ventanaEstudio ? 'estudio' : 'auto'); setInvertir(false); setVista(VISTA_INICIAL); setAng(SIN_GIRO); setVersion(v => v + 1) }
+  const restablecer = () => { if (!vol) return; setCursor(vol.dims.map(n => n >> 1) as P3); elegirPreset(vol.ventanaEstudio ? 'estudio' : 'auto'); setInvertir(false); setVista(VISTA_INICIAL); setAjustes(AJUSTES_INICIALES); setLazo(null); setAng(SIN_GIRO); setVersion(v => v + 1) }
 
   // ---------- Marcas sobre el paciente ----------
   const giro = useMemo(() => matriz(ang), [ang]), curva = useMemo(() => vol && hacerCurva(vol, giro, arco), [vol, giro, arco])
@@ -242,7 +250,7 @@ export default function VisorScanner({ pacienteId, paciente, onCerrar, alCaptura
   }
 
   // ---------- Modelos STL ----------
-  const mallasModelos = useMemo<Malla[]>(() => modelos.flatMap((x, i) => x.visible && tris[x.id] ? [{ clave: x.id, color: COLORES[i % 3], tris: mover(tris[x.id], x.m, girar(giro, x.mover)) }] : []), [modelos, tris, giro])
+  const mallasModelos = useMemo<Malla[]>(() => modelos.flatMap((x, i) => x.visible && tris[x.id] ? [{ clave: x.id, cortar: true, color: COLORES[i % 3], tris: mover(tris[x.id], x.m, girar(giro, x.mover)) }] : []), [modelos, tris, giro])
   const mallas = useMemo<Malla[]>(() => [...mallasModelos, ...marcas.implantes.map(i => ({ clave: i.id, color: [0.45, 0.78, 0.98] as V3, tris: mallaCache(i) })), ...marcas.nervios.filter(n => n.p.length > 1).map(n => ({ clave: n.id, color: [0.98, 0.55, 0.2] as V3, tris: mallaCache(n) }))], [mallasModelos, marcas.implantes, marcas.nervios])
   const abrirStl = async (f?: File) => {
     if (!f) return
@@ -383,11 +391,8 @@ export default function VisorScanner({ pacienteId, paciente, onCerrar, alCaptura
                   <label key={p} className="mt-2 block text-xs font-semibold text-slate-600"><span className="flex justify-between"><span>{PLANOS[p].nombre}</span><span className="tabular-nums text-slate-800">{g.toLocaleString('es-CL', { maximumFractionDigits: 1 }).replace(/^-0$/, '0')}°</span></span>
                     <input type="range" aria-label={`Girar ${PLANOS[p].nombre}`} min={-45} max={45} step={0.5} value={g} onChange={e => { const n = [...ang] as Angulos; n[i] = Number(e.target.value) * s * Math.PI / 180; enderezar(n) }} className="h-8 w-full accent-[#0596AF]" /></label>) })}
                 <button type="button" disabled={mismos(ang, SIN_GIRO)} onClick={() => enderezar(SIN_GIRO)} className={`mt-2 w-full disabled:opacity-40 ${chico(false)}`}>Volver al original</button></div>}
-              <div><h3 className={titulo}>Vista 3D</h3>
-                <div className="grid grid-cols-3 gap-2">{([['hueso', 'Hueso'], ['tejidos', 'Con tejidos'], ['transparente', 'Rayos X']] as [Modo3D, string][]).map(([m, n]) => <button key={m} type="button" aria-pressed={vista.modo === m} className={chico(vista.modo === m)} onClick={() => setVista(v => ({ ...v, modo: m }))}>{n}</button>)}</div>
-                <label htmlFor="sc-nivel" className="mt-4 flex justify-between text-xs font-semibold text-slate-600"><span>Más tejido</span><span>Solo lo más duro</span></label>
-                <input id="sc-nivel" aria-label="Qué se ve en el 3D" type="range" min={0.1} max={0.9} step={0.01} value={vista.nivel} onChange={e => setVista(v => ({ ...v, nivel: Number(e.target.value) }))} className="mt-1 h-8 w-full accent-[#0596AF]" /></div>
-              {mallas.length > 0 && <label className="-mt-3 flex min-h-10 cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox" className="h-4 w-4 accent-[#0596AF]" checked={!!vista.tenue} onChange={e => setVista(v => ({ ...v, tenue: e.target.checked }))} /> Hueso transparente</label>}
+              <Controles3D vol={vol} vista={vista} alVista={setVista} ajustes={ajustes} alAjustes={setAjustes} borrados={borrados} alBorrados={setBorrados} borrando={!!lazo} cruz={cruz3d} lineas={lineas} alLineas={setLineas} conMallas={mallas.length > 0} titulo={titulo} chico={chico}
+                alBorrar={() => { if (lazo) { setLazo(null); return } setLazo({ fuera: false }); if (pano) verPano(false); if (movil) { setSolo('3d'); setPanel(false) } else if (solo && solo !== '3d') setSolo(null) }} />
               {vol.conLados && <div><h3 className={titulo}>Mirar desde</h3>
                 <div className="grid grid-cols-3 gap-2">{LADOS.map(([n, giro, inclinacion]) => <button key={n} type="button" className={chico(vista.giro === giro && vista.inclinacion === inclinacion)} onClick={() => setVista(v => ({ ...v, giro, inclinacion, dx: 0, dy: 0 }))}>{n}</button>)}</div></div>}
               {vol.conMedidas && <div><h3 className={titulo}>Mediciones y notas</h3>
@@ -416,7 +421,7 @@ export default function VisorScanner({ pacienteId, paciente, onCerrar, alCaptura
               </div>)) :
             <div className={`grid min-h-0 flex-1 gap-px ${solo ? 'grid-cols-1 grid-rows-1' : 'grid-cols-2 grid-rows-2'}`}>
               {planos.filter(p => !solo || solo === p).map(corte)}
-              {(!solo || solo === '3d') && <Panel3D vol={vol} vista={vista3d} alVista={setVista} mallas={mallas} mover={herramienta === 'mover'} medir={herramienta === 'medir'} medidas={medidas3d} alMedir={m => setMedidas3d(l => [...l, { ...m, id: Date.now() }])} grande={solo === '3d'} alAgrandar={() => setSolo(solo === '3d' ? null : '3d')} />}
+              {(!solo || solo === '3d') && <Panel3D vol={vol} vista={vista3d} alVista={alVista3d} ajustes={ajustes3d} alTocar={herramienta === 'cruz' ? irAPunto : undefined} lazo={lazo} alLazo={setLazo} alEncerrar={encerrar} mallas={mallas} mover={herramienta === 'mover'} medir={herramienta === 'medir'} medidas={medidas3d} alMedir={m => setMedidas3d(l => [...l, { ...m, id: Date.now() }])} grande={solo === '3d'} alAgrandar={() => setSolo(solo === '3d' ? null : '3d')} />}
             </div>}
             </div>
             <p className="hidden shrink-0 bg-[#071B39] px-4 py-2 text-xs font-medium text-white/90 md:block"><b>Rueda</b> recorrer cortes (3D: acercar) <b className="ml-4">Botón derecho</b> acercar <b className="ml-4">Botón central</b> desplazar</p>

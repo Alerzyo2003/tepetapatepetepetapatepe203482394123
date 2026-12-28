@@ -9,7 +9,7 @@ export type Linea = { id: string; a: V3; b: V3 }
 export type Marcas = { notas: Nota[]; angulos: Angulo[]; nervios: Nervio[]; implantes: Implante[]; lineas: Linea[] }
 export const SIN_MARCAS: Marcas = { notas: [], angulos: [], nervios: [], implantes: [], lineas: [] }
 export type Modelo = { id: string; nombre: string; m: number[]; mover: V3; visible: boolean; subido: boolean; error: number }
-export type Malla = { tris: Float32Array; color: V3; clave: string }
+export type Malla = { tris: Float32Array; color: V3; clave: string; cortar?: boolean } // cortar: el corte del 3D también lo rebana
 export type PlanoLibre = { o: V3; u: V3; v: V3; n: V3 } // o: esquina u origen; u y v: ejes de la imagen; n: hacia afuera
 
 export const resta = (a: number[], b: number[]): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
