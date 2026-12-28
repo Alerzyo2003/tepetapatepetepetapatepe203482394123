@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { Diente, ENCIA, INFLAMADA, lin, materiales, suave } from './diente'
 import { LEJOS, crearInstrumento, type Instrumento } from './instrumentos'
+import { logosDe, texturaDe } from './logos'
 import { COLOR, conImplante, esExtraccion, falta, type BocaPaciente } from './estado'
 import { GENERAL, PIEZA_SANA, esDelantero, vecinas, type General, type Paso, type Pieza, type Procedimiento } from './procedimientos'
 
@@ -89,10 +90,12 @@ export class EscenaBoca {
       }
       if (conImplante(l)) Object.assign(p, { ver: 0, implante: 1, implanteLejos: 0, pilar: 1, pilarLejos: 0, corona: 1, coronaLejos: 0 })
       else if (falta(l)) Object.assign(p, { ver: 0, cicatriz: 1 })
+      const logos = p.cicatriz ? [] : logosDe(l), clave = JSON.stringify(logos); if (clave !== (this.sellados.get(t.d) || '[]')) { this.sellados.set(t.d, clave); t.sellar(logos.length ? texturaDe(logos) : null) }
       fin.set(t.d, p); t.sucio = true; (t.corona.material as THREE.MeshStandardMaterial).color.set('#fbf8f1'); if (conImplante(l) && t.todo) (t.corona.material as THREE.MeshStandardMaterial).color.lerp(t.todo, 0.5)
     }
     this.animar(fin, this.generalDeCapas(), this.capas.abierta ? 0.24 : 0, 1, null, 0, 1.1)
   }
+  private sellados = new Map<number, string>()
   private generalDeCapas(): General { const c = this.capas; return { ...GENERAL, encia: c.encia ? (c.transparente ? 0.28 : 1) : 0, hueso: c.hueso ? (c.transparente ? 0.28 : 1) : 0 } }
   capasA(c: Capas) { this.capas = c; if (this.enProc) return; const fin = this.linea?.fin || new Map([...this.dientes].map(([d, t]) => [d, t.p])); this.animar(fin, this.generalDeCapas(), c.abierta ? 0.24 : 0, 1, null, 0, 0.9) }
   refrescar() { this.pedir() }
@@ -235,7 +238,7 @@ export class EscenaBoca {
       if (sigue || this.pausa || !this.puesta || this.puesta.L !== L || this.puesta.t !== L.t) { this.aplicar(L); this.puesta = { L, t: L.t } }
     }
     const huella = [this.gen.sarro, this.gen.blanco, this.gen.sarro ? this.gen.barrido : 0].join(), pintaTodo = huella !== this.huella; this.huella = huella; const deArriba = this.enProc && this.otra < 1 ? this.dientes.get(this.enProc.d)!.arriba : null
-    for (const t of this.dientes.values()) { t.velo = deArriba === null || t.arriba === deArriba ? 1 : this.otra; if (t.grupo.parent!.visible || t.sucio || t.velo > 0) t.pintar(this.gen, this.mat, pintaTodo && t.velo > 0) }
+    for (const t of this.dientes.values()) { t.velo = deArriba === null || t.arriba === deArriba ? 1 : this.otra; if (t.grupo.parent!.visible || t.sucio || t.velo > 0) t.pintar(this.gen, this.mat, pintaTodo && t.velo > 0); t.mirarSello(this.cam.position, !this.enProc && t.velo > 0.5 && Math.max(t.p.ver, t.p.corona) > 0.5) }
     const alpha = (o: THREE.Mesh, a: number, orden: number) => { const m = o.material as THREE.MeshStandardMaterial, t = a < 0.995; o.visible = a > 0.02; m.opacity = a; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true } m.depthWrite = !t; o.renderOrder = t ? orden : 0 }
     // En un procedimiento la arcada contraria se desvanece para no estorbar
     const e = this.enProc, vA = deArriba === false ? this.otra : 1, vB = deArriba === true ? this.otra : 1; this.arriba.visible = vA > 0.01 && (!!e || this.ultima !== 'inferior'); this.abajo.visible = vB > 0.01 && (!!e || this.ultima !== 'superior')
@@ -256,5 +259,5 @@ export class EscenaBoca {
     for (const t of this.dientes.values()) { if (!t.grupo.parent!.visible || !this.conEtiqueta(t.d)) continue; const m = this.marco(t), p = m.c.clone().addScaledVector(m.ves, 6.5).addScaledVector(m.oc, t.alto * 0.35), haciaCam = this.cam.position.clone().sub(p).normalize(), q = p.project(this.cam); l.push({ d: t.d, x: (q.x + 1) / 2 * w, y: (1 - q.y) / 2 * h, atras: m.ves.clone().addScaledVector(m.oc, 0.6).dot(haciaCam) < 0.12 }) }
     this.alEtiquetas(l)
   }
-  soltar() { this.vivo = false; cancelAnimationFrame(this.cuadro); clearTimeout(this.reposo); this.ob.disconnect(); this.ctrl.dispose(); this.esc.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose() } }); this.fondo.dispose(); this.r.dispose(); this.r.forceContextLoss(); this.r.domElement.remove() }
+  soltar() { this.vivo = false; cancelAnimationFrame(this.cuadro); clearTimeout(this.reposo); this.ob.disconnect(); this.ctrl.dispose(); this.esc.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose() } }); for (const t of this.dientes.values()) t.sellar(null); this.fondo.dispose(); this.r.dispose(); this.r.forceContextLoss(); this.r.domElement.remove() }
 }

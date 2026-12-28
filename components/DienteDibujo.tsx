@@ -91,7 +91,7 @@ const etiquetaCorta = (nombre: string, icono: string | null = null): string => {
 // Qué se dibuja para cada hallazgo o tratamiento
 type Marca = { tipo: 'endo' | 'restauracion' | 'corona' | 'provisoria' | 'implante' | 'perno' | 'sellante' | 'fractura' | 'infeccion' | 'erosion' | 'atricion' | 'movilidad' | 'etiqueta'; color: string; texto?: string; malEstado?: boolean }
 
-const marcaDe = (nombre: string, icono: string | null, color: string): Marca | null => {
+export const marcaDe = (nombre: string, icono: string | null, color: string): Marca | null => {
   const n = (icono || '').toLowerCase() + ' ' + nombre.toLowerCase()
   const malEstado = n.includes('mal estado')
   if (n.includes('extrac') || n.includes('exodoncia') || n.includes('ausente') || n.includes('sano')) return null

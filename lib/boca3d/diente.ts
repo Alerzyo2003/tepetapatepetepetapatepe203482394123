@@ -61,6 +61,31 @@ export class Diente {
     this.grupo.matrixAutoUpdate = false; this.grupo.matrix.set(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], 0, 0, 0, 1)
     for (const o of [this.fuera, this.corona]) o.userData.d = d
   }
+  // El logo de lo que tiene, pegado al esmalte: al frente y, en premolares y muelas, también en la cara de masticar
+  sellos = new THREE.Group(); private material?: THREE.MeshStandardMaterial
+  sellar(t: THREE.Texture | null) {
+    this.material?.map?.dispose(); if (!t) { this.sellos.clear(); return }
+    if (!this.material) this.material = new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+    this.material.map = t; this.material.needsUpdate = true; if (this.sellos.children.length) return
+    this.geosSello ||= [this.trozoSello(this.ves, new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, this.oc * this.alto * 0.56, 0), Math.min(this.ancho * 1.75, this.alto * 0.86)), ...(esDelantero(this.d) ? [] : [this.trozoSello(new THREE.Vector3(0, this.oc, 0), null, new THREE.Vector3(), Math.min(this.ancho, this.fondo) * 1.5)])]
+    for (const g of this.geosSello) { const m = new THREE.Mesh(g, this.material); m.renderOrder = 5; this.sellos.add(m) }
+    if (!this.sellos.parent) this.grupo.add(this.sellos)
+  }
+  // De los dos logos se ve solo el que mira a la cámara, para que no se junten en el borde de la muela
+  mirarSello(cam: V3, ver: boolean) {
+    this.sellos.visible = ver; const [a, b] = this.sellos.children; if (!ver || !b) return
+    const m = this.grupo.matrixWorld, c = new THREE.Vector3(0, this.oc * this.alto * 0.5, 0).applyMatrix4(m), v = cam.clone().sub(c).normalize(), frente = v.dot(this.ves.clone().transformDirection(m)), masticar = v.dot(new THREE.Vector3(0, this.oc, 0).transformDirection(m)); a.visible = frente >= masticar * 0.9; b.visible = !a.visible
+  }
+  private geosSello?: THREE.BufferGeometry[]
+  // La parte de la corona que mira hacia "hacia", con el dibujo proyectado derecho para quien la mira de frente
+  private trozoSello(hacia: V3, arriba: V3 | null, centro: V3, lado: number) {
+    const m = this.grupo.matrix, inv = m.clone().invert(), n = this.cara.length, uv = new Float32Array(n * 2), v = new THREE.Vector3(), P = this.base.slice()
+    const eje = arriba || new THREE.Vector3(0, 0, this.arriba ? 1 : -1).transformDirection(inv).projectOnPlane(hacia).normalize(), der = eje.clone().cross(hacia); if (m.determinant() < 0) der.negate() // los del lado izquierdo son un espejo: sin esto las letras saldrían al revés
+    for (let i = 0; i < n; i++) { v.fromArray(this.base, i * 3).sub(centro); uv[i * 2] = v.dot(der) / lado + 0.5; uv[i * 2 + 1] = v.dot(eje) / lado + 0.5; for (let k = 0; k < 3; k++) P[i * 3 + k] += this.nor[i * 3 + k] * 0.12 }
+    const si = (i: number) => this.esCorona[i] && this.nor[i * 3] * hacia.x + this.nor[i * 3 + 1] * hacia.y + this.nor[i * 3 + 2] * hacia.z > 0.12 && Math.abs(uv[i * 2] - 0.5) < 0.75 && Math.abs(uv[i * 2 + 1] - 0.5) < 0.75
+    const ix = this.fuera.geometry.index!.array, t: number[] = []; for (let i = 0; i < ix.length; i += 3) if (si(ix[i]) && si(ix[i + 1]) && si(ix[i + 2])) t.push(ix[i], ix[i + 1], ix[i + 2])
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(t); return g
+  }
   // Piezas del implante y limas: se crean solo si hacen falta
   armarImplante(mat: Materiales) {
     if (this.implante) return
