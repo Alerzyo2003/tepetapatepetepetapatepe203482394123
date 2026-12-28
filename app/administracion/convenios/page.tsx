@@ -39,10 +39,17 @@ export default function ConveniosPage() {
     arancel_id: 'Arancel base',
     porcentaje_descuento: 0,
     descuento_laboratorios: false,
-    descuento_otras_categorias: false
+    descuento_otras_categorias: false,
+    polizas: [] as string[]
   }
 
   const [form, setForm] = useState(initialState)
+  const [polizaNueva, setPolizaNueva] = useState('')
+  const agregarPoliza = () => {
+    const p = polizaNueva.trim()
+    if (p && !form.polizas.some(x => x.toLowerCase() === p.toLowerCase())) setForm({ ...form, polizas: [...form.polizas, p] })
+    setPolizaNueva('')
+  }
 
   useEffect(() => {
     setIsMounted(true) // Indicamos que ya cargó en el navegador
@@ -58,7 +65,8 @@ export default function ConveniosPage() {
 
   const abrirEditor = (conv: any) => {
     setEditandoId(conv.id)
-    setForm({ ...conv })
+    setForm({ ...conv, polizas: conv.polizas || [] })
+    setPolizaNueva('')
     setModalAbierto(true)
   }
 
@@ -66,6 +74,7 @@ export default function ConveniosPage() {
     if (!form.nombre_empresa || !form.nombre_convenio) {
       return toast.error("Nombre de empresa y convenio son obligatorios.")
     }
+    if (polizaNueva.trim()) return toast.error('Falta agregar la póliza que escribiste. Aprieta "Agregar" o borra el texto.')
     setGuardando(true)
     try {
       if (editandoId) {
@@ -121,6 +130,7 @@ export default function ConveniosPage() {
   const resetForm = () => {
     setEditandoId(null)
     setForm(initialState)
+    setPolizaNueva('')
   }
 
   return (
@@ -237,6 +247,14 @@ export default function ConveniosPage() {
                         <Input label="Observación" value={form.observacion} onChange={(v: any) => setForm({...form, observacion: v})} />
                       </div>
                     </div>
+                  </section>
+
+                  <section className="space-y-3 text-left">
+                    <h4 className="text-[11px] font-bold text-[#071B39] tracking-wide flex items-center gap-2"><ShieldCheck size={14} className="text-[#0596AF]"/> Pólizas</h4>
+                    <p className="text-xs font-medium text-slate-600">Solo para convenios que trabajan con pólizas. Al paciente se le pedirá la póliza, el tipo de urgencia y el ID de servicio.</p>
+                    {form.polizas.length > 0 && <ul className="flex flex-wrap gap-2">{form.polizas.map(p => <li key={p} className="flex items-center gap-1 rounded-full bg-[#0596AF]/10 py-1 pl-4 pr-1 text-sm font-bold text-[#036477]">{p}<button type="button" aria-label={`Quitar póliza ${p}`} onClick={() => setForm({...form, polizas: form.polizas.filter(x => x !== p)})} className="grid h-8 w-8 place-items-center rounded-full hover:bg-white"><X size={15}/></button></li>)}</ul>}
+                    <div className="flex max-w-md gap-2"><input type="text" aria-label="Nueva póliza" placeholder="Nombre de la póliza" value={polizaNueva} onChange={e => setPolizaNueva(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); agregarPoliza() } }} className="min-w-0 flex-1 bg-slate-50 px-4 py-3 rounded-2xl text-xs font-bold border border-slate-200 outline-none focus:border-[#0596AF] focus:bg-white text-slate-900" />
+                      <button type="button" onClick={agregarPoliza} disabled={!polizaNueva.trim()} className="flex items-center gap-1.5 rounded-2xl bg-[#071B39] px-5 text-xs font-bold text-white disabled:opacity-40"><Plus size={15}/> Agregar</button></div>
                   </section>
 
                   {/* 2. REGLAS COMERCIALES */}

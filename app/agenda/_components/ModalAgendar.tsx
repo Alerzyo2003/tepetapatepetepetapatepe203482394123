@@ -3,6 +3,8 @@
 // Incluye el ticket "¡Cita lista!" con el envío por WhatsApp.
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import CamposServicio from '@/components/CamposServicio'
+import { SIN_SERVICIO, servicioParaGuardar, type DatosServicio } from '@/lib/convenios'
 import SelectorConvenio from '@/components/SelectorConvenio'
 import AvisoRutRepetido from '@/components/AvisoRutRepetido'
 import { buscarPacientesMismoRut, rutParaGuardar, rutParaMostrar } from '@/lib/rut'
@@ -22,8 +24,8 @@ import {
 } from './utils'
 import type { AgendarConfig, HoraSeleccionada, Profesional } from './types'
 
-interface NuevoPaciente { nombre: string; apellido: string; rut: string; telefono: string; fecha_nacimiento: string; sexo: string; email: string; prevision: string; }
-const PACIENTE_VACIO: NuevoPaciente = { nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '', prevision: '' };
+interface NuevoPaciente extends DatosServicio { nombre: string; apellido: string; rut: string; telefono: string; fecha_nacimiento: string; sexo: string; email: string; prevision: string; }
+const PACIENTE_VACIO: NuevoPaciente = { nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '', prevision: '', ...SIN_SERVICIO };
 
 interface TicketData {
   paciente: string;
@@ -366,6 +368,7 @@ function FormularioAgendar({
           sexo: nuevoPaciente.sexo || null,
           email: emailFinal || null,
           prevision: nuevoPaciente.prevision || 'Sin convenio',
+          ...(await servicioParaGuardar(nuevoPaciente.prevision, nuevoPaciente)),
           activo: true,
         }]).select().single();
         if (pErr) {
@@ -519,6 +522,7 @@ function FormularioAgendar({
                     <input type="email" placeholder="Email (opcional)" className={`${campo} col-span-2`} value={nuevoPaciente.email} onChange={e => setNuevoPaciente({ ...nuevoPaciente, email: e.target.value })} />
                     <input type="date" title="Fecha de nacimiento (opcional)" className={campo} value={nuevoPaciente.fecha_nacimiento} onChange={e => setNuevoPaciente({ ...nuevoPaciente, fecha_nacimiento: e.target.value })} />
                     <SelectorConvenio value={nuevoPaciente.prevision} onChange={v => setNuevoPaciente({ ...nuevoPaciente, prevision: v })} className={campo} />
+                    <CamposServicio convenio={nuevoPaciente.prevision} valor={nuevoPaciente} onChange={v => setNuevoPaciente(p => ({ ...p, ...v }))} campo={campo} etiqueta="mb-1 ml-1 block text-[11px] font-bold text-slate-500" />
                   </div>
                   <AvisoRutRepetido rut={nuevoPaciente.rut} esOtroDocumento={esOtroDocumento} onUsarPaciente={usarPacienteDelRut} />
                   <label className="flex items-center gap-2 text-xs font-medium text-slate-500 cursor-pointer w-fit">

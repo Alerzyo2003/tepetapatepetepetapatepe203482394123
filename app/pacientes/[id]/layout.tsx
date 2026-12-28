@@ -130,7 +130,7 @@ function FichaPaciente({ children }: { children: React.ReactNode }) {
     try {
       const hoy = new Date().toISOString();
       const [resPac, resAnt, resCitasProx, resCitasAnt, resProfs] = await Promise.all([
-        supabase.from('pacientes').select('id, nombre, apellido, rut, sexo, fecha_nacimiento, prevision, tramo_fonasa, telefono, activo, no_recibir_avisos').eq('id', id).maybeSingle(),
+        supabase.from('pacientes').select('id, nombre, apellido, rut, sexo, fecha_nacimiento, prevision, poliza, tipo_urgencia, id_servicio, tramo_fonasa, telefono, activo, no_recibir_avisos').eq('id', id).maybeSingle(),
         supabase.from('antecedentes').select('id, categoria, contenido').eq('paciente_id', id),
         supabase.from('citas').select('id, inicio, fin, estado, estado_confirmacion, motivo, profesional_id')
           .eq('paciente_id', id).gte('inicio', hoy).neq('estado', 'cancelada').order('inicio', { ascending: true }).limit(3),
@@ -219,6 +219,12 @@ function FichaPaciente({ children }: { children: React.ReactNode }) {
                 <span className="whitespace-nowrap">Edad: {calcularEdad(paciente.fecha_nacimiento)}</span> 
                 <span className="hidden sm:inline text-slate-300">|</span> 
                 <span className="font-semibold text-slate-600 truncate">{paciente.prevision ? `Convenio: ${paciente.prevision}` : 'Sin convenio'}</span>
+                {(paciente.poliza || paciente.tipo_urgencia || paciente.id_servicio) && (
+                  <>
+                    <span className="hidden sm:inline text-slate-300">|</span>
+                    <span className="min-w-0 break-words font-semibold text-violet-700" title="Datos del convenio (se cambian en Perfil)">{[paciente.poliza && `Póliza: ${paciente.poliza}`, paciente.tipo_urgencia && `Urgencia: ${paciente.tipo_urgencia}`, paciente.id_servicio && `ID servicio: ${paciente.id_servicio}`].filter(Boolean).join(' · ')}</span>
+                  </>
+                )}
                 {paciente.tramo_fonasa && (
                   <>
                     <span className="hidden sm:inline text-slate-300">|</span>

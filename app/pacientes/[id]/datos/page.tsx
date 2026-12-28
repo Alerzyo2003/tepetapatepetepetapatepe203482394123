@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import CamposServicio from '@/components/CamposServicio'
+import { servicioParaGuardar } from '@/lib/convenios'
 import AvisoRutRepetido from '@/components/AvisoRutRepetido'
 import { buscarPacientesMismoRut, esRutChileno, rutParaGuardar, rutParaMostrar } from '@/lib/rut'
 import { 
@@ -173,6 +175,7 @@ export default function DatosPersonalesPage() {
           return;
         }
       }
+      Object.assign(payload, await servicioParaGuardar(payload.prevision, datos))
       const { error: updateError } = await supabase
         .from('pacientes')
         .update(payload)
@@ -274,6 +277,7 @@ export default function DatosPersonalesPage() {
             options={listaConvenios} 
             icon={Building2}
           />
+          <CamposServicio convenio={datos.prevision} valor={datos} onChange={v => setDatos((d: any) => ({...d, ...v}))} etiqueta="mb-1.5 ml-1 block text-xs font-semibold text-slate-500" campo="w-full px-4 py-2.5 bg-slate-50/80 hover:bg-white focus:bg-white rounded-xl font-bold text-xs text-slate-700 outline-none focus:ring-4 focus:ring-blue-500/10 border border-slate-200/60 focus:border-blue-500/50 transition-all shadow-sm" />
 
           <InputGroup 
             label="Tramo Fonasa" 

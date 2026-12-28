@@ -2,6 +2,8 @@
 import { ChipsPrevision } from '@/app/agenda/_components/utils'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
+import CamposServicio from '@/components/CamposServicio'
+import { SIN_SERVICIO, servicioParaGuardar, type DatosServicio } from '@/lib/convenios'
 import SelectorConvenio from '@/components/SelectorConvenio'
 import AvisoRutRepetido from '@/components/AvisoRutRepetido'
 import { buscarPacientesMismoRut, rutParaGuardar, rutParaMostrar } from '@/lib/rut'
@@ -58,7 +60,7 @@ const getMinsFromDateStr = (dtString: string) => {
 }
 const getLunes = (d: Date) => { const date = new Date(d); const day = date.getDay() || 7; date.setDate(date.getDate() - day + 1); date.setHours(0,0,0,0); return date; }
 
-interface NuevoPaciente {
+interface NuevoPaciente extends DatosServicio {
   nombre: string; apellido: string; rut: string; telefono: string; fecha_nacimiento: string; sexo: string; email?: string; prevision?: string;
 }
 
@@ -93,7 +95,7 @@ export default function DiarioGlobalPage() {
   const [citaArrastrada, setCitaArrastrada] = useState<any>(null);  
 
   const [modoNuevoPaciente, setModoNuevoPaciente] = useState(false);
-  const [nuevoPaciente, setNuevoPaciente] = useState<NuevoPaciente>({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '', prevision: '' });
+  const [nuevoPaciente, setNuevoPaciente] = useState<NuevoPaciente>({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '', prevision: '', ...SIN_SERVICIO });
   const [busquedaPac, setBusquedaPac] = useState('');
   const [pacientesEncontrados, setPacientesEncontrados] = useState<any[]>([]);
   const [pacienteSeleccionado, setPacienteSeleccionado] = useState<any>(null);
@@ -265,7 +267,7 @@ useEffect(() => {
     setCitasOcupadas([]); setCitaEnReprogramacion(null); setSemanaAgendamiento(new Date(semanaInicio));
     setNuevoTratamientoNombre(''); setBloqueosSemana([]); setEsOtroDocumento(false);
     setModoNuevoPaciente(false); setTratamientosPaciente([]); setTratamientoSeleccionadoId(null);
-    setNuevoPaciente({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '', prevision: '' }); setCargandoAccion(false);
+    setNuevoPaciente({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '', prevision: '', ...SIN_SERVICIO }); setCargandoAccion(false);
   };
 
   const agendarDesdeSlot = (profesional_id: string, hora: string, fecha: string) => {
@@ -626,6 +628,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
             sexo: nuevoPaciente.sexo || null,
             email: (nuevoPaciente.email || '').trim().toLowerCase() || null, 
             prevision: nuevoPaciente.prevision || 'Sin convenio',
+            ...(await servicioParaGuardar(nuevoPaciente.prevision, nuevoPaciente)),
             activo: true 
         }]).select().single();
         if (pErr || !pNew) {
@@ -1277,6 +1280,8 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                                 </div>
                                 <SelectorConvenio value={nuevoPaciente.prevision || ''} onChange={v => setNuevoPaciente(prev => ({ ...prev, prevision: v }))}
                                   className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" labelClassName="text-[9px] font-bold text-slate-400 uppercase ml-2" />
+                                <CamposServicio convenio={nuevoPaciente.prevision} valor={nuevoPaciente} onChange={v => setNuevoPaciente(prev => ({ ...prev, ...v }))}
+                                  campo="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" etiqueta="mb-1 ml-2 block text-[11px] font-bold text-slate-500" />
 
                                 <div className="space-y-1 md:col-span-2">
                                     <label className="text-[9px] font-bold text-slate-400 ml-2">Sexo</label>

@@ -1,6 +1,8 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
+import CamposServicio from '@/components/CamposServicio'
+import { SIN_SERVICIO, servicioParaGuardar } from '@/lib/convenios'
 import AvisoRutRepetido from '@/components/AvisoRutRepetido'
 import { buscarPacientesMismoRut, rutParaGuardar, rutParaMostrar } from '@/lib/rut'
 import { useRouter } from 'next/navigation'
@@ -30,6 +32,7 @@ export default function NuevoPaciente() {
     nombre_social: '',
     email: '',
     prevision: 'Sin convenio',
+    ...SIN_SERVICIO,
     tramo_fonasa: '',
     numero_interno: '',
     sexo: '',
@@ -118,6 +121,7 @@ export default function NuevoPaciente() {
         .from('pacientes')
         .insert([{ 
           ...form, 
+          ...(await servicioParaGuardar(form.prevision, form)),
           rut: rutFinal,
           tramo_fonasa: form.tramo_fonasa || null,
           fecha_nacimiento: form.fecha_nacimiento || null,
@@ -238,6 +242,7 @@ export default function NuevoPaciente() {
                   {listaConvenios.map(conv => <option key={conv} value={conv}>{conv}</option>)}
                 </select>
               </div>
+              <CamposServicio convenio={form.prevision} valor={form} onChange={v => setForm((f: any) => ({...f, ...v}))} campo={selectClase} etiqueta={etiquetaClase} />
 
               <div className="text-left">
                 <label className={etiquetaClase}>Tramo Fonasa</label>
