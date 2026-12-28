@@ -2,6 +2,8 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import CamposServicio from '@/components/CamposServicio'
+import { SIN_SERVICIO, servicioParaGuardar } from '@/lib/convenios'
 import SelectorConvenio from '@/components/SelectorConvenio'
 import AvisoRutRepetido from '@/components/AvisoRutRepetido'
 import { buscarPacientesMismoRut, rutParaGuardar, rutParaMostrar } from '@/lib/rut'
@@ -104,7 +106,7 @@ export default function DoctorSemanaPage() {
   const [horariosConfigurados, setHorariosConfigurados] = useState<any[]>([]);
 
   const [modoNuevoPaciente, setModoNuevoPaciente] = useState(false);
-  const [nuevoPaciente, setNuevoPaciente] = useState({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '', prevision: '' });
+  const [nuevoPaciente, setNuevoPaciente] = useState({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '', prevision: '', ...SIN_SERVICIO });
   const [busquedaPac, setBusquedaPac] = useState('');
   const [pacientesEncontrados, setPacientesEncontrados] = useState<any[]>([]);
   const [pacienteSeleccionado, setPacienteSeleccionado] = useState<any>(null);
@@ -456,6 +458,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
           sexo: nuevoPaciente.sexo || null,
           email: (nuevoPaciente.email || '').trim().toLowerCase() || null,
           prevision: nuevoPaciente.prevision || 'Sin convenio',
+            ...(await servicioParaGuardar(nuevoPaciente.prevision, nuevoPaciente)),
           activo: true,
         }]).select().single();
         if (pErr || !pNew) {
@@ -525,7 +528,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
     setCitasOcupadas([]); setCitaEnReprogramacion(null); setSemanaInicio(new Date(semanaInicio));
     setNuevoTratamientoNombre(''); setBloqueosSemana([]);
     setModoNuevoPaciente(false); setTratamientosPaciente([]); setTratamientoSeleccionadoId(null);
-    setNuevoPaciente({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '', prevision: '' }); setCargandoAccion(false);
+    setNuevoPaciente({ nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '', prevision: '', ...SIN_SERVICIO }); setCargandoAccion(false);
   };
 
   const navegarSemana = (sentido: 'atras' | 'adelante') => {
@@ -1026,6 +1029,8 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
                                 </div>
                                 <SelectorConvenio value={nuevoPaciente.prevision || ''} onChange={v => setNuevoPaciente(prev => ({ ...prev, prevision: v }))}
                                   className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold uppercase outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" labelClassName="text-[9px] font-bold text-slate-400 uppercase ml-2" />
+                                <CamposServicio convenio={nuevoPaciente.prevision} valor={nuevoPaciente} onChange={v => setNuevoPaciente(prev => ({ ...prev, ...v }))}
+                                  campo="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs font-bold outline-none focus:ring-4 focus:ring-blue-500/10 transition-all" etiqueta="mb-1 ml-2 block text-[11px] font-bold text-slate-500" />
                               </div>
                             ) : (
                               <div className="space-y-4">
