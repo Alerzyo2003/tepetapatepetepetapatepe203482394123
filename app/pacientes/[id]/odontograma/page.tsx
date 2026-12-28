@@ -10,7 +10,8 @@ import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import dynamic from 'next/dynamic'
-import { bocaDelPaciente } from '@/lib/boca3d/estado'
+import { bocaDelPaciente, marcarHallazgo } from '@/lib/boca3d/estado'
+import { cargarCatalogo, guardarPrestacion, punto, type Donde } from '@/lib/prestaciones/agregar'
 import { DienteDibujo, IconoZona, type ElementoPieza, LogoTratamiento } from '@/components/DienteDibujo'
 
 const Odontograma3D = dynamic(() => import('@/components/Boca3D/Odontograma3D'), { ssr: false })
@@ -40,7 +41,7 @@ const LESIONES_LISTA = [
 
 const obtenerDientesPorZona = (zona: string, temporal: boolean): number[] => {
   if (zona === 'Arcada Superior') return temporal ? [...t1, ...t2] : [...c1, ...c2];
-  if (zona === 'Arcada Inferior') return temporal ? [...c3, ...c4] : [...c3, ...c4];
+  if (zona === 'Arcada Inferior') return temporal ? [...t3, ...t4] : [...c3, ...c4];
   if (!temporal) {
     if (zona === 'Sextante 1') return [18, 17, 16, 15, 14];
     if (zona === 'Sextante 2') return [13, 12, 11, 21, 22, 23];
@@ -69,7 +70,35 @@ export default function OdontogramaHistorialPage() {
   const [historial, setHistorial] = useState<any[]>([])
   const [vistaTemporal, setVistaTemporal] = useState(false) 
   const [ver3D, setVer3D] = useState(false)
-  const boca3D = useMemo(() => bocaDelPaciente(dentadura, todosLosTratamientos, h => LESIONES_LISTA.some(l => l.toLowerCase() === h.toLowerCase()) || h.toLowerCase().includes('mal estado')), [dentadura, todosLosTratamientos])
+  // Para agregar desde el 3D: planes abiertos del paciente y lo que ya tiene el plan elegido
+  const [planes, setPlanes] = useState<{ id: string; nombre: string; secciones: string[]; items: any[] }[]>([])
+  const [plan, setPlan] = useState('')
+  const [aux, setAux] = useState<{ catalogo: Record<string, any[]>; profesionales: any[]; labs: any[] } | null>(null)
+  const [profesional, setProfesional] = useState('')
+  const [seccion, setSeccion] = useState('Plan General')
+  const planActual = planes.find(p => p.id === plan)
+  const boca3D = useMemo(() => {
+    const vistos = new Set(todosLosTratamientos.map(t => t.id))
+    return bocaDelPaciente(dentadura, [...todosLosTratamientos, ...(planActual?.items || []).filter(i => !vistos.has(i.id))], h => LESIONES_LISTA.some(l => l.toLowerCase() === h.toLowerCase()) || h.toLowerCase().includes('mal estado'), z => [...obtenerDientesPorZona(z, false), ...obtenerDientesPorZona(z, true)])
+  }, [dentadura, todosLosTratamientos, planActual])
+  // El catálogo se carga solo al abrir "Agregar"
+  const cargarParaAgregar = useCallback(async () => {
+    if (aux) return
+    const [{ porCategoria }, profs, labs, { data: { session } }] = await Promise.all([cargarCatalogo(), supabase.from('profesionales').select('id, user_id, nombre, apellido').eq('activo', true), supabase.from('laboratorio_prestaciones').select('laboratorio_id, nombre_prestacion, costo_clinica'), supabase.auth.getSession()])
+    setAux({ catalogo: porCategoria, profesionales: profs.data || [], labs: labs.data || [] })
+    if (session?.user && profs.data?.some(p => p.user_id === session.user.id)) setProfesional(a => a || session.user.id)
+  }, [aux])
+  const agregar3D = async (prestacion: any, donde: Donde) => {
+    const r = await guardarPrestacion({ plan, prestacion, seccion, profesional, donde, labPrests: aux?.labs || [] })
+    if (!r) { toast.error('No se pudo agregar la prestación'); return false }
+    setPlanes(l => l.map(p => p.id === plan ? { ...p, items: [...p.items, ...r.items] } : p))
+    toast.success(`Agregada al plan ${planActual?.nombre || ''}`); return true
+  }
+  const marcar3D = async (tipo: string, dientes: number[], caras: string[]) => {
+    const ok = await guardarEnBD(marcarHallazgo(dentadura, tipo, dientes, caras), tipo === 'Sano' || tipo === 'Ausente' ? `MARCAR_DIENTE_${tipo.toUpperCase()}` : 'MODIFICAR_HALLAZGO_ODONTOGRAMA', `Se aplicó '${tipo}' en Pieza ${dientes.join(', ')}${caras.length ? ` (Cara ${caras.join(', ')})` : ''}`)
+    if (ok) toast.success(tipo === 'Sano' ? 'Marcado como sano' : `Registrado: ${tipo}`)
+    return ok
+  }
   const cerrar3D = useCallback(() => setVer3D(false), [])
   const [verInfoElemento, setVerInfoElemento] = useState<number | string | null>(null)
   
@@ -127,7 +156,7 @@ export default function OdontogramaHistorialPage() {
           setDentadura(rawData);
           generarHistorialDesdeDentadura(rawData);
       }
-      const { data: presupuestos } = await supabase.from('presupuestos').select('id').eq('paciente_id', pacienteId);
+      const { data: presupuestos } = await supabase.from('presupuestos').select('id, nombre_tratamiento, estado, secciones, created_at').eq('paciente_id', pacienteId).order('created_at', { ascending: false });
       if (presupuestos?.length) {
           const { data: allItems } = await supabase
             .from('presupuesto_items')
@@ -136,6 +165,15 @@ export default function OdontogramaHistorialPage() {
             .neq('estado', 'cancelada');
 
           if (allItems) {
+            const abiertos = presupuestos.filter(p => !String(p.estado || '').toLowerCase().includes('finalizado')).map(p => {
+              const items = allItems.filter(i => i.presupuesto_id === p.id)
+              let guardadas: any = p.secciones; try { if (typeof guardadas === 'string') guardadas = JSON.parse(guardadas) } catch { guardadas = [] }
+              const fases = items.map(i => String(i.observacion || i.nombre_prestacion || '').match(/\| *Fase: *([^|]+)/)?.[1]?.trim()).filter(Boolean)
+              return { id: p.id, nombre: `${p.nombre_tratamiento || 'Plan sin nombre'} (${new Date(p.created_at).toLocaleDateString('es-CL')})`, secciones: [...new Set(['Plan General', ...(Array.isArray(guardadas) ? guardadas : []), ...fases])] as string[],
+                items: items.map(i => ({ ...i, estado: ['realizado', 'atendido', 'terminado', 'completado', 'finalizado'].includes(String(i.estado || '').toLowerCase()) ? 'realizado' : 'pendiente', display_nombre: (i.prestaciones?.["Nombre Accion"] || i.prestaciones?.["Nombre"] || i.nombre_prestacion || i.observacion || "Tto").split('|')[0].trim() })) }
+            })
+            setPlanes(abiertos)
+            if (abiertos.length === 1) setPlan(abiertos[0].id)
             const tratamientosIniciados = allItems.filter(i => {
                 const est = String(i.estado || 'pendiente').toLowerCase();
                 const finalizado = ['realizado', 'atendido', 'terminado', 'completado', 'finalizado'].includes(est);
@@ -209,6 +247,7 @@ export default function OdontogramaHistorialPage() {
       } else {
         toast.error("Error al actualizar el odontograma");
       }
+      return !error;
   }
 
   const aplicarHallazgo = async (tipo: string) => {
@@ -289,7 +328,9 @@ export default function OdontogramaHistorialPage() {
               <p className="text-[10px] font-bold text-slate-400 tracking-wide mt-0.5">Tratamientos Iniciados y Realizados</p>
             </div>
             <button type="button" onClick={() => setVer3D(true)} className="ml-auto flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-[#047C91] px-4 text-sm font-bold text-white hover:bg-[#036477]"><Box size={17} /> <span>Ver en 3D</span></button>
-            {ver3D && <Odontograma3D boca={boca3D} temporal={vistaTemporal} onCerrar={cerrar3D} />}
+            {ver3D && <Odontograma3D boca={boca3D} temporal={vistaTemporal} onCerrar={cerrar3D} alAbrirAgregar={cargarParaAgregar} agregar={{
+              catalogo: aux?.catalogo || null, profesionales: aux?.profesionales || [], profesional, alProfesional: setProfesional, secciones: planActual?.secciones || ['Plan General'], seccion, alSeccion: setSeccion,
+              planes, plan, alPlan: id => { setPlan(id); setSeccion('Plan General') }, crearPlan: `/pacientes/${pacienteId}/tratamientos`, verPrecios: true, lesiones: LESIONES_LISTA, previos: PREEXISTENCIAS_LISTA, agregar: agregar3D, marcar: marcar3D }} />}
           </div>
 
           {/* En celular los dientes no caben: se desliza de lado */}
@@ -339,7 +380,7 @@ export default function OdontogramaHistorialPage() {
                 <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="bg-white/95 backdrop-blur-2xl border border-white/80 shadow-2xl rounded-[1.25rem] p-3 w-[220px]" onClick={(e) => e.stopPropagation()}>
                   {vistaMenu === 'principal' ? (
                       <div className="space-y-1 text-left">
-                        <p className="px-3 py-2 text-[10px] font-bold uppercase text-blue-600 border-b border-slate-100 mb-2 text-center">{menuContextual.zona || (menuContextual.cara ? `Pieza ${menuContextual.diente} (${menuContextual.cara})` : `Pieza ${menuContextual.diente}`)}</p>
+                        <p className="px-3 py-2 text-[10px] font-bold uppercase text-blue-600 border-b border-slate-100 mb-2 text-center">{menuContextual.zona || (menuContextual.cara ? `Pieza ${punto(menuContextual.diente)} (${menuContextual.cara})` : `Pieza ${punto(menuContextual.diente)}`)}</p>
                         <button onClick={() => setVistaMenu('preexistencias')} className="w-full flex justify-between items-center px-3 py-2.5 rounded-xl hover:bg-blue-50 font-bold text-[9px] text-slate-700 transition-colors">Preexistencia <ChevronRight size={14}/></button>
                         <button onClick={() => setVistaMenu('lesiones')} className="w-full flex justify-between items-center px-3 py-2.5 rounded-xl hover:bg-red-50 font-bold text-[9px] text-slate-700 transition-colors">Definir Lesión <ChevronRight size={14}/></button>
                         <div className="h-px bg-slate-100 my-1"></div>
@@ -398,7 +439,7 @@ export default function OdontogramaHistorialPage() {
                   historialCombinado.map((h, i) => (
                     <tr key={i} className={`hover:bg-blue-50/30 transition-colors group ${h.estado === 'Realizado' ? 'bg-emerald-50/20' : !h.esManual ? 'bg-amber-50/20' : ''}`}>
                       <td className="px-8 py-5 text-[10px] font-bold text-slate-500">{h.fecha}</td>
-                      <td className="px-6 py-5 text-center font-bold text-xs text-slate-700">{h.pieza}</td>
+                      <td className="px-6 py-5 text-center font-bold text-xs text-slate-700">{punto(h.pieza)}</td>
                       <td className="px-6 py-5 text-center text-[10px] font-bold text-slate-400 uppercase">{h.caras}</td>
                       <td className="px-6 py-5 text-xs font-bold uppercase text-slate-800">{h.tipo}</td>
                       <td className="px-6 py-5 text-center">
@@ -429,7 +470,7 @@ export default function OdontogramaHistorialPage() {
         {verInfoElemento && (
           <motion.aside initial={{ x: 450, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 450, opacity: 0 }} className="fixed top-0 right-0 h-screen w-[400px] bg-white/95 backdrop-blur-2xl shadow-2xl z-[1000] border-l border-white/80 flex flex-col overflow-hidden">
             <div className="p-6 bg-slate-900 text-white flex justify-between items-center">
-              <h3 className="font-bold text-base tracking-tight">Detalles {typeof verInfoElemento === 'number' ? `Pieza ${verInfoElemento}` : verInfoElemento}</h3>
+              <h3 className="font-bold text-base tracking-tight">Detalles {typeof verInfoElemento === 'number' ? `Pieza ${punto(verInfoElemento)}` : verInfoElemento}</h3>
               <button onClick={() => setVerInfoElemento(null)} className="p-2.5 bg-white/10 hover:bg-white/20 rounded-2xl transition-all"><X size={18}/></button>
             </div>
             
@@ -591,10 +632,10 @@ function DienteVisual({ id, invert = false, estadoDiente, onContextMenu, onFaceC
 
   return (
     <div className={`flex flex-col items-center gap-1 group ${invert ? 'flex-col-reverse' : ''}`}>
-      <div onClick={onContextMenu} onContextMenu={onContextMenu} title={`Pieza ${id}`} className="relative w-[42px] sm:w-[46px] h-[84px] sm:h-[92px] cursor-pointer transition-transform duration-200 hover:scale-[1.06]">
+      <div onClick={onContextMenu} onContextMenu={onContextMenu} title={`Pieza ${punto(id)}`} className="relative w-[42px] sm:w-[46px] h-[84px] sm:h-[92px] cursor-pointer transition-transform duration-200 hover:scale-[1.06]">
         <DienteDibujo id={Number(id)} invert={invert} elementos={elementos} ausente={isAusente} colorAusente={colorAusente} />
       </div>
-      <span className="text-[11px] font-semibold text-slate-500 tabular-nums group-hover:text-[#047C91] transition-colors cursor-pointer" onClick={onContextMenu} onContextMenu={onContextMenu}>{id}</span>
+      <span className="text-[11px] font-semibold text-slate-500 tabular-nums group-hover:text-[#047C91] transition-colors cursor-pointer" onClick={onContextMenu} onContextMenu={onContextMenu}>{punto(id)}</span>
       <div>
         <CarasDentales id={id} estado={estadoDiente} itemsDiente={itemsDiente} onFaceClick={onFaceClick} invert={invert} />
       </div>

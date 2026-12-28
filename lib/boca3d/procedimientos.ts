@@ -72,7 +72,7 @@ export const PROCEDIMIENTOS: Procedimiento[] = [
 export const vecinas = (d: number): number[] => { const q = Math.floor(d / 10), k = n(d); return [k === 1 ? ({ 1: 21, 2: 11, 3: 41, 4: 31 } as Record<number, number>)[q] : q * 10 + k - 1, q * 10 + k + 1] }
 // En qué diente conviene mostrarlo: el elegido, uno del paciente que lo necesite, o uno de ejemplo
 export function dondeMostrar(p: Procedimiento, boca: BocaPaciente, elegida: number | null, temporal: boolean): number | null {
-  const sirve = (d: number) => p.para(d) && (temporal ? d > 50 : d < 50)
+  const sirve = (d: number) => d > 10 && p.para(d) && (temporal ? d > 50 : d < 50)
   if (p.sinPieza) return temporal ? null : p.defecto
   if (elegida && sirve(elegida)) return elegida
   const orden = { pendiente: 0, lesion: 1, previo: 2, realizado: 3 }

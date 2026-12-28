@@ -4,34 +4,39 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, ArrowRight, Check, Loader2, Play, RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react'
 import type { Capas, EscenaBoca, VistaBoca } from '@/lib/boca3d/escena'
-import { CARA, COLOR, NOMBRE, type BocaPaciente, type Condicion } from '@/lib/boca3d/estado'
+import { CARA, COLOR, NOMBRE, type BocaPaciente, type Condicion, type Marca } from '@/lib/boca3d/estado'
+import { punto as pieza } from '@/lib/prestaciones/agregar'
+import PanelAgregar, { type Agregar } from './PanelAgregar'
 import { PROCEDIMIENTOS, dondeMostrar, type Procedimiento } from '@/lib/boca3d/procedimientos'
 
 const VISTAS: [VistaBoca, string][] = [['frente', 'Frente'], ['derecha', 'Derecha'], ['izquierda', 'Izquierda'], ['superior', 'Superior'], ['inferior', 'Inferior']]
 const CONDICIONES: Condicion[] = ['lesion', 'pendiente', 'realizado', 'previo']
-const pieza = (d: number | string) => `${String(d)[0]}.${String(d)[1]}`
 
-export default function Odontograma3D({ paciente, boca, temporal, onCerrar }: { paciente?: string; boca: BocaPaciente; temporal: boolean; onCerrar: () => void }) {
+export default function Odontograma3D({ paciente, boca, temporal, onCerrar, agregar, alAbrirAgregar, inicial = 'boca' }: { agregar?: Agregar; alAbrirAgregar?: () => void; inicial?: 'boca' | 'agregar'; paciente?: string; boca: BocaPaciente; temporal: boolean; onCerrar: () => void }) {
   const caja = useRef<HTMLDivElement>(null), raiz = useRef<HTMLDivElement>(null), escena = useRef<EscenaBoca | null>(null), chapas = useRef(new Map<number, HTMLButtonElement>())
   const [listo, setListo] = useState(false), [falla, setFalla] = useState(''), [intento, setIntento] = useState(0), [ninos, setNinos] = useState(temporal), [vista, setVista] = useState<VistaBoca | null>('frente'), [capas, setCapas] = useState<Capas>({ encia: true, hueso: true, transparente: false, abierta: true }), [numeros, setNumeros] = useState(false)
-  const [pestana, setPestana] = useState<'boca' | 'procedimientos'>('boca'), [elegida, setElegida] = useState<number | null>(null), [activo, setActivo] = useState<{ p: Procedimiento; d: number; paso: number } | null>(null)
+  const [pestana, setPestana] = useState<'boca' | 'agregar' | 'procedimientos'>(inicial), [elegidas, setElegidas] = useState<number[]>([]), [activo, setActivo] = useState<{ p: Procedimiento; d: number; paso: number } | null>(null)
+  // Para agregar se pueden elegir varios dientes; para mirar, uno
+  const elegida = elegidas.length === 1 ? elegidas[0] : null, pestanaRef = useRef(pestana); pestanaRef.current = pestana
+  const tocar = useCallback((d: number | null) => setElegidas(l => d === null ? (pestanaRef.current === 'agregar' ? l : []) : l.includes(d) ? l.filter(x => x !== d) : pestanaRef.current === 'agregar' ? [...l, d] : [d]), [])
+  useEffect(() => { if (pestana === 'agregar') alAbrirAgregar?.() }, [pestana, alAbrirAgregar])
   const activoRef = useRef(activo); activoRef.current = activo
 
   useEffect(() => {
     let vivo = true; setListo(false); setFalla('')
     import('@/lib/boca3d/escena').then(m => m.EscenaBoca.crear(caja.current!, ninos)).then(e => {
       if (!vivo) { e.soltar(); return }
-      escena.current = e; if (process.env.NODE_ENV !== 'production') (window as any).__boca = e; e.alTocar = d => { if (!activoRef.current) setElegida(x => x === d ? null : d) }
+      escena.current = e; if (process.env.NODE_ENV !== 'production') (window as any).__boca = e; e.alTocar = d => { if (!activoRef.current) tocar(d) }
       e.alEtiquetas = l => { const hay = new Set<number>(); for (const q of l) { hay.add(q.d); const b = chapas.current.get(q.d); if (b) { b.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px) translate(-50%, -50%)`; b.style.opacity = q.atras ? '0' : '1'; b.style.pointerEvents = q.atras ? 'none' : 'auto' } } for (const [d, b] of chapas.current) if (!hay.has(d)) { b.style.opacity = '0'; b.style.pointerEvents = 'none' } }
       setListo(true)
     }).catch(e => { console.warn(e); if (vivo) setFalla(/webgl|context/i.test(String(e?.message)) ? 'Este equipo no puede mostrar el modelo 3D.' : 'No se pudo cargar el modelo 3D. Revisa el internet e intenta de nuevo.') })
     return () => { vivo = false; escena.current?.soltar(); escena.current = null }
-  }, [ninos, intento])
+  }, [ninos, intento, tocar])
   useEffect(() => { if (escena.current) { escena.current.conEtiqueta = d => chapas.current.has(d); escena.current.refrescar() } })
   useEffect(() => { raiz.current?.focus(); const a = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = a } }, [])
   useEffect(() => { if (listo) escena.current?.ponerBoca(boca) }, [listo, boca])
   useEffect(() => { if (listo) escena.current?.capasA(capas) }, [listo, capas])
-  useEffect(() => { if (listo && !activo) escena.current?.elegir(elegida) }, [listo, elegida, activo])
+  useEffect(() => { if (listo && !activo) escena.current?.elegir(elegidas) }, [listo, elegidas, activo])
   const habia = useRef(false)
   useEffect(() => { if (!listo) return; if (activo) { habia.current = true; escena.current?.paso(activo.p, activo.d, activo.paso) } else if (habia.current) { habia.current = false; escena.current?.salir(); setVista('frente') } }, [listo, activo])
   const mover = useCallback((k: number) => setActivo(a => a && { ...a, paso: Math.max(0, Math.min(a.p.pasos.length - 1, a.paso + k)) }), [])
@@ -40,10 +45,12 @@ export default function Odontograma3D({ paciente, boca, temporal, onCerrar }: { 
     window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f)
   }, [onCerrar, mover])
 
-  const piezas = useMemo(() => Object.entries(boca).filter(([d]) => Number(d) > 50 === ninos).sort((a, b) => Number(a[0]) - Number(b[0])), [boca, ninos])
-  const cuenta = useMemo(() => Object.fromEntries(CONDICIONES.map(c => [c, piezas.reduce((s, [, l]) => s + l.filter(m => m.condicion === c).length, 0)])), [piezas])
+  const piezas = useMemo(() => Object.entries(boca).filter(([d]) => Number(d) > 10 && Number(d) > 50 === ninos).map(([d, l]) => [d, l.filter(m => !m.zona)] as const).filter(([, l]) => l.length).sort((a, b) => Number(a[0]) - Number(b[0])), [boca, ninos])
+  // Lo que va en una zona o en toda la boca se muestra una sola vez
+  const zonas = useMemo(() => { const v = new Map<string, Marca>(); for (const [d, l] of Object.entries(boca)) if (Number(d) === 0) l.forEach((m, i) => v.set(`g${i}`, m)); else if (Number(d) > 50 === ninos) for (const m of l) if (m.zona) v.set(`${m.zona}|${m.nombre}|${m.condicion}`, m); return [...v.entries()] }, [boca, ninos])
+  const cuenta = useMemo(() => Object.fromEntries(CONDICIONES.map(c => [c, piezas.reduce((s, [, l]) => s + l.filter(m => m.condicion === c).length, 0) + zonas.filter(([, m]) => m.condicion === c).length])), [piezas, zonas])
   const todas = useMemo(() => (ninos ? [5, 6, 7, 8] : [1, 2, 3, 4]).flatMap(q => Array.from({ length: ninos ? 5 : 8 }, (_, i) => q * 10 + i + 1)), [ninos])
-  const peor = (d: number) => { const l = boca[String(d)] || []; return CONDICIONES.find(c => l.some(m => m.condicion === c)) }
+  const peor = (d: number) => { const l = (boca[String(d)] || []).filter(m => !m.zona); return CONDICIONES.find(c => l.some(m => m.condicion === c)) }
   const lista = piezas.filter(([d]) => !elegida || Number(d) === elegida)
   const boton = (si: boolean) => `min-h-10 shrink-0 rounded-xl border px-3 text-sm font-bold ${si ? 'border-[#0596AF] bg-[#E6F6F9] text-[#036477]' : 'border-slate-200 bg-white text-slate-700 hover:border-[#0596AF]'}`
 
@@ -51,15 +58,15 @@ export default function Odontograma3D({ paciente, boca, temporal, onCerrar }: { 
     <div ref={raiz} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Odontograma 3D" className="fixed inset-0 z-[100000] flex flex-col bg-white text-left outline-none">
       <header className="flex items-center gap-3 border-b border-slate-200 px-4 py-2">
         <div className="min-w-0 flex-1"><h2 className="truncate text-base font-bold text-slate-800">Odontograma 3D{paciente ? ` · ${paciente}` : ''}</h2><p className="hidden text-xs font-medium text-slate-600 sm:block">Modelo para explicar. No es la forma real de los dientes del paciente.</p></div>
-        {!activo && <div className="flex rounded-xl bg-slate-100 p-1" role="group" aria-label="Dentición">{([[false, 'Permanente'], [true, 'Temporal']] as const).map(([t, n]) => <button key={n} type="button" aria-pressed={ninos === t} onClick={() => { setElegida(null); setVista('frente'); setNinos(t) }} className={`min-h-10 rounded-lg px-3 text-sm font-bold ${ninos === t ? 'bg-white text-[#036477] shadow-sm' : 'text-slate-600'}`}>{n}</button>)}</div>}
+        {!activo && <div className="flex rounded-xl bg-slate-100 p-1" role="group" aria-label="Dentición">{([[false, 'Permanente'], [true, 'Temporal']] as const).map(([t, n]) => <button key={n} type="button" aria-pressed={ninos === t} onClick={() => { setElegidas([]); setVista('frente'); setNinos(t) }} className={`min-h-10 rounded-lg px-3 text-sm font-bold ${ninos === t ? 'bg-white text-[#036477] shadow-sm' : 'text-slate-600'}`}>{n}</button>)}</div>}
         <button type="button" onClick={onCerrar} aria-label="Cerrar odontograma 3D" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-slate-600 hover:bg-slate-100"><X size={20} /></button>
       </header>
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="relative min-h-0 flex-1 overflow-hidden bg-[radial-gradient(circle_at_50%_40%,#ffffff,#dbe9ee)]">
           <div ref={caja} data-boca className="absolute inset-0 cursor-grab active:cursor-grabbing" />
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            {!activo && listo && todas.map(d => { const c = peor(d); if (!c && !numeros && elegida !== d) return null; return (
-              <button key={d} type="button" ref={e => { if (e) chapas.current.set(d, e); else chapas.current.delete(d) }} onClick={() => setElegida(x => x === d ? null : d)} aria-label={`Pieza ${pieza(d)}`} style={{ opacity: 0 }} className={`absolute left-0 top-0 flex items-center gap-1 rounded-full border bg-white px-2 py-0.5 text-xs font-bold text-slate-800 shadow-sm ${elegida === d ? 'border-[#0596AF] ring-2 ring-[#0596AF]/40' : 'border-slate-200'}`}>{pieza(d)}{c && <span className="h-2 w-2 rounded-full" style={{ background: COLOR[c] }} />}</button>) })}
+            {!activo && listo && todas.map(d => { const c = peor(d); if (!c && !numeros && !elegidas.includes(d)) return null; return (
+              <button key={d} type="button" ref={e => { if (e) chapas.current.set(d, e); else chapas.current.delete(d) }} onClick={() => tocar(d)} aria-label={`Pieza ${pieza(d)}`} style={{ opacity: 0 }} className={`absolute left-0 top-0 flex items-center gap-1 rounded-full border bg-white px-2 py-0.5 text-xs font-bold text-slate-800 shadow-sm ${elegidas.includes(d) ? 'border-[#0596AF] ring-2 ring-[#0596AF]/40' : 'border-slate-200'}`}>{pieza(d)}{c && <span className="h-2 w-2 rounded-full" style={{ background: COLOR[c] }} />}</button>) })}
           </div>
           {!activo && <div className="absolute inset-x-0 top-0 flex gap-2 overflow-x-auto p-3 lg:flex-wrap">
             {VISTAS.map(([v, n]) => <button key={v} type="button" aria-pressed={vista === v} onClick={() => { setVista(v); escena.current?.mirar(v) }} className={boton(vista === v)}>{n}</button>)}
@@ -81,13 +88,14 @@ export default function Odontograma3D({ paciente, boca, temporal, onCerrar }: { 
             <div className="flex gap-2 border-t border-slate-200 p-3"><button type="button" disabled={activo.paso === 0} onClick={() => mover(-1)} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 disabled:opacity-40"><ArrowLeft size={16} /> Anterior</button>
               {activo.paso < activo.p.pasos.length - 1 ? <button type="button" onClick={() => mover(1)} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#047C91] text-sm font-bold text-white hover:bg-[#036477]">Siguiente <ArrowRight size={16} /></button> : <button type="button" onClick={() => setActivo(null)} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#047C91] text-sm font-bold text-white hover:bg-[#036477]">Terminar</button>}</div>
           </> : <>
-            <div role="tablist" className="flex border-b border-slate-200">{([['boca', 'Boca del paciente'], ['procedimientos', 'Procedimientos']] as const).map(([k, n]) => <button key={k} role="tab" type="button" aria-selected={pestana === k} onClick={() => setPestana(k)} className={`min-h-12 flex-1 border-b-2 text-sm font-bold ${pestana === k ? 'border-[#0596AF] text-[#036477]' : 'border-transparent text-slate-600'}`}>{n}</button>)}</div>
+            <div role="tablist" className="flex border-b border-slate-200">{([['boca', 'Boca'], ...(agregar ? [['agregar', 'Agregar'] as const] : []), ['procedimientos', 'Procedimientos']] as const).map(([k, n]) => <button key={k} role="tab" type="button" aria-selected={pestana === k} onClick={() => { setPestana(k); if (k !== 'agregar') setElegidas(l => l.slice(-1)) }} className={`min-h-12 flex-1 border-b-2 text-sm font-bold ${pestana === k ? 'border-[#0596AF] text-[#036477]' : 'border-transparent text-slate-600'}`}>{n}</button>)}</div>
             <div className="min-h-0 flex-1 overflow-y-auto p-4">
-              {elegida && <p className="mb-3 flex items-center justify-between rounded-xl bg-[#E6F6F9] py-1 pl-3 text-sm font-bold text-[#036477]">Pieza {pieza(elegida)} elegida<button type="button" onClick={() => setElegida(null)} className="min-h-10 px-3 underline">Quitar</button></p>}
-              {pestana === 'boca' ? <>
+              {pestana !== 'agregar' && elegida && <p className="mb-3 flex items-center justify-between rounded-xl bg-[#E6F6F9] py-1 pl-3 text-sm font-bold text-[#036477]">Pieza {pieza(elegida)} elegida<button type="button" onClick={() => setElegidas([])} className="min-h-10 px-3 underline">Quitar</button></p>}
+              {pestana === 'agregar' && agregar ? <PanelAgregar a={agregar} elegidas={elegidas} alElegidas={setElegidas} /> : pestana === 'boca' ? <>
                 <ul className="mb-4 flex flex-wrap gap-x-4 gap-y-1">{CONDICIONES.map(c => <li key={c} className="flex items-center gap-1.5 text-xs font-semibold text-slate-700"><span className="h-2.5 w-2.5 rounded-full" style={{ background: COLOR[c] }} />{NOMBRE[c]}: {cuenta[c]}</li>)}</ul>
-                {lista.length === 0 ? <p className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm font-medium text-slate-600">{elegida ? 'Esta pieza no tiene nada registrado.' : 'El odontograma no tiene nada registrado en estas piezas.'}</p>
-                  : <ul className="space-y-2">{lista.map(([d, l]) => <li key={d}><button type="button" onClick={() => setElegida(x => x === Number(d) ? null : Number(d))} className={`w-full rounded-2xl border p-3 text-left ${elegida === Number(d) ? 'border-[#0596AF]' : 'border-slate-200 hover:border-[#0596AF]'}`}><b className="text-sm text-slate-900">Pieza {pieza(d)}</b>{l.map((m, i) => <span key={i} className="mt-1.5 flex items-start gap-2 text-sm font-medium text-slate-700"><span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: COLOR[m.condicion] }} /><span className="min-w-0 break-words">{m.nombre}<span className="block text-xs text-slate-600">{NOMBRE[m.condicion]}{m.caras.length ? ` · cara ${m.caras.map(c => CARA[c]).join(', ')}` : ''}</span></span></span>)}</button></li>)}</ul>}
+                {!elegida && zonas.length > 0 && <ul className="mb-2 space-y-2">{zonas.map(([k, m]) => <li key={k} className="rounded-2xl border border-slate-200 p-3"><b className="text-sm text-slate-900">{m.zona || 'General'}</b><span className="mt-1.5 flex items-start gap-2 text-sm font-medium text-slate-700"><span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: COLOR[m.condicion] }} /><span className="min-w-0 break-words">{m.nombre}<span className="block text-xs text-slate-600">{NOMBRE[m.condicion]}</span></span></span></li>)}</ul>}
+                {lista.length === 0 && zonas.length > 0 && !elegida ? null : lista.length === 0 ? <p className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm font-medium text-slate-600">{elegida ? 'Esta pieza no tiene nada registrado.' : 'El odontograma no tiene nada registrado en estas piezas.'}</p>
+                  : <ul className="space-y-2">{lista.map(([d, l]) => <li key={d}><button type="button" onClick={() => tocar(Number(d))} className={`w-full rounded-2xl border p-3 text-left ${elegida === Number(d) ? 'border-[#0596AF]' : 'border-slate-200 hover:border-[#0596AF]'}`}><b className="text-sm text-slate-900">Pieza {pieza(d)}</b>{l.map((m, i) => <span key={i} className="mt-1.5 flex items-start gap-2 text-sm font-medium text-slate-700"><span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: COLOR[m.condicion] }} /><span className="min-w-0 break-words">{m.nombre}<span className="block text-xs text-slate-600">{NOMBRE[m.condicion]}{m.caras.length ? ` · cara ${m.caras.map(c => CARA[c]).join(', ')}` : ''}</span></span></span>)}</button></li>)}</ul>}
               </> : <>
                 <p className="mb-3 text-sm font-medium text-slate-600">Toca un diente en el modelo para elegir dónde mostrarlo.</p>
                 <ul className="space-y-2">{PROCEDIMIENTOS.map(p => { const d = dondeMostrar(p, boca, elegida, ninos); return <li key={p.id} className="rounded-2xl border border-slate-200 p-3"><b className="text-sm text-slate-900">{p.nombre}</b><p className="mt-0.5 text-sm font-medium text-slate-600">{p.resumen}</p>

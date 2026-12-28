@@ -32,7 +32,7 @@ export class EscenaBoca {
   private r: THREE.WebGLRenderer; private esc = new THREE.Scene(); private cam = new THREE.PerspectiveCamera(27, 1, 5, 900); private ctrl: OrbitControls; private mat = materiales(); private fondo: THREE.Texture
   private arriba = new THREE.Group(); private abajo = new THREE.Group(); private partes: { encia: THREE.Mesh[]; hueso: THREE.Mesh[]; craneo: THREE.Mesh; lengua: THREE.Mesh }
   private gen: General = { ...GENERAL }; private abre = 0.05; private otra = 1; private linea: Linea | null = null; private pausa = false; private capas: Capas = { encia: true, hueso: true, transparente: false, abierta: true }
-  private util = new THREE.Group(); private kit = new Map<string, THREE.Group>(); private gotas: THREE.Points | null = null; private enProc: { p: Procedimiento; d: number } | null = null; private boca: BocaPaciente = {}; private elegida: number | null = null
+  private util = new THREE.Group(); private kit = new Map<string, THREE.Group>(); private gotas: THREE.Points | null = null; private enProc: { p: Procedimiento; d: number } | null = null; private boca: BocaPaciente = {}; private elegidas: number[] = []
   private viaje: { desde: V3; hasta: V3; t0: V3; t1: V3; k: number } | null = null; private cuadro = 0; private antes = 0; private vivo = true; private ob: ResizeObserver; private reloj = 0; private quieto = matchMedia('(prefers-reduced-motion: reduce)').matches; private toque: [number, number] | null = null; private ultima: VistaBoca = 'frente'
 
   private constructor(private caja: HTMLElement, D: Datos, temporal: boolean) {
@@ -76,7 +76,7 @@ export class EscenaBoca {
   private seVe(o: THREE.Object3D | null) { for (; o; o = o.parent) if (!o.visible) return false; return true }
 
   // ---------- Boca del paciente ----------
-  ponerBoca(b: BocaPaciente) { this.boca = b; if (!this.enProc) this.volverABoca() }
+  ponerBoca(b: BocaPaciente) { b = Object.fromEntries(Object.entries(b).map(([d, l]) => [d, l.filter(m => !m.zona)])); /* lo de una zona va solo en la lista */ this.boca = b; if (!this.enProc) this.volverABoca() }
   private volverABoca() {
     const fin = new Map<number, Pieza>()
     for (const t of this.dientes.values()) {
@@ -96,7 +96,7 @@ export class EscenaBoca {
   private generalDeCapas(): General { const c = this.capas; return { ...GENERAL, encia: c.encia ? (c.transparente ? 0.28 : 1) : 0, hueso: c.hueso ? (c.transparente ? 0.28 : 1) : 0 } }
   capasA(c: Capas) { this.capas = c; if (this.enProc) return; const fin = this.linea?.fin || new Map([...this.dientes].map(([d, t]) => [d, t.p])); this.animar(fin, this.generalDeCapas(), c.abierta ? 0.24 : 0, 1, null, 0, 0.9) }
   refrescar() { this.pedir() }
-  elegir(d: number | null) { this.elegida = d; for (const t of this.dientes.values()) (t.fuera.material as THREE.MeshStandardMaterial).emissive.set(t.d === d ? '#0b5566' : '#000000'); this.pedir() }
+  elegir(l: number[]) { this.elegidas = l; for (const t of this.dientes.values()) (t.fuera.material as THREE.MeshStandardMaterial).emissive.set(l.includes(t.d) ? '#0b5566' : '#000000'); this.pedir() }
 
   // ---------- Línea de tiempo ----------
   // Todo cambio va desde cómo está ahora hasta cómo debe quedar, en segundos: así se puede repetir igual
@@ -112,7 +112,7 @@ export class EscenaBoca {
     this.abrirA(this.abre)
     for (const x of this.dientes.values()) for (const g of [x.limas, x.conos]) g?.children.forEach(o => { o.visible = false })
     for (const [d, x] of this.dientes) mezcla(L.ini.get(d)!, L.fin.get(d)!, x.p)
-    for (const x of this.dientes.values()) this.brillo(x, x.d === this.elegida ? '#0b5566' : '#000000')
+    for (const x of this.dientes.values()) this.brillo(x, this.elegidas.includes(x.d) ? '#0b5566' : '#000000')
     if (paso?.gesto && t < dura) this.gesto(paso, L)
   }
   private brillo(t: Diente, c: string) { (t.fuera.material as THREE.MeshStandardMaterial).emissive.set(c) }
@@ -127,7 +127,7 @@ export class EscenaBoca {
   }
   private conGel(t: Diente, d: number) { return t.arriba === this.dientes.get(d)!.arriba && t.d % 10 <= 5 && !!t.carilla }
   paso(p: Procedimiento, d: number, k: number) {
-    const nuevo = this.enProc?.p !== p || this.enProc.d !== d, paso = p.pasos[k]; this.enProc = { p, d }; this.elegida = null; this.libre = this.pausa = false
+    const nuevo = this.enProc?.p !== p || this.enProc.d !== d, paso = p.pasos[k]; this.enProc = { p, d }; this.elegidas = []; this.libre = this.pausa = false
     for (const t of this.dientes.values()) { if (nuevo) { t.caras.clear(); t.todo = null; t.raizColor = null; (t.corona.material as THREE.MeshStandardMaterial).color.set('#fbf8f1') } t.sucio = true }
     const a = this.estado(p, d, k - 1), b = this.estado(p, d, k), boca = paso.camara === 'boca'
     this.animar(b.m, b.g, boca ? 0.12 : 0.5, boca ? 1 : 0, paso, d, paso.dura || 2.4, a.m, a.g); this.acercar(d, paso); this.pedir()
