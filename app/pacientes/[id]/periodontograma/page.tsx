@@ -1,11 +1,16 @@
 'use client'
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import { useParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { 
-  Loader2, ChevronDown, Trash2, Save, Spline, LineChart, Plus, Printer, ArrowRightLeft
+  Loader2, ChevronDown, Trash2, Save, Spline, LineChart, Plus, Printer, ArrowRightLeft, Box
 } from 'lucide-react'
 import { toast } from 'sonner'
+import dynamic from 'next/dynamic'
+import { leerPerio } from '@/lib/boca3d/encias'
+import type { BocaPaciente } from '@/lib/boca3d/estado'
+
+const Odontograma3D = dynamic(() => import('@/components/Boca3D/Odontograma3D'), { ssr: false })
 
 const DIENTES_SUPERIORES = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28];
 const DIENTES_INFERIORES = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38];
@@ -754,6 +759,10 @@ export default function PeriodontogramaPage() {
   const [cargando, setCargando] = useState(true)
   const [guardando, setGuardando] = useState(false)
   const [mostrarGrafico, setMostrarGrafico] = useState(false)
+  const [ver3D, setVer3D] = useState(false)
+  const cerrar3D = useCallback(() => setVer3D(false), [])
+  const perio3D = useMemo(() => leerPerio(data), [data])
+  const boca3D = useMemo<BocaPaciente>(() => Object.fromEntries(Object.entries(perio3D).filter(([, p]) => p.ausente || p.implante).map(([d, p]) => [d, [{ nombre: p.ausente ? 'Ausente' : 'Implante', condicion: 'previo' as const, caras: [] }]])), [perio3D])
 
   // ESTADOS PARA AUDITORÍA
   const [sessionUser, setSessionUser] = useState<any>(null)
@@ -1100,6 +1109,8 @@ export default function PeriodontogramaPage() {
             <button onClick={() => setMostrarGrafico(!mostrarGrafico)} className={`flex-1 border px-4 md:px-6 py-4 rounded-2xl font-bold text-[10px] uppercase shadow-sm transition-all flex items-center justify-center gap-2 ${mostrarGrafico ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50/80 hover:bg-white text-slate-600 border-slate-200/60'}`}>
               <LineChart size={16} strokeWidth={2.5} /> {mostrarGrafico ? 'Ocultar' : 'Tendencia'}
             </button>
+            <button type="button" onClick={() => setVer3D(true)} className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#047C91] px-4 py-4 text-sm font-bold text-white hover:bg-[#036477] md:px-6"><Box size={17} /> Ver en 3D</button>
+            {ver3D && <Odontograma3D paciente={paciente ? `${paciente.nombre || ''} ${paciente.apellido || ''}`.trim() : undefined} boca={boca3D} temporal={false} perio={perio3D} inicial="encias" onCerrar={cerrar3D} />}
           </div>
         </div>
 
