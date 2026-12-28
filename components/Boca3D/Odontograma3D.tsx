@@ -25,16 +25,17 @@ function separar(l: { x: number; y: number; w: number; h: number }[]) {
 
 export default function Odontograma3D({ paciente, boca, temporal, onCerrar, agregar, alAbrirAgregar, inicial = 'boca' }: { agregar?: Agregar; alAbrirAgregar?: () => void; inicial?: 'boca' | 'agregar'; paciente?: string; boca: BocaPaciente; temporal: boolean; onCerrar: () => void }) {
   const caja = useRef<HTMLDivElement>(null), raiz = useRef<HTMLDivElement>(null), escena = useRef<EscenaBoca | null>(null), chapas = useRef(new Map<number, HTMLButtonElement>())
-  const [listo, setListo] = useState(false), [falla, setFalla] = useState(''), [intento, setIntento] = useState(0), [ninos, setNinos] = useState(temporal), [vista, setVista] = useState<VistaBoca | null>('frente'), [capas, setCapas] = useState<Capas>({ encia: true, hueso: true, transparente: false, abierta: true }), [numeros, setNumeros] = useState(false)
+  const [armado, setArmado] = useState(0), listo = armado > 0, [falla, setFalla] = useState(''), [intento, setIntento] = useState(0), [ninos, setNinos] = useState(temporal), [vista, setVista] = useState<VistaBoca | null>('frente'), [capas, setCapas] = useState<Capas>({ encia: true, hueso: true, transparente: false, abierta: true }), [numeros, setNumeros] = useState(false)
   const [pestana, setPestana] = useState<'boca' | 'agregar' | 'procedimientos'>(inicial), [elegidas, setElegidas] = useState<number[]>([]), [activo, setActivo] = useState<{ p: Procedimiento; d: number; paso: number } | null>(null)
   // Para agregar se pueden elegir varios dientes; para mirar, uno
   const elegida = elegidas.length === 1 ? elegidas[0] : null, pestanaRef = useRef(pestana); pestanaRef.current = pestana
   const tocar = useCallback((d: number | null) => setElegidas(l => d === null ? (pestanaRef.current === 'agregar' ? l : []) : l.includes(d) ? l.filter(x => x !== d) : pestanaRef.current === 'agregar' ? [...l, d] : [d]), [])
   useEffect(() => { if (pestana === 'agregar') alAbrirAgregar?.() }, [pestana, alAbrirAgregar])
+  const armados = useRef(0)
   const activoRef = useRef(activo); activoRef.current = activo
 
   useEffect(() => {
-    let vivo = true; setListo(false); setFalla('')
+    let vivo = true; setArmado(0); setFalla('')
     import('@/lib/boca3d/escena').then(m => m.EscenaBoca.crear(caja.current!, ninos)).then(e => {
       if (!vivo) { e.soltar(); return }
       escena.current = e; if (process.env.NODE_ENV !== 'production') (window as any).__boca = e; e.alTocar = d => { if (!activoRef.current) tocar(d) }
@@ -42,17 +43,17 @@ export default function Odontograma3D({ paciente, boca, temporal, onCerrar, agre
         // Que no queden detrás de los botones de arriba ni fuera de la pantalla
         const W = caja.current?.clientWidth || 0, H = caja.current?.clientHeight || 0, dentro = vistas.filter(v => v.x > 0 && v.x < W && v.y > 0 && v.y < H), acotar = () => { for (const v of dentro) { v.x = Math.min(W - v.w / 2 - 4, Math.max(v.w / 2 + 4, v.x)); v.y = Math.min(H - v.h / 2 - 4, Math.max(v.h / 2 + 62, v.y)) } }
         acotar(); separar(vistas); acotar(); for (const { b, x, y } of vistas) b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`; for (const [d, b] of chapas.current) if (!hay.has(d)) { b.style.opacity = '0'; b.style.pointerEvents = 'none' } }
-      setListo(true)
+      setArmado(++armados.current) // un número distinto por modelo: al cambiar de dentición el nuevo siempre recibe los datos del paciente
     }).catch(e => { console.warn(e); if (vivo) setFalla(/webgl|context/i.test(String(e?.message)) ? 'Este equipo no puede mostrar el modelo 3D.' : 'No se pudo cargar el modelo 3D. Revisa el internet e intenta de nuevo.') })
     return () => { vivo = false; escena.current?.soltar(); escena.current = null }
   }, [ninos, intento, tocar])
   useEffect(() => { if (escena.current) { escena.current.conEtiqueta = d => chapas.current.has(d); escena.current.refrescar() } })
   useEffect(() => { raiz.current?.focus(); const a = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = a } }, [])
-  useEffect(() => { if (listo) escena.current?.ponerBoca(boca) }, [listo, boca])
-  useEffect(() => { if (listo) escena.current?.capasA(capas) }, [listo, capas])
-  useEffect(() => { if (listo && !activo) escena.current?.elegir(elegidas) }, [listo, elegidas, activo])
+  useEffect(() => { if (listo) escena.current?.ponerBoca(boca) }, [armado, boca])
+  useEffect(() => { if (listo) escena.current?.capasA(capas) }, [armado, capas])
+  useEffect(() => { if (listo && !activo) escena.current?.elegir(elegidas) }, [armado, elegidas, activo])
   const habia = useRef(false)
-  useEffect(() => { if (!listo) return; if (activo) { habia.current = true; escena.current?.paso(activo.p, activo.d, activo.paso) } else if (habia.current) { habia.current = false; escena.current?.salir(); setVista('frente') } }, [listo, activo])
+  useEffect(() => { if (!listo) return; if (activo) { habia.current = true; escena.current?.paso(activo.p, activo.d, activo.paso) } else if (habia.current) { habia.current = false; escena.current?.salir(); setVista('frente') } }, [armado, activo])
   const mover = useCallback((k: number) => setActivo(a => a && { ...a, paso: Math.max(0, Math.min(a.p.pasos.length - 1, a.paso + k)) }), [])
   useEffect(() => {
     const f = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (activoRef.current) setActivo(null); else onCerrar() } else if (activoRef.current && e.key === 'ArrowRight') mover(1); else if (activoRef.current && e.key === 'ArrowLeft') mover(-1) }
