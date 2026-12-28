@@ -27,8 +27,10 @@ const mesDe = (f: string | null) => (f ? new Date(f).toLocaleDateString('en-CA',
 const nombreMes = (m: string) => { const t = new Date(`${m}-15T12:00:00`).toLocaleDateString('es-CL', { month: 'long', year: 'numeric' }); return t[0].toUpperCase() + t.slice(1) }
 
 type Item = { id: string; nombre: string; pieza: any; valor: number; abonado: number; deuda: number; realizada: boolean; fecha: string | null; doctor: string | null }
-type Atencion = DatosServicio & { id: string; plan: string; paciente: any; items: Item[]; porCobrar: number; porRealizar: number; pagado: number; repetido: boolean }
-type Filtro = 'cobrar' | 'realizar' | 'pagadas' | 'todas'
+type Atencion = DatosServicio & { id: string; plan: string; paciente: any; items: Item[]; porCobrar: number; porRealizar: number; pagado: number; atrasado: number; dias: number; repetido: boolean }
+type Filtro = 'cobrar' | 'atrasadas' | 'realizar' | 'pagadas' | 'todas'
+const PLAZO = 30 // días desde la atención para avisar que Dental Assist no ha pagado
+const diasDesde = (f: string) => Math.floor((Date.now() - new Date(f).getTime()) / 86400000)
 
 export default function DentalAssistPage() {
   const { rol, user } = useRole() as any
@@ -67,9 +69,11 @@ export default function DentalAssistPage() {
       const m = new Map<string, Atencion>()
       for (const i of validas) {
         const pl = i.presupuestos, pa = pacs.get(pl.paciente_id); if (!pa) continue
-        const a: Atencion = m.get(pl.id) || { id: pl.id, plan: pl.nombre_tratamiento || 'Plan de tratamiento', paciente: pa, poliza: pl.poliza || pa.poliza || '', tipo_urgencia: pl.tipo_urgencia || pa.tipo_urgencia || '', id_servicio: pl.id_servicio || pa.id_servicio || '', items: [], porCobrar: 0, porRealizar: 0, pagado: 0, repetido: false }
+        const a: Atencion = m.get(pl.id) || { id: pl.id, plan: pl.nombre_tratamiento || 'Plan de tratamiento', paciente: pa, poliza: pl.poliza || pa.poliza || '', tipo_urgencia: pl.tipo_urgencia || pa.tipo_urgencia || '', id_servicio: pl.id_servicio || pa.id_servicio || '', items: [], porCobrar: 0, porRealizar: 0, pagado: 0, atrasado: 0, dias: 0, repetido: false }
+        const fecha: string | null = String(i.observacion || '').match(/EvoFec: *([^|]+)/)?.[1]?.trim() || null
         const valor = Number(i.precio_pactado || 0), abonado = Number(i.abonado || 0), realizada = REALIZADO.includes(String(i.estado || '').toLowerCase()), deuda = Math.max(0, valor - abonado)
-        a.items.push({ id: i.id, nombre: limpio(i.nombre_prestacion), pieza: i.diente_id, valor, abonado, deuda, realizada, doctor: i.profesional_id, fecha: String(i.observacion || '').match(/EvoFec: *([^|]+)/)?.[1]?.trim() || null })
+        a.items.push({ id: i.id, nombre: limpio(i.nombre_prestacion), pieza: i.diente_id, valor, abonado, deuda, realizada, doctor: i.profesional_id, fecha })
+        if (realizada && deuda > 0 && fecha) { const n = diasDesde(fecha); a.dias = Math.max(a.dias, n); if (n > PLAZO) a.atrasado += deuda }
         a.pagado += abonado; if (realizada) a.porCobrar += deuda; else a.porRealizar += deuda
         m.set(pl.id, a)
       }
@@ -87,8 +91,8 @@ export default function DentalAssistPage() {
   const meses = useMemo(() => [...new Set(atenciones.flatMap(a => a.items.map(i => mesDe(i.fecha))).filter(Boolean))].sort().reverse(), [atenciones])
   // El mes, la póliza y la búsqueda cambian los totales; las pestañas solo eligen qué ver
   const base = useMemo(() => { const t = buscar.trim().toLowerCase(); return atenciones.filter(a => (!mes || a.items.some(i => mesDe(i.fecha) === mes)) && (!poliza || a.poliza === poliza) && (!t || `${a.paciente.nombre} ${a.paciente.apellido} ${a.paciente.rut || ''} ${a.id_servicio}`.toLowerCase().includes(t))) }, [atenciones, mes, poliza, buscar])
-  const es: Record<Filtro, (a: Atencion) => boolean> = { cobrar: a => a.porCobrar > 0, realizar: a => a.porRealizar > 0, pagadas: a => a.porCobrar + a.porRealizar === 0, todas: () => true }
-  const vista = base.filter(es[filtro]), suma = (k: 'porCobrar' | 'porRealizar' | 'pagado') => base.reduce((s, a) => s + a[k], 0), sinId = base.filter(a => !a.id_servicio).length
+  const es: Record<Filtro, (a: Atencion) => boolean> = { cobrar: a => a.porCobrar > 0, atrasadas: a => a.atrasado > 0, realizar: a => a.porRealizar > 0, pagadas: a => a.porCobrar + a.porRealizar === 0, todas: () => true }
+  const vista = base.filter(es[filtro]).sort((a, b) => filtro === 'atrasadas' ? b.dias - a.dias : 0), atrasadas = base.filter(es.atrasadas), suma = (k: 'porCobrar' | 'porRealizar' | 'pagado' | 'atrasado') => base.reduce((s, a) => s + a[k], 0), sinId = base.filter(a => !a.id_servicio).length
   const elegidas = atenciones.map(a => ({ a, items: a.items.filter(i => marcados.has(i.id) && i.deuda > 0) })).filter(x => x.items.length)
   const marcar = (ids: string[], si: boolean) => setMarcados(s => { const n = new Set(s); ids.forEach(x => si ? n.add(x) : n.delete(x)); return n })
   const cobrables = (a: Atencion) => a.items.filter(i => i.realizada && i.deuda > 0).map(i => i.id), todos = vista.flatMap(cobrables)
@@ -99,10 +103,10 @@ export default function DentalAssistPage() {
       const ids = vista.flatMap(a => a.items.map(i => i.id)), bol = new Map<string, Set<string>>()
       for (let k = 0; k < ids.length; k += 150) { const { data, error } = await supabase.from('pagos').select('item_id, numero_boleta').in('item_id', ids.slice(k, k + 150)).or('estado.is.null,estado.neq.Anulado'); if (error) throw error; for (const p of data || []) if (p.numero_boleta) (bol.get(p.item_id) || bol.set(p.item_id, new Set()).get(p.item_id)!).add(p.numero_boleta) }
       // Con "Por cobrar" van solo las prestaciones que se cobran; en las otras pestañas, todas
-      const filas = vista.flatMap(a => a.items.filter(i => (filtro === 'cobrar' ? i.realizada && i.deuda > 0 : filtro === 'realizar' ? !i.realizada && i.deuda > 0 : true) && (!mes || mesDe(i.fecha) === mes)).map(i => ({
-        fecha: dia(i.fecha), paciente: `${a.paciente.nombre} ${a.paciente.apellido}`.trim(), rut: a.paciente.rut || '', poliza: a.poliza, urgencia: a.tipo_urgencia, servicio: a.id_servicio, prestacion: i.nombre, pieza: pieza(i.pieza),
+      const filas = vista.flatMap(a => a.items.filter(i => (filtro === 'cobrar' ? i.realizada && i.deuda > 0 : filtro === 'atrasadas' ? i.realizada && i.deuda > 0 && !!i.fecha && diasDesde(i.fecha) > PLAZO : filtro === 'realizar' ? !i.realizada && i.deuda > 0 : true) && (!mes || mesDe(i.fecha) === mes)).map(i => ({
+        fecha: dia(i.fecha), paciente: `${a.paciente.nombre} ${a.paciente.apellido}`.trim(), rut: a.paciente.rut || '', poliza: a.poliza, urgencia: a.tipo_urgencia, servicio: a.id_servicio, prestacion: i.nombre, pieza: pieza(i.pieza), dias: i.realizada && i.deuda > 0 && i.fecha ? diasDesde(i.fecha) : null,
         doctor: (i.doctor && doctores[i.doctor]) || '', valor: i.valor, pagado: i.abonado, boleta: [...(bol.get(i.id) || [])].join(', '), estado: i.deuda <= 0 ? 'Pagada' : i.realizada ? 'Por cobrar' : 'Por realizar' })))
-      const nombre = { cobrar: 'Por cobrar', realizar: 'Por realizar', pagadas: 'Pagadas', todas: 'Todas' }[filtro]
+      const nombre = { cobrar: 'Por cobrar', atrasadas: 'Atrasadas', realizar: 'Por realizar', pagadas: 'Pagadas', todas: 'Todas' }[filtro]
       descargarExcel(xmlServicios({ convenio: CONVENIO, detalle: `${nombre}${mes ? ` · ${nombreMes(mes)}` : ''}${poliza ? ` · ${poliza}` : ''} · al ${new Date().toLocaleDateString('es-CL')}`, filas }), `Dental_Assist_${nombre.replace(' ', '_')}_${mes || new Date().toLocaleDateString('en-CA')}`)
     } catch (e: any) { toast.error('No se pudo generar el Excel', { description: e?.message }) } finally { setExportando(false) }
   }
@@ -124,14 +128,16 @@ export default function DentalAssistPage() {
         {dato('Sin ID de servicio', String(sinId), sinId ? 'Complétalos antes de cobrar' : 'Todo completo', sinId ? 'text-amber-700' : 'text-[#071B39]')}
       </div>
 
+      {atrasadas.length > 0 && filtro !== 'atrasadas' && <div role="alert" className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4"><AlertTriangle size={20} className="shrink-0 text-rose-700" /><p className="min-w-0 flex-1 text-sm font-semibold text-rose-900"><b>{clp(suma('atrasado'))} atrasados.</b> {atrasadas.length === 1 ? '1 atención lleva' : `${atrasadas.length} atenciones llevan`} más de {PLAZO} días sin pagarse; la más antigua, {Math.max(...atrasadas.map(a => a.dias))} días.</p><button type="button" onClick={() => setFiltro('atrasadas')} className="min-h-11 rounded-xl bg-rose-700 px-4 text-sm font-bold text-white hover:bg-rose-800">Ver atrasadas</button></div>}
+
       <div className="mt-5 flex flex-wrap items-end gap-3">
         <label className="relative min-w-[220px] flex-1"><span className="sr-only">Buscar</span><Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" /><input value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Paciente, RUT o ID de servicio" className={`${campo} !mt-0 pl-9`} /></label>
         <select aria-label="Mes de atención" value={mes} onChange={e => setMes(e.target.value)} className={`${campo} !mt-0 !w-auto`}><option value="">Todos los meses</option>{meses.map(m => <option key={m} value={m}>{nombreMes(m)}</option>)}</select>
         {polizas.length > 1 && <select aria-label="Póliza" value={poliza} onChange={e => setPoliza(e.target.value)} className={`${campo} !mt-0 !w-auto`}><option value="">Todas las pólizas</option>{polizas.map(p => <option key={p}>{p}</option>)}</select>}
         <button type="button" onClick={exportar} disabled={exportando || cargando || !vista.length} className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#FCB62C] px-4 text-sm font-bold text-[#071B39] hover:bg-[#F2A817] disabled:opacity-50">{exportando ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} Descargar Excel</button>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1 sm:grid-cols-4" role="group" aria-label="Qué ver">{([['cobrar', 'Por cobrar'], ['realizar', 'Por realizar'], ['pagadas', 'Pagadas'], ['todas', 'Todas']] as [Filtro, string][]).map(([k, n]) => <button key={k} type="button" aria-pressed={filtro === k} onClick={() => setFiltro(k)} className={`min-h-10 rounded-lg px-2 text-sm font-bold ${filtro === k ? 'bg-white text-[#036477] shadow-sm' : 'text-slate-700'}`}>{n} ({base.filter(es[k]).length})</button>)}</div>
-      {filtro === 'cobrar' && todos.length > 0 && <label className="mt-3 flex min-h-11 w-fit cursor-pointer items-center gap-3 px-1 text-sm font-bold text-slate-700"><input type="checkbox" className="h-5 w-5 accent-[#047C91]" checked={todos.every(x => marcados.has(x))} onChange={e => marcar(todos, e.target.checked)} /> Marcar todas para registrar su pago</label>}
+      <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-slate-200/70 p-1 sm:grid-cols-5" role="group" aria-label="Qué ver">{([['cobrar', 'Por cobrar'], ['atrasadas', 'Atrasadas'], ['realizar', 'Por realizar'], ['pagadas', 'Pagadas'], ['todas', 'Todas']] as [Filtro, string][]).map(([k, n]) => <button key={k} type="button" aria-pressed={filtro === k} onClick={() => setFiltro(k)} className={`min-h-10 rounded-lg px-2 text-sm font-bold ${filtro === k ? 'bg-white text-[#036477] shadow-sm' : 'text-slate-700'}`}>{n} ({base.filter(es[k]).length})</button>)}</div>
+      {(filtro === 'cobrar' || filtro === 'atrasadas') && todos.length > 0 && <label className="mt-3 flex min-h-11 w-fit cursor-pointer items-center gap-3 px-1 text-sm font-bold text-slate-700"><input type="checkbox" className="h-5 w-5 accent-[#047C91]" checked={todos.every(x => marcados.has(x))} onChange={e => marcar(todos, e.target.checked)} /> Marcar todas para registrar su pago</label>}
 
       <div className="mt-3 space-y-3">
         {cargando && !atenciones.length ? <p role="status" className="flex items-center gap-2 p-6 text-sm font-semibold text-slate-600"><Loader2 size={16} className="animate-spin" /> Cargando</p>
@@ -146,7 +152,7 @@ export default function DentalAssistPage() {
                   <span className="block text-xs font-medium text-slate-600">{[a.paciente.rut || 'Sin RUT', a.poliza || 'Sin póliza', a.tipo_urgencia].filter(Boolean).join(' · ')}</span>
                   <span className={`mt-1 flex items-center gap-1 text-xs font-bold ${a.id_servicio && !a.repetido ? 'text-slate-700' : 'text-amber-800'}`}>{(!a.id_servicio || a.repetido) && <AlertTriangle size={13} className="shrink-0" />}{a.id_servicio ? `ID ${a.id_servicio}${a.repetido ? ' (repetido en otra atención)' : ''}` : 'Falta el ID de servicio'}</span>
                   {normConvenio(a.paciente.prevision) !== normConvenio(CONVENIO) && <span className="mt-1 flex items-center gap-1 text-xs font-bold text-amber-800"><AlertTriangle size={13} className="shrink-0" /> Su perfil no tiene el convenio Dental Assist</span>}</span>
-                <span className="shrink-0 text-right"><b className={`block text-base ${a.porCobrar > 0 ? 'text-rose-700' : a.porRealizar > 0 ? 'text-slate-800' : 'text-emerald-700'}`}>{clp(a.porCobrar || a.porRealizar || a.pagado)}</b><span className="block text-xs font-medium text-slate-600">{a.porCobrar > 0 ? 'por cobrar' : a.porRealizar > 0 ? 'por realizar' : 'pagado'}</span></span>
+                <span className="shrink-0 text-right"><b className={`block text-base ${a.porCobrar > 0 ? 'text-rose-700' : a.porRealizar > 0 ? 'text-slate-800' : 'text-emerald-700'}`}>{clp(a.porCobrar || a.porRealizar || a.pagado)}</b><span className="block text-xs font-medium text-slate-600">{a.porCobrar > 0 ? 'por cobrar' : a.porRealizar > 0 ? 'por realizar' : 'pagado'}</span>{a.atrasado > 0 && <span className="mt-1 inline-block rounded-md bg-rose-100 px-1.5 py-0.5 text-xs font-bold text-rose-800">{a.dias} días</span>}</span>
                 <ChevronDown size={18} className={`mt-1 shrink-0 text-slate-500 transition ${ver ? 'rotate-180' : ''}`} />
               </button>
             </div>
