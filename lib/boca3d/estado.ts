@@ -1,6 +1,6 @@
 // Pasa lo que hay en el odontograma a lo que se pinta en el modelo 3D
 export type Condicion = 'lesion' | 'pendiente' | 'realizado' | 'previo'
-export type Marca = { nombre: string; condicion: Condicion; caras: string[]; zona?: string } // caras: V, M, D, O, L. Vacío: toda la pieza
+export type Marca = { nombre: string; condicion: Condicion; caras: string[]; zona?: string; icono?: string | null } // caras: V, M, D, O, L. Vacío: toda la pieza
 export type BocaPaciente = Record<string, Marca[]> // la clave 0 guarda lo general, que no es de un diente
 export const COLOR: Record<Condicion, string> = { lesion: '#0f172a', pendiente: '#dc2626', realizado: '#059669', previo: '#2563eb' }
 export const NOMBRE: Record<Condicion, string> = { lesion: 'Lesión', pendiente: 'Por hacer o en proceso', realizado: 'Realizado', previo: 'Preexistencia' }
@@ -20,7 +20,7 @@ export function bocaDelPaciente(dentadura: Record<string, any>, items: any[], es
     for (const [c, h] of Object.entries(x?.caras || {})) if (h) porNombre.set(String(h), [...(porNombre.get(String(h)) || []), ...leerCaras(c)])
     for (const [h, caras] of porNombre) poner(d, { nombre: h, condicion: esLesion(h) ? 'lesion' : 'previo', caras })
   }
-  for (const t of items || []) { const caras = leerCaras(t.cara); const m: Marca = { nombre: t.display_nombre, condicion: t.estado === 'realizado' ? 'realizado' : 'pendiente', caras: caras.length === 5 ? [] : caras }
+  for (const t of items || []) { const caras = leerCaras(t.cara); const m: Marca = { nombre: t.display_nombre, condicion: t.estado === 'realizado' ? 'realizado' : 'pendiente', caras: caras.length === 5 ? [] : caras, icono: t.icono_tipo || t.prestaciones?.icono_tipo || null }
     if (t.diente_id) poner(t.diente_id, m); else if (t.zona && dientesDeZona) for (const d of dientesDeZona(t.zona)) poner(d, { ...m, caras: [], zona: t.zona }); else if (dientesDeZona) poner(0, m) }
   return b
 }

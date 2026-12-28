@@ -151,11 +151,11 @@ function DibujoMarca({ marca, forma, idx }: { marca: Marca; forma: typeof FORMA[
 export type ElementoPieza = { nombre: string; icono?: string | null; color: string }
 
 // Pieza dibujada con sus marcas. invert: pieza inferior (raíz hacia abajo).
-export function DienteDibujo({ id, invert = false, elementos = [], ausente = false, colorAusente = '#0f172a', className = '', anidado = false, sobreOscuro = false }: { id: number; invert?: boolean; elementos?: ElementoPieza[]; ausente?: boolean; colorAusente?: string; className?: string; anidado?: boolean; sobreOscuro?: boolean }) {
+export function DienteDibujo({ id, invert = false, elementos = [], ausente = false, colorAusente = '#0f172a', className = '', anidado = false, sobreOscuro = false, sinEtiquetas = false }: { id: number; invert?: boolean; elementos?: ElementoPieza[]; ausente?: boolean; colorAusente?: string; className?: string; anidado?: boolean; sobreOscuro?: boolean; sinEtiquetas?: boolean }) {
   const forma = FORMA[tipoDePieza(Number(id))]
   const marcas = ausente ? [] : elementos.map(el => marcaDe(el.nombre, el.icono || null, el.color)).filter(Boolean) as Marca[]
   const dibujos = marcas.filter(m => m.tipo !== 'etiqueta')
-  const etiquetas = marcas.filter(m => m.tipo === 'etiqueta').slice(0, 2)
+  const etiquetas = sinEtiquetas ? [] : marcas.filter(m => m.tipo === 'etiqueta').slice(0, 2)
   const voltear = invert ? 'translate(0 120) scale(1 -1)' : undefined
   const yCorona = invert ? 26 : 94
   return (
@@ -179,6 +179,24 @@ export function DienteDibujo({ id, invert = false, elementos = [], ausente = fal
       ))}
     </svg>
   )
+}
+
+// Los logos de una pieza en chico, para el modelo 3D: el mismo dibujo del odontograma y las siglas aparte, para que se lean.
+export function LogosPieza({ id, elementos }: { id: number; elementos: ElementoPieza[] }) {
+  const falta = elementos.find(e => /extrac|exodoncia|ausente/.test(`${e.icono || ''} ${e.nombre}`.toLowerCase()))
+  const siglas = falta ? [] : elementos.map(e => marcaDe(e.nombre, e.icono || null, e.color)).filter((m): m is Marca => m?.tipo === 'etiqueta').filter((m, i, l) => l.findIndex(x => x.texto === m.texto && x.color === m.color) === i)
+  const dibujo = !!falta || elementos.some(e => { const m = marcaDe(e.nombre, e.icono || null, e.color); return m && m.tipo !== 'etiqueta' })
+  return <span className="flex items-center justify-center gap-1">
+    {dibujo && <span className="block h-9 w-[18px] sm:h-11 sm:w-[22px]"><DienteDibujo id={id} invert={[3, 4, 7, 8].includes(Math.floor(id / 10))} elementos={elementos} ausente={!!falta} colorAusente={falta && /^ausente$/i.test(falta.nombre) ? '#0f172a' : falta?.color} sinEtiquetas /></span>}
+    {siglas.length > 0 && <span className="flex flex-col gap-0.5">{siglas.slice(0, 2).map(m => <span key={`${m.texto}${m.color}`} className="rounded px-1 text-[11px] font-extrabold leading-4 text-white" style={{ background: m.color }}>{m.texto}</span>)}{siglas.length > 2 && <span className="text-[11px] font-bold leading-3 text-slate-600">+{siglas.length - 2}</span>}</span>}
+  </span>
+}
+
+// Logo de una sola prestación o hallazgo para listas chicas. Las siglas van en grande, porque sobre el diente no se leen.
+export function LogoLista({ nombre, icono, color }: ElementoPieza) {
+  const m = marcaDe(nombre, icono || null, color)
+  return <span className="grid h-9 w-7 shrink-0 place-items-center" aria-hidden="true">{m?.tipo === 'etiqueta' ? <span className="rounded px-1 text-[11px] font-extrabold leading-4 text-white" style={{ background: color }}>{m.texto}</span>
+    : <svg viewBox="12 -12 76 144" className="h-9 w-5"><LogoTratamiento hallazgo={nombre} iconoKey={icono || ''} colorOverride={color} /></svg>}</span>
 }
 
 // Ícono de sextante o arcada: el arco completo en gris y la parte elegida destacada
