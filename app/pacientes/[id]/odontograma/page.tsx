@@ -1,15 +1,19 @@
 'use client'
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { 
   Loader2, ChevronLeft, X, User, Baby, 
-  Trash2, Info, CalendarDays, EyeOff, Settings, CheckCircle2, ChevronRight, Activity, Stethoscope
+  Trash2, Info, CalendarDays, EyeOff, Settings, CheckCircle2, ChevronRight, Activity, Stethoscope, Box
 } from 'lucide-react'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
+import dynamic from 'next/dynamic'
+import { bocaDelPaciente } from '@/lib/boca3d/estado'
 import { DienteDibujo, IconoZona, type ElementoPieza, LogoTratamiento } from '@/components/DienteDibujo'
+
+const Odontograma3D = dynamic(() => import('@/components/Boca3D/Odontograma3D'), { ssr: false })
 
 // DENTICIÓN PERMANENTE
 const c1 = [18, 17, 16, 15, 14, 13, 12, 11];
@@ -64,6 +68,9 @@ export default function OdontogramaHistorialPage() {
   const [todosLosTratamientos, setTodosLosTratamientos] = useState<any[]>([])
   const [historial, setHistorial] = useState<any[]>([])
   const [vistaTemporal, setVistaTemporal] = useState(false) 
+  const [ver3D, setVer3D] = useState(false)
+  const boca3D = useMemo(() => bocaDelPaciente(dentadura, todosLosTratamientos, h => LESIONES_LISTA.some(l => l.toLowerCase() === h.toLowerCase()) || h.toLowerCase().includes('mal estado')), [dentadura, todosLosTratamientos])
+  const cerrar3D = useCallback(() => setVer3D(false), [])
   const [verInfoElemento, setVerInfoElemento] = useState<number | string | null>(null)
   
   // ESTADOS PARA AUDITORÍA
@@ -273,7 +280,7 @@ export default function OdontogramaHistorialPage() {
 
         {/* ODONTOGRAMA VISUAL */}
         <section id="odontograma-historial" className="bg-white p-4 sm:p-8 md:p-12 rounded-[1.25rem] sm:rounded-3xl shadow-sm border border-slate-200/80 overflow-visible relative">
-          <div className="flex items-center gap-3 mb-8 text-blue-600 border-b border-slate-100 pb-6">
+          <div className="flex flex-wrap items-center gap-3 mb-8 text-blue-600 border-b border-slate-100 pb-6">
             <div className="bg-blue-50 p-2.5 rounded-2xl shadow-inner">
               <Stethoscope size={22} strokeWidth={2.5}/>
             </div>
@@ -281,6 +288,8 @@ export default function OdontogramaHistorialPage() {
               <h2 className="text-xl font-bold uppercase tracking-tight text-slate-800">Odontograma Histórico</h2>
               <p className="text-[10px] font-bold text-slate-400 tracking-wide mt-0.5">Tratamientos Iniciados y Realizados</p>
             </div>
+            <button type="button" onClick={() => setVer3D(true)} className="ml-auto flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-[#047C91] px-4 text-sm font-bold text-white hover:bg-[#036477]"><Box size={17} /> <span>Ver en 3D</span></button>
+            {ver3D && <Odontograma3D boca={boca3D} temporal={vistaTemporal} onCerrar={cerrar3D} />}
           </div>
 
           {/* En celular los dientes no caben: se desliza de lado */}
