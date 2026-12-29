@@ -30,7 +30,7 @@ export function useCobroTuu() {
 }
 
 function Ventana({ cobro, cambiar, cerrar }: { cobro: Partial<CobroTuu>; cambiar: (c: Partial<CobroTuu>) => void; cerrar: (r: Final) => void }) {
-  const [boleta, setBoleta] = useState(cobro.boleta || ''), [guardando, setGuardando] = useState(false), [error, setError] = useState(''), [aviso, setAviso] = useState('')
+  const [boleta, setBoleta] = useState(cobro.boleta || cobro.operacion || ''), [guardando, setGuardando] = useState(false), [error, setError] = useState(''), [aviso, setAviso] = useState('')
   const espera = cobro.estado === 'enviado' || cobro.estado === 'sin_confirmar', id = cobro.id!
   useEffect(() => {
     if (!espera) return
@@ -47,10 +47,10 @@ function Ventana({ cobro, cambiar, cerrar }: { cobro: Partial<CobroTuu>; cambiar
     t = setTimeout(mirar, 3000)
     return () => { vivo = false; clearTimeout(t) }
   }, [espera, id]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (cobro.boleta) setBoleta(b => b || cobro.boleta!) }, [cobro.boleta])
+  useEffect(() => { const n = cobro.boleta || cobro.operacion; if (n) setBoleta(b => b || n) }, [cobro.boleta, cobro.operacion])
 
   const registrar = async () => {
-    if (!boleta.trim()) return setError('Escribe el N° de boleta que imprimió la máquina.')
+    if (!boleta.trim()) return setError('Escribe el N° de boleta o de comprobante.')
     setGuardando(true); setError('')
     try { const r = await registrarCobroTuu(id, boleta); if (r.ok) return cerrar(r.dato); setError(r.error) } catch { setError('Se cortó internet. Aprieta de nuevo: el pago no se duplica.') }
     setGuardando(false)
@@ -68,7 +68,7 @@ function Ventana({ cobro, cambiar, cerrar }: { cobro: Partial<CobroTuu>; cambiar
           {fin && <><XCircle size={40} className="mx-auto text-red-600" /><h2 id="tuu-t" className="mt-3 text-lg font-bold text-slate-900">{e === 'cancelado' ? 'Cobro cancelado' : e === 'rechazado' ? 'Pago rechazado' : 'No se envió el cobro'}</h2><p className="mt-1 text-sm font-medium text-slate-600">{cobro.error || 'No se registró ningún pago.'}</p></>}
         </div>
         {e === 'aprobado' ? <form className="mt-5 text-left" onSubmit={x => { x.preventDefault(); registrar() }}>
-          <label className="block text-sm font-bold text-slate-700">N° de boleta que imprimió la máquina<input autoFocus inputMode="numeric" value={boleta} onChange={x => setBoleta(x.target.value)} className="mt-1 h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 outline-none focus:border-[#047C91]" /></label>
+          <label className="block text-sm font-bold text-slate-700">N° de boleta o comprobante<span className="block font-medium text-slate-600">Es el que sale con # en el comprobante. Si además emites una boleta con número, cámbialo por ese.</span><input autoFocus inputMode="numeric" value={boleta} onChange={x => setBoleta(x.target.value)} className="mt-1 h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 outline-none focus:border-[#047C91]" /></label>
           {error && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{error}</p>}
           <button disabled={guardando} className={`${boton} mt-4 bg-[#047C91] text-white`}>{guardando ? 'Registrando…' : 'Registrar pago'}</button>
           <button type="button" disabled={guardando} onClick={() => cerrar('pendiente')} className={`${boton} mt-1 text-slate-600`}>Terminar después</button>
