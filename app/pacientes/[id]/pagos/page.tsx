@@ -14,6 +14,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import ModalRxTomada from '@/components/Modales/ModalRxTomada'
 import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
 import { pdfDeElemento } from '@/lib/correo/pdfCliente'
+import HistorialDentalink from '@/components/Pagos/HistorialDentalink'
 import { BotonTuu, PendientesTuu, esTarjeta, useCobroTuu } from '@/components/Pagos/CobroTuu'
 import ModalAbonoTratamientos, { type TratamientoPorPagar, type PrestacionPorPagar, type MedioAbono } from '@/components/Pagos/ModalAbonoTratamientos'
 
@@ -1179,6 +1180,7 @@ export default function PagosPacientePage() {
                     </div>
                 )}
             </div>
+            <HistorialDentalink pacienteId={paciente_id} pagos={historialPagos.flatMap((g: any) => g.rawPagos || [])} />
           </aside>
         </div>
       </div>

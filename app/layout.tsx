@@ -366,6 +366,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                               <SidebarSubLink href="/administracion/box" label="Gestión de Box" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/administracion/correos" label="Correos automáticos" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/administracion/importar-rx" label="Importar radiografías" onClick={() => setMobileMenuOpen(false)} />
+                              <SidebarSubLink href="/administracion/importar-pagos" label="Importar pagos" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/administracion/correos/navidad" label="Saludo de Navidad" onClick={() => setMobileMenuOpen(false)} />
 
                               <GroupTitle title="Operaciones" />
@@ -582,6 +583,7 @@ const NOMBRES_RUTA: Record<string, [string, string]> = {
   '/administracion/box': ['Gestión de box', 'Administración'],
   '/administracion/correos': ['Correos automáticos', 'Administración'],
   '/administracion/importar-rx': ['Importar radiografías', 'Administración'],
+  '/administracion/importar-pagos': ['Importar pagos de Dentalink', 'Administración'],
   '/administracion/correos/navidad': ['Saludo de Navidad', 'Administración'],
   '/administracion/inventario': ['Inventario', 'Administración'],
   '/administracion/laboratorios': ['Laboratorios', 'Administración'],
