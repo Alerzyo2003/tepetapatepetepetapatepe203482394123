@@ -10,6 +10,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import { abrirCaja, cerrarCaja, puedeGestionarCaja, resumirPagosCaja } from '@/lib/cajas'
+import { PendientesTuu } from '@/components/Pagos/CobroTuu'
 import { RUTA_SIN_PERMISO } from '@/lib/permisos'
 
 const money = (v: number) => `$${Math.round(Number(v) || 0).toLocaleString('es-CL')}`
@@ -176,6 +177,8 @@ export default function GestionCajasPage() {
             </button>
           </div>
         </header>
+
+        <PendientesTuu esAdmin={esAdmin} />
 
         <div className="flex items-start gap-3 bg-[#F4F6F9] border border-[#047C91]/20 rounded-2xl p-4 max-w-[950px]">
           <Info size={18} className="text-[#047C91] shrink-0 mt-0.5" />
