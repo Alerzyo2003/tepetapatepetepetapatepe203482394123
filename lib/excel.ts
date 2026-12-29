@@ -263,7 +263,7 @@ function crc32(datos: Uint8Array) {
   return (c ^ 0xFFFFFFFF) >>> 0;
 }
 
-function crearZip(archivos: { nombre: string; texto: string }[]): Uint8Array {
+export function crearZip(archivos: { nombre: string; texto?: string; datos?: Uint8Array }[]): Uint8Array {
   const enc = new TextEncoder();
   const d = new Date();
   const hora = (d.getHours() << 11) | (d.getMinutes() << 5) | Math.floor(d.getSeconds() / 2);
@@ -272,10 +272,10 @@ function crearZip(archivos: { nombre: string; texto: string }[]): Uint8Array {
   let offset = 0;
 
   for (const a of archivos) {
-    const nombre = enc.encode(a.nombre), datos = enc.encode(a.texto), crc = crc32(datos);
+    const nombre = enc.encode(a.nombre), datos = a.datos || enc.encode(a.texto || ''), crc = crc32(datos), utf8 = nombre.length > a.nombre.length ? 0x0800 : 0; // nombres con tilde
     const local = new Uint8Array(30 + nombre.length + datos.length);
     const vl = new DataView(local.buffer);
-    vl.setUint32(0, 0x04034b50, true); vl.setUint16(4, 20, true); vl.setUint16(6, 0, true); vl.setUint16(8, 0, true);
+    vl.setUint32(0, 0x04034b50, true); vl.setUint16(4, 20, true); vl.setUint16(6, utf8, true); vl.setUint16(8, 0, true);
     vl.setUint16(10, hora, true); vl.setUint16(12, fecha, true); vl.setUint32(14, crc, true);
     vl.setUint32(18, datos.length, true); vl.setUint32(22, datos.length, true);
     vl.setUint16(26, nombre.length, true); vl.setUint16(28, 0, true);
@@ -283,7 +283,7 @@ function crearZip(archivos: { nombre: string; texto: string }[]): Uint8Array {
 
     const central = new Uint8Array(46 + nombre.length);
     const vc = new DataView(central.buffer);
-    vc.setUint32(0, 0x02014b50, true); vc.setUint16(4, 20, true); vc.setUint16(6, 20, true); vc.setUint16(8, 0, true);
+    vc.setUint32(0, 0x02014b50, true); vc.setUint16(4, 20, true); vc.setUint16(6, 20, true); vc.setUint16(8, utf8, true);
     vc.setUint16(10, 0, true); vc.setUint16(12, hora, true); vc.setUint16(14, fecha, true); vc.setUint32(16, crc, true);
     vc.setUint32(20, datos.length, true); vc.setUint32(24, datos.length, true); vc.setUint16(28, nombre.length, true);
     vc.setUint32(42, offset, true);

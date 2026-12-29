@@ -13,7 +13,8 @@ import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import { procesarImagen, ES_IMAGEN, formatoPeso, tipoDeArchivo, tipoPermitido } from '@/lib/imagenes'
-import { firmarArchivos } from '@/lib/archivosPrivados'
+import { descargarFirmado, firmarArchivos } from '@/lib/archivosPrivados'
+import { crearZip } from '@/lib/excel'
 import BotonScanner from '@/components/Scanner/BotonScanner'
 
 export default function DocumentosPage() {
@@ -31,6 +32,7 @@ export default function DocumentosPage() {
   const [seleccionado, setSeleccionado] = useState<any>(null)
   const [editando, setEditando] = useState({ titulo: '', descripcion: '' })
   const [zoom, setZoom] = useState(1)
+  const [descargando, setDescargando] = useState(false)
 
   // ESTADOS: SELECCIÓN MÚLTIPLE, RENOMBRADO Y DESCARGA EN BLOQUE
   const [modoSeleccion, setModoSeleccion] = useState(false)
@@ -79,7 +81,7 @@ export default function DocumentosPage() {
 
   // Nombre de descarga con su extensión (ej. "RX panorámica.webp")
   const nombreDescarga = (doc: any) => {
-    const nombre = doc.titulo || doc.nombre_archivo || 'documento_clinico'
+    const nombre = String(doc.titulo || doc.nombre_archivo || 'documento_clinico').replace(/[\\/:*?"<>|]+/g, '-')
     const ext = String(doc.url_archivo || '').split('?')[0].split('.').pop()
     return ext && ext.length <= 5 && !nombre.toLowerCase().endsWith(`.${ext.toLowerCase()}`) ? `${nombre}.${ext}` : nombre
   }
@@ -258,50 +260,42 @@ export default function DocumentosPage() {
     }
   }
 
-  const descargarMultiples = async () => {
-    const toastId = toast.loading(`Preparando ${seleccionMultiples.length} descargas...`);
-    const docsADescargar = seleccionMultiples
-      .map(id => documentos.find(d => d.id === id))
-      .filter(Boolean);
+  const descargar = (doc: any) => {
+    if (!descargarFirmado(doc.signedUrl, nombreDescarga(doc))) toast.error('No se pudo descargar. Recarga la página e intenta de nuevo.')
+  }
 
-    let descargasExitosas = 0;
-    let descargasFallidas = 0;
-
-    for (const doc of docsADescargar) {
-      if (!doc) continue;
-      try {
-        const response = await fetch(doc.signedUrl);
-        if (!response.ok) throw new Error('La respuesta de la red no fue correcta.');
-        const blob = await response.blob();
-
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = nombreDescarga(doc);
-        document.body.appendChild(link);
-        link.click();
-        
-        document.body.removeChild(link);
-        window.URL.revokeObjectURL(url);
-        
-        descargasExitosas++;
-        toast.loading(`Descargado ${descargasExitosas} de ${docsADescargar.length}: ${doc.titulo || doc.nombre_archivo}`, { id: toastId });
-
-        await new Promise(resolve => setTimeout(resolve, 500));
-      } catch (error) {
-        console.error(`Error al descargar ${doc.nombre_archivo}:`, error);
-        descargasFallidas++;
-      }
-    }
-
-    if (descargasFallidas > 0) {
-      toast.error(`${descargasFallidas} archivo(s) no se pudieron descargar.`, { id: toastId, duration: 5000 });
-    } else {
-      toast.success(`Se iniciaron ${descargasExitosas} descargas con éxito.`, { id: toastId, duration: 5000 });
-    }
-
-    setSeleccionMultiples([]);
-    setModoSeleccion(false);
+  // Varias juntas: un solo ZIP
+  const descargarVarias = async (docs: any[]) => {
+    if (docs.length === 1) return descargar(docs[0])
+    if (!docs.length || descargando) return
+    setDescargando(true)
+    const aviso = toast.loading(`Preparando ${docs.length} archivos...`)
+    try {
+      const listos: ({ nombre: string; datos: Uint8Array } | null)[] = docs.map(() => null)
+      let sig = 0, n = 0
+      await Promise.all(Array.from({ length: 6 }, async () => {
+        while (sig < docs.length) {
+          const k = sig++
+          try {
+            const r = await fetch(docs[k].signedUrl); if (!r.ok) throw new Error(String(r.status))
+            listos[k] = { nombre: nombreDescarga(docs[k]), datos: new Uint8Array(await r.arrayBuffer()) }
+          } catch (e) { console.error('No se pudo descargar', docs[k].nombre_archivo, e) }
+          toast.loading(`Preparando ${++n} de ${docs.length}...`, { id: aviso })
+        }
+      }))
+      const usados = new Map<string, number>() // dos con el mismo título: "bw der.webp", "bw der (2).webp"
+      const archivos = listos.filter(x => x !== null).map(x => {
+        const c = usados.get(x.nombre.toLowerCase()) || 0; usados.set(x.nombre.toLowerCase(), c + 1)
+        return c ? { ...x, nombre: x.nombre.replace(/(\.[^.]+)?$/, ` (${c + 1})$1`) } : x
+      })
+      if (!archivos.length) throw new Error('sin archivos')
+      const url = URL.createObjectURL(new Blob([crearZip(archivos) as BlobPart], { type: 'application/zip' })), a = document.createElement('a')
+      a.href = url; a.download = `Radiografías ${pacienteCorreo ? `${pacienteCorreo.nombre} ${pacienteCorreo.apellido}`.trim() : ''}`.trim().replace(/[\\/:*?"<>|]+/g, '-') + '.zip'
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000)
+      if (archivos.length < docs.length) toast.warning(`Faltaron ${docs.length - archivos.length} archivos. Intenta de nuevo.`, { id: aviso, duration: 8000 })
+      else toast.success(`${archivos.length} archivos descargados`, { id: aviso })
+      setSeleccionMultiples([]); setModoSeleccion(false)
+    } catch { toast.error('No se pudieron descargar. Intenta de nuevo.', { id: aviso }) } finally { setDescargando(false) }
   }
 
   const eliminarMultiples = async () => {
@@ -355,7 +349,7 @@ export default function DocumentosPage() {
       <div className="max-w-7xl mx-auto space-y-6 md:space-y-8">
         
         {/* HEADER PRINCIPAL */}
-        <div className="bg-white p-5 md:p-6 lg:p-8 rounded-[1.25rem] lg:rounded-3xl shadow-sm border border-slate-200/80 flex flex-col md:flex-row justify-between items-start md:items-center gap-5 md:gap-6">
+        <div className="bg-white p-5 md:p-6 lg:p-8 rounded-[1.25rem] lg:rounded-3xl shadow-sm border border-slate-200/80 flex flex-col 2xl:flex-row justify-between items-start 2xl:items-center gap-5 md:gap-6">
           <div className="flex items-center gap-4">
             <div className="bg-gradient-to-br from-blue-600 to-blue-800 p-3 md:p-4 rounded-xl md:rounded-2xl text-white shadow-xl shadow-blue-600/20">
               <FileText size={24} strokeWidth={2.5} />
@@ -365,7 +359,7 @@ export default function DocumentosPage() {
               <p className="text-slate-400 text-[11px] md:text-[11px] font-bold tracking-wide mt-1">Expediente digital del paciente</p>
             </div>
           </div>
-          <div className="flex flex-col sm:flex-row w-full md:w-auto items-stretch sm:items-center gap-3">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap w-full 2xl:w-auto items-stretch sm:items-center gap-3">
             <button 
               onClick={() => {
                 setModoSeleccion(!modoSeleccion);
@@ -376,6 +370,12 @@ export default function DocumentosPage() {
               {modoSeleccion ? <X size={16} strokeWidth={2.5} /> : <ListChecks size={16} strokeWidth={2.5}/>}
               {modoSeleccion ? 'Cancelar Selección' : 'Selección Múltiple'}
             </button>
+
+            {documentos.length > 1 && (
+              <button onClick={() => descargarVarias(documentos)} disabled={descargando} className="w-full sm:w-auto px-6 py-3.5 rounded-[1rem] md:rounded-2xl font-bold text-[11px] uppercase transition-all flex justify-center items-center gap-2 shadow-sm bg-white/90 border border-white/80 text-slate-700 hover:bg-white disabled:opacity-50">
+                {descargando ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} strokeWidth={2.5} />} Descargar todas ({documentos.length})
+              </button>
+            )}
 
             <BotonScanner alCapturar={fetchDocumentos} className="w-full sm:w-auto px-6 py-3.5 rounded-[1rem] md:rounded-2xl font-bold text-[11px] uppercase transition-all flex justify-center items-center gap-2 shadow-sm bg-white/90 border border-white/80 text-slate-700 hover:bg-white" />
 
@@ -442,6 +442,12 @@ export default function DocumentosPage() {
                          <Maximize2 className="text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-md" size={20} />
                     </div>
                   )}
+                  {!modoSeleccion && (
+                    <button type="button" onClick={(e) => { e.stopPropagation(); descargar(doc) }} title="Descargar" aria-label={`Descargar ${doc.titulo || doc.nombre_archivo}`}
+                      className="absolute bottom-2 right-2 grid size-11 place-items-center rounded-xl bg-[#047C91] text-white shadow-lg transition-colors hover:bg-[#036477] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#047C91]">
+                      <Download size={20} strokeWidth={2.5} />
+                    </button>
+                  )}
                 </div>
                 <div className="px-1 text-center">
                   <p className="text-[11px] md:text-[11px] font-bold text-slate-800 uppercase truncate leading-tight">{doc.titulo || doc.nombre_archivo}</p>
@@ -474,7 +480,7 @@ export default function DocumentosPage() {
                     <p className="font-bold text-xs">{seleccionMultiples.length} archivos</p>
                   </div>
                   <div className="flex flex-wrap md:flex-nowrap items-center justify-center gap-2 w-full md:w-auto">
-                      <button onClick={descargarMultiples} className="flex-1 md:flex-none px-4 md:px-5 py-2.5 md:py-3 bg-emerald-600 text-white hover:bg-emerald-500 rounded-xl text-[11px] md:text-[11px] font-bold uppercase tracking-wide transition-all flex items-center justify-center gap-2 shadow-md">
+                      <button onClick={() => descargarVarias(documentos.filter(d => seleccionMultiples.includes(d.id)))} disabled={descargando} aria-label="Descargar seleccionados" className="flex-1 md:flex-none px-4 md:px-5 py-2.5 md:py-3 bg-emerald-600 text-white hover:bg-emerald-500 rounded-xl text-[11px] md:text-[11px] font-bold uppercase tracking-wide transition-all flex items-center justify-center gap-2 shadow-md">
                           <Download size={14} strokeWidth={2.5}/> <span className="hidden sm:inline">Descargar</span>
                       </button>
                       <button onClick={() => {
@@ -572,13 +578,7 @@ export default function DocumentosPage() {
                     {/* BOTÓN DESCARGA INDIVIDUAL */}
                     <div className="absolute top-4 right-4 lg:top-8 lg:right-8 flex gap-3 z-30">
                       <button 
-                        onClick={() => {
-                          const link = document.createElement('a'); link.href = seleccionado.signedUrl;
-                          link.download = nombreDescarga(seleccionado);
-                          link.target = '_blank'; link.rel = 'noopener noreferrer';
-                          document.body.appendChild(link); link.click();
-                          document.body.removeChild(link); toast.success("Descarga iniciada");
-                        }}
+                        onClick={() => descargar(seleccionado)}
                         className="bg-slate-900/50 lg:bg-slate-900 text-white p-2.5 lg:p-3 rounded-full lg:rounded-2xl hover:bg-blue-600 transition-all shadow-lg border border-white/10"
                         title="Descargar archivo original"
                       >
