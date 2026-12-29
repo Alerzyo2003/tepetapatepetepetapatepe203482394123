@@ -13,7 +13,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch"
 import { procesarImagen, ES_IMAGEN, tipoDeArchivo, tipoPermitido } from '@/lib/imagenes'
-import { firmarArchivos } from '@/lib/archivosPrivados'
+import { descargarFirmado, firmarArchivos } from '@/lib/archivosPrivados'
 import BotonScanner from '@/components/Scanner/BotonScanner'
 
 // Bucket privado donde se guardan los archivos (el mismo que usa "RX y Multimedia")
@@ -342,11 +342,15 @@ export default function PacienteArchivosPage() {
                         <Eye size={16} />
                       </button>
                     )}
-                    {arc.signedUrl && (
+                    {arc.signedUrl && ((arc.tipo_archivo || '').includes('image') ? (
+                      <button onClick={() => { const n = String(arc.titulo || arc.nombre_archivo || 'archivo').replace(/[\\/:*?"<>|]+/g, '-'), ext = String(arc.url_archivo || '').split('?')[0].split('.').pop() || ''; descargarFirmado(arc.signedUrl, ext.length > 5 || n.toLowerCase().endsWith(`.${ext.toLowerCase()}`) ? n : `${n}.${ext}`) }} className="p-2.5 bg-white rounded-xl text-slate-900 hover:bg-blue-600 hover:text-white transition-all" title="Descargar" aria-label="Descargar">
+                        <Download size={16} />
+                      </button>
+                    ) : (
                       <a href={arc.signedUrl} target="_blank" rel="noopener noreferrer" className="p-2.5 bg-white rounded-xl text-slate-900 hover:bg-blue-600 hover:text-white transition-all" title="Abrir en otra pestaña">
-                        {(arc.tipo_archivo || '').includes('image') ? <Download size={16} /> : <ExternalLink size={16} />}
+                        <ExternalLink size={16} />
                       </a>
-                    )}
+                    ))}
                     
                     {/* BOTÓN EDITAR */}
                     <button onClick={() => abrirModalEdicion(arc)} className="p-2.5 bg-white rounded-xl text-slate-900 hover:bg-amber-500 hover:text-white transition-all" title="Editar detalles">
