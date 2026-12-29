@@ -16,7 +16,8 @@ const MENSAJES: Record<string, string> = {
   'MR-180': 'La máquina tiene muchos cobros en espera. Termínalos o cancélalos ahí.', 'INT-MIDDLEWARE-429': 'TUU permite un cobro por minuto. Espera un momento e intenta de nuevo.',
 }
 const YA_RECIBIDO = ['MR-191', 'MR-203'] // la solicitud ya estaba en TUU: se sigue consultando
-const ESTADOS: Record<string, EstadoTuu> = { pending: 'enviado', 0: 'enviado', sent: 'enviado', 1: 'enviado', processing: 'enviado', 3: 'enviado', canceled: 'cancelado', cancelled: 'cancelado', 2: 'cancelado', failed: 'rechazado', 4: 'rechazado', completed: 'aprobado', 5: 'aprobado' }
+const ESTADOS: Record<string, EstadoTuu> = { pending: 'enviado', 0: 'enviado', sent: 'enviado', 1: 'enviado', processing: 'enviado', 3: 'enviado', canceled: 'cancelado', cancelled: 'cancelado', 2: 'cancelado', abandoned: 'cancelado', // no está en la documentación: la máquina nunca lo tomó
+  failed: 'rechazado', 4: 'rechazado', completed: 'aprobado', 5: 'aprobado' }
 
 export type RespuestaTuu = { tipo: 'ok'; estado: EstadoTuu | null; monto: number | null; operacion: string; boleta: string; crudo: any } | { tipo: 'rechazo'; mensaje: string; crudo: any } | { tipo: 'no_existe' } | { tipo: 'sin_respuesta' }
 

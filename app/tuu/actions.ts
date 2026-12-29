@@ -52,6 +52,8 @@ export async function crearCobroTuu(p: { id: string; pacienteId: string; metodo:
     const monto = p.lineas.filter(l => l.metodo_pago === p.metodo).reduce((s, l) => s + l.monto, 0)
     if (monto < 100) throw new Error('El monto mínimo para la máquina es $100.')
     const previo = await leer(p.id); if (previo) return limpio(await refrescar(previo))
+    const { data: dudosos, error: e8 } = await supabaseAdmin.from('cobros_tuu').select('id').eq('paciente_id', p.pacienteId).eq('estado', 'sin_confirmar'); if (e8) throw e8
+    for (const d of dudosos || []) await refrescar(await leer(d.id)) // puede que TUU ya lo haya dado por cancelado
     const { data: aMedias, error: e9 } = await supabaseAdmin.from('cobros_tuu').select('id').eq('paciente_id', p.pacienteId).in('estado', ['aprobado', 'revisar', 'sin_confirmar']).is('registrado_en', null).limit(1); if (e9) throw e9
     if (aMedias?.length) throw new Error('Este paciente tiene un cobro de la máquina sin terminar. Termínalo antes de cobrar de nuevo.')
     const { data: abiertos, error: e0 } = await supabaseAdmin.from('cobros_tuu').select('id').eq('dispositivo', maquinaTuu()).eq('estado', 'enviado'); if (e0) throw e0
@@ -73,7 +75,7 @@ export async function registrarCobroTuu(id: string, boleta: string): Promise<R<{
     const ref = c.operacion ? `TUU ${c.operacion}` : `TUU ${c.id.slice(0, 8)}`
     if (c.registrado_en) return { ids: c.pagos_ids || [], boleta: c.boleta || '', ref, metodo }
     if (c.estado !== 'aprobado') throw new Error('Este cobro no está aprobado.')
-    const n = String(boleta || '').trim().slice(0, 30); if (!n) throw new Error('Escribe el N° de boleta que imprimió la máquina.')
+    const n = String(boleta || '').trim().slice(0, 30); if (!n) throw new Error('Escribe el N° de boleta o de comprobante.')
     const cajas = [...new Set(c.lineas.map((l: any) => l.caja_id).filter(Boolean))] as string[]
     const { data: abiertas, error: e1 } = await supabaseAdmin.from('sesiones_caja').select('id').in('id', cajas).eq('estado', 'abierta'); if (e1) throw e1
     let caja: string | null = null // la caja original ya cerró: queda en la de quien lo registra
