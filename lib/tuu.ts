@@ -1,11 +1,11 @@
 // Pago remoto de TUU (Haulmer), solo servidor. Doc: https://developers.tuu.cl/docs/pago-remoto
-// Variables en Vercel: TUU_API_KEY, TUU_POS_SERIE (serie de la máquina) y TUU_TIPO_BOLETA (afecta | exenta).
+// En Vercel solo es obligatoria TUU_API_KEY. TUU_POS_SERIE y TUU_TIPO_BOLETA (afecta | exenta) sirven para cambiar la máquina o el tipo de boleta.
 const BASE = process.env.TUU_URL || 'https://integrations.payment.haulmer.com'
 export const TARJETAS: Record<string, number> = { 'Tarjeta de Crédito': 1, 'Tarjeta de Débito': 2 }
 export type EstadoTuu = 'enviado' | 'aprobado' | 'cancelado' | 'rechazado'
 
-export const maquinaTuu = () => (process.env.TUU_POS_SERIE || '').trim()
-const boleta = () => ({ afecta: 48, exenta: 99 } as Record<string, number>)[(process.env.TUU_TIPO_BOLETA || '').trim().toLowerCase()]
+export const maquinaTuu = () => (process.env.TUU_POS_SERIE || '6010B232571511579').trim()
+const boleta = () => ({ afecta: 48, exenta: 99 } as Record<string, number>)[(process.env.TUU_TIPO_BOLETA || 'exenta').trim().toLowerCase()]
 export const tuuConfigurado = () => !!(process.env.TUU_API_KEY && maquinaTuu() && boleta())
 
 const MENSAJES: Record<string, string> = {
