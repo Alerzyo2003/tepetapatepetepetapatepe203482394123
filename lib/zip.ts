@@ -1,11 +1,24 @@
 // Lee archivos ZIP (los que baja Google Drive) y .xlsx por partes, sin cargar todo en memoria.
-export type EntradaZip = { ruta: string; peso: number; leer: () => Promise<Blob> }
+export type EntradaZip = { ruta: string; peso: number; leer: () => Promise<Blob>; bytes: () => Promise<Uint8Array<ArrayBuffer>> }
+type Fuente = Blob | Uint8Array<ArrayBuffer>
 
-const vista = async (b: Blob, desde: number, hasta: number) => new DataView(await b.slice(desde, hasta).arrayBuffer())
-const u64 = (v: DataView, p: number) => v.getUint32(p, true) + v.getUint32(p + 4, true) * 4294967296
+const trozo = async (b: Fuente, desde: number, hasta: number) => (b instanceof Uint8Array ? b.slice(desde, hasta) : new Uint8Array(await b.slice(desde, hasta).arrayBuffer()))
+const vista = async (b: Fuente, desde: number, hasta: number) => new DataView((await trozo(b, desde, hasta)).buffer)
 
-export async function leerZip(zip: Blob): Promise<EntradaZip[]> {
-  const cola = Math.max(0, zip.size - 66000), fin = await vista(zip, cola, zip.size)
+// En memoria y sin pasar por Response/Blob: en algunos computadores ese camino falla con un "Failed to fetch" que no explica nada
+async function descomprimir(datos: Uint8Array<ArrayBuffer>, peso: number) {
+  try {
+    const d = new DecompressionStream('deflate-raw' as CompressionFormat), w = d.writable.getWriter(), l = d.readable.getReader(), r = new Uint8Array(peso); let n = 0
+    w.write(datos).catch(() => {}); w.close().catch(() => {}) // si falla, el error sale al leer
+    for (;;) { const { done, value } = await l.read(); if (done) break; r.set(value, n); n += value.length }
+    if (n === peso) return r
+  } catch { /* se intenta con la otra librería */ }
+  try { const r = (await import('fflate')).inflateSync(datos); if (r.length === peso) return r as Uint8Array<ArrayBuffer> } catch { /* dañado de verdad */ }
+  throw new Error('Un archivo dentro del ZIP o Excel está dañado o incompleto. Descárgalo de nuevo.')
+}
+
+export async function leerZip(zip: Fuente): Promise<EntradaZip[]> {
+  const total = zip instanceof Uint8Array ? zip.length : zip.size, cola = Math.max(0, total - 66000), fin = await vista(zip, cola, total)
   let e = -1
   for (let i = fin.byteLength - 22; i >= 0; i--) if (fin.getUint32(i, true) === 0x06054b50) { e = i; break }
   if (e < 0) throw new Error('El ZIP está incompleto o dañado. Descárgalo de nuevo.')
@@ -25,23 +38,24 @@ export async function leerZip(zip: Blob): Promise<EntradaZip[]> {
       if (id === 1) { let k = q + 4; if (peso === 0xffffffff) { peso = u64(v, k); k += 8 } if (comprimido === 0xffffffff) { comprimido = u64(v, k); k += 8 } if (lugar === 0xffffffff) lugar = u64(v, k) }
       q += 4 + l
     }
-    if (!ruta.endsWith('/')) r.push({ ruta, peso, leer: async () => {
-      const h = await vista(zip, lugar, lugar + 30); if (h.byteLength < 30 || h.getUint32(0, true) !== 0x04034b50) throw new Error('El ZIP está incompleto o dañado.')
-      const d = lugar + 30 + h.getUint16(26, true) + h.getUint16(28, true), datos = zip.slice(d, d + comprimido)
-      if (metodo === 0) return datos
-      if (metodo !== 8) throw new Error('El ZIP usa una compresión que no se puede leer.')
-      const s = await new Response(datos.stream().pipeThrough(new DecompressionStream('deflate-raw' as CompressionFormat))).blob()
-      if (s.size !== peso) throw new Error('El archivo dentro del ZIP está dañado.')
-      return s
-    } })
+    if (!ruta.endsWith('/')) {
+      const bytes = async () => {
+        const h = await vista(zip, lugar, lugar + 30); if (h.byteLength < 30 || h.getUint32(0, true) !== 0x04034b50) throw new Error('El ZIP está incompleto o dañado.')
+        const d = lugar + 30 + h.getUint16(26, true) + h.getUint16(28, true), datos = await trozo(zip, d, d + comprimido)
+        if (metodo === 0) return datos
+        if (metodo !== 8) throw new Error('El ZIP usa una compresión que no se puede leer.')
+        return descomprimir(datos, peso)
+      }
+      r.push({ ruta, peso, bytes, leer: async () => new Blob([await bytes()]) })
+    }
     p += 46 + n + x + c
   }
   return r
 }
 
 // Primera hoja de un .xlsx como filas de texto
-export async function leerXlsx(archivo: Blob): Promise<string[][]> {
-  const z = await leerZip(archivo), xml = async (n: string) => { const e = z.find(k => k.ruta === n); return e ? new DOMParser().parseFromString(await (await e.leer()).text(), 'application/xml') : null }
+export async function leerXlsx(archivo: Fuente): Promise<string[][]> {
+  const z = await leerZip(archivo), xml = async (n: string) => { const e = z.find(k => k.ruta === n); return e ? new DOMParser().parseFromString(new TextDecoder().decode(await e.bytes()), 'application/xml') : null }
   const de = (n: Element) => Array.from(n.getElementsByTagName('t')).filter(t => t.parentElement?.tagName !== 'rPh').map(t => t.textContent || '').join('')
   const comunes = await xml('xl/sharedStrings.xml'), textos = comunes ? Array.from(comunes.getElementsByTagName('si')).map(de) : []
   const nombre = z.map(k => k.ruta).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a, b) => Number(a.match(/\d+/)![0]) - Number(b.match(/\d+/)![0]))[0], hoja = nombre ? await xml(nombre) : null

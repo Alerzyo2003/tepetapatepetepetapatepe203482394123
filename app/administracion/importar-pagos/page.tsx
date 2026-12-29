@@ -31,18 +31,20 @@ export default function ImportarPagosPage() {
 
   async function abrir(l: FileList | null) {
     if (!l?.length) return
-    const archivos = Array.from(l); setOcupado('Leyendo los Excel…'); await dormir(50)
+    const archivos = Array.from(l); setOcupado('Leyendo los Excel…'); await dormir(50); let paso = 'No se pudo leer el archivo'
     try {
       const hojas: string[][][] = [], esPagos = (n: string) => /(^|\/)pagos[^/]*\.xlsx$/i.test(n)
       for (const f of archivos) {
-        if (/\.zip$/i.test(f.name)) { const e = (await leerZip(f)).filter(x => esPagos(x.ruta)); if (!e.length) throw new Error('En el ZIP no hay archivos de pagos (pagos_0.xlsx, pagos_1.xlsx…)'); for (const x of e) hojas.push(await leerXlsx(await x.leer())) }
-        else hojas.push(await leerXlsx(f))
+        // Se copia completo a la memoria primero: si el archivo está abierto en Excel o solo en la nube, se avisa aquí
+        const datos = await f.arrayBuffer().then(b => new Uint8Array(b), () => { throw new Error(`El computador no dejó leer "${f.name}". Ciérralo si está abierto en Excel, cópialo al Escritorio y elígelo de nuevo.`) })
+        if (/\.zip$/i.test(f.name)) { const e = (await leerZip(datos)).filter(x => esPagos(x.ruta)); if (!e.length) throw new Error('En el ZIP no hay archivos de pagos (pagos_0.xlsx, pagos_1.xlsx…)'); for (const x of e) hojas.push(await leerXlsx(await x.bytes())) }
+        else hojas.push(await leerXlsx(datos))
       }
       const { pagos, ruts } = leerPagos(hojas); if (!pagos.length) throw new Error('No se encontraron pagos en el archivo')
-      setOcupado('Cruzando con las fichas…')
+      setOcupado('Cruzando con las fichas…'); paso = 'No se pudieron consultar las fichas'
       const [fichas, planes, ya] = await Promise.all([todas<FichaPago>('pacientes', 'id, rut, nombre, apellido'), todas<PlanDentalink>('presupuestos', 'id, id_dentalink, paciente_id'), todas<{ numero: number }>('pagos_dentalink', 'numero', 'numero')])
       setCargados(new Set(ya.map(x => x.numero))); setCruces(cruzarPagos(pagos, ruts, fichas, planes.filter(p => p.id_dentalink != null))); setElegidas({}); setPrueba([])
-    } catch (e: any) { toast.error('No se pudo leer el archivo', { description: e?.message, duration: 12000 }) } finally { setOcupado('') }
+    } catch (e: any) { toast.error(paso, { description: e?.message, duration: 12000 }) } finally { setOcupado('') }
   }
 
   const r = useMemo(() => {
