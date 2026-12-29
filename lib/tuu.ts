@@ -41,8 +41,9 @@ async function pedir(ruta: string, cuerpo?: any): Promise<RespuestaTuu> {
   return { tipo: 'rechazo', mensaje: MENSAJES[codigo] || `TUU no aceptó el cobro${codigo ? ` (${codigo})` : ''}.`, crudo }
 }
 
+// La documentación de TUU escribe el monto exento de dos formas; con solo "exempAmount" responde RP-005 (29-12-2026)
 export function enviarATuu(id: string, monto: number, metodo: string) {
   const dte = boleta()
-  return pedir('Create', { idempotencyKey: id, amount: monto, device: maquinaTuu(), description: `Clinica Dignidad ${id.slice(0, 8)}`, dteType: dte, paymentMethod: TARJETAS[metodo], extradata: { ...(dte === 99 ? { exempAmount: monto } : {}), sourceName: 'AureoDent' } })
+  return pedir('Create', { idempotencyKey: id, amount: monto, device: maquinaTuu(), description: `Clinica Dignidad ${id.slice(0, 8)}`, dteType: dte, paymentMethod: TARJETAS[metodo], extraData: { ...(dte === 99 ? { exemptAmount: monto, exempAmount: monto } : {}), sourceName: 'AureoDent' } })
 }
 export const consultarTuu = (id: string) => pedir(`GetPaymentRequest/${id}`)
