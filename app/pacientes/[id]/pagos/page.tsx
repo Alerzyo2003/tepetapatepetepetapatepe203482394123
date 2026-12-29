@@ -14,7 +14,6 @@ import { motion, AnimatePresence } from 'framer-motion'
 import ModalRxTomada from '@/components/Modales/ModalRxTomada'
 import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
 import { pdfDeElemento } from '@/lib/correo/pdfCliente'
-import { BotonTuu, PendientesTuu, esTarjeta, useCobroTuu } from '@/components/Pagos/CobroTuu'
 import ModalAbonoTratamientos, { type TratamientoPorPagar, type PrestacionPorPagar, type MedioAbono } from '@/components/Pagos/ModalAbonoTratamientos'
 
 type MedioPago = {
@@ -28,7 +27,6 @@ type MedioPago = {
 
 export default function PagosPacientePage() {
   const params = useParams();
-  const tuu = useCobroTuu(); // cobro con la máquina TUU
   const paciente_id = params?.id as string; 
  
   const [cargando, setCargando] = useState(true)
@@ -380,10 +378,10 @@ export default function PagosPacientePage() {
     return ref.current.clave
   }
 
-  const procesarAbonoLibre = async (porTuu = false) => {
+  const procesarAbonoLibre = async () => {
     if (!montoAbonoLibre || Number(montoAbonoLibre) <= 0) return toast.error("Ingrese un monto válido");
     
-    if (metodoAbonoLibre !== 'Saldo a Favor' && !porTuu) {
+    if (metodoAbonoLibre !== 'Saldo a Favor') {
         if (!numeroBoletaAbonoLibre.trim()) return toast.error("Debe ingresar el número de boleta SII obligatoriamente.");
         if (metodoAbonoLibre === 'Transferencia') {
             if (!numeroTransferenciaAbonoLibre.trim() || !bancoAbonoLibre.trim()) return toast.error("Debe ingresar el N° de transferencia y seleccionar un banco obligatoriamente.");
@@ -412,10 +410,7 @@ export default function PagosPacientePage() {
                 nota: notaAbonoLibre.trim() || null,
                 caja_id: cajaId
             }];
-        const porMaquina = porTuu ? await tuu.cobrar({ pacienteId: paciente_id, metodo: metodoAbonoLibre, lineas: lineasAbono, saldoUsado: 0 }) : null;
-        if (porMaquina === 'pendiente') return setModalAbonoLibreAbierto(false);
-        if (porTuu && !porMaquina) return;
-        const { data: idsPago, error: errPago } = porMaquina ? { data: porMaquina.ids, error: null } : await supabase.rpc('registrar_pago', {
+        const { data: idsPago, error: errPago } = await supabase.rpc('registrar_pago', {
             p_lineas: lineasAbono,
             p_saldo_usado: 0,
             p_clave: claveDe(claveAbonoRef, lineasAbono, 0),
@@ -449,7 +444,7 @@ export default function PagosPacientePage() {
     } catch (e: any) { toast.error("No se pudo confirmar el ingreso", { description: 'Revisa tu conexión y vuelve a intentarlo: si ya había quedado registrado, no se duplicará.' }); } finally { setCargandoAccion(false); }
   }
 
-  const procesarPagoCaja = async (porTuu = false) => {
+  const procesarPagoCaja = async () => {
     if (montoTotalAPagar <= 0) return toast.error("Seleccione al menos un tratamiento para pagar e ingrese un monto válido.");
 
     const sumMedios = mediosPago.reduce((acc, m) => acc + m.monto, 0);
@@ -463,7 +458,7 @@ export default function PagosPacientePage() {
         if (m.metodo === 'Saldo a Favor') {
             totalSaldoUsado += m.monto;
         } else {
-            if (!(porTuu && esTarjeta(m.metodo)) && !m.numeroBoleta.trim()) return toast.error(`Debe ingresar el N° de Boleta para el pago de $${m.monto.toLocaleString('es-CL')}.`);
+            if (!m.numeroBoleta.trim()) return toast.error(`Debe ingresar el N° de Boleta para el pago de $${m.monto.toLocaleString('es-CL')}.`);
             if (m.metodo === 'Transferencia') {
                 if (!m.numeroTransferencia.trim() || !m.banco.trim()) return toast.error(`Faltan datos de transferencia para el pago de $${m.monto.toLocaleString('es-CL')}.`);
             }
@@ -531,10 +526,7 @@ export default function PagosPacientePage() {
             }
         }
 
-        const porMaquina = porTuu ? await tuu.cobrar({ pacienteId: paciente_id, metodo: mediosPago.find(m => esTarjeta(m.metodo))!.metodo, lineas: lineasPago, saldoUsado: totalSaldoUsado }) : null;
-        if (porMaquina === 'pendiente') return setPagosSeleccionados({});
-        if (porTuu && !porMaquina) return;
-        const { data: idsPago, error: errPago } = porMaquina ? { data: porMaquina.ids, error: null } : await supabase.rpc('registrar_pago', { p_lineas: lineasPago, p_saldo_usado: totalSaldoUsado, p_clave: claveDe(clavePagoRef, lineasPago, totalSaldoUsado) });
+        const { data: idsPago, error: errPago } = await supabase.rpc('registrar_pago', { p_lineas: lineasPago, p_saldo_usado: totalSaldoUsado, p_clave: claveDe(clavePagoRef, lineasPago, totalSaldoUsado) });
         if (errPago) throw errPago;
         clavePagoRef.current = null;
         idsGenerados = Array.isArray(idsPago) ? idsPago.map(String) : [];
@@ -566,8 +558,8 @@ export default function PagosPacientePage() {
         const metodosParaImprimir = mediosPago.map(m => ({
             metodo: m.metodo, 
             monto: m.monto, 
-            boleta: porMaquina && esTarjeta(m.metodo) ? porMaquina.boleta : m.numeroBoleta, 
-            ref: m.metodo === 'Transferencia' ? `${m.banco} - Ref: ${m.numeroTransferencia}` : porMaquina && esTarjeta(m.metodo) ? porMaquina.ref : null
+            boleta: m.numeroBoleta, 
+            ref: m.metodo === 'Transferencia' ? `${m.banco} - Ref: ${m.numeroTransferencia}` : null
         }));
 
         const pagoConsolidadoParaImprimir = {
@@ -591,13 +583,13 @@ export default function PagosPacientePage() {
   // a tratamiento: cada línea queda en su prestación con el doctor de la prestación; al evolucionarla queda
   // a nombre del doctor que la realiza, y en la liquidación se paga cuando esté 100% pagada y realizada.
   const claveAbonoTratRef = useRef<{ huella: string; clave: string } | null>(null)
-  const procesarAbonoTratamientos = async (abonos: { prestacion: PrestacionPorPagar; monto: number }[], medio: MedioAbono, porTuu = false) => {
+  const procesarAbonoTratamientos = async (abonos: { prestacion: PrestacionPorPagar; monto: number }[], medio: MedioAbono) => {
     const total = abonos.reduce((a, x) => a + x.monto, 0);
     if (total <= 0) return toast.error('Elige al menos una prestación y un monto.');
     const esSaldo = medio.metodo === 'Saldo a Favor';
     const saldoActual = Number(pacienteInfo?.saldo_a_favor || 0);
     if (esSaldo && total > saldoActual) return toast.error('El saldo a favor no alcanza.');
-    if (!esSaldo && !porTuu && !medio.boleta.trim()) return toast.error('Debe ingresar el número de boleta SII.');
+    if (!esSaldo && !medio.boleta.trim()) return toast.error('Debe ingresar el número de boleta SII.');
     if (medio.metodo === 'Transferencia' && (!medio.transferencia.trim() || !medio.banco.trim())) return toast.error('Faltan el N° de transferencia y el banco.');
     const cajaId = await prepararMiCaja();
     if (!cajaId) return;
@@ -613,10 +605,7 @@ export default function PagosPacientePage() {
         comentario: JSON.stringify([detalles[k]]), nota: medio.nota.trim() || null, caja_id: cajaId,
       }));
       const saldoUsado = esSaldo ? total : 0;
-      const porMaquina = porTuu ? await tuu.cobrar({ pacienteId: paciente_id, metodo: medio.metodo, lineas, saldoUsado }) : null;
-      if (porMaquina === 'pendiente') return setModalAbonoTratAbierto(false);
-      if (porTuu && !porMaquina) return;
-      const { data: ids, error } = porMaquina ? { data: porMaquina.ids, error: null } : await supabase.rpc('registrar_pago', { p_lineas: lineas, p_saldo_usado: saldoUsado, p_clave: claveDe(claveAbonoTratRef, lineas, saldoUsado) });
+      const { data: ids, error } = await supabase.rpc('registrar_pago', { p_lineas: lineas, p_saldo_usado: saldoUsado, p_clave: claveDe(claveAbonoTratRef, lineas, saldoUsado) });
       if (error) throw error;
       claveAbonoTratRef.current = null;
       await registrarAuditoria(
@@ -631,21 +620,12 @@ export default function PagosPacientePage() {
       if (window.confirm('¿Desea imprimir el comprobante de este abono?')) {
         imprimirComprobante({
           monto: total, fecha_pago: fecha, comentario: JSON.stringify(detalles),
-          metodos_detalle: [{ metodo: medio.metodo, monto: total, boleta: porMaquina ? porMaquina.boleta : esSaldo ? 'S/N' : medio.boleta.trim(), ref: medio.metodo === 'Transferencia' ? `${medio.banco} - Ref: ${medio.transferencia}` : porMaquina?.ref || null }],
+          metodos_detalle: [{ metodo: medio.metodo, monto: total, boleta: esSaldo ? 'S/N' : medio.boleta.trim(), ref: medio.metodo === 'Transferencia' ? `${medio.banco} - Ref: ${medio.transferencia}` : null }],
         });
       }
     } catch (e: any) {
       toast.error('No se pudo registrar el abono', { description: String(e?.message || '').includes('insuficiente') ? 'El saldo a favor cambió: recarga la página.' : 'Revisa tu conexión y vuelve a intentarlo: si ya había quedado registrado, no se duplicará.' });
     } finally { setCargandoAccion(false); }
-  }
-
-  // Cobro que quedó a medias (se cerró la página o se cortó internet)
-  const retomarCobroTuu = async (c: any) => {
-    if (!(await prepararMiCaja())) return; // si la caja original ya cerró, el pago queda en la de quien lo termina
-    const x = await tuu.retomar(c); if (!x || x === 'pendiente') return;
-    await registrarAuditoria('INSERT_PAGO_TUU_RETOMADO', 'pagos', x.ids.join(', '), null, { pagos: x.ids, boleta: x.boleta }, `Registró un cobro de $${Number(c.monto).toLocaleString('es-CL')} hecho en la máquina TUU que había quedado sin terminar.`);
-    toast.success('Pago registrado.');
-    await cargarDatosFinancieros();
   }
 
   const reversarPago = async (pago: any) => {
@@ -829,7 +809,6 @@ export default function PagosPacientePage() {
         cargando={cargandoAccion}
         onClose={() => setModalAbonoTratAbierto(false)}
         onConfirmar={procesarAbonoTratamientos}
-        tuu={tuu.listo}
       />
       {modalRxAbierto && (
         <ModalRxTomada
@@ -863,8 +842,6 @@ export default function PagosPacientePage() {
 
         {/* CONTENEDOR PRINCIPAL */}
         <div className="flex flex-col gap-4">
-
-          {puedeVerFinanzas && <PendientesTuu pacienteId={paciente_id} esAdmin={perfil?.rol === 'ADMIN'} vuelta={tuu.vuelta} alRetomar={retomarCobroTuu} />}
 
           {/* RESUMEN EN TRES NÚMEROS */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1019,10 +996,9 @@ export default function PagosPacientePage() {
                   </>
                 )}
 
-                {tuu.listo && montoTotalAPagar > 0 && mediosPago.filter(m => esTarjeta(m.metodo)).length === 1 && <BotonTuu monto={mediosPago.find(m => esTarjeta(m.metodo))!.monto} cargando={cargandoAccion || !puedeVerFinanzas} onClick={() => procesarPagoCaja(true)} />}
-                <button onClick={() => procesarPagoCaja()} disabled={cargandoAccion || montoTotalAPagar <= 0 || !puedeVerFinanzas} className="w-full py-2.5 bg-[#FCB62C] hover:bg-[#F2A817] text-[#071B39] rounded-lg font-semibold text-sm shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                <button onClick={procesarPagoCaja} disabled={cargandoAccion || montoTotalAPagar <= 0 || !puedeVerFinanzas} className="w-full py-2.5 bg-[#FCB62C] hover:bg-[#F2A817] text-[#071B39] rounded-lg font-semibold text-sm shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
                   {cargandoAccion ? <Loader2 className="animate-spin" size={16}/> : <CheckCircle2 size={16}/>}
-                  {montoTotalAPagar <= 0 ? 'Elige qué va a pagar' : tuu.listo && mediosPago.some(m => esTarjeta(m.metodo)) ? 'Ya cobré, solo registrar' : `Cobrar $${montoTotalAPagar.toLocaleString('es-CL')}`}
+                  {montoTotalAPagar <= 0 ? 'Elige qué va a pagar' : `Cobrar $${montoTotalAPagar.toLocaleString('es-CL')}`}
                 </button>
               </motion.div>
             </div>
@@ -1241,19 +1217,16 @@ export default function PagosPacientePage() {
                         </div>
                     </div>
                 </div>
-                <div className="px-5 py-3 border-t border-slate-100 bg-white/50 shrink-0 text-right grid grid-cols-2 gap-3">
-                   {tuu.listo && esTarjeta(metodoAbonoLibre) && <div className="col-span-2"><BotonTuu monto={Number(montoAbonoLibre) || 0} cargando={cargandoAccion} onClick={() => procesarAbonoLibre(true)} /></div>}
+                <div className="px-5 py-3 border-t border-slate-100 bg-white/50 shrink-0 text-right flex gap-3">
                    <button onClick={() => setModalAbonoLibreAbierto(false)} className="w-full py-4 bg-slate-100 text-slate-600 rounded-2xl font-bold text-xs tracking-wide hover:bg-slate-200 transition-all shadow-sm">Cancelar</button>
-                   <button onClick={() => procesarAbonoLibre()} disabled={cargandoAccion || !montoAbonoLibre} className="w-full py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-2xl font-bold text-xs uppercase shadow-xl hover:shadow-emerald-500/40 transition-all disabled:opacity-50 flex justify-center gap-2">
-                      {cargandoAccion ? <Loader2 className="animate-spin" size={16}/> : <Plus size={16} strokeWidth={3}/>} {tuu.listo && esTarjeta(metodoAbonoLibre) ? 'Ya cobré, registrar' : 'Ingresar Dinero'}
+                   <button onClick={procesarAbonoLibre} disabled={cargandoAccion || !montoAbonoLibre} className="w-full py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-2xl font-bold text-xs uppercase shadow-xl hover:shadow-emerald-500/40 transition-all disabled:opacity-50 flex justify-center gap-2">
+                      {cargandoAccion ? <Loader2 className="animate-spin" size={16}/> : <Plus size={16} strokeWidth={3}/>} Ingresar Dinero
                    </button>
                 </div>
              </motion.div>
           </div>
         )}
       </AnimatePresence>
-
-      {tuu.ventana}
 
       <EnviarCorreoModal
         abierto={!!pagoCorreo}

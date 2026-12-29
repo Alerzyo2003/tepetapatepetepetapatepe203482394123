@@ -2,7 +2,6 @@
 // "Ingresar abono a tratamiento/s": se eligen uno o varios tratamientos, dentro de cada uno las prestaciones,
 // y a cada prestación se le abona lo que se quiera (desde $1 hasta lo que le falta), aunque no esté realizada.
 import { useEffect, useMemo, useState } from 'react'
-import { BotonTuu, esTarjeta } from './CobroTuu'
 import { Loader2, X, ClipboardList, ChevronDown, CheckCircle2 } from 'lucide-react'
 
 export type PrestacionPorPagar = {
@@ -24,15 +23,14 @@ const pesos = (n: number) => `$${Math.round(n).toLocaleString('es-CL')}`
 const iniciada = (p: PrestacionPorPagar) => String(p.estado || '').toLowerCase() === 'realizado' || Number(p.progreso || 0) > 0
 const input = 'w-full p-3.5 bg-slate-50/80 hover:bg-white border rounded-2xl font-bold text-xs outline-none focus:ring-4 transition-all shadow-sm'
 
-export default function ModalAbonoTratamientos({ abierto, tratamientos, saldoAFavor, bancos, cargando, onClose, onConfirmar, tuu }: {
+export default function ModalAbonoTratamientos({ abierto, tratamientos, saldoAFavor, bancos, cargando, onClose, onConfirmar }: {
   abierto: boolean
   tratamientos: TratamientoPorPagar[]
   saldoAFavor: number
   bancos: { nombre: string }[]
   cargando: boolean
   onClose: () => void
-  onConfirmar: (abonos: { prestacion: PrestacionPorPagar; monto: number }[], medio: MedioAbono, porTuu?: boolean) => void
-  tuu?: boolean
+  onConfirmar: (abonos: { prestacion: PrestacionPorPagar; monto: number }[], medio: MedioAbono) => void
 }) {
   const [elegidos, setElegidos] = useState<string[]>([])          // tratamientos abiertos
   const [montos, setMontos] = useState<Record<string, number>>({}) // prestación → monto
@@ -149,7 +147,6 @@ export default function ModalAbonoTratamientos({ abierto, tratamientos, saldoAFa
                   </select>
                 </div>
               )}
-              {tuu && esTarjeta(medio.metodo) && <BotonTuu monto={total} cargando={cargando} onClick={() => onConfirmar(todas.filter(p => (montos[p.id] || 0) > 0).map(p => ({ prestacion: p, monto: montos[p.id] })), medio, true)} />}
               {esSaldo && total > saldoAFavor && <p className="text-[11px] font-bold text-red-500 pl-1">El saldo a favor ({pesos(saldoAFavor)}) no alcanza.</p>}
               <textarea rows={2} maxLength={500} placeholder="Comentario (opcional)" className={input + ' font-medium resize-none'} value={medio.nota} onChange={e => setMedio({ ...medio, nota: e.target.value })} />
             </div>
