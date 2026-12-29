@@ -41,3 +41,13 @@ export async function firmarArchivos(supabase: SupabaseClient, refs: unknown[], 
     return firmadas.get(`${u.bucket}/${u.ruta}`) || null
   }
 }
+
+// Descarga directa: el servidor entrega el archivo como adjunto, así el navegador lo guarda en vez de abrirlo en otra página
+export function descargarFirmado(url: string | null, nombre: string) {
+  if (!url) return false
+  const a = document.createElement('a')
+  a.href = `${url}${url.includes('?') ? '&' : '?'}download=${encodeURIComponent(nombre)}`
+  a.rel = 'noopener noreferrer'
+  document.body.appendChild(a); a.click(); a.remove()
+  return true
+}
