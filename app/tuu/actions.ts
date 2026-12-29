@@ -3,7 +3,7 @@
 import { type CookieOptions, createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { supabaseAdmin } from '@/lib/admin'
-import { consultarTuu, enviarATuu, maquinaTuu, TARJETAS, tuuConfigurado, type RespuestaTuu } from '@/lib/tuu'
+import { consultarTuu, enviarATuu, maquinaTuu, tarjetaUsada, TARJETAS, tuuConfigurado, type RespuestaTuu } from '@/lib/tuu'
 
 export type CobroTuu = { id: string; paciente_id: string; monto: number; metodo: string; estado: 'enviado' | 'aprobado' | 'cancelado' | 'rechazado' | 'no_enviado' | 'sin_confirmar' | 'revisar' | 'descartado'; error: string | null; operacion: string | null; boleta: string | null; creado_en: string; creado_por_nombre: string | null; registrado_en: string | null; pagos_ids: string[] | null; pacientes?: { nombre: string; apellido: string } | null }
 const COLS = 'id, paciente_id, monto, metodo, estado, error, operacion, boleta, creado_en, creado_por_nombre, registrado_en, pagos_ids, pacientes(nombre, apellido)'
@@ -58,7 +58,7 @@ export async function crearCobroTuu(p: { id: string; pacienteId: string; metodo:
     for (const a of abiertos || []) await refrescar(await leer(a.id))
     const { error } = await supabaseAdmin.from('cobros_tuu').insert({ id: p.id, paciente_id: p.pacienteId, monto, metodo: p.metodo, estado: 'enviado', dispositivo: maquinaTuu(), lineas: p.lineas, saldo_usado: p.saldoUsado || 0, creado_por: u.id, creado_por_nombre: u.nombre })
     if (error) throw error.code === '23505' ? new Error('La máquina está ocupada con otro cobro. Termínalo o cancélalo ahí.') : error
-    return limpio(await anotar(await leer(p.id), await enviarATuu(p.id, monto, p.metodo), true))
+    return limpio(await anotar(await leer(p.id), await enviarATuu(p.id, monto), true))
   })
 }
 
@@ -66,23 +66,24 @@ export async function estadoCobroTuu(id: string): Promise<R<CobroTuu | null>> {
   return intentar(async () => { await equipo(); const c = await leer(id); return c ? limpio(await refrescar(c)) : null })
 }
 
-export async function registrarCobroTuu(id: string, boleta: string): Promise<R<{ ids: string[]; boleta: string; ref: string }>> {
+export async function registrarCobroTuu(id: string, boleta: string): Promise<R<{ ids: string[]; boleta: string; ref: string; metodo: string }>> {
   return intentar(async () => {
     const u = await equipo(), c = await leer(id); if (!c) throw new Error('No se encontró el cobro.')
+    const metodo: string = tarjetaUsada(c.respuesta) || c.metodo
     const ref = c.operacion ? `TUU ${c.operacion}` : `TUU ${c.id.slice(0, 8)}`
-    if (c.registrado_en) return { ids: c.pagos_ids || [], boleta: c.boleta || '', ref }
+    if (c.registrado_en) return { ids: c.pagos_ids || [], boleta: c.boleta || '', ref, metodo }
     if (c.estado !== 'aprobado') throw new Error('Este cobro no está aprobado.')
     const n = String(boleta || '').trim().slice(0, 30); if (!n) throw new Error('Escribe el N° de boleta que imprimió la máquina.')
     const cajas = [...new Set(c.lineas.map((l: any) => l.caja_id).filter(Boolean))] as string[]
     const { data: abiertas, error: e1 } = await supabaseAdmin.from('sesiones_caja').select('id').in('id', cajas).eq('estado', 'abierta'); if (e1) throw e1
     let caja: string | null = null // la caja original ya cerró: queda en la de quien lo registra
     if ((abiertas || []).length < cajas.length) { const { data: mia } = await supabaseAdmin.from('sesiones_caja').select('id').eq('usuario_id', u.id).eq('estado', 'abierta').limit(1).maybeSingle(); if (!mia) throw new Error('Tu caja está cerrada. Ábrela y vuelve a registrar.'); caja = mia.id }
-    const lineas = c.lineas.map((l: any) => (caja ? { ...l, caja_id: caja } : l)).map((l: any) => (l.metodo_pago === c.metodo ? { ...l, numero_boleta: n, numero_referencia: ref } : l))
+    const lineas = c.lineas.map((l: any) => (caja ? { ...l, caja_id: caja } : l)).map((l: any) => (l.metodo_pago === c.metodo ? { ...l, metodo_pago: metodo, numero_boleta: n, numero_referencia: ref } : l))
     // Misma clave = mismo cobro: si se repite, no se duplica
     const { data, error } = await u.sb.rpc('registrar_pago', { p_lineas: lineas, p_saldo_usado: Number(c.saldo_usado || 0), p_clave: c.id }); if (error) throw error
     const ids = Array.isArray(data) ? data.map(String) : []
     const { error: e2 } = await supabaseAdmin.from('cobros_tuu').update({ registrado_en: new Date().toISOString(), pagos_ids: ids, boleta: n }).eq('id', id); if (e2) console.error('TUU: pago registrado, no se pudo cerrar el cobro', e2.message)
-    return { ids, boleta: n, ref }
+    return { ids, boleta: n, ref, metodo }
   })
 }
 

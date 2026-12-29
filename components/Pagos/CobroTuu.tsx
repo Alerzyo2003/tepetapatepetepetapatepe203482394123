@@ -6,7 +6,7 @@ import { AlertTriangle, CheckCircle2, CreditCard, Loader2, X, XCircle } from 'lu
 import { crearCobroTuu, descartarCobroTuu, estadoCobroTuu, pendientesTuu, registrarCobroTuu, tuuDisponible, type CobroTuu } from '@/app/tuu/actions'
 
 // 'pendiente' = quedó en la máquina o aprobado sin registrar: no hay que volver a cobrarlo
-export type ResultadoTuu = { ids: string[]; boleta: string; ref: string }
+export type ResultadoTuu = { ids: string[]; boleta: string; ref: string; metodo: string }
 type Final = ResultadoTuu | 'pendiente' | null
 type Pedido = { pacienteId: string; metodo: string; lineas: any[]; saldoUsado: number }
 const pesos = (n: number) => `$${Math.round(n).toLocaleString('es-CL')}`
@@ -62,7 +62,7 @@ function Ventana({ cobro, cambiar, cerrar }: { cobro: Partial<CobroTuu>; cambiar
         <p className="text-sm font-semibold text-slate-600">{cobro.metodo}</p>
         <p className="text-4xl font-bold tabular-nums text-slate-900">{pesos(cobro.monto || 0)}</p>
         <div aria-live="polite" className="mt-5">
-          {espera && <><Loader2 size={40} className="mx-auto animate-spin text-[#047C91]" /><h2 id="tuu-t" className="mt-3 text-lg font-bold text-slate-900">Esperando el pago en la máquina</h2><p className="mt-1 text-sm font-medium text-slate-600">{aviso || (e === 'sin_confirmar' ? 'TUU todavía no confirma. Mira en la máquina si se cobró antes de intentar de nuevo.' : 'Para cancelar, hazlo en la máquina. No vuelvas a cobrar por otro lado mientras esperas.')}</p></>}
+          {espera && <><Loader2 size={40} className="mx-auto animate-spin text-[#047C91]" /><h2 id="tuu-t" className="mt-3 text-lg font-bold text-slate-900">Esperando el pago en la máquina</h2><p className="mt-1 text-sm font-medium text-slate-600">{aviso || (e === 'sin_confirmar' ? 'TUU todavía no confirma. Mira en la máquina si se cobró antes de intentar de nuevo.' : 'Elige débito o crédito en la máquina. Para cancelar, también hazlo ahí. No vuelvas a cobrar por otro lado mientras esperas.')}</p></>}
           {e === 'aprobado' && <><CheckCircle2 size={40} className="mx-auto text-emerald-600" /><h2 id="tuu-t" className="mt-3 text-lg font-bold text-slate-900">Pago aprobado</h2></>}
           {e === 'revisar' && <><AlertTriangle size={40} className="mx-auto text-amber-600" /><h2 id="tuu-t" className="mt-3 text-lg font-bold text-slate-900">Hay que revisarlo</h2><p className="mt-1 text-sm font-medium text-slate-600">{cobro.error} Avisa a administración antes de registrarlo.</p></>}
           {fin && <><XCircle size={40} className="mx-auto text-red-600" /><h2 id="tuu-t" className="mt-3 text-lg font-bold text-slate-900">{e === 'cancelado' ? 'Cobro cancelado' : e === 'rechazado' ? 'Pago rechazado' : 'No se envió el cobro'}</h2><p className="mt-1 text-sm font-medium text-slate-600">{cobro.error || 'No se registró ningún pago.'}</p></>}
