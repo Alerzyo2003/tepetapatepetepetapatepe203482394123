@@ -432,7 +432,7 @@ export default function PagosPacientePage() {
             nuevoPago?.id,
             { saldo_a_favor_anterior: saldoActual },
             { saldo_a_favor_nuevo: saldoActual + montoNuevo, pago: nuevoPago },
-            `Ingresó $${montoNuevo.toLocaleString('es-CL')} al saldo a favor de ${pacienteInfo?.nombre} ${pacienteInfo?.apellido} (RUT: ${pacienteInfo?.rut}). Método: ${metodoAbonoLibre}.${notaAbonoLibre.trim() ? ` Comentario: ${notaAbonoLibre.trim()}` : ''}`
+            `Ingresó $${montoNuevo.toLocaleString('es-CL')} al saldo a favor de ${pacienteInfo?.nombre} ${pacienteInfo?.apellido} (RUT: ${pacienteInfo?.rut}). Método: ${porMaquina ? porMaquina.metodo : metodoAbonoLibre}.${notaAbonoLibre.trim() ? ` Comentario: ${notaAbonoLibre.trim()}` : ''}`
         );
 
         toast.success(`Se agregaron $${montoNuevo.toLocaleString('es-CL')} al Saldo a Favor.`);
@@ -564,7 +564,7 @@ export default function PagosPacientePage() {
         }, {}));
 
         const metodosParaImprimir = mediosPago.map(m => ({
-            metodo: m.metodo, 
+            metodo: porMaquina && esTarjeta(m.metodo) ? porMaquina.metodo : m.metodo, 
             monto: m.monto, 
             boleta: porMaquina && esTarjeta(m.metodo) ? porMaquina.boleta : m.numeroBoleta, 
             ref: m.metodo === 'Transferencia' ? `${m.banco} - Ref: ${m.numeroTransferencia}` : porMaquina && esTarjeta(m.metodo) ? porMaquina.ref : null
@@ -623,7 +623,7 @@ export default function PagosPacientePage() {
         'INSERT_ABONO_TRATAMIENTOS', 'pagos, presupuesto_items', (Array.isArray(ids) ? ids.map(String) : []).join(', '),
         { saldo_a_favor_anterior: saldoActual },
         { saldo_a_favor_nuevo: saldoActual - saldoUsado, abonos: detalles, total },
-        `Abonó $${total.toLocaleString('es-CL')} (${medio.metodo}) a ${abonos.length} prestación(es) de ${pacienteInfo?.nombre} ${pacienteInfo?.apellido}: ${detalles.map(d => `${d.prestacion}${d.diente ? ` (Pza ${d.diente})` : ''} $${d.abonado_ahora.toLocaleString('es-CL')}`).join('; ')}.${medio.nota.trim() ? ` Comentario: ${medio.nota.trim()}` : ''}`
+        `Abonó $${total.toLocaleString('es-CL')} (${porMaquina ? porMaquina.metodo : medio.metodo}) a ${abonos.length} prestación(es) de ${pacienteInfo?.nombre} ${pacienteInfo?.apellido}: ${detalles.map(d => `${d.prestacion}${d.diente ? ` (Pza ${d.diente})` : ''} $${d.abonado_ahora.toLocaleString('es-CL')}`).join('; ')}.${medio.nota.trim() ? ` Comentario: ${medio.nota.trim()}` : ''}`
       );
       toast.success(`Abono de $${total.toLocaleString('es-CL')} registrado.`);
       setModalAbonoTratAbierto(false);
@@ -631,7 +631,7 @@ export default function PagosPacientePage() {
       if (window.confirm('¿Desea imprimir el comprobante de este abono?')) {
         imprimirComprobante({
           monto: total, fecha_pago: fecha, comentario: JSON.stringify(detalles),
-          metodos_detalle: [{ metodo: medio.metodo, monto: total, boleta: porMaquina ? porMaquina.boleta : esSaldo ? 'S/N' : medio.boleta.trim(), ref: medio.metodo === 'Transferencia' ? `${medio.banco} - Ref: ${medio.transferencia}` : porMaquina?.ref || null }],
+          metodos_detalle: [{ metodo: porMaquina ? porMaquina.metodo : medio.metodo, monto: total, boleta: porMaquina ? porMaquina.boleta : esSaldo ? 'S/N' : medio.boleta.trim(), ref: medio.metodo === 'Transferencia' ? `${medio.banco} - Ref: ${medio.transferencia}` : porMaquina?.ref || null }],
         });
       }
     } catch (e: any) {
