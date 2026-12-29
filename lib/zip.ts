@@ -17,6 +17,8 @@ async function descomprimir(datos: Uint8Array<ArrayBuffer>, peso: number) {
   throw new Error('Un archivo dentro del ZIP o Excel está dañado o incompleto. Descárgalo de nuevo.')
 }
 
+const u64 = (v: DataView, p: number) => v.getUint32(p, true) + v.getUint32(p + 4, true) * 4294967296
+
 export async function leerZip(zip: Fuente): Promise<EntradaZip[]> {
   const total = zip instanceof Uint8Array ? zip.length : zip.size, cola = Math.max(0, total - 66000), fin = await vista(zip, cola, total)
   let e = -1
