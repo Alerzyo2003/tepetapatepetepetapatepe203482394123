@@ -2,8 +2,6 @@
 // En Vercel solo es obligatoria TUU_API_KEY. TUU_POS_SERIE y TUU_TIPO_BOLETA (afecta | exenta) sirven para cambiar la máquina o el tipo de boleta.
 const BASE = process.env.TUU_URL || 'https://integrations.payment.haulmer.com'
 export const TARJETAS: Record<string, number> = { 'Tarjeta de Crédito': 1, 'Tarjeta de Débito': 2 }
-// Tipo de tarjeta que se usó de verdad en la máquina (null si TUU no lo informa)
-export const tarjetaUsada = (respuesta: any): string | null => { const n = Number(buscar(respuesta?.paymentRequest || respuesta?.data || respuesta, /^paymentMethod$/i)); return Object.keys(TARJETAS).find(k => TARJETAS[k] === n) || null }
 export type EstadoTuu = 'enviado' | 'aprobado' | 'cancelado' | 'rechazado'
 
 export const maquinaTuu = () => (process.env.TUU_POS_SERIE || '6010B232571511579').trim()
@@ -44,9 +42,8 @@ async function pedir(ruta: string, cuerpo?: any): Promise<RespuestaTuu> {
 }
 
 // La documentación de TUU escribe el monto exento de dos formas; con solo "exempAmount" responde RP-005 (29-12-2026)
-// paymentMethod 0: el tipo de tarjeta se elige en la máquina, igual que al cobrar a mano
-export function enviarATuu(id: string, monto: number) {
+export function enviarATuu(id: string, monto: number, metodo: string) {
   const dte = boleta()
-  return pedir('Create', { idempotencyKey: id, amount: monto, device: maquinaTuu(), description: `Clinica Dignidad ${id.slice(0, 8)}`, dteType: dte, paymentMethod: 0, extraData: { ...(dte === 99 ? { exemptAmount: monto, exempAmount: monto } : {}), sourceName: 'AureoDent' } })
+  return pedir('Create', { idempotencyKey: id, amount: monto, device: maquinaTuu(), description: `Clinica Dignidad ${id.slice(0, 8)}`, dteType: dte, paymentMethod: TARJETAS[metodo], extraData: { ...(dte === 99 ? { exemptAmount: monto, exempAmount: monto } : {}), sourceName: 'AureoDent' } })
 }
 export const consultarTuu = (id: string) => pedir(`GetPaymentRequest/${id}`)
