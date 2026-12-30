@@ -1,24 +1,25 @@
 // Procedimientos explicados paso a paso. Cada paso dice cómo queda la pieza; la escena anima el cambio.
 import { conImplante, falta, type BocaPaciente, type Marca } from './estado'
 import type { TipoProtesis } from './protesis'
+import { MAS } from './mas'
 
 // Pieza: ver = se ve el diente · sube = mm fuera de su lugar · vidrio = transparente para ver el nervio · hoyo = cavidad preparada
 // Lo que entra desde fuera (corona, implante, pilar, carilla) lleva dos valores: si se ve y a cuántos mm está
-export type Pieza = { ver: number; sube: number; vidrio: number; caries: number; hoyo: number; resina: number; tallado: number; nervio: number; cicatriz: number; sangre: number; corona: number; coronaLejos: number; implante: number; implanteLejos: number; pilar: number; pilarLejos: number; carilla: number; carillaLejos: number; frente: number; lecho: number; union: number; holo: number; gel: number; ladeo: number }
-export type General = { encia: number; hueso: number; sarro: number; blanco: number; inflamada: number; barrido: number; protesis: number; protesisLejos: number; vuelco: number; anclas: number }
+export type Pieza = { ver: number; sube: number; vidrio: number; caries: number; hoyo: number; resina: number; tallado: number; nervio: number; cicatriz: number; sangre: number; corona: number; coronaLejos: number; implante: number; implanteLejos: number; pilar: number; pilarLejos: number; carilla: number; carillaLejos: number; frente: number; lecho: number; union: number; holo: number; gel: number; ladeo: number; amalgama: number; sellante: number; grabado: number; cuello: number; cuelloRes: number; rebaje: number; gris: number; marca: number }
+export type General = { encia: number; hueso: number; sarro: number; blanco: number; inflamada: number; barrido: number; protesis: number; protesisLejos: number; vuelco: number; anclas: number; capa: number; fluor: number }
 // Lo que hace el doctor en cada paso (la escena sabe mover los instrumentos). Sin gesto, solo cambia la pieza.
-export type Gesto = 'fresar' | 'fresarHueso' | 'atornillar' | 'cerrar' | 'apretar' | 'bajarCorona' | 'limar' | 'conos' | 'rellenar' | 'pulir' | 'tallar' | 'tallarVecinas' | 'escanear' | 'luxar' | 'sacar' | 'cicatrizar' | 'desgastar' | 'carilla' | 'barrer' | 'pulirArco' | 'gel' | 'retirarGel' | 'molde' | 'mostrarProtesis' | 'doblarProtesis' | 'ponerProtesis' | 'ponerImplantes' | 'ponerAnclas'
+export type Gesto = 'fresar' | 'fresarHueso' | 'atornillar' | 'cerrar' | 'apretar' | 'bajarCorona' | 'limar' | 'conos' | 'rellenar' | 'pulir' | 'tallar' | 'tallarVecinas' | 'escanear' | 'luxar' | 'sacar' | 'cicatrizar' | 'desgastar' | 'carilla' | 'barrer' | 'pulirArco' | 'gel' | 'retirarGel' | 'molde' | 'mostrarProtesis' | 'doblarProtesis' | 'ponerProtesis' | 'ponerImplantes' | 'ponerAnclas' | 'sellar' | 'grabar' | 'cepillar' | 'medicar' | 'atornillarProtesis' | 'moverProtesis' | 'ponerCapa'
 export type Tiempo = [number, number] // parte en el segundo… y dura…
-export type Paso = { titulo: string; texto: string; pieza?: Partial<Pieza>; vecinas?: Partial<Pieza>; general?: Partial<General>; gesto?: Gesto; dura?: number; tiempos?: Partial<Record<keyof Pieza | keyof General, Tiempo>>; camara?: 'normal' | 'lado' | 'boca' | 'arco' | 'arcoFrente'; pilares?: Partial<Pieza> }
-export type Procedimiento = { id: string; nombre: string; resumen: string; pasos: Paso[]; para: (d: number) => boolean; busca: (m: Marca) => boolean; defecto: number; sinPieza?: boolean; inicio?: Partial<Pieza>; general?: Partial<General>; protesis?: TipoProtesis }
+export type Paso = { titulo: string; texto: string; pieza?: Partial<Pieza>; vecinas?: Partial<Pieza>; general?: Partial<General>; gesto?: Gesto; dura?: number; tiempos?: Partial<Record<keyof Pieza | keyof General, Tiempo>>; camara?: 'normal' | 'lado' | 'boca' | 'arco' | 'arcoFrente' | 'atras' | 'raiz'; sitio?: 'cuello'; pilares?: Partial<Pieza> }
+export type Procedimiento = { id: string; nombre: string; resumen: string; pasos: Paso[]; para: (d: number) => boolean; busca: (m: Marca) => boolean; defecto: number; sinPieza?: boolean; inicio?: Partial<Pieza>; general?: Partial<General>; protesis?: TipoProtesis; extra?: string; ninos?: boolean; defectoNinos?: number; inicioVecinas?: Partial<Pieza> }
 
-export const PIEZA_SANA: Pieza = { ver: 1, sube: 0, vidrio: 0, caries: 0, hoyo: 0, resina: 0, tallado: 0, nervio: 0, cicatriz: 0, sangre: 0, corona: 0, coronaLejos: 16, implante: 0, implanteLejos: 22, pilar: 0, pilarLejos: 16, carilla: 0, carillaLejos: 12, frente: 0, lecho: 0, union: 0, holo: 0, gel: 0, ladeo: 0 }
-export const GENERAL: General = { encia: 1, hueso: 1, sarro: 0, blanco: 0, inflamada: 0, barrido: 99, protesis: 0, protesisLejos: 62, vuelco: 0, anclas: 0 }
+export const PIEZA_SANA: Pieza = { ver: 1, sube: 0, vidrio: 0, caries: 0, hoyo: 0, resina: 0, tallado: 0, nervio: 0, cicatriz: 0, sangre: 0, corona: 0, coronaLejos: 16, implante: 0, implanteLejos: 22, pilar: 0, pilarLejos: 16, carilla: 0, carillaLejos: 12, frente: 0, lecho: 0, union: 0, holo: 0, gel: 0, ladeo: 0, amalgama: 0, sellante: 0, grabado: 0, cuello: 0, cuelloRes: 0, rebaje: 0, gris: 0, marca: 0 }
+export const GENERAL: General = { encia: 1, hueso: 1, sarro: 0, blanco: 0, inflamada: 0, barrido: 99, protesis: 0, protesisLejos: 62, vuelco: 0, anclas: 0, capa: 0, fluor: 0 }
 const n = (d: number) => d % 10, permanente = (d: number) => d < 50, delantero = (d: number) => n(d) <= 3
 const VER = { encia: 0.2, hueso: 0.22 }
 
 const IMPL: Partial<Pieza> = { ver: 0, implante: 1, implanteLejos: 0 }
-export const PROCEDIMIENTOS: Procedimiento[] = [
+const BASE: Procedimiento[] = [
   { id: 'implante', nombre: 'Implante dental', resumen: 'Un tornillo de titanio reemplaza la raíz y sobre él va una corona.', para: permanente, busca: m => /ausente|implant|residuo radicular/i.test(m.nombre), defecto: 46, inicio: { ver: 0, cicatriz: 1 }, pasos: [
     { titulo: 'Evaluación', texto: 'Se revisa el espacio, la encía y el hueso con radiografía o scanner. A veces falta hueso y hay que agregar.', pieza: { ver: 0, cicatriz: 1 }, dura: 2.4 },
     { titulo: 'Preparación del hueso', texto: 'Con anestesia, se abre la encía y se prepara el lugar en el hueso con fresas, de menor a mayor.', pieza: { ver: 0, lecho: 10.5 }, general: VER, gesto: 'fresarHueso', dura: 7.6, tiempos: { cicatriz: [1.1, 0.7], encia: [0.2, 0.9], hueso: [0.2, 0.9] }, camara: 'lado' },
@@ -81,7 +82,7 @@ export const PROCEDIMIENTOS: Procedimiento[] = [
     { titulo: 'Preparar el diente', texto: 'Se pule apenas la cara de adelante. A veces casi no hay que desgastar.', pieza: { frente: 1 }, gesto: 'desgastar', dura: 5.4, tiempos: { frente: [1.7, 2.6] } },
     { titulo: 'Pegar la carilla', texto: 'La lámina se prueba y se pega sobre el diente.', pieza: { frente: 1, carilla: 1, carillaLejos: 0 }, gesto: 'carilla', dura: 3.6 },
     { titulo: 'Resultado', texto: 'Cambia la sonrisa sin cubrir el diente completo.', pieza: { frente: 1, carilla: 1, carillaLejos: 0 }, dura: 2.2, camara: 'boca' } ] },
-  { id: 'limpieza', nombre: 'Limpieza dental', resumen: 'Saca el sarro y ayuda a que la encía deje de sangrar.', para: d => permanente(d), busca: m => /limpieza|destartraje|profilaxis|pulido|periodon/i.test(m.nombre), defecto: 41, sinPieza: true, pasos: [
+  { id: 'limpieza', nombre: 'Limpieza dental', resumen: 'Saca el sarro y ayuda a que la encía deje de sangrar.', para: () => true, busca: m => /limpieza|destartraje|profilaxis|pulido|periodon/i.test(m.nombre), defecto: 41, sinPieza: true, ninos: true, pasos: [
     { titulo: 'Sarro y encía inflamada', texto: 'El sarro se pega junto a la encía y el cepillo no lo saca. La encía se inflama y puede sangrar.', general: { sarro: 1, inflamada: 1 }, dura: 3.4, tiempos: { sarro: [1, 1.6], inflamada: [1.4, 1.8] } },
     { titulo: 'Sacar el sarro', texto: 'Un instrumento que vibra con agua lo va soltando.', general: { inflamada: 1 }, gesto: 'barrer', dura: 7.4, tiempos: { sarro: [6.9, 0.3] } },
     { titulo: 'Pulir', texto: 'Se pule la superficie para que la placa se pegue menos.', general: { inflamada: 0.45 }, gesto: 'pulirArco', dura: 6.4, tiempos: { inflamada: [2, 3.6] } },
@@ -91,17 +92,32 @@ export const PROCEDIMIENTOS: Procedimiento[] = [
     { titulo: 'Aplicar el gel', texto: 'Se protege la encía y se pone un gel sobre los dientes. Puede haber sensibilidad por unos días.', general: { blanco: -1 }, gesto: 'gel', dura: 6.4 },
     { titulo: 'Resultado', texto: 'Los dientes quedan más claros; cuánto cambia depende de cada persona. No aclara coronas ni resinas.', general: { blanco: 1 }, gesto: 'retirarGel', dura: 4, tiempos: { blanco: [1.2, 2.4] }, camara: 'boca' } ] },
 ]
+export const PROCEDIMIENTOS: Procedimiento[] = [...BASE, ...MAS]
 
 export const vecinas = (d: number): number[] => { const q = Math.floor(d / 10), k = n(d); return [k === 1 ? ({ 1: 21, 2: 11, 3: 41, 4: 31 } as Record<number, number>)[q] : q * 10 + k - 1, q * 10 + k + 1] }
 // En qué diente conviene mostrarlo: el elegido, uno del paciente que lo necesite, o uno de ejemplo
-export function dondeMostrar(p: Procedimiento, boca: BocaPaciente, elegida: number | null, temporal: boolean): number | null {
+export function dondeMostrar(p: Procedimiento, boca: BocaPaciente, elegida: number | null, temporal: boolean, busca = p.busca): number | null {
   const sirve = (d: number) => d > 10 && p.para(d) && (temporal ? d > 50 : d < 50)
-  if (p.sinPieza) return temporal ? null : p.defecto
+  if (p.sinPieza) return temporal ? (p.ninos ? p.defectoNinos ?? 81 : null) : p.ninos && p.defecto > 50 ? null : p.defecto
   if (elegida && sirve(elegida)) return elegida
   const orden = { pendiente: 0, lesion: 1, previo: 2, realizado: 3 }
-  const l = Object.entries(boca).flatMap(([d, ms]) => ms.filter(p.busca).map(m => ({ d: Number(d), o: orden[m.condicion] }))).filter(x => sirve(x.d) && !(p.id !== 'implante' && p.id !== 'puente' && (falta(boca[x.d]) || conImplante(boca[x.d])))).sort((a, b) => a.o - b.o)
+  const l = Object.entries(boca).flatMap(([d, ms]) => ms.filter(busca).map(m => ({ d: Number(d), o: orden[m.condicion] }))).filter(x => sirve(x.d) && !(p.inicio?.ver !== 0 && (falta(boca[x.d]) || conImplante(boca[x.d])))).sort((a, b) => a.o - b.o)
   if (l.length) return l[0].d
-  const d = temporal ? 75 : p.defecto
+  // Para reemplazar un diente se elige uno que de verdad falta, ojalá con los dos de al lado presentes
+  if (p.inicio?.cicatriz) { const no = (x: number) => falta(boca[x]), f = Object.keys(boca).map(Number).filter(x => sirve(x) && no(x)).map(x => ({ x, t: tramo(x, no) })).filter(o => o.t.ausentes.length <= 2 && o.t.lados.length === 2).sort((a, b) => a.t.ausentes.length - b.t.ausentes.length || a.x - b.x); if (f.length) return f[0].x }
+  const d = temporal ? p.defectoNinos ?? 75 : p.defecto
   return sirve(d) ? d : null
+}
+// Dientes en que se apoya el procedimiento: si al paciente le faltan, se muestran sanos como ejemplo
+export function apoyos(p: Procedimiento, d: number): number[] {
+  const q = Math.floor(d / 10) * 10, del = [1, 2, 5, 6].includes(q / 10) ? [13, 12, 11, 21, 22, 23] : [43, 42, 41, 31, 32, 33]
+  if (p.extra === 'ferula') return del; if (p.extra === 'diastema') return del.slice(2, 4); if (p.extra === 'mantenedor') return [q + 3, q + 5]; if (p.extra === 'microtornillo') return [q + 3, q + 5, q + 6]
+  return p.pasos.some(x => x.vecinas) ? vecinas(d) : []
+}
+// Dientes ausentes seguidos que incluye a este, y los que quedan a cada lado para sostener un puente
+export function tramo(d: number, falta: (d: number) => boolean) {
+  const arr = [1, 2, 5, 6].includes(Math.floor(d / 10)), k = d > 50 ? 4 : 0, n = d > 50 ? 5 : 8, l = [...Array.from({ length: n }, (_, i) => ((arr ? 1 : 4) + k) * 10 + n - i), ...Array.from({ length: n }, (_, i) => ((arr ? 2 : 3) + k) * 10 + 1 + i)]; let a = l.indexOf(d), b = a
+  while (a > 0 && falta(l[a - 1])) a--; while (b < l.length - 1 && falta(l[b + 1])) b++
+  return { ausentes: l.slice(a, b + 1), lados: [l[a - 1], l[b + 1]].filter(Boolean) }
 }
 export const esDelantero = delantero
