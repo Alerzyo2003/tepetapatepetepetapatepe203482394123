@@ -10,8 +10,9 @@ import { supabase } from '@/lib/supabase'
  * - Un canal por tabla: si una tabla no tiene Realtime habilitado, Supabase rechaza el canal
  *   completo; separados, esa tabla falla sola y las demás (ej. citas) siguen llegando.
  * - Si un canal se cae, se vuelve a suscribir.
- * - Respaldo: recarga al volver a la pestaña/ventana y cada `respaldoMs` mientras está visible,
- *   por si la conexión en vivo se cortó sin avisar (ej. el computador se suspendió).
+ * - Respaldo: recarga al volver a la pestaña/ventana y cuando pasan `respaldoMs` sin recargar mientras está
+ *   visible, por si la conexión en vivo se cortó sin avisar (ej. el computador se suspendió).
+ * - Con la pestaña escondida no recarga (nadie la está mirando): se pone al día al volver.
  */
 export function useAgendaRealtime(tablas: string[] = ['citas', 'bloqueos_agenda', 'presupuesto_items'], respaldoMs = 60000) {
   const [trigger, setTrigger] = useState(0);
@@ -20,9 +21,11 @@ export function useAgendaRealtime(tablas: string[] = ['citas', 'bloqueos_agenda'
     const canales: any[] = [];
     const reintentos: ReturnType<typeof setTimeout>[] = [];
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let ultima = Date.now();
     const avisar = () => {
+      if (document.visibilityState !== 'visible') return;
       if (timer) clearTimeout(timer);
-      timer = setTimeout(() => setTrigger(p => p + 1), 400);
+      timer = setTimeout(() => { ultima = Date.now(); setTrigger(p => p + 1); }, 400);
     };
 
     const suscribir = (userId: string, tabla: string, intento = 0) => {
@@ -52,9 +55,11 @@ export function useAgendaRealtime(tablas: string[] = ['citas', 'bloqueos_agenda'
 
     const alVolver = () => { if (document.visibilityState === 'visible') avisar(); };
     document.addEventListener('visibilitychange', alVolver);
-    window.addEventListener('focus', alVolver);
+    // Al pasar de una ventana a otra sin esconder la agenda no hace falta recargar cada vez
+    const alEnfocar = () => { if (Date.now() - ultima > 15000) avisar(); };
+    window.addEventListener('focus', alEnfocar);
     window.addEventListener('online', avisar);
-    const respaldo = setInterval(() => { if (document.visibilityState === 'visible') avisar(); }, respaldoMs);
+    const respaldo = setInterval(() => { if (Date.now() - ultima >= respaldoMs) avisar(); }, 10000);
 
     return () => {
       cancelado = true;
@@ -62,7 +67,7 @@ export function useAgendaRealtime(tablas: string[] = ['citas', 'bloqueos_agenda'
       reintentos.forEach(clearTimeout);
       clearInterval(respaldo);
       document.removeEventListener('visibilitychange', alVolver);
-      window.removeEventListener('focus', alVolver);
+      window.removeEventListener('focus', alEnfocar);
       window.removeEventListener('online', avisar);
       canales.forEach(ch => supabase.removeChannel(ch));
     };

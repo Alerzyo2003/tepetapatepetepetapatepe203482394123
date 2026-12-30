@@ -86,7 +86,7 @@ export default function AgendaPage() {
   const [inasistenciasPorReagendar, setInasistenciasPorReagendar] = useState(0);
   const [enListaEspera, setEnListaEspera] = useState(0);
   // Box del día del doctor que se está viendo (sorteo diario de box)
-  const { dia: boxDelDia } = useBoxDia(getLocalDateISO(selectedDate), { activo: !cargandoPagina && filtroEspecialista !== 'Todos', clave: realtimeTrigger });
+  const { dia: boxDelDia } = useBoxDia(getLocalDateISO(selectedDate), { activo: !cargandoPagina && filtroEspecialista !== 'Todos', clave: realtimeTrigger, refrescoMs: 0 });
   // Paciente de la lista de espera que se está agendando: al guardar la cita, sale de la lista
   const entradaAgendando = useRef<EntradaEspera | null>(null);
 
@@ -114,14 +114,19 @@ export default function AgendaPage() {
   // Refresco silencioso por realtime
   useEffect(() => { if (realtimeTrigger > 0) fetchCitasAgenda(); }, [realtimeTrigger]);
 
+  const conteoFaltas = useRef({ filtro: '', t: 0 });
   // Contador del botón "No Asistieron": faltaron en los últimos 30 días y aún no tienen otra hora
   useEffect(() => {
     if (cargandoPagina || !puedeVerAgendaCompleta) return;
-    let activo = true;
-    obtenerInasistencias(30, filtroEspecialista !== 'Todos' ? filtroEspecialista : null)
-      .then(f => { if (activo) setInasistenciasPorReagendar(f.filter(x => !x.siguiente).length); })
-      .catch(e => console.error('No se pudieron contar las inasistencias', e));
-    return () => { activo = false; };
+    // Revisa 30 días de citas: en los refrescos automáticos se cuenta como máximo cada 2 minutos (al cambiar de doctor, al tiro)
+    const previo = conteoFaltas.current, espera = previo.filtro === filtroEspecialista ? Math.max(0, previo.t + 120_000 - Date.now()) : 0;
+    const t = setTimeout(() => {
+      const vez = conteoFaltas.current = { filtro: filtroEspecialista, t: Date.now() };
+      obtenerInasistencias(30, filtroEspecialista !== 'Todos' ? filtroEspecialista : null)
+        .then(f => { if (conteoFaltas.current === vez) setInasistenciasPorReagendar(f.filter(x => !x.siguiente).length); })
+        .catch(e => { vez.t = 0; console.error('No se pudieron contar las inasistencias', e); });
+    }, espera);
+    return () => clearTimeout(t);
   }, [cargandoPagina, realtimeTrigger, filtroEspecialista, puedeVerAgendaCompleta]);
 
   // Contador del botón "Lista de espera": pacientes esperando (del doctor filtrado o de cualquier doctor)

@@ -89,7 +89,7 @@ export default function VistaDiariaPage() {
   const hoyISO = getLocalDateISO(new Date(ahoraMs));
   const esHoy = fechaStr === hoyISO;
   // Box de cada doctor ese día (sorteo diario de box)
-  const { dia: boxDelDia } = useBoxDia(fechaStr, { clave: realtimeTrigger });
+  const { dia: boxDelDia } = useBoxDia(fechaStr, { clave: realtimeTrigger, refrescoMs: 0 });
 
   // ─────────────────────────────────────────────────────────────
   // Carga
