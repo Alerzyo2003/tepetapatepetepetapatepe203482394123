@@ -166,10 +166,10 @@ export default function PanelDesempenoNegocio() {
     }
   }, [fijos, profFiltro, filtroDoc, pacientes])
 
-  // Meta de ventas (siempre de toda la clínica), sin radiografías ni laboratorio
+  // Meta de ventas (siempre de toda la clínica), sin laboratorio
   const ventaMeta = !m ? 0 : CONFIG.BASE_META_VENTAS === 'produccion'
-    ? m.dinero.produccion - m.dinero.produccionRx - m.dinero.laboratorioTotal
-    : m.dinero.recaudacion - m.dinero.recibidoRx - m.dinero.recibidoLab - m.dinero.rxLabConSaldo
+    ? m.dinero.produccion - m.dinero.laboratorioTotal
+    : m.dinero.recaudacion - m.dinero.recibidoLab - m.dinero.labConSaldo
   const proyeccionMeta = !m || esFuturo ? null : esMesActual ? (dh.transcurridos ? (ventaMeta / dh.transcurridos) * dh.total : 0) : ventaMeta
 
   const decisiones = useMemo(() => (m ? generarDecisiones({
@@ -227,7 +227,7 @@ export default function PanelDesempenoNegocio() {
         pct('Ocupación', m.agenda.ocupacion, mp?.agenda.ocupacion),
         pct('Conversión de presupuestos', m.comercial.conversion, mp?.comercial.conversion),
         [],
-        fila('Cuenta para la meta (sin RX ni laboratorio)', ventaMeta),
+        fila('Cuenta para la meta (sin laboratorio)', ventaMeta),
         ['Meta de ventas', 'Monto', 'Bono'],
         ...CONFIG.METAS_VENTAS.map((x, i) => [`Meta ${i + 1} · ${ventaMeta >= x.monto ? 'Lograda' : `faltan ${money(x.monto - ventaMeta)}`}`, x.monto, x.bono]),
       ]
@@ -433,10 +433,10 @@ export default function PanelDesempenoNegocio() {
             ) : (
               <MetaVentas venta={ventaMeta} proyeccion={proyeccionMeta} metas={CONFIG.METAS_VENTAS} esMesActual={esMesActual}
                 diasRestantes={Math.max(0, dh.total - dh.transcurridos)}
-                baseLabel={`${CONFIG.BASE_META_VENTAS === 'produccion' ? 'Generado' : 'Dinero recibido'} en ${MESES_LARGOS[mes - 1].toLowerCase()}, sin radiografías ni laboratorio${esMesActual && proyeccionMeta !== null ? ` · proyección al cierre ${money(proyeccionMeta)}` : ''}`}
+                baseLabel={`${CONFIG.BASE_META_VENTAS === 'produccion' ? 'Generado' : 'Dinero recibido'} en ${MESES_LARGOS[mes - 1].toLowerCase()}, sin laboratorio${esMesActual && proyeccionMeta !== null ? ` · proyección al cierre ${money(proyeccionMeta)}` : ''}`}
                 descuentos={CONFIG.BASE_META_VENTAS === 'produccion'
-                  ? { total: d.produccion, partes: [['radiografías', d.produccionRx], ['laboratorio', d.laboratorioTotal]] }
-                  : { total: d.recaudacion, partes: [['radiografías', d.recibidoRx], ['laboratorio', d.recibidoLab], ['RX y laboratorio pagados con saldo a favor', d.rxLabConSaldo]] }} />
+                  ? { total: d.produccion, partes: [['laboratorio', d.laboratorioTotal]] }
+                  : { total: d.recaudacion, partes: [['laboratorio', d.recibidoLab], ['laboratorio pagado con saldo a favor', d.labConSaldo]] }} />
             )}
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

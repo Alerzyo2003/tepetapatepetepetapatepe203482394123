@@ -13,7 +13,7 @@ export const CONFIG = {
     { monto: 40_000_000, bono: 220_000 },
   ],
   // Qué cuenta como "venta" para la meta: 'recaudacion' (dinero que entró) o 'produccion' (prestaciones pagadas + atenciones)
-  // En ambos casos se descuentan las radiografías y el laboratorio: no cuentan para las metas
+  // En ambos casos se descuenta el laboratorio: no cuenta para las metas (las radiografías sí cuentan)
   BASE_META_VENTAS: 'recaudacion' as 'recaudacion' | 'produccion',
   // Comisión si el doctor no tiene porcentaje_comision
   COMISION_POR_DEFECTO: 40,
