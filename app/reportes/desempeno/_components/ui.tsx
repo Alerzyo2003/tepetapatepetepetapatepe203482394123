@@ -277,13 +277,14 @@ export function Modal({ abierto, onCerrar, children, ancho = 'max-w-3xl' }: { ab
 }
 
 // ── Metas de ventas por tramos con bono ──
-export function MetaVentas({ venta, proyeccion, metas, esMesActual, diasRestantes, baseLabel }: {
+export function MetaVentas({ venta, proyeccion, metas, esMesActual, diasRestantes, baseLabel, descuentos }: {
   venta: number
   proyeccion: number | null
   metas: { monto: number; bono: number }[]
   esMesActual: boolean
   diasRestantes: number
   baseLabel: string
+  descuentos: { total: number; partes: [string, number][] } // lo que no cuenta para la meta
 }) {
   const tope = Math.max(...metas.map(x => x.monto)) * 1.08
   const pos = (v: number) => `${Math.min(100, (v / tope) * 100)}%`
@@ -298,6 +299,9 @@ export function MetaVentas({ venta, proyeccion, metas, esMesActual, diasRestante
           <h3 className="text-xs font-bold text-slate-400 tracking-wide flex items-center gap-2"><Award size={16} /> Meta de ventas del mes</h3>
           <p className="mt-2 text-3xl font-bold tabular-nums text-slate-900">{money(venta)}</p>
           <p className="text-[11px] text-slate-500">{baseLabel}</p>
+          <p className="mt-1 text-[11px] text-slate-500">
+            {money(descuentos.total)} en total{descuentos.partes.filter(([, v]) => v >= 1).map(([nombre, v]) => ` − ${money(v)} ${nombre}`).join('')}
+          </p>
         </div>
         <div className={`rounded-2xl px-4 py-3 text-left sm:text-right ${logrado ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-50 text-slate-500'}`}>
           <p className="text-[11px] font-bold tracking-wide">Bono asegurado</p>
