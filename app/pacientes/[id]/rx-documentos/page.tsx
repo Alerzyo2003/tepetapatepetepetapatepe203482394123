@@ -1,5 +1,6 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { createPortal } from 'react-dom'
 import { useParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -7,7 +8,7 @@ import {
   FileText, Upload, Trash2, Loader2,
   X, Save, Calendar, FileType, Maximize2,
   ZoomIn, ZoomOut, RefreshCcw, Download,
-  ListChecks, Check, Edit3, Mail, Camera
+  ListChecks, Check, Edit3, Mail, Camera, Sparkles
 } from 'lucide-react'
 import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -16,6 +17,9 @@ import { procesarImagen, ES_IMAGEN, formatoPeso, tipoDeArchivo, tipoPermitido } 
 import { descargarFirmado, firmarArchivos } from '@/lib/archivosPrivados'
 import { crearZip } from '@/lib/excel'
 import BotonScanner from '@/components/Scanner/BotonScanner'
+
+// La lectura con IA se descarga solo cuando se usa
+const EditorRx = dynamic(() => import('@/components/RxIA/EditorRx'), { ssr: false })
 
 export default function DocumentosPage() {
   const { id: paciente_id } = useParams()
@@ -33,6 +37,7 @@ export default function DocumentosPage() {
   const [editando, setEditando] = useState({ titulo: '', descripcion: '' })
   const [zoom, setZoom] = useState(1)
   const [descargando, setDescargando] = useState(false)
+  const [conIA, setConIA] = useState(false), cerrarIA = useCallback(() => setConIA(false), [])
 
   // ESTADOS: SELECCIÓN MÚLTIPLE, RENOMBRADO Y DESCARGA EN BLOQUE
   const [modoSeleccion, setModoSeleccion] = useState(false)
@@ -577,6 +582,11 @@ export default function DocumentosPage() {
 
                     {/* BOTÓN DESCARGA INDIVIDUAL */}
                     <div className="absolute top-4 right-4 lg:top-8 lg:right-8 flex gap-3 z-30">
+                      {(seleccionado.tipo_archivo || '').includes('image') && seleccionado.signedUrl && (
+                        <button type="button" onClick={() => setConIA(true)} className="flex min-h-11 items-center gap-2 rounded-full bg-[#047C91] px-4 text-sm font-bold text-white shadow-lg transition-colors hover:bg-[#036477] lg:rounded-2xl">
+                          <Sparkles size={16} strokeWidth={2.5} /> Analizar con IA
+                        </button>
+                      )}
                       <button 
                         onClick={() => descargar(seleccionado)}
                         className="bg-slate-900/50 lg:bg-slate-900 text-white p-2.5 lg:p-3 rounded-full lg:rounded-2xl hover:bg-blue-600 transition-all shadow-lg border border-white/10"
@@ -684,6 +694,8 @@ export default function DocumentosPage() {
           </AnimatePresence>,
           document.body
         )}
+
+        {conIA && seleccionado && <EditorRx key={seleccionado.id} documento={seleccionado} paciente={pacienteCorreo ? `${pacienteCorreo.nombre || ''} ${pacienteCorreo.apellido || ''}`.trim() : undefined} onCerrar={cerrarIA} />}
 
         <style dangerouslySetInnerHTML={{ __html: `
           .custom-scrollbar::-webkit-scrollbar { width: 4px; }

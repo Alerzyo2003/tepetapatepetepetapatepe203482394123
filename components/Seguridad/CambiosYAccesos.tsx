@@ -9,7 +9,7 @@ const POR_PAGINA = 50
 const TABLAS: Record<string, string> = {
   evoluciones: 'Evolución', antecedentes: 'Antecedente', paciente_consentimientos: 'Consentimiento', documentos_clinicos: 'Documento clínico',
   documentos_pacientes: 'Archivo', archivos_pacientes: 'Archivo', recetas: 'Receta', periodontogramas: 'Periodontograma', odontogramas: 'Odontograma',
-  odontograma_dibujos: 'Odontograma', pacientes: 'Datos del paciente', presupuestos: 'Presupuesto', presupuesto_items: 'Prestación',
+  odontograma_dibujos: 'Odontograma', pacientes: 'Datos del paciente', presupuestos: 'Presupuesto', presupuesto_items: 'Prestación', rx_hallazgos: 'Hallazgos de radiografía',
 }
 const CAMPOS: Record<string, string> = {
   descripcion_procedimiento: 'Texto', observaciones: 'Observaciones', observacion: 'Observación', contenido: 'Contenido', estado: 'Estado', telefono: 'Teléfono', email: 'Correo',
@@ -17,8 +17,9 @@ const CAMPOS: Record<string, string> = {
   no_recibir_avisos: 'No recibir avisos', observaciones_personales: 'Observaciones internas', indicaciones: 'Indicaciones', medicamentos: 'Medicamentos', progreso: 'Avance (%)',
   nombre_prestacion: 'Prestación', precio_pactado: 'Precio', diente_id: 'Pieza', cantidad: 'Cantidad', nombre_tratamiento: 'Nombre', aprobado: 'Aprobado', categoria: 'Tipo',
   titulo_documento: 'Título', nombre_consentimiento: 'Nombre', nombre_archivo: 'Archivo', titulo: 'Título', descripcion: 'Descripción', activo: 'Activo', motivo_deshabilitado: 'Motivo',
+  hallazgos: 'Hallazgos', ia: 'Lectura de la IA', revisada: 'Revisada', tipo_rx: 'Tipo de radiografía',
 }
-const OCULTOS = /(^id$|_id$|^url_|^created_at$|^creado_|^fecha_registro$|^secciones$|^titular)/
+const OCULTOS = /(^id$|_id$|^url_|^created_at$|^creado_|^fecha_registro$|^secciones$|^titular|^actualizado_(por|nombre|en)$)/
 
 const enTexto = (v: any): string => {
   if (v === null || v === undefined || v === '') return '(vacío)'

@@ -86,5 +86,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Fuera del proxy: API, archivos de Next.js y archivos estáticos (imágenes, sonidos, fuentes, etc.)
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|mp3|wav|css|js|map|txt|woff2?|ttf|pdf)$).*)'],
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|mp3|wav|css|js|map|txt|woff2?|ttf|pdf|onnx|wasm|mjs)$).*)'],
 }

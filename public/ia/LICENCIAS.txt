@@ -1,0 +1,17 @@
+# Lectura de radiografías con IA: de dónde sale y licencias
+
+La lectura corre completa en el navegador. Ninguna radiografía sale del equipo hacia un servicio de IA.
+
+| Archivo | Qué es | Origen | Licencia |
+| --- | --- | --- | --- |
+| `rx-panoramica-1.onnx` | Modelo para panorámicas (YOLO26m) | https://github.com/NoahOksuz/DentalXrayAI | Repositorio Apache-2.0; pesos hechos con Ultralytics, marcados AGPL-3.0 |
+| `rx-periapical-1.onnx` | Modelo para periapicales (YOLOv8s) | https://github.com/lamashboul26-art/ai-dental-diagnostics-agent | Código MIT; pesos hechos con Ultralytics, marcados AGPL-3.0 |
+| `ort*.js`, `ort*.mjs`, `ort*.wasm` | ONNX Runtime Web 1.31.1 (Microsoft) | https://github.com/microsoft/onnxruntime | MIT |
+
+Datos con que se entrenaron: "dental" de panoramicmetaldetection en Roboflow Universe (CC BY 4.0) y
+Mendeley Data znby8r7bvc, radiografías intraorales (CC BY 4.0).
+
+AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.html · Ultralytics: https://ultralytics.com/license
+
+Cambios hechos aquí: se convirtieron a ONNX y se guardaron en media precisión para que pesen la mitad.
+En el modelo de periapicales los nombres "caries" y "lesión periapical" venían cruzados; se corrigen en `lib/ia/rx.ts`.
