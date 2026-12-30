@@ -104,7 +104,7 @@ const LISTA: Suelto[] = [
   { id: 'maryland', nombre: 'Puente Maryland (pegado)', resumen: 'Reemplaza un diente de adelante pegándose por detrás a los vecinos, casi sin desgastarlos.', para: d => permanente(d) && n(d) <= 2, defecto: 12, extra: 'maryland', inicio: FALTA, pasos: [
     { titulo: 'Falta un diente', texto: 'Los dientes de al lado están sanos y conviene no desgastarlos.', pieza: FALTA, dura: 2.2 },
     { titulo: 'Tomar el molde', texto: 'Se prepara apenas la cara de atrás de los vecinos y se toma un molde o un escaneo.', pieza: FALTA, gesto: 'escanear', dura: 5.2, camara: 'atras' },
-    { titulo: 'Pegar el puente', texto: 'El diente nuevo lleva aletas que se pegan por detrás.', pieza: { ...FALTA, corona: 1, coronaLejos: 0 }, dura: 3.6, camara: 'atras' },
+    { titulo: 'Pegar el puente', texto: 'El diente nuevo lleva aletas finas que se pegan por detrás de los vecinos y se fijan con luz.', pieza: { ...FALTA, corona: 1, coronaLejos: 0 }, dura: 6.4, camara: 'atras' },
     { titulo: 'Resultado', texto: 'Por delante no se ven las aletas. Se puede despegar si muerdes cosas duras; si pasa, se vuelve a pegar.', pieza: { ...FALTA, corona: 1, coronaLejos: 0 }, dura: 2.2, camara: 'boca' } ] },
 
   // ---------- Prótesis ----------

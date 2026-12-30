@@ -1,6 +1,7 @@
 // Piezas y movimientos propios de cada procedimiento (férulas, injertos, placas, muelas incluidas…).
 // Cada uno se arma una vez y después se dibuja según el paso (k) y el segundo (t), así se puede repetir o detener en cualquier momento.
 import * as THREE from 'three'
+import { claves, entre, llevar, mucosa, unir, viaje, vuelo } from './ritmo'
 import { ENCIA, INFLAMADA, lin, suave, type Diente, type Materiales } from './diente'
 import type { Instrumento } from './instrumentos'
 import { corridoEn, type Corrido } from './ortodoncia'
@@ -10,7 +11,7 @@ type V3 = THREE.Vector3
 const V = THREE.Vector3
 export type Marco = { c: V3; oc: V3; ves: V3 }
 export type Tejido = { encia?: number; hueso?: number } // mm que sube (+) o baja (-) el borde
-export type Taller = { ds: Map<number, Diente>; T: Diente; mat: Materiales; bracket: (t: Diente) => THREE.Group; arco: (t: Diente) => THREE.Group }
+export type Taller = { ds: Map<number, Diente>; T: Diente; mat: Materiales; bracket: (t: Diente) => THREE.Group; arco: (t: Diente) => THREE.Group; tramo: { ausentes: number[]; lados: number[] } }
 export type Ctx = {
   k: number; t: number; D: number; anda: boolean; gen: General
   marco: (t: Diente) => Marco; enEscena: (t: Diente, v: V3) => V3; agua: (p: V3, dir: V3, t: number) => void
@@ -20,8 +21,6 @@ export type Ctx = {
 export type Extra = { cuadro: (c: Ctx) => void; objetos: THREE.Object3D[] }
 type Hacer = (w: Taller & { pon: <T extends THREE.Object3D>(o: T, padre: THREE.Object3D) => T }) => (c: Ctx) => void
 
-export const entre = (t: number, a: number, dura: number) => suave((t - a) / dura)
-export function claves(t: number, l: [number, number][]) { if (t <= l[0][0]) return l[0][1]; for (let i = 1; i < l.length; i++) if (t <= l[i][0]) return l[i - 1][1] + (l[i][1] - l[i - 1][1]) * suave((t - l[i - 1][0]) / (l[i][0] - l[i - 1][0])); return l[l.length - 1][1] }
 // Valor de cada paso: pasa del anterior al actual entre los segundos a y a+d
 const pasa = (c: Ctx, v: number[], a = 0.5, d = 1.2) => { const y = v[Math.min(c.k, v.length - 1)], x = v[Math.max(0, Math.min(c.k, v.length) - 1)]; return x + (y - x) * entre(c.t, a, Math.min(d, Math.max(0.1, c.D - a))) }
 const visita = (c: Ctx, a: number, b: number) => Math.min(suave((c.t - a) / 0.8), 1 - suave((c.t - b) / 0.8)) // un instrumento llega, trabaja y se va
@@ -57,9 +56,13 @@ function cortar(t: Diente, f: (v: V3) => number, o: { cambia?: (v: V3) => void; 
   for (let i = 0; i < juntos; i++) { const s = suma.get(clave(i))!, l = s.length() || 1; N.setXYZ(i, s.x / l, s.y / l, s.z / l) }
   return g
 }
-const matDiente = () => std({ vertexColors: true, roughness: 0.28, side: THREE.DoubleSide }), ceramica = () => std({ color: '#fffdf8', roughness: 0.14, side: THREE.DoubleSide })
+const matDiente = () => std({ vertexColors: true, roughness: 0.28, side: THREE.DoubleSide }), ceramica = () => std({ color: '#fdf6e8', roughness: 0.14, side: THREE.DoubleSide })
+// Una placa entera se trae como una sola pieza: viene desde adelante, ladeada, y se asienta
+function traer(T: Diente, l: { o: THREE.Object3D; t: Diente | null }[], mm: number) {
+  const s = T.arriba ? -1 : 1, v = vuelo(mm), r = mm <= 0 ? null : new THREE.Matrix4().makeTranslation(0, s * v.sube, v.fuera * 1.15).multiply(new THREE.Matrix4().makeTranslation(0, 0, 20)).multiply(new THREE.Matrix4().makeRotationX(s * v.giro * 0.55)).multiply(new THREE.Matrix4().makeTranslation(0, 0, -20)); for (const { o, t } of l) unir(o, t ? t.grupo.matrix : new THREE.Matrix4(), r)
+}
 // Pasto de granos (injerto de hueso) dentro de una zona
-function granos(n: number, donde: (i: number) => V3, r = 0.55) { const o = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(r, 0), std({ color: '#f3e7cc', roughness: 0.85 }), n), M = new THREE.Matrix4(), q = new THREE.Quaternion(); const lugares = Array.from({ length: n }, (_, i) => donde(i)); o.userData.caer = (k: number, oc: number) => { let c = 0; lugares.forEach((p, i) => { const f = suave(k * 1.5 - i / n * 0.5); if (f <= 0) return; q.setFromEuler(new THREE.Euler(i, i * 2, i * 3)); M.compose(p.clone().add(new V(0, oc * (1 - f) * 15, 0)), q, new V(1, 1, 1).multiplyScalar(0.7 + azar(i, 9) * 0.6)); o.setMatrixAt(c++, M) }); o.count = c; o.instanceMatrix.needsUpdate = true; o.visible = c > 0 }; o.frustumCulled = false; return o }
+function granos(n: number, donde: (i: number) => V3, r = 0.55) { const o = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(r, 0), std({ color: '#f3e7cc', roughness: 0.85 }), n), M = new THREE.Matrix4(), q = new THREE.Quaternion(); const lugares = Array.from({ length: n }, (_, i) => donde(i)); o.userData.caer = (k: number, oc: number) => { let c = 0; lugares.forEach((p, i) => { const f = suave(k * 1.5 - i / n * 0.5); if (f <= 0) return; q.setFromEuler(new THREE.Euler(i, i * 2, i * 3)); M.compose(p.clone().add(new V(0, oc * (1 - f) * 4.5, 0)), q, new V(1, 1, 1).multiplyScalar(0.7 + azar(i, 9) * 0.6)); o.setMatrixAt(c++, M) }); o.count = c; o.instanceMatrix.needsUpdate = true; o.visible = c > 0 }; o.frustumCulled = false; return o }
 // Puntos de sutura que cruzan la herida
 function puntos(t: Diente, l: number[], y = 0.4) { const g = new THREE.Group(), m = std({ color: '#26324a', roughness: 0.6 }); for (const x of l) { const a: V3[] = []; for (let i = 0; i <= 10; i++) { const u = i / 10 * 2 - 1; a.push(t.mes.clone().multiplyScalar(x * t.ancho).addScaledVector(t.ves, u * t.fondo * 0.86).add(new V(0, t.oc * (y + 1.5 * (1 - u * u)), 0))) } g.add(new THREE.Mesh(hilo(a, 0.17, 30), m)); const nudo = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), m); nudo.position.copy(a[8]); g.add(nudo); for (const s of [-1, 1]) g.add(new THREE.Mesh(hilo([a[8], a[8].clone().addScaledVector(t.ves, 0.9).addScaledVector(t.mes, s * 0.7).add(new V(0, t.oc * 0.9, 0))], 0.12, 6), m)) } return g }
 const opaco = (o: THREE.Object3D, a: number) => { o.visible = a > 0.01; o.traverse(x => { if (x instanceof THREE.Mesh) { const m = x.material as THREE.MeshStandardMaterial, tr = a < 0.995; m.opacity = a; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true } } }) }
@@ -67,17 +70,17 @@ const estirar = (o: THREE.Object3D, a: V3, b: V3) => { o.position.copy(a).lerp(b
 const lampara = (c: Ctx, p: V3, m: Marco, eje: V3, a: number, b: number, sobre?: Diente) => { const g = c.poner('lampara', p.clone().addScaledVector(eje, 4), eje, m, visita(c, a, b)), luz = entre(c.t, a + 0.9, 0.2) * (1 - entre(c.t, b - 0.2, 0.2)); (g.getObjectByName('luz') as THREE.Sprite).material.opacity = luz * 0.9; g.getObjectByName('foco')!.visible = luz > 0.05; if (sobre && luz > 0) (sobre.fuera.material as THREE.MeshStandardMaterial).emissive.set('#1a57b8').multiplyScalar(luz * 0.6) }
 const fila = (t: Diente, n: number) => t.arriba ? [...Array.from({ length: n }, (_, i) => 10 + n - i), ...Array.from({ length: n }, (_, i) => 21 + i)] : [...Array.from({ length: n }, (_, i) => 40 + n - i), ...Array.from({ length: n }, (_, i) => 31 + i)]
 // Inflamación redonda junto a la encía
-const bulto = (color: THREE.ColorRepresentation) => new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), std({ color, roughness: 0.3 }))
+const bulto = (color: THREE.ColorRepresentation, blando = false) => { const g = new THREE.SphereGeometry(1, 40, 28), p = g.getAttribute('position') as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = 1 + 0.07 * Math.sin(x * 3.1 + 1) * Math.cos(y * 2.7) + 0.05 * Math.sin(z * 4.3 + y * 2.1); p.setXYZ(i, x * r, y * r, z * r) } g.computeVertexNormals(); const m = std({ color, roughness: 0.28 }); return new THREE.Mesh(g, blando ? mucosa(m) : m) }
 const giro = (t: Diente) => new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V(0, 1, 0).cross(t.ves).normalize(), new V(0, 1, 0), t.ves.clone().normalize()))
 // Placa que cubre los dientes: cada parte va pegada a su diente, así los acompaña si se mueven
-const funda = (w: { ds: Map<number, Diente>; pon: <T extends THREE.Object3D>(o: T, p: THREE.Object3D) => T }, l: number[], grosor: number, m: THREE.Material) => l.map(d => { const t = w.ds.get(d)!, g = t.corona.geometry.clone(), p = g.getAttribute('position') as THREE.BufferAttribute; g.setAttribute('position', new THREE.BufferAttribute((p.array as Float32Array).slice(), 3)); const q = g.getAttribute('position') as THREE.BufferAttribute; for (let i = 0; i < q.count; i++) q.setXYZ(i, q.getX(i) + t.nor[i * 3] * grosor, q.getY(i) + t.nor[i * 3 + 1] * grosor, q.getZ(i) + t.nor[i * 3 + 2] * grosor); const o = w.pon(new THREE.Mesh(g, m), t.grupo); o.userData.oc = t.oc; o.renderOrder = 7; return o })
+const funda = (w: { ds: Map<number, Diente>; pon: <T extends THREE.Object3D>(o: T, p: THREE.Object3D) => T }, l: number[], grosor: number, m: THREE.Material) => l.map(d => { const t = w.ds.get(d)!, g = t.corona.geometry.clone(), p = g.getAttribute('position') as THREE.BufferAttribute; g.setAttribute('position', new THREE.BufferAttribute((p.array as Float32Array).slice(), 3)); const q = g.getAttribute('position') as THREE.BufferAttribute; for (let i = 0; i < q.count; i++) q.setXYZ(i, q.getX(i) + t.nor[i * 3] * grosor, q.getY(i) + t.nor[i * 3 + 1] * grosor, q.getZ(i) + t.nor[i * 3 + 2] * grosor); const o = w.pon(new THREE.Mesh(g, m), t.grupo); o.renderOrder = 7; return { o, t: t as Diente | null } })
 const plastico = (color = '#d9f1fb', opacity = 0.42) => std({ color, roughness: 0.06, transparent: true, opacity, depthWrite: false })
 
 export const EXTRAS: Record<string, Hacer> = {
   // Diente golpeado: vuelve a su lugar y se amarra a los vecinos
   ferula: ({ ds, T, pon, arco }) => {
     const l = fila(T, 3), g = pon(new THREE.Group(), arco(T)), p = l.map(d => { const t = ds.get(d)!; return alArco(t, t.puntoFrente().clone().addScaledVector(t.ves, 0.45)) }); g.add(new THREE.Mesh(hilo(p, 0.3), alambre()))
-    const gotas = l.map((d, i) => { const t = ds.get(d)!, o = new THREE.Mesh(new THREE.SphereGeometry(1.35, 20, 14).scale(1, 0.95, 0.55), resina()); o.position.copy(p[i]); o.quaternion.setFromUnitVectors(new V(0, 0, 1), t.ves.clone().transformDirection(t.grupo.matrix)); return pon(o, arco(T)) }), frente = T.ves.clone().transformDirection(T.grupo.matrix)
+    const gotas = l.map((d, i) => { const t = ds.get(d)!, o = new THREE.Mesh(new THREE.SphereGeometry(1.35, 24, 16).scale(1.3, 1.1, 0.4), resina()); o.position.copy(p[i]); o.quaternion.setFromUnitVectors(new V(0, 0, 1), t.ves.clone().transformDirection(t.grupo.matrix)); return pon(o, arco(T)) }), frente = T.ves.clone().transformDirection(T.grupo.matrix)
     return c => {
       const a = pasa(c, [1, 0, 0, 0], 0.9, 2.2), tiembla = c.k === 0 ? Math.sin(c.t * 7) * (1 - entre(c.t, c.D - 0.9, 0.8)) : 0; c.correr({ [T.d]: { oc: 2 * a, ves: 1.1 * a, giro: 7 * a, inclina: 10 * a + tiembla * 2 } })
       const lejos = c.k < 2 ? 1 : c.k === 2 ? 1 - entre(c.t, 0.4, 1.5) : 0; g.visible = lejos < 1; g.position.copy(frente).multiplyScalar(lejos * 34)
@@ -98,7 +101,7 @@ export const EXTRAS: Record<string, Hacer> = {
   },
   // Placa transparente para mantener los dientes en su lugar
   contencionPlaca: w => {
-    const l = fila(w.T, 6), f = funda(w, l, 0.42, plastico()); return c => { const a = c.k < 1 ? 1 : c.k === 1 ? claves(c.t, [[0.5, 1], [2.2, 0.12], [2.8, 0.1], [3.4, 0]]) : 0; const x = c.k === 0 ? entre(c.t, 1.2, 2.4) : c.k === 1 ? 1 - entre(c.t, 0.1, 0.5) : 0; c.correr(Object.fromEntries(l.map(d => { const o = corridoEn('apinados', d, 0); return [d, { ves: o.ves * x * 0.8, giro: o.giro * x * 0.8 }] }))); for (const o of f) { o.visible = a < 1; o.position.y = o.userData.oc * a * 48 } }
+    const l = fila(w.T, 6), f = funda(w, l, 0.42, plastico()); return c => { const a = c.k < 1 ? 1 : c.k === 1 ? claves(c.t, [[0.5, 1], [2.2, 0.12], [2.8, 0.1], [3.4, 0]]) : 0; const x = c.k === 0 ? entre(c.t, 1.2, 2.4) : c.k === 1 ? 1 - entre(c.t, 0.1, 0.5) : 0; c.correr(Object.fromEntries(l.map(d => { const o = corridoEn('apinados', d, 0); return [d, { ves: o.ves * x * 0.8, giro: o.giro * x * 0.8 }] }))); for (const { o } of f) o.visible = a < 1; traer(w.T, f, a * 60) }
   },
   // Placas transparentes en serie que ordenan los dientes
   alineadores: w => {
@@ -106,7 +109,7 @@ export const EXTRAS: Record<string, Hacer> = {
     return c => {
       const total = c.k === 3 ? Math.max(0, Math.min(3, (c.t - 0.6) / 1.9)) : 0, i = Math.floor(total), u = total - i, x = c.k < 3 ? 1 : c.k > 3 ? 0 : 1 - Math.min(1, (i + suave((u - 0.3) / 0.5)) / 3); mueve(c, x)
       const a = c.k < 2 || c.k > 3 ? 1 : c.k === 2 ? claves(c.t, [[0.5, 1], [2.2, 0.12], [3.2, 0]]) : c.t >= c.D ? 1 : total >= 3 ? entre(c.t, 6.4, 0.6) : i > 0 && u < 0.24 ? Math.sin(u / 0.24 * Math.PI) * 0.75 : 0
-      for (const o of f) { o.visible = a < 0.98; o.position.y = o.userData.oc * a * 48 }
+      for (const { o } of f) o.visible = a < 0.98; traer(w.T, f, a * 60)
     }
   },
   // Placa firme para dormir: separa los dientes que se aprietan
@@ -116,7 +119,7 @@ export const EXTRAS: Record<string, Hacer> = {
     for (let i = 0; i < N; i++) for (let j = 0; j < n - 1; j++) { const a = i * n + j; idx.push(a, a + 1, a + n, a + 1, a + n + 1, a + n) }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const losa = pon(new THREE.Mesh(g, m), arco(T)); losa.renderOrder = 8
     return c => {
-      const a = c.k < 2 ? 1 : c.k === 2 ? claves(c.t, [[0.5, 1], [2.2, 0.1], [3.2, 0]]) : 0; for (const o of [...f, losa]) { o.visible = a < 1; o.position.y = T.oc * a * 48 }
+      const a = c.k < 2 ? 1 : c.k === 2 ? claves(c.t, [[0.5, 1], [2.2, 0.1], [3.2, 0]]) : 0; const todo = [...f, { o: losa, t: null }]; for (const { o } of todo) o.visible = a < 1; traer(T, todo, a * 60)
       if (c.k === 0) c.mandibula(0.012, Math.sin(c.t * 3.4) * 1.7 * (1 - entre(c.t, c.D - 0.6, 0.6))); if (c.k === 3) c.mandibula(0.052, Math.sin(c.t * 1.8) * 1.5 * (1 - entre(c.t, c.D - 0.6, 0.6)))
     }
   },
@@ -138,7 +141,7 @@ export const EXTRAS: Record<string, Hacer> = {
     const q = Math.floor(T.d / 10) * 10, a = ds.get(q + 5)!, b = ds.get(q + 3)!, g = pon(new THREE.Group(), a.grupo), me = alambre(), ban = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 3, 40, 1, true).scale(a.ancho + 0.25, 1, a.fondo + 0.25), std({ color: '#cfd6dc', roughness: 0.3, metalness: 0.75, side: THREE.DoubleSide })); ban.quaternion.copy(giro(a)); ban.position.y = a.oc * a.alto * 0.42; g.add(ban)
     const inv = a.grupo.matrix.clone().invert(), p = alArco(b, borde(b, b.mes.clone().negate(), b.alto * 0.4)).applyMatrix4(inv), y = a.oc * a.alto * 0.36, sale = (s: number) => a.ves.clone().multiplyScalar(s * a.fondo * 0.72).addScaledVector(a.mes, a.ancho * 0.78).setY(y), cerca = (s: number) => p.clone().addScaledVector(a.ves, s * 2.4).addScaledVector(a.mes, -0.8)
     g.add(new THREE.Mesh(hilo([sale(1), sale(1).lerp(cerca(1), 0.5).addScaledVector(a.ves, 0.6), cerca(1), p, cerca(-1), sale(-1).lerp(cerca(-1), 0.5).addScaledVector(a.ves, -0.6), sale(-1)], 0.42, 90), me))
-    return c => { const x = c.k === 0 ? entre(c.t, 1.2, 2.2) : c.k === 1 ? 1 - entre(c.t, 0, 0.5) : 0; c.correr({ [a.d]: { mes: 2.6 * x, giro: 6 * x }, [b.d]: { mes: -1.2 * x } }); const f = c.k < 1 ? 1 : c.k === 1 ? claves(c.t, [[0.6, 1], [2.3, 0.1], [3.2, 0]]) : 0; g.visible = f < 1; g.position.y = a.oc * f * 44 }
+    return c => { const x = c.k === 0 ? entre(c.t, 1.2, 2.2) : c.k === 1 ? 1 - entre(c.t, 0, 0.5) : 0; c.correr({ [a.d]: { mes: 2.6 * x, giro: 6 * x }, [b.d]: { mes: -1.2 * x } }); const f = c.k < 1 ? 1 : c.k === 1 ? claves(c.t, [[0.6, 1], [2.3, 0.1], [3.2, 0]]) : 0; g.visible = f < 1; llevar(g, a.oc, a.mes, a.ves, f * 44); if (c.anda && c.k === 1) { const m = c.marco(a); c.poner('pinza', c.enEscena(a, new V(0, a.oc * a.alto * 0.62, 0).addScaledVector(a.ves, a.fondo * 0.9).applyQuaternion(g.quaternion).add(g.position)), m.oc.clone().addScaledVector(m.ves, 0.7).normalize(), m, 1 - entre(c.t, 3.2, 0.7)) } }
   },
   // Tornillo pequeño que sirve de apoyo para mover un diente
   microtornillo: ({ ds, T, pon, arco, bracket }) => {
@@ -181,10 +184,11 @@ export const EXTRAS: Record<string, Hacer> = {
   },
   // Infección con pus: se abre y drena
   absceso: ({ T, pon }) => {
-    const b = pon(bulto('#c93a44'), T.grupo), pus = pon(bulto('#f0df9a'), T.grupo), p0 = T.ves.clone().multiplyScalar(T.fondo + 2.2).add(new V(0, -T.oc * 3.4, 0)); b.quaternion.copy(giro(T)); pus.quaternion.copy(b.quaternion); const gotas = Array.from({ length: 9 }, () => pon(new THREE.Mesh(new THREE.SphereGeometry(0.75, 14, 10), std({ color: '#eedb8c', roughness: 0.15 })), T.grupo))
+    const b = pon(bulto('#c93a44', true), T.grupo), pus = pon(bulto('#f0df9a'), T.grupo), p0 = T.ves.clone().multiplyScalar(T.fondo + 2.2).add(new V(0, -T.oc * 3.4, 0)); b.quaternion.copy(giro(T)); pus.quaternion.copy(b.quaternion); const gotas = Array.from({ length: 16 }, () => pon(new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 10).scale(1, 1.5, 0.7), std({ color: '#ead58a', roughness: 0.12 })), T.grupo)), suelo = T.fondo + 3.1
+    { const g = b.geometry, p = g.getAttribute('position'), c = new Float32Array(p.count * 3), base = lin('#c93a44'), e = new THREE.Color(1.55, 2.7, 2.35); void base; for (let i = 0; i < p.count; i++) { const h = 1 - suave((p.getZ(i) - 0.15) / 0.75), v = 1 + 0.12 * Math.sin(p.getX(i) * 9 + p.getY(i) * 5) * Math.sin(p.getY(i) * 11); c[i * 3] = (1 + (e.r - 1) * h * 0.28) * v; c[i * 3 + 1] = (1 + (e.g - 1) * h * 0.5) * v; c[i * 3 + 2] = (1 + (e.b - 1) * h * 0.5) * v } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); (b.material as THREE.MeshStandardMaterial).vertexColors = true } // más roja al centro y del color de la encía en el borde
     return c => {
-      const s = c.k === 0 ? 0.25 + 0.75 * entre(c.t, 0.6, 2) : c.k === 1 ? 1 - 0.75 * entre(c.t, 2.6, 2.6) : c.k === 2 ? 0.25 * (1 - entre(c.t, 0.6, 1.8)) : 0; b.visible = pus.visible = s > 0.02; b.position.copy(p0); b.scale.set(5.4 * s, 4.4 * s, 2.9 * s); pus.position.copy(p0).addScaledVector(T.ves, 1.9 * s); pus.scale.set(1.9 * s, 1.7 * s, 1.35 * s); pus.visible = s > 0.45; const infl = b.material as THREE.MeshStandardMaterial; infl.color.copy(INFLAMADA).lerp(ENCIA, c.k < 2 ? 0.45 : 0.45 + 0.55 * entre(c.t, 0.6, 1.8))
-      gotas.forEach((o, i) => { const f = c.k === 1 ? (c.t - 2.6 - i * 0.28) / 1.3 : -1; o.visible = f > 0 && f < 1; o.position.copy(p0).addScaledVector(T.ves, 3.6 + f * 2.5 + azar(i, 1)).addScaledVector(T.mes, (azar(i, 2) - 0.5) * 3).add(new V(0, -T.oc * 0 - f * f * 16, 0)); o.scale.setScalar(0.6 + azar(i, 4) * 0.7) })
+      const s = c.k === 0 ? 0.25 + 0.75 * entre(c.t, 0.6, 2) : c.k === 1 ? 1 - 0.75 * entre(c.t, 2.6, 2.6) : c.k === 2 ? 0.25 * (1 - entre(c.t, 0.6, 1.8)) : 0; b.visible = pus.visible = s > 0.02; b.position.copy(p0); b.scale.set(6.4 * s, 4.8 * s, 2.5 * s); pus.position.copy(p0).addScaledVector(T.ves, 1.75 * s); pus.scale.set(1.5 * s, 1.3 * s, 1 * s); pus.visible = s > 0.45; const infl = b.material as THREE.MeshStandardMaterial; infl.color.copy(INFLAMADA).lerp(ENCIA, c.k < 2 ? 0.45 : 0.45 + 0.55 * entre(c.t, 0.6, 1.8))
+      gotas.forEach((o, i) => { const f = c.k === 1 ? (c.t - 2.5 - i * 0.17) / 1.9 : -1; o.visible = f > 0 && f < 1; const y = f ** 1.5 * 9; o.position.copy(T.ves).multiplyScalar(suelo + 1.6 * Math.max(0, 1 - f * 1.6) + (azar(i, 1) - 0.5) * 0.3).addScaledVector(T.mes, (azar(i, 2) - 0.5) * 1.3 + Math.sin(f * 3 + i) * 0.25).add(new V(0, -T.oc * 3.4 - y * (T.oc > 0 ? 1 : -1) * T.oc, 0)); o.scale.setScalar((0.5 + azar(i, 4) * 0.6) * Math.min(1, f * 5, (1 - f) * 4)) })
       if (c.k === 1 && c.anda) { const m = c.marco(T); c.poner('bisturi', c.enEscena(T, p0.clone().addScaledVector(T.ves, 3.5).add(new V(0, T.oc * Math.sin(c.t * 4) * 0.8, 0))), m.ves.clone().addScaledVector(m.oc, 0.5).normalize(), m, visita(c, 0.5, 2.3)) }
     }
   },
@@ -256,15 +260,24 @@ export const EXTRAS: Record<string, Hacer> = {
     return c => { T.p.ver = 0; T.p.cicatriz = c.k < 3 ? 0 : entre(c.t, 0.8, 2); const s = c.k < 2 ? 0 : c.k === 2 ? entre(c.t, 1.4, 1.6) : 1 - entre(c.t, 0.6, 1.4); pozo.visible = c.k < 3; pozo.position.y = -T.oc * 3.4; pozo.scale.set(T.ancho * 0.8, 1.2, T.fondo * 0.8); cura.visible = s > 0.02; cura.position.y = -T.oc * 1.6; cura.scale.set(T.ancho * 0.86 * s, 2.3 * s, T.fondo * 0.86 * s); if (!c.anda) return; const m = c.marco(T), p = c.enEscena(T, new V(Math.sin(c.t * 3) * 1.6, T.oc * 1.4, 0)); if (c.k === 1) { c.poner('jeringa', p, m.oc, m, visita(c, 0.5, c.D - 1.2)); if (c.t > 1.3 && c.t < c.D - 1.1) c.agua(p, m.oc, c.t) } if (c.k === 2) c.poner('aplicador', p, m.oc, m, visita(c, 0.5, c.D - 1.4)) }
   },
   // Puente pegado por detrás a los dientes vecinos
-  maryland: ({ ds, T, pon }) => {
-    const alas = vecinas(T.d).map(d => ds.get(d)!).filter(Boolean).map((t, j) => { const s = new V().setFromMatrixPosition(T.grupo.matrix).sub(new V().setFromMatrixPosition(t.grupo.matrix)).dot(t.mes.clone().transformDirection(t.grupo.matrix)) > 0 ? 1 : -1; void j; return pon(new THREE.Mesh(cortar(t, v => { const x = v.dot(t.mes) * s / t.ancho, y = v.y * t.oc / t.alto, z = -v.dot(t.ves) / t.fondo; return Math.min((z + 0.02) * 3, (y - 0.2) * 4, (0.82 - y) * 4, (x + 0.45) * 3) }, { infla: 0.42, tapa: false }), ceramica()), t.grupo) })
-    const ma = alas.map(o => o.material as THREE.MeshStandardMaterial); for (const m of ma) { m.vertexColors = false; m.color.set('#e8f3f6') }
-    return c => { const f = c.k < 2 ? 1 : c.k === 2 ? claves(c.t, [[0.5, 42], [1.9, 5], [2.3, 4], [3.1, 0]]) : 0; if (c.k >= 2) { T.p.corona = 1; T.p.coronaLejos = f } for (const o of alas) { o.visible = c.k >= 2; o.position.y = T.oc * f } }
+  maryland: ({ ds, T, pon, tramo }) => {
+    // Aletas finas en los dos dientes sanos que quedan a cada lado, y un diente nuevo por cada uno que falta
+    const { ausentes, lados } = tramo, en = (t: Diente) => new V().setFromMatrixPosition(t.grupo.matrix), nuevos = ausentes.map(d => ds.get(d)!), cara = (t: Diente, x: Diente) => (en(x).sub(en(t)).dot(t.mes.clone().transformDirection(t.grupo.matrix)) > 0 ? 1 : -1)
+    const metal = () => std({ color: '#e9edf0', roughness: 0.3, side: THREE.DoubleSide }), piezas: { o: THREE.Object3D; t: Diente | null }[] = []
+    for (const d of lados) { const t = ds.get(d)!, junto = nuevos.reduce((a, x) => en(x).distanceTo(en(t)) < en(a).distanceTo(en(t)) ? x : a), s = cara(t, junto), g = cortar(t, v => { const x = v.dot(t.mes) * s / t.ancho, y = v.y * t.oc / t.alto, z = -v.dot(t.ves) / t.fondo; return Math.min((z - 0.05) * 3.4, 1.25 - Math.hypot((y - 0.5) / 0.31, Math.min(0, x + 0.12) / 0.62) ** 2 * 1.1) }, { infla: 0.34, tapa: false }); g.deleteAttribute('color'); piezas.push({ o: pon(new THREE.Mesh(g, metal()), t.grupo), t })
+      // Unión entre la aleta y el diente nuevo, por detrás
+      const p = alArco(t, borde(t, t.mes.clone().multiplyScalar(s * 0.86).addScaledVector(t.ves, -0.5).setY(0).normalize(), t.alto * 0.45)), u = cara(junto, t), q = alArco(junto, borde(junto, junto.mes.clone().multiplyScalar(u * 0.8).addScaledVector(junto.ves, -0.6).setY(0).normalize(), junto.alto * 0.45)), l = p.distanceTo(q), n = new THREE.Mesh(new THREE.CapsuleGeometry(0.85, l + 0.6, 8, 16).scale(1, 1, 0.62), metal()); n.position.copy(p).lerp(q, 0.5); n.quaternion.setFromUnitVectors(new V(0, 1, 0), q.clone().sub(p).normalize()); const c = pon(new THREE.Group(), T.arriba === t.arriba ? t.grupo.parent as THREE.Group : t.grupo); c.add(n); piezas.push({ o: c, t: null }) }
+    return c => {
+      const f = c.k < 2 ? 1 : c.k === 2 ? claves(c.t, [[0.4, 44], [2, 5], [2.5, 3.4], [3.4, 0]]) : 0, r = f > 0 && c.k >= 2 ? viaje(T.grupo.matrix, T.oc, T.mes, T.ves.clone().negate(), f) : null
+      for (const t of nuevos) { t.p.ver = 0; t.p.corona = c.k >= 2 ? 1 : 0; t.p.coronaLejos = 0; t.unida = r } for (const { o, t } of piezas) { o.visible = c.k >= 2; unir(o, t ? t.grupo.matrix : new THREE.Matrix4(), r) }
+      if (!c.anda || c.k !== 2) return; const m = c.marco(T), p = new V(0, T.oc * T.alto * 0.9, 0).applyMatrix4(T.grupo.matrix); if (r) p.applyMatrix4(r); c.poner('pinza', c.enEscena(T, p.applyMatrix4(T.grupo.matrix.clone().invert())), m.oc, m, 1 - entre(c.t, 3.5, 0.7))
+      const t = ds.get(lados[0])!; lampara(c, c.enEscena(t, borde(t, atras(t), t.alto * 0.5)), m, m.oc.clone().addScaledVector(m.ves, -0.7).normalize(), 4, 5.8, t)
+    }
   },
   // Incrustación: reemplaza la parte de arriba de la muela
   incrustacion: ({ T, pon }) => {
     const top = T.alto * (1 - 0.78 * 0.5), o = pon(new THREE.Mesh(cortar(T, v => v.y * T.oc - top, { infla: 0.07 }), ceramica()), T.grupo)
-    return c => { const f = c.k < 3 ? 1 : c.k === 3 ? claves(c.t, [[0.5, 1], [1.9, 0.12], [2.3, 0.1], [3.1, 0]]) : 0; o.visible = f < 1; o.position.y = T.oc * f * 42 }
+    return c => { const f = c.k < 3 ? 1 : c.k === 3 ? claves(c.t, [[0.5, 1], [1.9, 0.12], [2.3, 0.1], [3.1, 0]]) : 0; o.visible = f < 1; llevar(o, T.oc, T.mes, T.ves, f * 42); if (c.anda && c.k === 3) { const m = c.marco(T); c.poner('pinza', c.enEscena(T, new V(0, T.oc * T.alto * 0.98, 0).applyQuaternion(o.quaternion).add(o.position)), m.oc, m, 1 - entre(c.t, 3.1, 0.7)) } }
   },
   // Perno y muñón: ancla una reconstrucción dentro de la raíz
   perno: ({ T, mat, pon }) => {

@@ -103,7 +103,21 @@ export function dondeMostrar(p: Procedimiento, boca: BocaPaciente, elegida: numb
   const orden = { pendiente: 0, lesion: 1, previo: 2, realizado: 3 }
   const l = Object.entries(boca).flatMap(([d, ms]) => ms.filter(busca).map(m => ({ d: Number(d), o: orden[m.condicion] }))).filter(x => sirve(x.d) && !(p.inicio?.ver !== 0 && (falta(boca[x.d]) || conImplante(boca[x.d])))).sort((a, b) => a.o - b.o)
   if (l.length) return l[0].d
+  // Para reemplazar un diente se elige uno que de verdad falta, ojalá con los dos de al lado presentes
+  if (p.inicio?.cicatriz) { const no = (x: number) => falta(boca[x]), f = Object.keys(boca).map(Number).filter(x => sirve(x) && no(x)).map(x => ({ x, t: tramo(x, no) })).filter(o => o.t.ausentes.length <= 2 && o.t.lados.length === 2).sort((a, b) => a.t.ausentes.length - b.t.ausentes.length || a.x - b.x); if (f.length) return f[0].x }
   const d = temporal ? p.defectoNinos ?? 75 : p.defecto
   return sirve(d) ? d : null
+}
+// Dientes en que se apoya el procedimiento: si al paciente le faltan, se muestran sanos como ejemplo
+export function apoyos(p: Procedimiento, d: number): number[] {
+  const q = Math.floor(d / 10) * 10, del = [1, 2, 5, 6].includes(q / 10) ? [13, 12, 11, 21, 22, 23] : [43, 42, 41, 31, 32, 33]
+  if (p.extra === 'ferula') return del; if (p.extra === 'diastema') return del.slice(2, 4); if (p.extra === 'mantenedor') return [q + 3, q + 5]; if (p.extra === 'microtornillo') return [q + 3, q + 5, q + 6]
+  return p.pasos.some(x => x.vecinas) ? vecinas(d) : []
+}
+// Dientes ausentes seguidos que incluye a este, y los que quedan a cada lado para sostener un puente
+export function tramo(d: number, falta: (d: number) => boolean) {
+  const arr = [1, 2, 5, 6].includes(Math.floor(d / 10)), k = d > 50 ? 4 : 0, n = d > 50 ? 5 : 8, l = [...Array.from({ length: n }, (_, i) => ((arr ? 1 : 4) + k) * 10 + n - i), ...Array.from({ length: n }, (_, i) => ((arr ? 2 : 3) + k) * 10 + 1 + i)]; let a = l.indexOf(d), b = a
+  while (a > 0 && falta(l[a - 1])) a--; while (b < l.length - 1 && falta(l[b + 1])) b++
+  return { ausentes: l.slice(a, b + 1), lados: [l[a - 1], l[b + 1]].filter(Boolean) }
 }
 export const esDelantero = delantero
