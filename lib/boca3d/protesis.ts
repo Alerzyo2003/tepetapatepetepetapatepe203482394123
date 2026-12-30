@@ -3,7 +3,7 @@
 import * as THREE from 'three'
 import type { Diente } from './diente'
 
-export type TipoProtesis = 'acrilico' | 'flexible' | 'implantes'
+export type TipoProtesis = 'acrilico' | 'flexible' | 'implantes' | 'total' | 'metalica' | 'cucharita' | 'hibrida'
 type V3 = THREE.Vector3
 const V = THREE.Vector3, suave = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t) }
 const ORDEN = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38], N = 170, M = 56, LIM = 1.98, HONDO = 3.2 // M ángulos entre -LIM (por fuera) y LIM (por la lengua)
@@ -90,17 +90,21 @@ function gancho(t: Diente, haciaAtras: number) {
 function voltear(g: THREE.BufferGeometry, m: THREE.Matrix4) { if (m.determinant() < 0) { const ix = g.index!.array as Uint16Array; for (let i = 0; i < ix.length; i += 3) { const a = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = a } } return g }
 
 export type Ajuste = { pos: Float32Array; indice: THREE.BufferAttribute }
-export type Protesis = { pieza: THREE.Group; reborde: THREE.Mesh; lisos: Ajuste[]; anclas: THREE.Group[]; cubeta: THREE.Group; centro: V3; doblar: { value: number }; soltar: () => void }
+export type Protesis = { pieza: THREE.Group; reborde: THREE.Mesh; lisos: Ajuste[]; anclas: THREE.Group[]; cubeta: THREE.Group; capa: THREE.Mesh; tornillos: THREE.Group[]; centro: V3; doblar: { value: number }; soltar: () => void }
 export const CASOS: Record<TipoProtesis, { faltan: number[]; lleva: number[]; pilares: number[] }> = {
   acrilico: { faltan: [36, 37, 38, 46, 47, 48], lleva: [36, 37, 46, 47], pilares: [] },
   flexible: { faltan: [35, 36, 45, 46, 38, 48], lleva: [35, 36, 45, 46], pilares: [] },
   implantes: { faltan: ORDEN, lleva: [36, 35, 34, 33, 32, 31, 41, 42, 43, 44, 45, 46], pilares: [44, 42, 32, 34] },
+  total: { faltan: ORDEN, lleva: [37, 36, 35, 34, 33, 32, 31, 41, 42, 43, 44, 45, 46, 47], pilares: [] },
+  metalica: { faltan: [36, 37, 38, 46, 47, 48], lleva: [36, 37, 46, 47], pilares: [] },
+  cucharita: { faltan: [41], lleva: [41], pilares: [] },
+  hibrida: { faltan: ORDEN, lleva: [36, 35, 34, 33, 32, 31, 41, 42, 43, 44, 45, 46], pilares: [45, 42, 32, 35] },
 }
 export function crearProtesis(tipo: TipoProtesis, ds: Map<number, Diente>, encia: THREE.Mesh, hueso: THREE.Mesh): Protesis {
-  const caso = CASOS[tipo], A = arco(ds), quedan = ORDEN.filter(d => !caso.faltan.includes(d)).map(d => ds.get(d)!), { solo, diente } = medir(A, encia.geometry, quedan), s = (d: number) => A.de.get(d)!, fin = A.s[N - 1]
+  const caso = CASOS[tipo], completa = caso.faltan === ORDEN, parcial = tipo === 'acrilico' || tipo === 'metalica', A = arco(ds), quedan = ORDEN.filter(d => !caso.faltan.includes(d)).map(d => ds.get(d)!), { solo, diente } = medir(A, encia.geometry, quedan), s = (d: number) => A.de.get(d)!, fin = A.s[N - 1]
   // Donde falta un diente la encía queda como un reborde liso: se baja lo que sobresalía entre los dientes
   const suelo = alisar(solo, 4), tope = HONDO + 0.3
-  const zonasFalta: Zona[] = tipo === 'implantes' ? [[4, fin - 4, -1.75, 1.75, 4]] : tipo === 'acrilico' ? [[1, (s(46) + s(45)) / 2 - 0.4, -1.5, 1.5, 4], [(s(35) + s(36)) / 2 + 0.4, fin - 1, -1.5, 1.5, 4]] : [[(s(47) + s(46)) / 2 + 0.4, (s(45) + s(44)) / 2 - 0.4, -1.5, 1.5, 4], [(s(34) + s(35)) / 2 + 0.4, (s(36) + s(37)) / 2 - 0.4, -1.5, 1.5, 4], [0.5, (s(48) + s(47)) / 2 - 0.3, -1.5, 1.5, 3], [(s(37) + s(38)) / 2 + 0.3, fin - 0.5, -1.5, 1.5, 3]]
+  const zonasFalta: Zona[] = completa ? [[4, fin - 4, -1.75, 1.75, 4]] : tipo === 'cucharita' ? [[(s(42) + s(41)) / 2 + 0.2, (s(41) + s(31)) / 2 - 0.2, -1.3, 1.3, 1.6]] : parcial ? [[1, (s(46) + s(45)) / 2 - 0.4, -1.5, 1.5, 4], [(s(35) + s(36)) / 2 + 0.4, fin - 1, -1.5, 1.5, 4]] : [[(s(47) + s(46)) / 2 + 0.4, (s(45) + s(44)) / 2 - 0.4, -1.5, 1.5, 4], [(s(34) + s(35)) / 2 + 0.4, (s(36) + s(37)) / 2 - 0.4, -1.5, 1.5, 4], [0.5, (s(48) + s(47)) / 2 - 0.3, -1.5, 1.5, 3], [(s(37) + s(38)) / 2 + 0.3, fin - 0.5, -1.5, 1.5, 3]]
   const Ff = campo(A, zonasFalta), tapado = taparPozos(suelo), plano = suelo.map((x, k) => { const w = suave((1.2 - Math.abs(ang(k % M))) / 0.45); return x + (tapado[k] - x) * w }), cerrada = plano.slice()
   for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const k = i * M + j, c = Math.cos(ang(j)), z = Math.sin(ang(j)) ** 2 / 13, h = z < 1e-4 ? tope / c : (Math.sqrt(c * c + 4 * z * tope) - c) / (2 * z), w = suave(Ff[k] / 2.5 + 0.4); if (h < plano[k]) plano[k] += (h - plano[k]) * w } // lomo redondeado
   const liso = alisar(plano, 10); for (let k = 0; k < liso.length; k++) { const b = suelo[k] + (cerrada[k] - suelo[k]) * suave(Ff[k] + 0.5); liso[k] += (b - liso[k]) * (1 - suave(Ff[k] / 5 + 0.5)) }
@@ -121,7 +125,8 @@ export function crearProtesis(tipo: TipoProtesis, ds: Map<number, Diente>, encia
   // Base de la prótesis: sobre la encía y, donde quedan dientes, apoyada en ellos por el lado de la lengua
   const conDientes = liso.slice(); for (let k = 0; k < conDientes.length; k++) if (diente[k] > conDientes[k]) conDientes[k] = diente[k]
   const calce = alisar(taparPozos(conDientes, 5, 2), 5); for (let k = 0; k < calce.length; k++) calce[k] = Math.max(calce[k], conDientes[k])
-  const R = alisar(calce, 4), zonas: Zona[] = tipo === 'implantes' ? [[s(47) - 1, s(37) + 1, -1.62, 1.55, 4]] : tipo === 'acrilico'
+  const R = alisar(calce, 4), zonas: Zona[] = tipo === 'total' ? [[s(48) + 1, s(38) - 1, -1.66, 1.6, 4]] : tipo === 'hibrida' ? [[s(46) - 5, s(36) + 5, -1.12, 1.05, 3.4]] : completa ? [[s(47) - 1, s(37) + 1, -1.62, 1.55, 4]]
+    : tipo === 'cucharita' ? [[s(43) - 1, s(33) + 1, 0.62, 1.7, 3], [(s(42) + s(41)) / 2 - 0.1, (s(41) + s(31)) / 2 + 0.1, -0.5, 1.2, 1.5]] : tipo === 'metalica' ? [[s(48) + 2, (s(46) + s(45)) / 2 + 0.2, -1.5, 1.6, 4], [(s(35) + s(36)) / 2 - 0.2, s(38) - 2, -1.5, 1.6, 4]] : tipo === 'acrilico'
     ? [[s(48) + 2, (s(46) + s(45)) / 2 + 0.2, -1.4, 1.6, 4], [(s(35) + s(36)) / 2 - 0.2, s(38) - 2, -1.4, 1.6, 4], [s(46), s(36), 0.7, 1.78, 3]]
     : [[(s(47) + s(46)) / 2 - 0.2, (s(45) + s(44)) / 2 + 0.2, -1.45, 1.6, 3], [(s(34) + s(35)) / 2 - 0.2, (s(36) + s(37)) / 2 + 0.2, -1.45, 1.6, 3], [s(45), s(35), 0.7, 1.78, 3], // y los ganchos: la misma resina abraza por fuera a los vecinos
       [s(47) - 2.6, s(46), -1.42, -0.8, 1.6], [s(45), s(44) + 2.2, -1.42, -0.8, 1.6], [s(34) - 2.2, s(35), -1.42, -0.8, 1.6], [s(36), s(37) + 2.6, -1.42, -0.8, 1.6]]
@@ -132,12 +137,17 @@ export function crearProtesis(tipo: TipoProtesis, ds: Map<number, Diente>, encia
   const pieza = new THREE.Group(), pon = (g: THREE.BufferGeometry, m: THREE.Material, a: THREE.Object3D = pieza) => { const o = new THREE.Mesh(g, m); a.add(o); return o }
   pon(lamina(A, R, campo(A, zonas), tipo === 'flexible' ? 1.3 : 1.5, tipo === 'flexible' ? 1.6 : 2.2, 0.02), base)
   for (const d of caso.lleva) { const t = ds.get(d)!, g = t.corona.geometry.clone(), P = g.getAttribute('position') as THREE.BufferAttribute; for (let i = 0; i < P.count; i++) if (P.getY(i) * t.oc < 1) P.setY(i, t.oc); g.applyMatrix4(t.grupo.matrix); pon(voltear(g, t.grupo.matrix), loza) }
-  if (tipo === 'acrilico') for (const d of [35, 45]) for (const g of gancho(ds.get(d)!, 1)) pon(g, metal)
+  if (tipo === 'metalica') { const F = campo(A, [[s(46) - 3, s(36) + 3, 1.12, 1.62, 1.4], [s(45) - 1.5, s(45) + 1.5, 0.5, 1.4, 1.2], [s(35) - 1.5, s(35) + 1.5, 0.5, 1.4, 1.2]]); pon(lamina(A, R, F, 1.5, 1.2, 0.02), metal) } // barra colada
+  if (parcial) for (const d of [35, 45]) for (const g of gancho(ds.get(d)!, 1)) pon(g, metal)
 
   // Anclajes que se atornillan en los implantes, y los broches que lleva la prótesis por debajo
   const anclas = caso.pilares.map(d => { const t = ds.get(d)!, g = new THREE.Group(), q = new THREE.Group(); g.applyMatrix4(t.grupo.matrix); g.matrixAutoUpdate = false; g.matrix.copy(t.grupo.matrix); q.name = 'sube'; g.add(q)
     pon(new THREE.LatheGeometry([[0, -2.2], [1.5, -2.2], [1.75, -0.6], [1.95, 0.5], [1.95, 1.1], [1.6, 1.35], [1.6, 1.8], [1.95, 2.1], [1.95, 2.7], [1.7, 2.95], [0.8, 2.95], [0.7, 1.9], [0, 1.9]].map(([a, b]) => new THREE.Vector2(a, b)), 36), broche, q)
     const c = new THREE.Group(); c.matrixAutoUpdate = false; c.matrix.copy(t.grupo.matrix); pieza.add(c); pon(new THREE.LatheGeometry([[2.1, 0.1], [2.95, -0.15], [2.95, 2.2]].map(([a, b]) => new THREE.Vector2(a, b)), 32), metal, c); (c.children[0] as THREE.Mesh).material = new THREE.MeshStandardMaterial({ color: '#cfd6dd', roughness: 0.3, metalness: 0.8, side: THREE.DoubleSide }); pon(new THREE.CylinderGeometry(2.12, 2.12, 0.4, 32).translate(0, 0.25, 0), goma, c); return g })
+
+  // Material nuevo por dentro (rebasado) y tornillos que fijan la prótesis a los implantes
+  const capa = new THREE.Mesh(lamina(A, R, campo(A, zonas.map(([a, b, c, d, r]) => [a + 0.6, b - 0.6, c + 0.06, d - 0.06, r] as Zona)), 0.3, 1, -0.25), flexible(new THREE.MeshStandardMaterial({ color: '#ffe680', emissive: '#6b5200', roughness: 0.45, side: THREE.DoubleSide }))); capa.visible = false; if (tipo === 'total') pieza.add(capa)
+  const tornillos = tipo !== 'hibrida' ? [] : caso.pilares.map(d => { const t = ds.get(d)!, g = new THREE.Group(), q = new THREE.Group(); g.matrixAutoUpdate = false; g.matrix.copy(t.grupo.matrix); g.add(q); pieza.add(g); pon(new THREE.CylinderGeometry(1.25, 1.25, 1.6, 6), broche, q).position.y = t.alto - 3.4; pon(new THREE.CylinderGeometry(0.6, 0.6, 7, 16), broche, q).position.y = t.alto - 7; const tapa = pon(new THREE.SphereGeometry(1.15, 24, 12).scale(1, 0.35, 1), new THREE.MeshStandardMaterial({ color: '#fffdf6', roughness: 0.25 }), g); tapa.name = 'tapa'; tapa.position.copy(t.foco).add(new V(0, 0.15, 0)); if (d % 10 <= 3) tapa.scale.setScalar(0.001); return g })
 
   // Cubeta con pasta para tomar el molde: baja sobre todo el arco
   const cubeta = new THREE.Group(), barrer = (perfil: [number, number][], m: THREE.Material) => { const i0 = 12, i1 = N - 13, pos: number[] = [], idx: number[] = [], n = perfil.length; for (let i = i0; i <= i1; i++) for (const [x, y] of perfil) { const p = A.c[i].clone().addScaledVector(A.fuera[i], x).add(eje.clone().multiplyScalar(y)); pos.push(p.x, p.y, p.z) } for (let i = 0; i < i1 - i0; i++) for (let j = 0; j < n; j++) { const a = i * n + j, b = i * n + (j + 1) % n; idx.push(a, b, a + n, b, b + n, a + n) } for (const [o, r] of [[0, 1], [(i1 - i0) * n, 0]]) for (const t of THREE.ShapeUtils.triangulateShape(perfil.map(([x, y]) => new THREE.Vector2(x, y)), [])) idx.push(o + t[0], o + t[r ? 1 : 2], o + t[r ? 2 : 1]); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); pon(g, m, cubeta) }
@@ -146,5 +156,5 @@ export function crearProtesis(tipo: TipoProtesis, ds: Map<number, Diente>, encia
   const mango = new THREE.CapsuleGeometry(4.5, 20, 6, 24).rotateX(Math.PI / 2).scale(1, 0.18, 1), mz = A.c[N >> 1]; mango.translate(mz.x, mz.y + 13.2, mz.z + 18); pon(mango, acero, cubeta)
   // Giran alrededor del centro del arco
   for (const g of [pieza, cubeta]) { const dentroG = new THREE.Group(); dentroG.add(...g.children); dentroG.position.copy(cen).negate(); g.add(dentroG) }
-  return { pieza, reborde, lisos, anclas, cubeta, centro: cen, doblar, soltar: () => { for (const g of [pieza, reborde, cubeta, ...anclas]) { g.removeFromParent(); g.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose() } }) } } }
+  return { pieza, reborde, lisos, anclas, cubeta, capa, tornillos, centro: cen, doblar, soltar: () => { for (const g of [pieza, reborde, cubeta, ...anclas]) { g.removeFromParent(); g.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose() } }) } } }
 }

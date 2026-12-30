@@ -5,7 +5,7 @@ import { PIEZA_SANA, esDelantero, type General, type Pieza } from './procedimien
 
 type V3 = THREE.Vector3
 export const lin = (h: string) => new THREE.Color(h), suave = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t) }
-const ESMALTE = lin('#f4efe4'), RAIZ = lin('#dcbf8f'), AMARILLO = lin('#e2cd98'), BLANCO = lin('#ffffff'), CARIES = lin('#2b1a10'), CAFE = lin('#8f6234'), HOYO = lin('#d9b877'), SARRO = lin('#b08a3c'), RESINA = lin('#fbf8f1')
+const ESMALTE = lin('#f4efe4'), RAIZ = lin('#dcbf8f'), AMARILLO = lin('#e2cd98'), BLANCO = lin('#ffffff'), CARIES = lin('#2b1a10'), CAFE = lin('#8f6234'), HOYO = lin('#d9b877'), SARRO = lin('#b08a3c'), RESINA = lin('#fbf8f1'), AMALGAMA = lin('#5d666e'), SELLANTE = lin('#a9dcff'), GRABADO = lin('#2f6fe0'), GRIS = lin('#9c8462'), MARCA = lin('#2348c7')
 const NERVIO = ['#d8404c', '#7d1420', '#f3e3bd', '#ef8354'].map(lin)
 export const ENCIA = lin('#dd8387'), INFLAMADA = lin('#c93a44')
 
@@ -49,7 +49,7 @@ export class Diente {
     // Corona y carilla: la misma forma del diente, sin la raíz
     const trozo = (f: (a: number) => boolean, extra: number) => { const idx = g.index!.array, t: number[] = []; for (let i = 0; i < idx.length; i += 3) if (f(idx[i]) && f(idx[i + 1]) && f(idx[i + 2])) t.push(idx[i], idx[i + 1], idx[i + 2]); const c = new THREE.BufferGeometry(), p2 = this.base.slice(); for (let i = 0; i < p2.length; i++) p2[i] += this.nor[i] * extra; c.setAttribute('position', new THREE.BufferAttribute(p2, 3)); c.setAttribute('normal', new THREE.BufferAttribute(this.nor, 3)); c.setIndex(t); return c }
     this.corona = new THREE.Mesh(trozo(i => !!esCorona[i], 0.06), mat.ceramica.clone())
-    if (d % 10 <= 5 && d < 50) this.carilla = new THREE.Mesh(trozo(i => !!esCorona[i] && this.nor[i * 3] * this.ves.x + this.nor[i * 3 + 1] * this.ves.y + this.nor[i * 3 + 2] * this.ves.z > 0.3, 0.1), mat.ceramica.clone())
+    if (d % 10 <= 5) this.carilla = new THREE.Mesh(trozo(i => !!esCorona[i] && this.nor[i * 3] * this.ves.x + this.nor[i * 3 + 1] * this.ves.y + this.nor[i * 3 + 2] * this.ves.z > 0.3, 0.1), mat.ceramica.clone())
     // Encía cerrada cuando falta el diente, y la herida recién hecha
     const bola = new THREE.SphereGeometry(1, 28, 18); this.tapon = new THREE.Mesh(bola, mat.tapon); this.tapon.scale.set(1, 1, 1); this.herida = new THREE.Mesh(bola, mat.herida)
     const giro = new THREE.Matrix4().makeBasis(M, new THREE.Vector3(0, 1, 0), this.ves.clone()); if (giro.determinant() < 0) giro.makeBasis(M.clone().negate(), new THREE.Vector3(0, 1, 0), this.ves.clone())
@@ -108,10 +108,11 @@ export class Diente {
     const diam = Math.min(4.2, this.ancho * 1.05), largo = 10
     this.implante = hacer(triangulos(cuerpo(diam, largo), 0, 2 * Math.PI, 64), mat.titanio); this.pilar = hacer(triangulos(pilar(diam), 0, 2 * Math.PI, 48), mat.pilar)
   }
+  puntas: V3[] = [] // la punta de cada raíz del nervio
   // Una lima y un cono por conducto: van de la entrada a la punta de cada raíz del nervio. Se mueven sobre su propio eje.
   armarLimas(mat: Materiales) {
     if (this.limas && this.conos) return [this.limas, this.conos] as const
-    const L = this.limas = new THREE.Group(), K = this.conos = new THREE.Group(), a = this.nervio.geometry.getAttribute('position') as THREE.BufferAttribute, v = new THREE.Vector3(), puntas: V3[] = []
+    const L = this.limas = new THREE.Group(), K = this.conos = new THREE.Group(), a = this.nervio.geometry.getAttribute('position') as THREE.BufferAttribute, v = new THREE.Vector3(), puntas = this.puntas
     const orden = Array.from({ length: a.count }, (_, i) => i).sort((i, j) => a.getY(i) * this.oc - a.getY(j) * this.oc)
     for (const i of orden) { v.fromBufferAttribute(a, i); if (v.y * this.oc > -5 || puntas.length > 2) break; if (puntas.every(p => Math.hypot(p.x - v.x, p.z - v.z) > 2.2)) puntas.push(v.clone()) }
     for (const [k, p] of puntas.entries()) {
@@ -127,26 +128,32 @@ export class Diente {
   }
   private clave = ''
   pintar(gen: General, mat: Materiales, repintar = false) {
-    const q = this.p, clave = [q.caries, q.hoyo, q.resina, q.tallado, q.frente, gen.sarro, gen.sarro ? gen.barrido : 0, gen.blanco].join()
+    const q = this.p, clave = [q.caries, q.hoyo, q.resina, q.tallado, q.frente, q.amalgama, q.sellante, q.grabado, q.cuello, q.cuelloRes, q.rebaje, q.gris, q.marca, gen.sarro, gen.sarro ? gen.barrido : 0, gen.blanco].join()
     if (this.sucio || repintar || clave !== this.clave) { this.clave = clave; this.colorear(gen) }
-    this.ubicar(mat); this.sucio = false
+    this.ubicar(mat, gen); this.sucio = false
   }
   private colorear(gen: General) {
     const p = this.p, pos = this.fuera.geometry.getAttribute('position') as THREE.BufferAttribute, col = this.fuera.geometry.getAttribute('color') as THREE.BufferAttribute, P = pos.array as Float32Array, C = col.array as Float32Array, c = new THREE.Color(), n = this.cara.length
-    const base = gen.blanco < 0 ? ESMALTE.clone().lerp(AMARILLO, -gen.blanco) : ESMALTE.clone().lerp(BLANCO, gen.blanco * 0.9), raiz = this.raizColor ? RAIZ.clone().lerp(this.raizColor, 0.65) : RAIZ, caras = [...this.caras].map(([x, f]) => [this.pesoCara[x], f] as const).filter(x => x[0]), mueve = p.hoyo > 0.001 || p.tallado > 0.001 || p.frente > 0.001 || this.fuera.userData.movido, e = this.grupo.matrix.elements
+    const base = gen.blanco < 0 ? ESMALTE.clone().lerp(AMARILLO, -gen.blanco) : ESMALTE.clone().lerp(BLANCO, gen.blanco * 0.9), raiz = this.raizColor ? RAIZ.clone().lerp(this.raizColor, 0.65) : RAIZ, caras = [...this.caras].map(([x, f]) => [this.pesoCara[x], f] as const).filter(x => x[0]), mueve = p.hoyo > 0.001 || p.tallado > 0.001 || p.frente > 0.001 || p.cuello > 0.001 || p.rebaje > 0.001 || this.fuera.userData.movido, tope = this.alto * (1 - 0.78 * p.rebaje), e = this.grupo.matrix.elements
     for (let i = 0; i < n; i++) {
       const k = i * 3, w = this.peso[i]
       if (this.esCorona[i]) {
-        c.copy(base); if (this.todo) c.lerp(this.todo, 0.55); for (const [x, f] of caras) if (x[i]) c.lerp(f, x[i] * 0.88)
+        c.copy(base); if (p.gris > 0) c.lerp(GRIS, p.gris * 0.92); if (this.todo) c.lerp(this.todo, 0.55); for (const [x, f] of caras) if (x[i]) c.lerp(f, x[i] * 0.88)
         if (gen.sarro > 0) { const y = this.base[k + 1] * this.oc, x = e[0] * this.base[k] + e[4] * this.base[k + 1] + e[8] * this.base[k + 2] + e[12], s = suave((gen.barrido - x) / 1.2) * suave((2.6 + 0.9 * Math.sin(this.base[k] * 2.3 + this.d) * Math.cos(this.base[k + 2] * 1.7) - y) / 1.1); c.lerp(SARRO, s * gen.sarro * 0.85) }
         const tal = p.tallado > 0 ? this.cuantoTallado(i) : 0; if (tal > 0 || p.frente > 0) c.lerp(HOYO, Math.max(tal * 0.42, p.frente * this.ladoV[i] * 0.4))
-        if (w > 0) { if (p.caries > 0) { const g = Math.min(1, w * (0.4 + 0.6 * p.caries)); c.lerp(CAFE, suave(g * 1.9) * p.caries * 0.8); c.lerp(CARIES, suave((g - 0.35) / 0.6) * p.caries * 0.92) } if (p.hoyo > 0) c.lerp(HOYO, w * p.hoyo); if (p.resina > 0) c.lerp(RESINA, w * p.resina) }
+        if (w > 0) { if (p.caries > 0) { const g = Math.min(1, w * (0.4 + 0.6 * p.caries)); c.lerp(CAFE, suave(g * 1.9) * p.caries * 0.8); c.lerp(CARIES, suave((g - 0.35) / 0.6) * p.caries * 0.92) } if (p.hoyo > 0) c.lerp(HOYO, w * p.hoyo); if (p.resina > 0) c.lerp(RESINA, w * p.resina); if (p.amalgama > 0) c.lerp(AMALGAMA, suave((w - 0.25) / 0.3) * p.amalgama); if (p.grabado > 0) c.lerp(GRABADO, suave((w - 0.05) / 0.4) * p.grabado * 0.85); if (p.sellante > 0) c.lerp(SELLANTE, suave((w - 0.05) / 0.45) * p.sellante * 0.95); if (p.marca > 0) c.lerp(MARCA, suave((w - 0.55) / 0.25) * p.marca * 0.9) }
+        if (p.rebaje > 0.01) c.lerp(HOYO, suave((this.base[k + 1] * this.oc - tope + 0.5) / 0.6) * 0.8)
       } else c.copy(raiz)
+      const u = p.cuello > 0 || p.cuelloRes > 0 ? this.cuantoCuello(i) : 0; if (u > 0) { if (p.cuello > 0) c.lerp(CAFE, u * p.cuello * 0.55); if (p.cuelloRes > 0) c.lerp(RESINA, u * p.cuelloRes) }
       C[k] = c.r; C[k + 1] = c.g; C[k + 2] = c.b
-      if (mueve) { const h = w * p.hoyo * 2.4, y = this.base[k + 1] * this.oc / this.alto, t = this.esCorona[i] ? this.cuantoTallado(i) * suave(y / 0.22) * 0.24 : 0, v = this.esCorona[i] && p.frente > 0 ? p.frente * this.ladoV[i] * suave(y / 0.2) * 0.75 : 0; P[k] = this.base[k] * (1 - t) - this.dir.x * h - this.ves.x * v; P[k + 1] = this.base[k + 1] * (1 - t * 0.9) - this.dir.y * h - this.ves.y * v; P[k + 2] = this.base[k + 2] * (1 - t) - this.dir.z * h - this.ves.z * v }
+      if (mueve) { const h = w * p.hoyo * 2.4, y = this.base[k + 1] * this.oc / this.alto, t = this.esCorona[i] ? this.cuantoTallado(i) * suave(y / 0.22) * 0.24 : 0, v = this.esCorona[i] && p.frente > 0 ? p.frente * this.ladoV[i] * suave(y / 0.2) * 0.75 : 0; P[k] = this.base[k] * (1 - t) - this.dir.x * h - this.ves.x * v; P[k + 1] = this.base[k + 1] * (1 - t * 0.9) - this.dir.y * h - this.ves.y * v; P[k + 2] = this.base[k + 2] * (1 - t) - this.dir.z * h - this.ves.z * v
+        if (u > 0 && p.cuello > 0) { const x = u * p.cuello * 1.15; P[k] -= this.ves.x * x; P[k + 1] -= this.ves.y * x; P[k + 2] -= this.ves.z * x }
+        if (p.rebaje > 0.001 && P[k + 1] * this.oc > tope) P[k + 1] = this.oc * (tope + 0.12 * Math.sin(this.base[k] * 1.9) * Math.cos(this.base[k + 2] * 1.6)) }
     }
-    col.needsUpdate = true; if (mueve) { pos.needsUpdate = true; this.fuera.geometry.computeVertexNormals(); this.fuera.userData.movido = p.hoyo > 0.001 || p.tallado > 0.001 || p.frente > 0.001 }
+    col.needsUpdate = true; if (mueve) { pos.needsUpdate = true; this.fuera.geometry.computeVertexNormals(); this.fuera.userData.movido = p.hoyo > 0.001 || p.tallado > 0.001 || p.frente > 0.001 || p.cuello > 0.001 || p.rebaje > 0.001 }
   }
+  // Desgaste en el cuello del diente, por la cara de afuera
+  private cuantoCuello(i: number) { const y = this.base[i * 3 + 1] * this.oc, x = (this.base[i * 3] * this.mes.x + this.base[i * 3 + 1] * this.mes.y + this.base[i * 3 + 2] * this.mes.z) / this.ancho; return this.ladoV[i] * suave(1.6 - Math.abs(y - 0.9) / 1.05) * suave((0.92 - Math.abs(x)) / 0.35) }
   // La fresa da la vuelta: cada lado se rebaja cuando ella pasa
   private cuantoTallado(i: number) { return suave((this.p.tallado * 1.14 - this.angulo[i]) / 0.14) }
   // El nervio se limpia desde arriba hacia la punta y se sella desde la punta hacia arriba
@@ -161,14 +168,14 @@ export class Diente {
   }
   // Movimiento del diente al extraerlo: se ladea sobre su raíz y sube
   mover(q: THREE.Object3D) { const pivote = new THREE.Vector3(0, -this.oc * 7, 0); q.quaternion.setFromAxisAngle(this.mes, this.p.ladeo); q.position.copy(pivote).sub(pivote.clone().applyQuaternion(q.quaternion)); q.position.y += this.oc * this.p.sube }
-  private ubicar(mat: Materiales) {
+  private ubicar(mat: Materiales, gen: General) {
     const p = this.p, V = this.velo
     const alpha = (o: THREE.Mesh, a: number, orden = 3) => { a *= V; const m = o.material as THREE.MeshStandardMaterial, t = a < 0.995; o.visible = a > 0.01; m.opacity = a; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true } m.depthWrite = a > 0.6; o.renderOrder = t ? orden : 0 }
     const y = (o: THREE.Object3D, mm: number) => o.position.set(0, this.oc * mm, 0)
     this.mover(this.raizG)
     alpha(this.fuera, p.ver * (1 - 0.64 * p.vidrio)); alpha(this.interior, p.ver * p.vidrio * 0.16, 2); alpha(this.nervio, p.ver * suave(p.vidrio * 2), 1); if (this.nervio.visible) this.colorearNervio()
     alpha(this.corona, p.corona); y(this.corona, p.coronaLejos); alpha(this.holo, p.holo * 0.6); this.holo.scale.setScalar(1.015)
-    if (this.carilla) { const gel = p.gel > 0.01, m = this.carilla.material as THREE.MeshStandardMaterial; m.color.set(gel ? '#7cc4f2' : '#fbf8f1'); m.roughness = gel ? 0.08 : 0.16; alpha(this.carilla, gel ? p.gel * 0.62 : p.carilla); this.carilla.position.copy(this.ves).multiplyScalar(gel ? 0.25 : Math.min(5, p.carillaLejos)); if (!gel) this.carilla.position.y += this.oc * Math.max(0, p.carillaLejos - 3); this.carilla.quaternion.setFromAxisAngle(this.mes, gel ? 0 : Math.min(0.35, p.carillaLejos * 0.03)) }
+    if (this.carilla) { const gel = p.gel > 0.01, m = this.carilla.material as THREE.MeshStandardMaterial; m.color.set(gel ? (gen.fluor > 0 ? '#f3dc8a' : '#7cc4f2') : '#fbf8f1'); m.roughness = gel ? 0.08 : 0.16; alpha(this.carilla, gel ? p.gel * 0.62 : p.carilla); this.carilla.position.copy(this.ves).multiplyScalar(gel ? 0.25 : Math.min(5, p.carillaLejos)); if (!gel) this.carilla.position.y += this.oc * Math.max(0, p.carillaLejos - 3); this.carilla.quaternion.setFromAxisAngle(this.mes, gel ? 0 : Math.min(0.35, p.carillaLejos * 0.03)) }
     for (const [o, s, h] of [[this.tapon, p.cicatriz, -1.7], [this.herida, p.sangre, -2.4]] as [THREE.Mesh, number, number][]) { o.visible = s > 0.01 && V > 0.5; const x = o.userData.e; o.scale.set(x[0] * (0.35 + 0.65 * s), Math.max(0.01, x[1] * s), x[2] * (0.35 + 0.65 * s)); y(o, h) }
     const r = Math.min(4.2, this.ancho * 1.05) / 2
     this.lecho.visible = p.lecho > 0.05 && V > 0.5; this.lecho.scale.set(r * 0.92, -this.oc * -p.lecho, r * 0.92); y(this.lecho, -1.9); this.lecho.renderOrder = 1

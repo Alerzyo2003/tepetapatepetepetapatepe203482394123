@@ -5,9 +5,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { Diente, ENCIA, INFLAMADA, lin, materiales, suave } from './diente'
 import { LEJOS, crearInstrumento, type Instrumento } from './instrumentos'
 import { colorSaco, valorEn, type Perio, type PiezaPerio } from './encias'
-import { corridoEn, type CasoOrto } from './ortodoncia'
+import { corridoEn, type CasoOrto, type Corrido } from './ortodoncia'
 import { logosDe, texturaDe } from './logos'
 import { CASOS, crearProtesis, type Ajuste, type Protesis, type TipoProtesis } from './protesis'
+import { crearExtra, type Ctx, type Extra, type Tejido } from './extras'
 import { COLOR, conImplante, esExtraccion, falta, type BocaPaciente } from './estado'
 import { GENERAL, PIEZA_SANA, esDelantero, vecinas, type General, type Paso, type Pieza, type Procedimiento } from './procedimientos'
 
@@ -119,6 +120,7 @@ export class EscenaBoca {
     for (const x of this.dientes.values()) for (const g of [x.limas, x.conos]) g?.children.forEach(o => { o.visible = false })
     for (const [d, x] of this.dientes) mezcla(L.ini.get(d)!, L.fin.get(d)!, x.p)
     for (const x of this.dientes.values()) this.brillo(x, this.elegidas.includes(x.d) ? '#0b5566' : '#000000')
+    if (this.extra && this.enProc && paso) this.cuadroExtra(L, paso)
     if (paso?.gesto && t < dura) this.gesto(paso, L)
   }
   private brillo(t: Diente, c: string) { (t.fuera.material as THREE.MeshStandardMaterial).emissive.set(c) }
@@ -196,18 +198,45 @@ export class EscenaBoca {
     const z = t.ves.clone().normalize(), y = new THREE.Vector3(0, 1, 0), x = y.clone().cross(z).normalize(); g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); g.position.copy(t.puntoFrente()); return g
   }
 
+  // ---------- Piezas propias de cada procedimiento ----------
+  private extra: { id: string; x: Extra } | null = null; private corridos: Record<number, Corrido> = {}; private blandos: Record<number, Tejido> = {}; private puestos = ''
+  private ponerExtra(p: Procedimiento | null, d: number) {
+    const id = p?.extra ? `${p.extra}-${d}` : ''; if ((this.extra?.id || '') === id) return
+    if (this.extra) { const l = new Set<THREE.BufferGeometry | THREE.Material>(), suyos = new Set<unknown>([...Object.values(this.mat), ...[...this.dientes.values()].map(t => t.corona.geometry)]); for (const o of this.extra.x.objetos) { o.removeFromParent(); o.traverse(x => { if (x instanceof THREE.Mesh) { l.add(x.geometry); l.add(x.material as THREE.Material) } }) } for (const x of l) if (!suyos.has(x)) x.dispose(); this.extra = null; this.corridos = {}; this.blandos = {}; for (const t of this.dientes.values()) t.correr(null); this.amoldar(); this.encimaDelHueso(false) }
+    if (!p?.extra) return; this.mapas3(); this.encimaDelHueso(true); this.extra = { id, x: crearExtra(p.extra, { ds: this.dientes, T: this.dientes.get(d)!, mat: this.mat, bracket: t => this.bracket(t), arco: t => t.arriba ? this.arriba : this.abajo }) }
+  }
+  private cuadroExtra(L: Linea, paso: Paso) {
+    const c: Ctx = { k: this.enProc!.p.pasos.indexOf(paso), t: L.t, D: L.dura, anda: L.t < L.dura, gen: this.gen, marco: t => this.marco(t), enEscena: (t, v) => this.enEscena(t, v), agua: (p, d, t) => this.agua(p, d, t), poner: (u, p, e, m, cerca, medida) => this.poner(u, p, e, m, cerca, medida), mandibula: (abre, lado) => { this.abre = abre; this.abrirA(abre); this.abajo.position.x += lado; this.abajo.updateMatrix() }, tejidos: l => { this.blandos = l },
+      correr: l => { for (const [d, x] of Object.entries(l)) { const a = this.corridos[+d], b = { mes: 0, ves: 0, oc: 0, giro: 0, inclina: 0, ...x }; if (!a || (Object.keys(b) as (keyof Corrido)[]).some(k => a[k] !== b[k])) { this.corridos[+d] = b; this.dientes.get(+d)?.correr(b) } } } }
+    this.extra!.x.cuadro(c); this.amoldar()
+  }
+  // La encía y el hueso bajan o suben donde corresponde y acompañan a los dientes que se mueven
+  private amoldar() {
+    const clave = JSON.stringify([this.blandos, this.corridos]); if (clave === this.puestos || (!this.mapas.size && clave === '[{},{}]')) return; this.puestos = clave
+    const lista = [...this.partes.encia.map((e, i) => [e, i === 0, false] as const), ...this.partes.hueso.map((e, i) => [e, i === 0, true] as const), [this.partes.craneo, true, true] as const], v = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Vector3(), o = new THREE.Vector3()
+    for (const [e, arr, hueso] of lista) {
+      const m = this.mapa(e, arr), pos = e.geometry.getAttribute('position') as THREE.BufferAttribute, P = pos.array as Float32Array, toca = m.ts.some(t => this.blandos[t.d] || this.corridos[t.d]); if (!toca && !e.userData.movida) continue
+      P.set(m.base); e.userData.movida = toca; const d = m.ts.map((t, k) => this.corridos[t.d] ? t.grupo.matrix.clone().multiply(m.mats[k].clone().invert()) : null)
+      if (toca) for (let k = 0; k < P.length / 3; k++) { b.fromArray(m.base, k * 3)
+        for (let j = 0; j < 3; j++) { const a = k * 3 + j, w = m.w[a]; if (!w) continue; const i = m.de[a], t = m.ts[i], x = this.blandos[t.d]?.[hueso ? 'hueso' : 'encia'] || 0
+          if (x) { const f = suave((m.y[a] + 7 + 1.6 * Math.abs(x) + 1) / (7 + 1.6 * Math.abs(x))), z = m.ejes[i]; P[k * 3] += z.x * x * f * w; P[k * 3 + 1] += z.y * x * f * w; P[k * 3 + 2] += z.z * x * f * w; o.setFromMatrixPosition(m.mats[i]); q.fromArray(P, k * 3).sub(o); q.addScaledVector(z, -q.dot(z)); const h = q.length() || 1, s = x < 0 ? x * (hueso ? 0.34 : 0.1) : x * 0.34 * suave((m.y[a] + 2.5) / 3); P[k * 3] += q.x / h * s * f * w; P[k * 3 + 2] += q.z / h * s * f * w }
+          if (d[i]) { v.copy(b).applyMatrix4(d[i]!).sub(b).multiplyScalar(w * (hueso ? 1.12 * suave((m.y[a] + 24) / 9) : 1)); P[k * 3] += v.x; P[k * 3 + 1] += v.y; P[k * 3 + 2] += v.z } } }
+      pos.needsUpdate = true; e.geometry.computeVertexNormals()
+    }
+  }
+
   // ---------- Procedimientos ----------
   private estado(p: Procedimiento, d: number, k: number) {
     const m = new Map<number, Pieza>(), paso = p.pasos[k], lados = p.pasos.some(x => x.vecinas) ? vecinas(d) : []
     for (const t of this.dientes.values()) m.set(t.d, t.d !== d && !p.sinPieza && !lados.includes(t.d) && falta(this.boca[String(t.d)]) ? { ...PIEZA_SANA, ver: 0, cicatriz: 1 } : { ...PIEZA_SANA })
-    if (!p.sinPieza) { m.set(d, { ...PIEZA_SANA, ...(paso ? paso.pieza : p.inicio) }); if (paso?.vecinas) for (const v of lados) if (m.has(v)) m.set(v, { ...PIEZA_SANA, ...paso.vecinas }) }
+    if (!p.sinPieza) { m.set(d, { ...PIEZA_SANA, ...(paso ? paso.pieza : p.inicio) }); const w = paso ? paso.vecinas : p.inicioVecinas; if (w) for (const v of lados) if (m.has(v)) m.set(v, { ...PIEZA_SANA, ...w }) }
     if (p.protesis) { const { faltan, pilares } = CASOS[p.protesis]; for (const f of faltan) m.set(f, { ...PIEZA_SANA, ver: 0, ...(pilares.includes(f) ? paso?.pilares : null) }) }
     if (paso?.gesto === 'gel') for (const t of this.dientes.values()) if (this.conGel(t, d)) m.set(t.d, { ...PIEZA_SANA, gel: 1 })
     return { m, g: { ...GENERAL, ...(paso ? paso.general : p.general) } }
   }
   private conGel(t: Diente, d: number) { return t.arriba === this.dientes.get(d)!.arriba && t.d % 10 <= 5 && !!t.carilla }
   paso(p: Procedimiento, d: number, k: number) {
-    const nuevo = this.enProc?.p !== p || this.enProc.d !== d, paso = p.pasos[k]; this.enProc = { p, d }; this.elegidas = []; this.libre = this.pausa = false; this.montar(p.protesis || null)
+    const nuevo = this.enProc?.p !== p || this.enProc.d !== d, paso = p.pasos[k]; this.enProc = { p, d }; this.elegidas = []; this.libre = this.pausa = false; if (nuevo) this.ponerExtra(null, 0); this.montar(p.protesis || null); this.ponerExtra(p, d)
     for (const t of this.dientes.values()) { if (nuevo) { t.caras.clear(); t.todo = null; t.raizColor = null; (t.corona.material as THREE.MeshStandardMaterial).color.set('#fbf8f1') } t.sucio = true }
     const a = this.estado(p, d, k - 1), b = this.estado(p, d, k), boca = paso.camara === 'boca'
     this.animar(b.m, b.g, boca ? 0.12 : 0.5, boca ? 1 : 0, paso, d, paso.dura || 2.4, a.m, a.g); this.acercar(d, paso); this.pedir()
@@ -215,7 +244,7 @@ export class EscenaBoca {
   repetir() { const L = this.linea; if (!L?.paso) return; L.t = this.quieto ? L.dura : 0; L.a0 = L.a1; L.o0 = L.o1; this.libre = false; this.acercar(L.d, L.paso); this.pedir() }
   // Para revisar un momento exacto de la animación
   cuadroEn(t: number) { if (this.linea) { this.pausa = true; this.linea.t = t; if (this.viaje) this.viaje.k = Math.min(1, t / 1.1); this.pedir() } }
-  salir() { this.enProc = null; this.pausa = false; this.montar(null); this.volverABoca(); this.mirar('frente'); this.pedir() }
+  salir() { this.enProc = null; this.pausa = false; this.ponerExtra(null, 0); this.montar(null); this.volverABoca(); this.mirar('frente'); this.pedir() }
   // Prótesis: se arma la primera vez que se muestra
   private protesis: { tipo: TipoProtesis; x: Protesis } | null = null; private armadas = new Map<TipoProtesis, Protesis>()
   private enteras: Ajuste[] | null = null // la encía y el hueso con todos los dientes, para volver a dejarlos igual
@@ -230,7 +259,7 @@ export class EscenaBoca {
   }
   private moverProtesis() {
     const x = this.protesis?.x; if (!x) return; const g = this.gen, sube = Math.max(0, g.protesisLejos)
-    x.pieza.visible = g.protesis > 0.01; x.pieza.position.copy(x.centro); x.pieza.position.y += sube; x.pieza.rotation.set(g.vuelco, 0, 0); x.cubeta.visible = false; x.doblar.value = 0
+    x.pieza.visible = g.protesis > 0.01; x.pieza.position.copy(x.centro); x.pieza.position.y += sube; x.pieza.rotation.set(g.vuelco, 0, 0); x.cubeta.visible = false; x.doblar.value = 0; x.capa.visible = g.capa > 0.01; for (const q of x.tornillos) { q.children[0].visible = q.children[1].visible = g.capa > 0.5; q.children[0].position.y = 0 }
     for (const a of x.anclas) { a.visible = g.anclas > 0.01; a.children[0].position.y = (1 - g.anclas) * 30 }
   }
   private marco(t: Diente) {
@@ -241,13 +270,15 @@ export class EscenaBoca {
     const t = this.dientes.get(d)!, clave = paso.camara || 'normal'
     if (clave === 'boca') { this.mirar('frente'); return }
     if (clave === 'arco' || clave === 'arcoFrente') { // todo el arco, desde arriba o más de frente
-      const c = this.protesis!.x.centro.clone().add(new THREE.Vector3(0, clave === 'arco' ? -1 : paso.general?.protesisLejos ? 13 : 4, clave === 'arco' ? -5 : 0)), g = new THREE.Vector3(1, 0, 0), a = this.abre; this.abrirA(0.5); c.applyMatrix4(this.abajo.matrix); this.abrirA(a)
-      const dir = new THREE.Vector3(clave === 'arco' ? 0.12 : 0.3, 0, 1).normalize().applyAxisAngle(g, clave === 'arco' ? -0.62 : 0.02); this.volar(c, dir, (clave === 'arco' ? 165 : 172) * (this.cam.aspect < 1.1 ? 1.1 / this.cam.aspect : 1)); return
+      const s = t.oc, c = new THREE.Vector3(); for (const n of t.arriba ? [16, 13, 11, 21, 23, 26] : [46, 43, 41, 31, 33, 36]) { const q = this.dientes.get(n) || this.dientes.get(n + 40)!; c.add(new THREE.Vector3().setFromMatrixPosition(q.grupo.matrix)) }
+      c.divideScalar(6).add(new THREE.Vector3(0, s * (clave === 'arco' ? -1 : paso.general?.protesisLejos ? 13 : 4), clave === 'arco' ? -5 : 0)); const g = new THREE.Vector3(1, 0, 0), a = this.abre; this.abrirA(0.5); if (!t.arriba) c.applyMatrix4(this.abajo.matrix); this.abrirA(a)
+      const dir = new THREE.Vector3(clave === 'arco' ? 0.12 : 0.3, 0, 1).normalize().applyAxisAngle(g, t.arriba ? (clave === 'arco' ? 1.05 : 0.5) : clave === 'arco' ? -0.62 : 0.02); this.volar(c, dir, (clave === 'arco' ? (t.arriba ? 142 : 165) : 172) * (this.cam.aspect < 1.1 ? 1.1 / this.cam.aspect : 1)); return
     }
     const abre = this.abre; this.abrirA(0.5); const m = this.marco(t); this.abrirA(abre)
+    if (clave === 'atras') { if (this.enProc?.p.sinPieza) { m.c.x = 0; m.ves.set(0, 0, 1) } this.volar(m.c.clone().addScaledVector(m.oc, 3), m.ves.clone().multiplyScalar(-0.75).addScaledVector(m.oc, 1).normalize(), (this.enProc?.p.sinPieza ? 92 : 78) * Math.max(1, 0.9 / this.cam.aspect)); return } // desde adentro de la boca
     if (this.enProc?.p.sinPieza) { m.c.x = 0; m.ves.set(0, 0, 1) } // de frente y centrado
-    const del = esDelantero(d), lado = clave === 'lado', dir = m.ves.clone().multiplyScalar(lado ? 1 : del ? 0.95 : 0.6).addScaledVector(m.oc, this.enProc?.p.sinPieza ? (t.arriba ? -0.02 : -0.32) : lado ? 0.3 : del ? 0.34 : t.arriba ? 1.15 : 0.95).add(new THREE.Vector3(0, 0, del ? 0 : 0.32)).normalize(), chico = this.cam.aspect < 1 ? 1 / this.cam.aspect : 1
-    this.volar(m.c.clone().addScaledVector(m.oc, lado ? 1.5 : 4), dir, (lado ? 80 : 74) * Math.min(1.3, chico))
+    const del = esDelantero(d), lado = clave === 'lado' || clave === 'raiz', dir = m.ves.clone().multiplyScalar(lado ? 1 : del ? 0.95 : 0.6).addScaledVector(m.oc, this.enProc?.p.sinPieza ? (t.arriba ? -0.02 : -0.32) : lado ? 0.3 : del ? 0.34 : t.arriba ? 1.15 : 0.95).add(new THREE.Vector3(0, 0, del ? 0 : 0.32)).normalize(), chico = this.cam.aspect < 1 ? 1 / this.cam.aspect : 1
+    this.volar(m.c.clone().addScaledVector(m.oc, clave === 'raiz' ? -5 : lado ? 1.5 : 4), dir, (lado ? 80 : 74) * Math.min(1.3, chico))
   }
 
   // ---------- Instrumentos ----------
@@ -275,14 +306,14 @@ export class EscenaBoca {
   }
   private gesto(paso: Paso, L: Linea) {
     const t = L.t, D = L.dura, T = this.dientes.get(L.d)!, m = this.marco(T), q = T.p, V = THREE.Vector3, sale = (a: number) => 1 - entre(t, a, 0.9) ** 1.4, llega = (a: number) => suelta(Math.max(0, Math.min(1, (t - a) / 0.95))), va = (a: number, b: number) => Math.min(llega(a), sale(b))
-    const punto = (h: number) => m.c.clone().addScaledVector(m.oc, h), gira = (g: THREE.Object3D, v: number) => { g.getObjectByName('punta')!.rotation.y = v }, del = esDelantero(L.d), ejeFoco = del ? m.oc.clone().multiplyScalar(0.8).addScaledVector(m.ves, 0.75).normalize() : m.oc
-    const foco = () => this.enEscena(T, T.foco.clone().addScaledVector(T.dir, -q.hoyo * 2.1)), alrededor = (r: number, a: number) => { const u = new V().crossVectors(ejeFoco, new V(0.3, 0.2, 1)).normalize(), w = new V().crossVectors(ejeFoco, u); return u.multiplyScalar(Math.cos(a) * r).addScaledVector(w, Math.sin(a) * r) }
+    const punto = (h: number) => m.c.clone().addScaledVector(m.oc, h), gira = (g: THREE.Object3D, v: number) => { g.getObjectByName('punta')!.rotation.y = v }, del = esDelantero(L.d), cuello = paso.sitio === 'cuello', ejeFoco = cuello ? m.ves.clone().addScaledVector(m.oc, 0.35).normalize() : del ? m.oc.clone().multiplyScalar(0.8).addScaledVector(m.ves, 0.75).normalize() : m.oc
+    const foco = () => cuello ? this.enEscena(T, T.ves.clone().multiplyScalar(T.fondo * 0.9).add(new V(0, T.oc * 1, 0))) : this.enEscena(T, T.foco.clone().addScaledVector(T.dir, -q.hoyo * 2.1)), alrededor = (r: number, a: number) => { const u = new V().crossVectors(ejeFoco, new V(0.3, 0.2, 1)).normalize(), w = new V().crossVectors(ejeFoco, u); return u.multiplyScalar(Math.cos(a) * r).addScaledVector(w, Math.sin(a) * r) }
     const tallar = (X: Diente, a: number, b: number, k: number, cerca: number) => { // rodea el diente mientras lo rebaja
       const M = this.marco(X), an = Math.min(1, k) * 2 * Math.PI, v = new V(Math.cos(an), 0, Math.sin(an)), r = 1 / Math.sqrt((v.dot(X.mes) / (X.ancho * 0.86)) ** 2 + (v.dot(X.ves) / (X.fondo * 0.86)) ** 2)
       gira(this.poner('diamante', this.enEscena(X, v.multiplyScalar(r + 0.35).add(new V(0, X.oc * 1.3, 0))), M.oc, M, cerca), t * 50)
     }
     switch (paso.gesto) {
-      case 'fresar': { const w = entre(t, 1.6, 0.3) * (1 - entre(t, 4.1, 0.3)); gira(this.poner('turbina', foco().add(alrededor(Math.min(T.ancho, T.fondo) * 0.3 * w, t * 4.6)).addScaledVector(ejeFoco, 0.15), ejeFoco, m, va(0.6, 4.3)), t * 60); if (w > 0.5) this.agua(foco(), ejeFoco, t); break }
+      case 'fresar': { const w = entre(t, 1.6, 0.3) * (1 - entre(t, 4.1, 0.3)); gira(this.poner('turbina', foco().add(alrededor(Math.min(T.ancho, T.fondo) * (cuello ? 0.2 : 0.3) * w, t * 4.6)).addScaledVector(ejeFoco, 0.15), ejeFoco, m, va(0.6, 4.3)), t * 60); if (w > 0.5) this.agua(foco(), ejeFoco, t); break }
       case 'pulir': { const w = entre(t, 1.5, 0.3) * (1 - entre(t, 3.3, 0.3)); gira(this.poner('copa', foco().add(alrededor(1.7 * w, t * 3.4)).addScaledVector(ejeFoco, 0.3), ejeFoco, m, va(0.6, 3.5)), t * 26); break }
       case 'desgastar': { const s = (t - 1.7) / 2.6, w = Math.max(0, Math.min(1, s)), M = this.marco(T), x = Math.sin(w * Math.PI * 5) * T.ancho * 0.6, e = m.oc.clone().addScaledVector(m.ves, 0.12).normalize(); gira(this.poner('diamante', this.enEscena(T, T.mes.clone().multiplyScalar(x).addScaledVector(T.ves, T.fondo * (0.84 - (x / T.ancho) ** 2 * 0.3) + 0.5).add(new V(0, T.oc * 1.6, 0))), e, M, va(0.6, 4.4)), t * 50); break }
       case 'tallar': tallar(T, 1.7, 5.5, q.tallado, va(0.6, 5.6)); if (t > 1.7 && t < 5.4) this.agua(this.enEscena(T, new V(0, T.oc * T.alto * 0.7, 0)), m.oc, t); break
@@ -298,9 +329,16 @@ export class EscenaBoca {
         g.children.forEach((x, i) => { const s = t - 0.5 - i * u, o = x.children[0]; let y: number; if (lima) { y = claves(s, [[0, 46], [0.6 * u * 0.5, 9], [u * 0.42, 0], [u * 0.52, 3], [u * 0.62, 0], [u * 0.72, 3], [u * 0.8, 0], [u, 46]]); o.rotation.y = Math.sin(s * 9) * 1.1; x.visible = s > 0 && s < u } else { y = claves(s, [[0, 40], [0.9, 4], [1.5, 0]]); x.visible = s > 0 && q.nervio < 2.96 } o.position.y = y })
         if (lima) q.nervio = 1 + Math.min(1, Math.max(0, (t - 0.5 - u * 0.25) / (n * u - u * 0.45))); break }
       case 'rellenar': { // material por capas y luz azul
-        q.hoyo = claves(t, [[1.4, 1], [2, 0.5], [2.2, 0.5], [2.8, 0]]); q.resina = entre(t, 1.3, 0.5); const w = entre(t, 1.3, 0.2) * (1 - entre(t, 2.7, 0.2)), luz = entre(t, 4, 0.25) * (1 - entre(t, 5.1, 0.25))
+        if (cuello) { q.cuello = 1 - entre(t, 1.4, 1.3); q.cuelloRes = entre(t, 1.3, 0.8) } else { q.hoyo = claves(t, [[1.4, 1], [2, 0.5], [2.2, 0.5], [2.8, 0]]); q.resina = entre(t, 1.3, 0.5) } const w = entre(t, 1.3, 0.2) * (1 - entre(t, 2.7, 0.2)), luz = entre(t, 4, 0.25) * (1 - entre(t, 5.1, 0.25))
         if (t < 3.6) this.poner('aplicador', foco().add(alrededor(0.8 * w, t * 5)).addScaledVector(ejeFoco, 0.4), ejeFoco, m, va(0.4, 2.8))
         const g = this.poner('lampara', foco().addScaledVector(ejeFoco, 4), ejeFoco, m, va(3, 5.3)); (g.getObjectByName('luz') as THREE.Sprite).material.opacity = luz * (0.85 + 0.1 * Math.sin(t * 9)); g.getObjectByName('foco')!.visible = luz > 0.05; if (luz > 0) (T.fuera.material as THREE.MeshStandardMaterial).emissive.set('#1a57b8').multiplyScalar(luz * 0.7); break }
+      case 'grabar': case 'medicar': { const w = entre(t, 1.2, 0.3) * (1 - entre(t, D - 1.6, 0.3)); if (paso.gesto === 'grabar') q.grabado = entre(t, 1.3, 1.2); this.poner('jeringa', foco().add(alrededor(1.5 * w, t * 4)).addScaledVector(ejeFoco, 0.4), ejeFoco, m, va(0.4, D - 1.4)); break }
+      case 'sellar': { q.grabado = 1 - entre(t, 0.1, 0.5); q.sellante = entre(t, 1.5, 1.2); const w = entre(t, 1.3, 0.2) * (1 - entre(t, 2.7, 0.2)), luz = entre(t, 4, 0.25) * (1 - entre(t, 5.1, 0.25)); if (t < 3.6) this.poner('aplicador', foco().add(alrededor(1.5 * w, t * 5)).addScaledVector(ejeFoco, 0.4), ejeFoco, m, va(0.4, 2.8))
+        const g = this.poner('lampara', foco().addScaledVector(ejeFoco, 4), ejeFoco, m, va(3, 5.3)); (g.getObjectByName('luz') as THREE.Sprite).material.opacity = luz * 0.9; g.getObjectByName('foco')!.visible = luz > 0.05; if (luz > 0) (T.fuera.material as THREE.MeshStandardMaterial).emissive.set('#1a57b8').multiplyScalar(luz * 0.7); break }
+      case 'cepillar': { const k = Math.max(0, Math.min(1, (t - 1.2) / (D - 2.4))), x = 16 - 32 * k; this.gen.barrido = t < 1.2 ? 24 : k >= 1 ? -30 : x - 2 - k * 3; const w = this.enArco(L.d, x, 1.6 + 0.8 * Math.sin(t * 11), 0.2), e = w.m.ves.clone().multiplyScalar(0.5).addScaledVector(w.m.oc, 0.87), g = this.poner('cepillo', w.p, e, { ves: m.ves, oc: m.oc }, va(0.4, D - 1.2)); g.position.x += Math.sin(t * 24) * 0.7; break }
+      case 'moverProtesis': { const x = this.protesis!.x, w = entre(t, 0.5, 0.4) * (1 - entre(t, D - 0.7, 0.6)); x.pieza.position.y += Math.abs(Math.sin(t * 2.6)) * 2.6 * w; x.pieza.rotation.z = Math.sin(t * 2.6) * 0.07 * w; break }
+      case 'ponerCapa': { const x = this.protesis!.x, l = [46, 44, 42, 31, 33, 35, 36], u = Math.max(0, Math.min(5.999, (t - 1.4) / (D - 3) * 6)), i = Math.floor(u), en = (d: number) => new THREE.Vector3().setFromMatrixPosition(this.dientes.get(d)!.grupo.matrix).add(new THREE.Vector3(0, 0.4, 0)); this.abajo.updateMatrixWorld(true); const p = en(l[i]).lerp(en(l[i + 1]), u - i), h = x.pieza.children[0].localToWorld(p.clone()), n = x.pieza.children[0].localToWorld(p.clone().add(new THREE.Vector3(0, -1, 0))).sub(h); x.capa.visible = t > 1.3; const k = entre(t, 1.3, D - 2.9), mt = x.capa.material as THREE.MeshStandardMaterial; mt.transparent = true; mt.opacity = 0.15 + 0.85 * k; this.poner('aplicador', h.addScaledVector(n, 1.4), n, m, va(0.4, D - 1.3)); break }
+      case 'atornillarProtesis': this.protesis!.x.tornillos.forEach((g, i) => { const a = 0.7 + i * 1.25, k = Math.max(0, Math.min(1, (t - a) / 1.1)), o = g.children[0], X = this.dientes.get(CASOS.hibrida.pilares[i])!, M = this.marco(X); o.visible = t > a; o.position.y = (1 - k) * 22; o.rotation.y = -(1 - k) * 16; g.children[1].visible = t > D - 0.9; if (t > a && t < a + 1.35) this.poner('llave', this.enEscena(X, new THREE.Vector3(0, X.alto + 0.8 + o.position.y, 0)), M.oc, M, t < a + 1 ? 1 : 1 - entre(t, a + 1, 0.35)).getObjectByName('punta')!.rotation.y = o.rotation.y }); break
       case 'escanear': { const x = claves(t, [[1.5, -9], [2.5, 9], [3.5, -9], [4.2, 4]]), mes = this.enEscena(T, T.mes).sub(m.c).normalize(), g = this.poner('escaner', punto(T.alto + 2.6).addScaledVector(mes, x), m.oc, m, va(0.5, 4.3)), l = g.getObjectByName('luz')!; l.visible = t > 1.4 && t < 4.3; l.scale.x = 11; break }
       case 'luxar': { const f = entre(t, 1.9, 0.7) * (1 - entre(t, 4.9, 0.5)); q.ladeo = Math.sin((t - 1.9) * 4.4) * f * (0.05 + 0.07 * entre(t, 2, 2.6)); this.tenaza(T, m, llega(0.4), 1 - entre(t, 1.3, 0.5)); break }
       case 'sacar': q.sube = claves(t, [[0.4, 2.2], [1.6, 12], [3, 60]]); q.ver = 1; q.ladeo = 0.1 * Math.sin(t * 3) * (1 - entre(t, 1.2, 0.6)); this.tenaza(T, m, 1, 0); if (q.sube > 58) q.ver = 0; break
@@ -311,7 +349,7 @@ export class EscenaBoca {
       case 'mostrarProtesis': { const x = this.protesis!.x, G = L.g1; this.gen.protesis = 1; x.pieza.visible = true; const k = entre(t, 0.4, 1.7), h = 80 + (G.protesisLejos - 80) * k; x.pieza.position.y = x.centro.y + h; x.pieza.rotation.set(G.vuelco * entre(t, 1.2, 1.4), Math.sin(Math.max(0, t - 1.4) / (D - 1.4) * Math.PI * 2) * 0.42 * k, 0); break }
       case 'doblarProtesis': { const x = this.protesis!.x, w = entre(t, 0.9, 0.5) * (1 - entre(t, D - 1, 0.7)); x.doblar.value = Math.sin((t - 0.9) * 3.1) * 0.62 * w; break }
       case 'ponerProtesis': { const x = this.protesis!.x, a = L.g0.protesisLejos, h = claves(t, [[0.4, a], [1.7, 5], [2.1, 4], [2.8, 0]]); x.pieza.visible = true; x.pieza.position.y = x.centro.y + h; x.pieza.rotation.x = L.g0.vuelco * (1 - entre(t, 0.3, 1.1)); if (this.protesis!.tipo === 'flexible') x.doblar.value = -0.16 * entre(t, 1.7, 0.5) * (1 - entre(t, 2.4, 0.4)); break }
-      case 'ponerImplantes': CASOS.implantes.pilares.forEach((d, i) => { const X = this.dientes.get(d)!, a = 1 + i * 1.7, k = Math.max(0, Math.min(1, (t - a - 0.7) / 0.95)), h = t < a + 0.7 ? claves(t, [[a, 46], [a + 0.7, 10.5]]) : 10.5 * (1 - k); X.p.implante = t > a ? 1 : 0; X.p.implanteLejos = h; const M = this.marco(X); if (t > a && t < a + 2.1) this.poner('llave', M.c.clone().addScaledVector(M.oc, h - 2.2), M.oc, M, t < a + 1.65 ? 1 : 1 - entre(t, a + 1.65, 0.45)).getObjectByName('punta')!.rotation.y = -h * 3.8 }); break
+      case 'ponerImplantes': (this.protesis ? CASOS[this.protesis.tipo].pilares : vecinas(L.d)).forEach((d, i) => { const X = this.dientes.get(d)!, a = 1 + i * 1.7, k = Math.max(0, Math.min(1, (t - a - 0.7) / 0.95)), h = t < a + 0.7 ? claves(t, [[a, 46], [a + 0.7, 10.5]]) : 10.5 * (1 - k); X.p.implante = t > a ? 1 : 0; X.p.implanteLejos = h; const M = this.marco(X); if (t > a && t < a + 2.1) this.poner('llave', M.c.clone().addScaledVector(M.oc, h - 2.2), M.oc, M, t < a + 1.65 ? 1 : 1 - entre(t, a + 1.65, 0.45)).getObjectByName('punta')!.rotation.y = -h * 3.8 }); break
       case 'ponerAnclas': this.protesis!.x.anclas.forEach((o, i) => { const a = 0.7 + i * 0.9, k = entre(t, a, 1.3); o.visible = t > a; o.children[0].position.y = (1 - k) * 34; o.children[0].rotation.y = (1 - k) * 14 }); break
       case 'retirarGel': for (const X of this.dientes.values()) if (this.conGel(X, L.d)) X.p.gel = 1 - entre(t, 0.4, 0.9); break
     }
@@ -365,5 +403,5 @@ export class EscenaBoca {
     for (const t of this.dientes.values()) { if (!t.grupo.parent!.visible || !this.conEtiqueta(t.d)) continue; const m = this.marco(t), p = m.c.clone().addScaledVector(m.ves, 6.5).addScaledVector(m.oc, t.alto * 0.35), haciaCam = this.cam.position.clone().sub(p).normalize(), q = p.project(this.cam); l.push({ d: t.d, x: (q.x + 1) / 2 * w, y: (1 - q.y) / 2 * h, atras: m.ves.clone().addScaledVector(m.oc, 0.6).dot(haciaCam) < 0.12 }) }
     this.alEtiquetas(l)
   }
-  soltar() { this.vivo = false; for (const x of this.armadas.values()) x.soltar(); cancelAnimationFrame(this.cuadro); clearTimeout(this.reposo); this.ob.disconnect(); this.ctrl.dispose(); this.esc.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose() } }); for (const t of this.dientes.values()) t.sellar(null); this.fondo.dispose(); this.r.dispose(); this.r.forceContextLoss(); this.r.domElement.remove() }
+  soltar() { this.vivo = false; this.ponerExtra(null, 0); for (const x of this.armadas.values()) x.soltar(); cancelAnimationFrame(this.cuadro); clearTimeout(this.reposo); this.ob.disconnect(); this.ctrl.dispose(); this.esc.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose() } }); for (const t of this.dientes.values()) t.sellar(null); this.fondo.dispose(); this.r.dispose(); this.r.forceContextLoss(); this.r.domElement.remove() }
 }

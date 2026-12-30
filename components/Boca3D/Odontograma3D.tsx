@@ -2,7 +2,7 @@
 // Odontograma en 3D: muestra la boca del paciente y explica procedimientos paso a paso. Es un modelo general, no la anatomía real.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowLeft, ArrowRight, Check, Loader2, Play, RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Loader2, RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react'
 import type { Capas, EscenaBoca, VistaBoca } from '@/lib/boca3d/escena'
 import { CARA, COLOR, NOMBRE, type BocaPaciente, type Condicion, type Marca } from '@/lib/boca3d/estado'
 import { punto as pieza } from '@/lib/prestaciones/agregar'
@@ -13,7 +13,8 @@ import PanelOrtodoncia, { type Orto } from './PanelOrtodoncia'
 import PanelEscaneo, { type Escaneo } from './PanelEscaneo'
 import type { EscenaReal, Piezas } from '@/lib/boca3d/real'
 import { colorSaco, conProblema, peorSaco, recesion, type Perio } from '@/lib/boca3d/encias'
-import { PROCEDIMIENTOS, dondeMostrar, type Procedimiento } from '@/lib/boca3d/procedimientos'
+import { PROCEDIMIENTOS, type Procedimiento } from '@/lib/boca3d/procedimientos'
+import ListaProcedimientos from './ListaProcedimientos'
 
 const VISTAS: [VistaBoca, string][] = [['frente', 'Frente'], ['derecha', 'Derecha'], ['izquierda', 'Izquierda'], ['superior', 'Superior'], ['inferior', 'Inferior']]
 const CONDICIONES: Condicion[] = ['lesion', 'pendiente', 'realizado', 'previo']
@@ -32,7 +33,7 @@ type Pestana = 'boca' | 'agregar' | 'encias' | 'procedimientos' | 'escaneo'
 export default function Odontograma3D({ paciente, boca, temporal, onCerrar, agregar, alAbrirAgregar, inicial = 'boca', perio, pacienteId }: { pacienteId?: string; perio?: Perio; agregar?: Agregar; alAbrirAgregar?: () => void; inicial?: Pestana; paciente?: string; boca: BocaPaciente; temporal: boolean; onCerrar: () => void }) {
   const caja = useRef<HTMLDivElement>(null), raiz = useRef<HTMLDivElement>(null), escena = useRef<EscenaBoca | null>(null), chapas = useRef(new Map<number, HTMLButtonElement>())
   const [armado, setArmado] = useState(0), listo = armado > 0, [falla, setFalla] = useState(''), [intento, setIntento] = useState(0), [ninos, setNinos] = useState(temporal), [vista, setVista] = useState<VistaBoca | null>('frente'), [capas, setCapas] = useState<Capas>({ encia: true, hueso: true, transparente: false, abierta: true }), [numeros, setNumeros] = useState(false)
-  const [pestana, setPestana] = useState<Pestana>(inicial), [elegidas, setElegidas] = useState<number[]>([]), [activo, setActivo] = useState<{ p: Procedimiento; d: number; paso: number } | null>(null), [orto, setOrto] = useState<Orto | null>(null)
+  const [pestana, setPestana] = useState<Pestana>(inicial), [elegidas, setElegidas] = useState<number[]>([]), [activo, setActivo] = useState<{ p: Procedimiento; d: number; paso: number } | null>(null), [orto, setOrto] = useState<Orto | null>(null), [grupo, setGrupo] = useState('')
   // Para agregar se pueden elegir varios dientes; para mirar, uno
   const elegida = elegidas.length === 1 ? elegidas[0] : null, pestanaRef = useRef(pestana); pestanaRef.current = pestana
   const tocar = useCallback((d: number | null) => setElegidas(l => d === null ? (pestanaRef.current === 'agregar' ? l : []) : l.includes(d) ? l.filter(x => x !== d) : pestanaRef.current === 'agregar' ? [...l, d] : [d]), [])
@@ -48,7 +49,7 @@ export default function Odontograma3D({ paciente, boca, temporal, onCerrar, agre
     const crear = real ? import('@/lib/boca3d/real').then(m => m.EscenaReal.crear(caja.current!, real.mallas) as unknown as Promise<EscenaBoca>) : import('@/lib/boca3d/escena').then(m => m.EscenaBoca.crear(caja.current!, ninos))
     crear.then(e => {
       if (!vivo) { e.soltar(); return }
-      escena.current = e; if (process.env.NODE_ENV !== 'production') (window as any).__boca = e; e.alTocar = d => { if (!activoRef.current) tocar(d) }
+      escena.current = e; if (process.env.NODE_ENV !== 'production') Object.assign(window, { __boca: e, __procs: PROCEDIMIENTOS }); e.alTocar = d => { if (!activoRef.current) tocar(d) }
       e.alEtiquetas = l => { const hay = new Set<number>(), vistas: { b: HTMLButtonElement; x: number; y: number; w: number; h: number }[] = []; for (const q of l) { hay.add(q.d); const b = chapas.current.get(q.d); if (!b) continue; b.style.opacity = q.atras ? '0' : '1'; b.style.pointerEvents = q.atras ? 'none' : 'auto'; if (q.atras) continue; const w = b.offsetWidth, h = b.offsetHeight; vistas.push({ b, w, h, x: q.x, y: q.y + (h > 30 ? (arriba(q.d) ? -h / 2 : h / 2) : 0) }) }
         // Que no queden detrás de los botones de arriba ni fuera de la pantalla
         const W = caja.current?.clientWidth || 0, H = caja.current?.clientHeight || 0, dentro = vistas.filter(v => v.x > 0 && v.x < W && v.y > 0 && v.y < H), acotar = () => { for (const v of dentro) { v.x = Math.min(W - v.w / 2 - 4, Math.max(v.w / 2 + 4, v.x)); v.y = Math.min(H - v.h / 2 - 4, Math.max(v.h / 2 + 62, v.y)) } }
@@ -135,9 +136,7 @@ export default function Odontograma3D({ paciente, boca, temporal, onCerrar, agre
                 {lista.length === 0 && zonas.length > 0 && !elegida ? null : lista.length === 0 ? <p className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm font-medium text-slate-600">{elegida ? 'Esta pieza no tiene nada registrado.' : 'El odontograma no tiene nada registrado en estas piezas.'}</p>
                   : <ul className="space-y-2">{lista.map(([d, l]) => <li key={d}><button type="button" onClick={() => tocar(Number(d))} className={`w-full rounded-2xl border p-3 text-left ${elegida === Number(d) ? 'border-[#0596AF]' : 'border-slate-200 hover:border-[#0596AF]'}`}><b className="text-sm text-slate-900">Pieza {pieza(d)}</b>{l.map((m, i) => <span key={i} className="mt-1.5 flex items-center gap-2 text-sm font-medium text-slate-700"><Logo m={m} /><span className="min-w-0 break-words">{m.nombre}<span className="block text-xs text-slate-600">{NOMBRE[m.condicion]}{m.caras.length ? ` · cara ${m.caras.map(c => CARA[c]).join(', ')}` : ''}</span></span></span>)}</button></li>)}</ul>}
               </> : <>
-                <p className="mb-3 text-sm font-medium text-slate-600">Toca un diente en el modelo para elegir dónde mostrarlo.</p>
-                <ul className="space-y-2">{!ninos && <li className="rounded-2xl border border-slate-200 p-3"><b className="text-sm text-slate-900">Ortodoncia (brackets)</b><p className="mt-0.5 text-sm font-medium text-slate-600">Mira mes a mes cómo se ordenan los dientes.</p><button type="button" disabled={!listo} onClick={() => { setElegidas([]); setOrto({ caso: 'apinados', k: 0, brackets: true }) }} className="mt-2 flex min-h-11 items-center gap-2 rounded-xl bg-[#E6F6F9] px-4 text-sm font-bold text-[#036477] hover:bg-[#d3eff4] disabled:opacity-50"><Play size={15} /> Ver simulación</button></li>}{PROCEDIMIENTOS.map(p => { const d = dondeMostrar(p, boca, elegida, ninos); return <li key={p.id} className="rounded-2xl border border-slate-200 p-3"><b className="text-sm text-slate-900">{p.nombre}</b><p className="mt-0.5 text-sm font-medium text-slate-600">{p.resumen}</p>
-                  {d ? <button type="button" disabled={!listo} onClick={() => setActivo({ p, d, paso: 0 })} className="mt-2 flex min-h-11 items-center gap-2 rounded-xl bg-[#E6F6F9] px-4 text-sm font-bold text-[#036477] hover:bg-[#d3eff4] disabled:opacity-50"><Play size={15} /> {p.sinPieza ? 'Ver paso a paso' : `Ver en pieza ${pieza(d)}`}</button> : <p className="mt-2 text-xs font-semibold text-slate-600">No se muestra en dientes temporales.</p>}</li> })}</ul></>}
+                <ListaProcedimientos abierto={grupo} setAbierto={setGrupo} boca={boca} elegida={elegida} ninos={ninos} listo={listo} abrir={(p, d) => setActivo({ p, d, paso: 0 })} ortodoncia={() => { setElegidas([]); setOrto({ caso: 'apinados', k: 0, brackets: true }) }} /></>}
               <p className="mt-5 border-t border-slate-200 pt-3 text-xs font-medium text-slate-600">Modelos 3D adaptados: <a className="underline" href="https://github.com/ClassPick-AI/dental-anatomy-models" target="_blank" rel="noreferrer">ClassPick</a> y <a className="underline" href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noreferrer">BodyParts3D, © DBCLS</a>, <a className="underline" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.</p>
             </div></>}
         </aside>

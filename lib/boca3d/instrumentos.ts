@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { triangulos } from './implante'
 import type { Materiales } from './diente'
 
-export type Instrumento = 'turbina' | 'diamante' | 'fresa' | 'llave' | 'aplicador' | 'lampara' | 'escaner' | 'forceps' | 'ultrasonido' | 'copa'
+export type Instrumento = 'turbina' | 'diamante' | 'fresa' | 'llave' | 'aplicador' | 'lampara' | 'escaner' | 'forceps' | 'ultrasonido' | 'copa' | 'cureta' | 'bisturi' | 'cepillo' | 'interdental' | 'jeringa' | 'pinza'
 type P = [number, number, number]
 
 // Tubo con grosor variable a lo largo de una curva
@@ -48,6 +48,19 @@ export function crearInstrumento(u: Instrumento, m: Materiales, medida = 4): THR
   }
   if (u === 'ultrasonido') { pon(tubo([[0, 0, 0], [0.5, 2, 0], [0.4, 5, 0], [2.4, 9.4, 0], [7, 13, 0]], [0.24, 0.4, 0.55, 0.75, 1]), m.acero, 0, punta); pon(tubo([[6.4, 12.6, 0], [11, 16, 0]], [1.4, 2.6]), m.satin); pon(tubo([[10.6, 15.7, 0], [13.4, 17.7, 0]], [2.8, 3]), m.acento); pon(tubo([[13, 17.4, 0], [34, 32, 0], [80, 64, 0]], [2.8, 3.3, 3.5]), m.blanco) }
   if (u === 'copa') { const l = [[0.7, 2.6], [1.3, 2.4], [1.75, 1.2], [2.05, 0], [1.75, 0.05], [1.4, 1.2], [0, 1.7]].map(([a, b]) => new THREE.Vector2(a, b)); pon(new THREE.LatheGeometry(l, 28), m.caucho, 0, punta); pon(cil(0.8, 0.8, 1.6), m.acero, 3.2, punta); mano(4.4) }
+  if (u === 'cureta') { pon(tubo([[-0.9, 0.9, 0], [0, 0, 0], [0.7, 0.9, 0], [0.6, 3, 0], [-0.4, 7, 0], [3, 13, 0]], [0.16, 0.38, 0.42, 0.45, 0.6, 0.95]), m.acero, 0, punta); pon(tubo([[2.6, 12.4, 0], [6, 17, 0]], [1.2, 2.1]), m.satin); pon(tubo([[5.6, 16.5, 0], [40, 58, 0], [70, 95, 0]], [2.3, 2.5, 2.3]), m.satin); for (let i = 0; i < 6; i++) pon(tubo([[8 + i * 1.5, 19.5 + i * 1.83, 0], [8.7 + i * 1.5, 20.3 + i * 1.83, 0]], [2.65, 2.65]), i % 3 ? m.oscuro : m.acento) }
+  if (u === 'bisturi') {
+    const f = new THREE.Shape(); f.moveTo(0, 0); f.quadraticCurveTo(2.6, 1.2, 2.8, 5.4); f.lineTo(2.4, 11); f.lineTo(0.6, 11); f.lineTo(0, 0); pon(new THREE.ExtrudeGeometry(f, { depth: 0.22, bevelEnabled: false }).translate(0, 0, -0.11), m.acero, 0, punta)
+    pon(tubo([[1.5, 9.8, 0], [4.5, 16, 0], [30, 48, 0], [60, 84, 0]], [1, 1.9, 2.1, 1.9]), m.satin); for (let i = 0; i < 5; i++) pon(tubo([[7 + i * 1.4, 19.1 + i * 1.76, 0], [7.6 + i * 1.4, 19.9 + i * 1.76, 0]], [2.15, 2.15]), m.oscuro)
+  }
+  if (u === 'cepillo') {
+    const cerda = new THREE.CylinderGeometry(0.72, 0.6, 7.4, 8), blanca = new THREE.InstancedMesh(cerda, m.blanco, 21), azul = new THREE.InstancedMesh(cerda, m.acento, 12), M4 = new THREE.Matrix4(); let a = 0, b = 0
+    for (let i = 0; i < 11; i++) for (let j = -1; j <= 1; j++) { M4.setPosition(-8 + i * 1.75, 3.7 + (i % 2) * 0.35, j * 1.9); if (i % 3 === 1) azul.setMatrixAt(b++, M4); else blanca.setMatrixAt(a++, M4) } blanca.count = a; azul.count = b; punta.add(blanca, azul)
+    pon(new THREE.CapsuleGeometry(3.5, 17, 6, 20).rotateZ(Math.PI / 2).scale(1, 0.42, 1).translate(0.8, 0, 0), m.blanco, 8.4, punta); pon(tubo([[10, 8.4, 0], [22, 9.2, 0], [46, 14, 0], [100, 24, 0]], [1.7, 1.8, 3.4, 4]), m.acento)
+  }
+  if (u === 'interdental') { const l: P[] = []; for (let i = 0; i <= 160; i++) { const y = i / 160 * 11, r = (0.55 + y * 0.05) * (0.55 + 0.45 * Math.abs(Math.sin(i * 1.7))); l.push([Math.cos(i * 1.9) * r, y - 5.5, Math.sin(i * 1.9) * r]) } pon(tubo(l, [0.1, 0.1], 5, 640), m.acento, 0, punta); pon(cil(0.16, 0.16, 15, 8), m.acero, 1.6, punta); pon(tubo([[0, 8.5, 0], [1, 12, 0], [8, 18, 0], [40, 40, 0]], [0.9, 1.7, 2.4, 2.6]), m.acento) }
+  if (u === 'jeringa') { pon(tubo([[0, 0, 0], [0.5, 4, 0], [4, 11, 0], [9, 17, 0]], [0.3, 0.34, 0.4, 0.5]), m.acero, 0, punta); pon(tubo([[8.6, 16.5, 0], [11, 19.4, 0]], [1.1, 1.6]), m.acento); pon(tubo([[10.8, 19.2, 0], [13, 21.8, 0], [36, 49, 0]], [2.2, 3.7, 3.7], 26), new THREE.MeshStandardMaterial({ color: '#dfeef5', roughness: 0.15, transparent: true, opacity: 0.6 })); pon(tubo([[14, 23, 0], [28, 39.6, 0]], [3.2, 3.2]), new THREE.MeshStandardMaterial({ color: '#7cc4f2', roughness: 0.3 })); pon(tubo([[28, 39.6, 0], [56, 72.8, 0]], [1.3, 1.3]), m.blanco) }
+  if (u === 'pinza') for (const s of [1, -1]) pon(tubo([[0, 0, s * 0.35], [0.4, 3, s * 0.8], [5, 12, s * 1.9], [24, 36, s * 2.6], [60, 80, s * 0.4]], [0.3, 0.45, 0.8, 1.1, 1.3]), m.satin, 0, punta)
   return g
 }
 // Posición de reposo fuera de cuadro
