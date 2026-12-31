@@ -7,7 +7,7 @@ import { Ban, CheckCircle2, Globe, Loader2, MessageCircle, Phone, Stethoscope } 
 import ModalShell from './ModalShell'
 import { generarEnlaceReagendar } from './data'
 import { enviarAvisoCitaRechazada, enviarConfirmacionCita } from '@/app/correo/actions'
-import { abrirWhatsApp, buscarDoctor, fechaISODeStr, fechaLarga, horaDeStr, nombrePaciente, URL_CONFIRMAR } from './utils'
+import { abrirWhatsApp, buscarDoctor, esWebFonasa, fechaISODeStr, fechaLarga, horaDeStr, nombrePaciente, URL_CONFIRMAR } from './utils'
 import type { Profesional } from './types'
 
 interface Props {
@@ -118,7 +118,7 @@ export default function ModalCitasWeb({ abierto, onClose, onCambio, citas, profe
                     <span className="flex items-center gap-1"><Phone size={12} /> {cita.pacientes?.telefono || 'Sin teléfono'}</span>
                   </div>
                   <div className="mt-1.5 text-[10px] font-bold text-slate-500 tracking-wide flex items-center gap-1">
-                    <Stethoscope size={12} /> Dr(a). {doctor?.apellido || 'S/A'}
+                    <Stethoscope size={12} /> Dr(a). {doctor?.apellido || 'S/A'}{esWebFonasa(cita) && <span className="ml-1 rounded-full border border-[#0596AF]/30 bg-[#E6F6F9] px-2 py-0.5 text-[#047C91]">Evaluación Fonasa</span>}
                   </div>
                   {correoPorGuardar(cita) && (
                     <label className="mt-2.5 flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
