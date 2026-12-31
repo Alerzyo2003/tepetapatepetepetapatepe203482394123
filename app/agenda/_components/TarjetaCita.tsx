@@ -11,7 +11,7 @@ import {
   buscarDoctor, claseBadgeSemaforo, DIAS_HASTA_CONTROL, ESTADOS_CITA, estiloInasistencias, formatNombreDoctor,
   ESTADOS_EN_CLINICA, duracionMinutos, horaDeStr, MESES_INASISTENCIAS, minutosDesde, nivelSemaforo,
   puedeEnviarEnlaceReagendar, requiereControl, type NivelSemaforo,
-  nombrePropio, ChipsPrevision,
+  nombrePropio, ChipsPrevision, esWebFonasa,
 } from './utils'
 import type { Profesional } from './types'
 
@@ -179,7 +179,7 @@ export function TarjetaCitaDia({ cita: c, index, esSobrecupo, ahoraMs, puedeVerF
                 </button>
               )}
               {c.motivo?.includes('Online') && (
-                <span className={`${chip} bg-[#E6F6F9] text-[#047C91] border-[#0596AF]/30`}><Globe size={12} /> Agendó por la web</span>
+                <span className={`${chip} bg-[#E6F6F9] text-[#047C91] border-[#0596AF]/30`}><Globe size={12} /> Agendó por la web{esWebFonasa(c) ? ' · Fonasa' : ''}</span>
               )}
               {c.estado_confirmacion === 'confirmado' && (
                 <span className={`${chip} bg-[#66932D]/10 text-[#557A25] border-[#66932D]/30`}><CheckCircle2 size={12} /> Confirmó por link</span>
@@ -309,7 +309,7 @@ export function TarjetaCitaSemana({ cita: c, delay, esSobrecupo, ahoraMs, puedeV
             <span className="text-[9px] font-bold bg-amber-50 text-amber-700 border border-amber-300 px-1.5 py-0.5 rounded tracking-wide inline-flex items-center gap-1" title={c.sinProximaHora.texto}><CalendarPlus size={8} /> Sin próx. hora</span>
           )}
           {c.motivo?.includes('Online') && (
-            <span className="text-[9px] font-bold bg-blue-50 text-blue-600 border border-blue-100 px-1.5 py-0.5 rounded tracking-wide inline-flex items-center gap-1"><Globe size={8} /> Web</span>
+            <span className="text-[9px] font-bold bg-blue-50 text-blue-600 border border-blue-100 px-1.5 py-0.5 rounded tracking-wide inline-flex items-center gap-1"><Globe size={8} /> Web{esWebFonasa(c) ? ' Fonasa' : ''}</span>
           )}
         </div>
         <p className="text-sm md:text-xs font-bold text-slate-900 leading-tight mb-1 truncate">{pNombre} {pApellido}</p>

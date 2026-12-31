@@ -235,6 +235,9 @@ export const normalizarTexto = (s?: string | null) => (s || '').normalize('NFD')
 // Solicitud hecha por la web que aún no se valida (no ocupa hora ni se recuerda)
 export const esWebPendiente = (c: any) => c?.estado_confirmacion === 'pendiente' && !!c?.motivo?.includes('Online');
 
+// De qué página llegó la hora web (lo guarda la agenda online en citas.origen)
+export const esWebFonasa = (c: any) => String(c?.origen || '').startsWith('fonasa');
+
 // 🦷 Procedimientos que requieren control posterior (se busca en el motivo de la cita)
 export const PROCEDIMIENTOS_CON_CONTROL = ['EXTRAC', 'EXODONCIA', 'ENDODONCIA', 'CIRUGIA', 'IMPLANTE', 'INJERTO', 'FRENECTOMIA', 'TERCEROS MOLARES', 'CORDAL', 'GINGIVECTOMIA', 'DESTARTRAJE SUBGINGIVAL'];
 export const DIAS_HASTA_CONTROL = 7;

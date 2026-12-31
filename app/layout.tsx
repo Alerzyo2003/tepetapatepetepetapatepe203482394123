@@ -333,6 +333,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                             <div className="flex flex-col border-l border-white/10 ml-[26px] mt-1 mb-2 space-y-1">
                               <SidebarSubLink href="/reportes/desempeno" label="Desempeño" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/reportes/proyeccion" label="Proyección del día" onClick={() => setMobileMenuOpen(false)} />
+                              <SidebarSubLink href="/reportes/publicidad" label="Publicidad" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/reportes/excel" label="Exportar Excel" onClick={() => setMobileMenuOpen(false)} />
                             </div>
                           </motion.div>
@@ -571,6 +572,7 @@ const NOMBRES_RUTA: Record<string, [string, string]> = {
   '/mi-menu/presupuestos-sin-aprobar': ['Presupuestos sin aprobar', 'Mi menú'],
   '/reportes/desempeno': ['Desempeño', 'Reportes'],
   '/reportes/proyeccion': ['Proyección del día', 'Reportes'],
+  '/reportes/publicidad': ['Publicidad', 'Reportes'],
   '/reportes/excel': ['Exportar Excel', 'Reportes'],
   '/administracion': ['Administración', ''],
   '/administracion/auditoria': ['Auditoría', 'Administración'],
