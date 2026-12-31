@@ -50,12 +50,9 @@ export default function AvisoSolicitudes({ userId, rol, onPendientes }: {
         ? supabase.from('solicitudes').select('id, categoria').in('estado', ['pendiente', 'en_proceso']).neq('categoria', 'recepcion')
         : esRecep
           ? supabase.from('solicitudes').select('id, categoria').in('estado', ['pendiente', 'en_proceso']).eq('categoria', 'recepcion')
-          : supabase.from('solicitudes').select('id, categoria').eq('creado_por', userId).eq('visto_por_creador', false)
-      const q1b = (esAdmin || esRecep)
-        ? supabase.from('solicitudes').select('id, categoria').eq('creado_por', userId).eq('visto_por_creador', false)
-        : null
-      // 2) Avisos sin ver: respuestas a lo que pedí + solicitudes nuevas que me tocan resolver
-      const qMias = supabase.from('solicitudes').select(campos).order('actualizado_en', { ascending: false }).limit(30)
+          : null
+      // 2) Avisos sin ver (las respuestas a lo que pedí también suman al número del menú): respuestas a lo que pedí + solicitudes nuevas que me tocan resolver
+      const qMias = supabase.from('solicitudes').select(campos).order('actualizado_en', { ascending: false }).limit(200)
         .eq('creado_por', userId).eq('visto_por_creador', false)
       const qNuevas = esAdmin
         ? supabase.from('solicitudes').select(campos).order('actualizado_en', { ascending: false }).limit(30)
@@ -64,9 +61,9 @@ export default function AvisoSolicitudes({ userId, rol, onPendientes }: {
           ? supabase.from('solicitudes').select(campos).order('created_at', { ascending: false }).limit(30)
               .eq('categoria', 'recepcion').eq('visto_por_recepcion', false).neq('creado_por', userId).in('estado', ['pendiente', 'en_proceso'])
           : null
-      const [r1, r1b, rMias, rNuevas] = await Promise.all([q1, q1b, qMias, qNuevas])
-      if (!r1.error) {
-        const filas = [...(r1.data || []), ...((r1b && !r1b.error && r1b.data) || [])]
+      const [r1, rMias, rNuevas] = await Promise.all([q1, qMias, qNuevas])
+      if (r1 ? !r1.error : !rMias.error) {
+        const filas = [...(r1?.data || []), ...((!rMias.error && rMias.data) || [])]
         const unicas = Array.from(new Map(filas.map((x: any) => [x.id, x])).values())
         cb.current?.(unicas.length, unicas.filter((x: any) => x.categoria === 'general').length, unicas.filter((x: any) => x.categoria === 'recepcion').length)
       }
@@ -93,9 +90,14 @@ export default function AvisoSolicitudes({ userId, rol, onPendientes }: {
     }
 
     revisar()
-    // Además de lo "en vivo", se revisa cada 20 s y al volver a la pestaña, por si la conexión en vivo se cayó
-    const timer = setInterval(revisar, 20000)
-    const alVolver = () => { if (document.visibilityState === 'visible') revisar() }
+    // Los avisos llegan "en vivo". Por si esa conexión se cayó, también se revisa al volver a la pestaña,
+    // cada 1 minuto con la pestaña a la vista y cada 5 si está escondida (así igual suena)
+    let ultima = Date.now()
+    const timer = setInterval(() => {
+      if (Date.now() - ultima < (document.visibilityState === 'visible' ? 55000 : 295000)) return
+      ultima = Date.now(); revisar()
+    }, 30000)
+    const alVolver = () => { if (document.visibilityState === 'visible') { ultima = Date.now(); revisar() } }
     document.addEventListener('visibilitychange', alVolver)
     window.addEventListener(EVENTO_SOLICITUDES_VISTAS, revisar)
 

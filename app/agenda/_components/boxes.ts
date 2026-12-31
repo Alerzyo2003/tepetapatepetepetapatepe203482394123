@@ -92,7 +92,7 @@ export function useBoxDia(fechaISO: string, opciones: { activo?: boolean; refres
   useEffect(() => { recargar(); }, [recargar, clave]);
   useEffect(() => {
     if (!activo || !refrescoMs) return;
-    const t = setInterval(recargar, refrescoMs);
+    const t = setInterval(() => { if (document.visibilityState === 'visible') recargar(); }, refrescoMs);
     return () => clearInterval(t);
   }, [recargar, refrescoMs, activo]);
   return { dia, setDia, cargando, recargar };
