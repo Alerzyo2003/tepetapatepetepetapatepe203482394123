@@ -18,13 +18,13 @@ import ModalShell from './ModalShell'
 import { generarEnlaceReagendar, registrarAuditoria } from './data'
 import {
   abrirWhatsApp, capitalizar, DURACIONES_DISPONIBLES, fechaISODeStr, fechaLarga, formatNombreDoctor, getLocalDateISO, horaDeStr,
-  limpiarParaFiltro, minsToT, nombreDoctorCompleto, nombrePaciente, prepararVentanaWhatsApp, telefonoWA, URL_REAGENDAR,
+  limpiarParaFiltro, minsToT, nombreDoctorCompleto, nombrePaciente, prepararVentanaWhatsApp, telefonoWA, urlPortal,
 } from './utils'
 import {
   actualizarEntrada, agregarAListaEspera, buscarVentanasLibres, marcarAgendado, calcesDeVentana, cargarListaEspera, cargarSugeridos, citasFuturasPaciente,
   DIAS_HORAS_LIBRES, DIAS_SEMANA, diasEsperando, enlaceUsaReagendar, FRANJAS, horaDeOferta, mensajeOfertaEnlace,
   mensajeOfertaHora, ofertaVigente, registrarOferta, registrarRespuesta, retirarDeLista, textoDias, textoDoctorEntrada, TIPOS,
-  URL_AGENDAR_ONLINE, ventanasDeEntrada,
+  ventanasDeEntrada,
   type EntradaEspera, type Franja, type NuevaEntrada, type Sugerido, type TipoEspera, type VentanaLibre,
 } from './listaEspera'
 import type { Profesional } from './types'
@@ -180,16 +180,17 @@ export default function ModalListaEspera({ abierto, onClose, profesionales, usua
 
   async function enviarEnlace(e: EntradaEspera) {
     if (!telefonoWA(e.pacientes?.telefono)) { toast.error('El paciente no tiene un teléfono válido registrado'); return; }
+    if (!urlPortal('agendar')) { toast.error('Tu clínica no tiene agenda en línea', { description: 'Ofrece una hora concreta al paciente.' }); return; }
     setOcupado(e.id);
     try {
-      let enlace = URL_AGENDAR_ONLINE; let esReagendar = false;
+      let enlace = urlPortal('agendar'); let esReagendar = false;
       if (enlaceUsaReagendar(e)) {
         prepararVentanaWhatsApp(); // en el mismo clic: si se abre después de esperar, el navegador la bloquea
         const r = await generarEnlaceReagendar(e.cita_actual_id!);
-        if (r.ok) { enlace = `${URL_REAGENDAR}/${r.token}`; esReagendar = true; }
+        if (r.ok) { enlace = urlPortal('reagendar', r.token); esReagendar = true; }
         else toast.warning('No se pudo crear el enlace para mover su hora: se envía la agenda online.');
       }
-      if (!abrirWhatsApp(e.pacientes?.telefono, mensajeOfertaEnlace(e, enlace, profesionales, esReagendar))) return;
+      if (!abrirWhatsApp(e.pacientes?.telefono, mensajeOfertaEnlace(e, enlace!, profesionales, esReagendar))) return;
       reemplazar(await registrarOferta(e, { inicio: null, profesionalId: e.profesional_id, porEnlace: true }));
       toast.success(`Enlace enviado a ${nombrePaciente(e.pacientes)}`);
     } catch (err: any) { toast.error('No se pudo enviar el enlace', { description: err?.message }); }

@@ -7,8 +7,9 @@ import { Ban, CheckCircle2, Globe, Loader2, MessageCircle, Phone, Stethoscope } 
 import ModalShell from './ModalShell'
 import { generarEnlaceReagendar } from './data'
 import { enviarAvisoCitaRechazada, enviarConfirmacionCita } from '@/app/correo/actions'
-import { abrirWhatsApp, buscarDoctor, esWebFonasa, fechaISODeStr, fechaLarga, horaDeStr, nombrePaciente, URL_CONFIRMAR } from './utils'
+import { abrirWhatsApp, buscarDoctor, esWebFonasa, fechaISODeStr, fechaLarga, horaDeStr, nombrePaciente, pedirConfirmacion } from './utils'
 import type { Profesional } from './types'
+import { marca } from '@/lib/saas/marca'
 
 interface Props {
   abierto: boolean;
@@ -45,7 +46,7 @@ export default function ModalCitasWeb({ abierto, onClose, onCambio, citas, profe
         else if (r?.motivo === 'error') toast.warning('No se pudo enviar el correo de confirmación', { description: (r as any).error });
       }).catch(() => {});
       if (cita.pacientes?.telefono) {
-        const mensaje = `Hola ${nombrePaciente(cita.pacientes)}, tu solicitud de hora para el día ${fechaLarga(fechaISODeStr(cita.inicio))} a las ${horaDeStr(cita.inicio)} hrs ha sido validada y agendada con éxito.\n\nPor favor confirma tu asistencia haciendo clic en el siguiente enlace:\n${URL_CONFIRMAR}/${cita.id}?via=whatsapp${correoNuevo ? `\n\nTus avisos llegarán también al correo ${correoNuevo}. Si no es tuyo, respóndenos este mensaje.` : ''}\n\n¡Te esperamos en Clínica Dignidad!`;
+        const mensaje = `Hola ${nombrePaciente(cita.pacientes)}, tu solicitud de hora para el día ${fechaLarga(fechaISODeStr(cita.inicio))} a las ${horaDeStr(cita.inicio)} hrs ha sido validada y agendada con éxito.\n\n${pedirConfirmacion(cita.id, 'haciendo clic en')}${correoNuevo ? `\n\nTus avisos llegarán también al correo ${correoNuevo}. Si no es tuyo, respóndenos este mensaje.` : ''}\n\n¡Te esperamos en ${marca().nombre}!`;
         abrirWhatsApp(cita.pacientes.telefono, mensaje);
       } else {
         toast.warning('La cita fue aprobada, pero el paciente no tiene teléfono registrado.');

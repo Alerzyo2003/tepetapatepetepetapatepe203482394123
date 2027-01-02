@@ -6,6 +6,8 @@
 // el iPhone no lo pueda abrir. Aquí ese XML se convierte a un .xlsx de verdad, sin librerías externas.
 // Si algo fallara en la conversión, se descarga como antes (.xls) para no dejar a nadie sin su archivo.
 
+import { marca } from '@/lib/saas/marca'
+
 const SS = 'urn:schemas-microsoft-com:office:spreadsheet';
 const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -218,7 +220,7 @@ function construirArchivos(estilos: Record<string, Estilo>, hojas: Hoja[]) {
   const ahora = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
   const core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
-    + '<dc:creator>Clínica Dignidad</dc:creator>'
+    + `<dc:creator>${esc(marca().nombre)}</dc:creator>`
     + `<dcterms:created xsi:type="dcterms:W3CDTF">${ahora}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${ahora}</dcterms:modified>`
     + '</cp:coreProperties>';
   const app = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'

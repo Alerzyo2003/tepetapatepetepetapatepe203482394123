@@ -28,6 +28,7 @@ import {
   type FilaContacto,
 } from './_components/ui'
 import SeccionReagendamiento from './_components/SeccionReagendamiento'
+import { marca } from '@/lib/saas/marca'
 
 const COLORES_REPARTO = ['#0d9488', '#b45309', '#38bdf8']
 const TOOLTIP_STYLE = { borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)', fontSize: '12px' }
@@ -325,7 +326,7 @@ export default function PanelDesempenoNegocio() {
     return {
       id: p.id, nombre: nombreCompleto(pac), monto: p.saldo, telefono: pac?.telefono,
       detalle: `${trat} · realizado ${money(p.realizado)}, pagado ${money(p.pagado)}`,
-      mensaje: `Hola ${pac?.nombre || ''}, te saludamos de Clínica Dignidad. Te recordamos que ${trat} tiene un saldo pendiente de ${money(p.saldo)}. Puedes pagarlo en tu próxima visita o coordinar con nosotros por este medio. ¡Gracias!`,
+      mensaje: `Hola ${pac?.nombre || ''}, te saludamos de ${marca().nombre}. Te recordamos que ${trat} tiene un saldo pendiente de ${money(p.saldo)}. Puedes pagarlo en tu próxima visita o coordinar con nosotros por este medio. ¡Gracias!`,
     }
   })
   const contactosRecontactar: FilaContacto[] = listas.recontactar.slice(0, CONFIG.MAX_FILAS_LISTA).map(x => {
@@ -334,7 +335,7 @@ export default function PanelDesempenoNegocio() {
     return {
       id: x.paciente_id, nombre: nombreCompleto(pac), telefono: pac?.telefono,
       detalle: `Última atención hace ${meses} meses`,
-      mensaje: `Hola ${pac?.nombre || ''}, te saludamos de Clínica Dignidad. Ya pasaron unos meses desde tu última visita y es un buen momento para tu control y limpieza. ¿Te agendamos una hora?`,
+      mensaje: `Hola ${pac?.nombre || ''}, te saludamos de ${marca().nombre}. Ya pasaron unos meses desde tu última visita y es un buen momento para tu control y limpieza. ¿Te agendamos una hora?`,
     }
   })
 

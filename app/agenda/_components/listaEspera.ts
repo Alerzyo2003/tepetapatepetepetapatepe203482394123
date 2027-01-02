@@ -6,9 +6,10 @@ import { variarMensaje } from '@/lib/mensajes'
 import { obtenerContinuidad } from './data'
 import {
   capitalizar, esWebPendiente, fechaISODeStr, fechaLarga, getLocalDateISO, getMinsFromDateStr, horaDeStr, minsToT,
-  nombreDoctorCompleto, tToMins, URL_AGENDAR_ONLINE,
+  nombreDoctorCompleto, tToMins,
 } from './utils'
 import type { Profesional } from './types'
+import { marca } from '@/lib/saas/marca'
 
 export type TipoEspera = 'urgencia' | 'adelantar' | 'sin_hora';
 export type Franja = 'cualquiera' | 'manana' | 'tarde';
@@ -349,7 +350,7 @@ export function mensajeOfertaHora(e: EntradaEspera, fechaISO: string, hora: stri
   const actual = e.tipo === 'adelantar' && e.cita_actual?.inicio
     ? ` Vimos que tienes hora para el ${fechaLarga(fechaISODeStr(e.cita_actual.inicio))} y quizás te sirva adelantarla.`
     : '';
-  return variarMensaje(`Hola ${nombre}, te escribimos de Clínica Dignidad. Se liberó una hora con el/la ${doctor} ${cuandoTexto(fechaISO, hora)}.${actual}\n\n¿Te acomoda? Respóndenos este mensaje y te la reservamos. Las horas que se liberan se asignan a quien confirma primero.\n\n¡Saludos! 🦷`);
+  return variarMensaje(`Hola ${nombre}, te escribimos de ${marca().nombre}. Se liberó una hora con el/la ${doctor} ${cuandoTexto(fechaISO, hora)}.${actual}\n\n¿Te acomoda? Respóndenos este mensaje y te la reservamos. Las horas que se liberan se asignan a quien confirma primero.\n\n¡Saludos! 🦷`);
 }
 
 export function mensajeOfertaEnlace(e: EntradaEspera, enlace: string, profesionales: Profesional[], esReagendar: boolean) {
@@ -359,12 +360,11 @@ export function mensajeOfertaEnlace(e: EntradaEspera, enlace: string, profesiona
   const cuerpo = esReagendar
     ? `Se liberaron horas con ${doctor} antes de tu cita del ${fechaLarga(fechaISODeStr(e.cita_actual.inicio))}. Si quieres adelantarla, puedes elegir tu nueva hora en este enlace (dura 7 días):\n${enlace}`
     : `Se liberaron horas con ${doctor}. Puedes reservar la que más te acomode en nuestra agenda online${doctorId ? ` (elige a ${nombreDoctorCompleto(profesionales, doctorId)})` : ''}:\n${enlace}`;
-  return variarMensaje(`Hola ${nombre}, te escribimos de Clínica Dignidad. ${cuerpo}\n\nSi ningún horario te acomoda, respóndenos por aquí y te ayudamos.\n\n¡Saludos! 🦷`);
+  return variarMensaje(`Hola ${nombre}, te escribimos de ${marca().nombre}. ${cuerpo}\n\nSi ningún horario te acomoda, respóndenos por aquí y te ayudamos.\n\n¡Saludos! 🦷`);
 }
 
 // Enlace que corresponde: el de reagendar si quiere adelantar una hora que ya tiene; si no, la agenda online
 export const enlaceUsaReagendar = (e: EntradaEspera) => e.tipo === 'adelantar' && !!e.cita_actual_id && !!e.cita_actual?.inicio;
-export { URL_AGENDAR_ONLINE };
 
 export const etiquetaVentana = (v: Pick<VentanaLibre, 'fecha' | 'inicio' | 'fin'>) =>
   `${capitalizar(fechaLarga(v.fecha, { weekday: 'long', day: 'numeric', month: 'short' }))} · ${minsToT(v.inicio)} – ${minsToT(v.fin)}`;

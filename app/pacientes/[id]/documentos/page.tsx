@@ -11,6 +11,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import DOMPurify from 'isomorphic-dompurify'
+import { marca } from '@/lib/saas/marca'
 
 // Escapa texto para insertarlo en el HTML del PDF
 const esc = (v: any) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -293,11 +294,11 @@ export default function DocumentosClinicosPage() {
       container.innerHTML = `
         <div class="no-cortar" style="${sinCorte} border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end;">
           <div>
-            <h2 style="margin: 0; font-size: 13px; font-weight: 900;">CENTRO MEDICO Y DENTAL DIGNIDAD SPA</h2>
+            <h2 style="margin: 0; font-size: 13px; font-weight: 900;">${esc(marca().razonSocial.toUpperCase())}</h2>
             <p style="margin: 2px 0; font-size: 11px;">${esc(autor?.nombre_completo || '---')}, ${esc(autor?.especialidad || 'Especialista')}, RUT ${esc(autor?.rut || '')}</p>
             <p style="margin: 2px 0; font-size: 10px; color: #444;">Fecha emisión: ${new Date().toLocaleDateString('es-CL')}</p>
           </div>
-          <img src="/logo.png" style="width: 56px; height: 56px; border-radius: 50%;" />
+          <img src="${esc(marca().logo)}" style="width: 56px; height: 56px; border-radius: 50%;" />
         </div>
 
         <h1 class="no-cortar" style="${sinCorte} text-align: center; text-transform: uppercase; font-size: 17px; font-weight: 900; margin: 14px 0;">${esc(tituloEdicion)}</h1>
@@ -336,7 +337,7 @@ export default function DocumentosClinicosPage() {
             </div>
           </div>
           <div style="margin-top: 22px; border-top: 1px solid #eee; padding-top: 8px; text-align: center; font-size: 9px; color: #777;">
-            Venancia Leiva 1871, La Pintana, Región Metropolitana | +56966467641 / +56994464662
+            ${esc([marca().direccionLegal, marca().telefonos].filter(Boolean).join(' | '))}
           </div>
         </div>
       `;
@@ -715,9 +716,9 @@ export default function DocumentosClinicosPage() {
                   <div className="bg-white shadow-2xl border border-slate-200/80 rounded-3xl overflow-hidden text-slate-900" id="hoja-impresion">
                     <div className="p-5 md:p-8 flex flex-col h-full text-left">
                         <header className="flex justify-between items-start border-b border-slate-900 pb-6 mb-8">
-                            <img src="/logo.png" className="w-16 h-16 rounded-full" />
+                            <img src={marca().logo} className="w-16 h-16 rounded-full" />
                             <div className="text-right">
-                                <h2 className="text-[11px] font-bold leading-tight">Clínica Dignidad</h2>
+                                <h2 className="text-[11px] font-bold leading-tight">{marca().nombre}</h2>
                                 <p className="text-[11px] text-slate-400 mt-1">Certificado Clínico Digital</p>
                             </div>
                         </header>

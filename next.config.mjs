@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false, // Elimina la cabecera X-Powered-By
+  // Los PDF que se envían por correo viajan en la acción de servidor (antes pasaban por Supabase Storage). Vercel corta en 4,5 MB.
+  experimental: { serverActions: { bodySizeLimit: '4.5mb' } },
 
 
   async headers() {

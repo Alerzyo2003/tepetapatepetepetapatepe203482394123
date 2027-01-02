@@ -2,6 +2,8 @@
 // Hojas: 1. Resumen por paciente  2. Cuotas pagadas (una fila por cuota)  3. Detalle por prestación
 // Una "cuota" = todos los pagos del paciente registrados en el mismo momento (misma fecha y boleta).
 
+import { marca } from '@/lib/saas/marca'
+
 const esc = (v: any) => (v ?? '').toString().replace(/[<>&'"]/g, (c: string) =>
   ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' } as Record<string, string>)[c])
 const fechaCL = (f: any) => (f ? new Date(String(f).replace(' ', 'T')).toLocaleDateString('es-CL') : '')
@@ -43,7 +45,7 @@ function hoja(nombre: string, anchos: number[], titulo: string[], cabecera: stri
 
 export function xmlCuotasConvenio(opts: { convenio: string; maxCuotas: number | null; pacientes: PacienteCuotas[] }) {
   const hoy = new Date().toLocaleDateString('es-CL')
-  const titulo = [`Clínica Dignidad · Convenio ${opts.convenio.trim()}`, `Estado de cuotas al ${hoy}`]
+  const titulo = [`${marca().nombre} · Convenio ${opts.convenio.trim()}`, `Estado de cuotas al ${hoy}`]
   const pacs = opts.pacientes.filter(p => p.items.length).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
 
   // 1. Resumen

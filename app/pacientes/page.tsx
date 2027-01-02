@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
+import { COLUMNAS_PACIENTE } from '@/lib/pacientes-columnas'
 import { filtroPalabraPaciente } from '@/lib/busquedaPacientes'
 import { 
   Search, UserPlus, Loader2, Edit3, UserCheck, UserX, 
@@ -172,7 +173,7 @@ export default function ClientesPage() {
     if (buscandoTexto) setBuscando(true); else if (!cargandoMas) setLoading(true)
 
     try {
-      let query = supabase.from('pacientes').select('*', { count: 'exact' }).eq('activo', !verDeshabilitados)
+      let query = supabase.from('pacientes').select(COLUMNAS_PACIENTE, { count: 'exact' }).eq('activo', !verDeshabilitados)
 
       if (buscandoTexto) {
         // Se quitan caracteres que rompen la consulta (comas, paréntesis, comodines)

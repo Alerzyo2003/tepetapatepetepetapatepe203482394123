@@ -7,6 +7,7 @@ import { CalendarCheck2, Loader2, TrendingUp, UserPlus, Wallet } from 'lucide-re
 import { supabase } from '@/lib/supabase'
 import { useRole } from '@/app/hooks/useRole'
 import { RUTA_SIN_PERMISO } from '@/lib/permisos'
+import { marca } from '@/lib/saas/marca'
 
 type Fila = {
   origen: string; solicitudes: number; por_aprobar: number; personas: number
@@ -20,7 +21,7 @@ const ORIGENES: { clave: string; nombre: string; detalle: string }[] = [
   { clave: 'agendar', nombre: 'Agendar normal', detalle: 'Agenda online de siempre' },
 ]
 const VACIA = { solicitudes: 0, por_aprobar: 0, personas: 0, asistieron: 0, nuevos: 0, pagaron: 0, pagado: 0, pagado_nuevos: 0 }
-const LINK_ANUNCIO = 'https://agendar.clinicadignidad.cl/fonasa?utm_source=meta&utm_campaign=endodoncia'
+const linkAnuncio = () => `${marca().portal || 'https://tu-pagina-de-agenda.cl'}/fonasa?utm_source=meta&utm_campaign=endodoncia`
 
 const clp = (n: number) => `$${Math.round(n || 0).toLocaleString('es-CL')}`
 const fechaLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -131,7 +132,7 @@ export default function PublicidadPage() {
             <p>Se cuentan las horas pedidas entre las fechas elegidas y todo lo que esos pacientes han pagado desde ese día hasta hoy, por cualquier tratamiento. No incluye pagos anulados ni saldo a favor.</p>
             <p>Un paciente antiguo también suma si pidió hora desde el anuncio: para ver solo lo que trajo de nuevo, mira Pacientes nuevos.</p>
             <p>No aparece quien vio el anuncio y después llamó o escribió por WhatsApp. El origen se guarda desde el 31-12-2026.</p>
-            <p>El anuncio debe usar este link: <span className="select-all break-all font-bold text-slate-600">{LINK_ANUNCIO}</span></p>
+            <p>El anuncio debe usar este link: <span className="select-all break-all font-bold text-slate-600">{linkAnuncio()}</span></p>
           </div>
         </>
       )}

@@ -7,6 +7,7 @@ import {
   User, Calendar, Receipt, ArrowLeft, Printer, Loader2, PieChart
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { marca } from '@/lib/saas/marca'
 
 export default function DetalleCajaPage() {
   const { id: cajaId } = useParams()
@@ -295,9 +296,9 @@ export default function DetalleCajaPage() {
 
               <div className="avoid-break" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', pageBreakInside: 'avoid' }}>
                  <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                    <img src="/logo.png" alt="Logo" style={{ height: '40px', width: 'auto' }} crossOrigin="anonymous" />
+                    <img src={marca().logo} alt="Logo" style={{ height: '40px', width: 'auto' }} crossOrigin="anonymous" />
                     <div>
-                       <h1 style={{ fontSize: '11px', fontWeight: 'bold', margin: '0 0 2px 0', textTransform: 'uppercase' }}>CENTRO MEDICO Y DENTAL DIGNIDAD SPA</h1>
+                       <h1 style={{ fontSize: '11px', fontWeight: 'bold', margin: '0 0 2px 0', textTransform: 'uppercase' }}>{marca().razonSocial.toUpperCase()}</h1>
                        <p style={{ fontSize: '9px', margin: '0 0 2px 0', color: '#555' }}>Fecha Impresión: {new Date().toLocaleDateString('es-CL')}</p>
                        <p style={{ fontSize: '9px', margin: '0', color: '#555' }}>Turno Nº: {caja?.numero_caja || '-'}</p>
                     </div>
@@ -399,8 +400,8 @@ export default function DetalleCajaPage() {
               </div>
 
               <div className="avoid-break" style={{ fontSize: '8px', color: '#666', textAlign: 'center', marginTop: '30px', paddingTop: '10px', borderTop: '1px solid #eee', pageBreakInside: 'avoid' }}>
-                 <p style={{ fontWeight: 'bold', margin: '0 0 2px 0', color: '#333' }}>CENTRO MEDICO Y DENTAL DIGNIDAD SPA</p>
-                 <p style={{ margin: '0 0 2px 0' }}>Venancia Leiva 1871, Región Metropolitana, La Pintana</p>
+                 <p style={{ fontWeight: 'bold', margin: '0 0 2px 0', color: '#333' }}>{marca().razonSocial.toUpperCase()}</p>
+                 <p style={{ margin: '0 0 2px 0' }}>{marca().direccionLegal}</p>
                  <p style={{ margin: '0 0 10px 0' }}>+56 9 6646 7641</p>
                  <p style={{ margin: 0 }}>Reporte de Cierre de Caja generado automáticamente por el sistema.</p>
               </div>

@@ -1,4 +1,6 @@
 // Excel para cobrarle al convenio: una fila por prestación, con póliza, tipo de urgencia e ID de servicio.
+import { marca } from '@/lib/saas/marca'
+
 const esc = (v: any) => (v ?? '').toString().replace(/[<>&'"]/g, (c: string) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' } as Record<string, string>)[c])
 const txt = (v: any, e = '') => `<Cell${e ? ` ss:StyleID="${e}"` : ''}><Data ss:Type="String">${esc(v)}</Data></Cell>`
 const num = (v: number, e = 'Money') => `<Cell ss:StyleID="${e}"><Data ss:Type="Number">${Math.round(v || 0)}</Data></Cell>`
@@ -21,7 +23,7 @@ export function xmlServicios(o: { convenio: string; detalle: string; filas: Fila
  </Styles>
  <Worksheet ss:Name="${esc(o.convenio)}"><Table>
   ${[85, 190, 85, 90, 130, 100, 230, 50, 170, 75, 75, 80, 110, 90, 80].map(a => `<Column ss:Width="${a}"/>`).join('')}
-  ${fila([txt(`Clínica Dignidad · ${o.convenio}`, 'Title')])}
+  ${fila([txt(`${marca().nombre} · ${o.convenio}`, 'Title')])}
   ${fila([txt(o.detalle, 'Sub')])}
   <Row></Row>
   ${fila(cab.map(c => txt(c, 'Header')))}

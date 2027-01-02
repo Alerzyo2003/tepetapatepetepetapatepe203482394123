@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { rutaExigeRol, rutaPermitida } from '@/lib/saas/roles'
 
 // Las precargas (prefetch) que Next.js hace de cada enlace visible del menú no necesitan revisar la sesión:
 // las páginas no traen datos del servidor (los datos se piden desde el navegador y Supabase los protege con RLS).
@@ -18,9 +19,15 @@ export async function proxy(request: NextRequest) {
     },
   })
 
+  const { pathname } = request.nextUrl
+  const esPublica = pathname === '/login' || pathname === '/register'
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL, llave = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  // Sin variables de entorno no hay sesión que validar: solo se muestran las páginas públicas (nunca las de la clínica)
+  if (!url || !llave) return esPublica ? response : NextResponse.redirect(new URL('/login', request.url))
+
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    url,
+    llave,
     {
       cookies: {
         get(name: string) {
@@ -48,26 +55,29 @@ export async function proxy(request: NextRequest) {
   // lo valida sin llamar al servidor de Auth; con la llave antigua hace lo mismo que getUser().
   const { data } = await supabase.auth.getClaims()
   const claims = data?.claims
-  const { pathname } = request.nextUrl
 
   // 1. Si no hay usuario y no es login/register -> Al Login
-  if (!claims && pathname !== '/login' && pathname !== '/register') {
+  if (!claims && !esPublica) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
   // 2. Si hay usuario y va a login/register -> Al Inicio
-  if (claims && (pathname === '/login' || pathname === '/register')) {
+  if (claims && esPublica) {
     return NextResponse.redirect(new URL('/', request.url))
   }
 
-  // 3. Protección de administración (Solo ADMIN)
-  if (claims && pathname.startsWith('/administracion')) {
-    // El rol se lee de perfiles (solo lo cambia administración). El que viene en user_metadata lo puede editar el propio usuario.
-    const { data: perfil, error: errPerfil } = await supabase.from('perfiles').select('rol').eq('id', claims.sub).maybeSingle()
-    if (errPerfil) console.error('No se pudo leer el rol:', errPerfil.message)
-    const userRol = perfil?.rol;
+  // 3. Páginas que exigen un rol (lib/saas/roles.ts)
+  if (claims && rutaExigeRol(pathname)) {
+    // El rol viene firmado en el token (app_metadata lo escribe solo la base; user_metadata lo puede editar el propio usuario).
+    // Un token anterior a las migraciones no lo trae: se lee de perfiles.
+    let rol = claims.app_metadata?.role as string | undefined
+    if (!rol) {
+      const { data: perfil, error: errPerfil } = await supabase.from('perfiles').select('rol').eq('id', claims.sub).maybeSingle()
+      if (errPerfil) console.error('No se pudo leer el rol:', errPerfil.message)
+      rol = perfil?.rol
+    }
 
-    if (userRol !== 'ADMIN') {
+    if (!rutaPermitida(pathname, rol)) {
       // Sin permiso: a la agenda (el layout muestra el aviso)
       const redirectUrl = new URL('/agenda?sin_permiso=1', request.url)
       const redirectResponse = NextResponse.redirect(redirectUrl)

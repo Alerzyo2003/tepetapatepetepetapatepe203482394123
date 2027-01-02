@@ -16,6 +16,7 @@ import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
 import { pdfDeElemento } from '@/lib/correo/pdfCliente'
 import HistorialDentalink from '@/components/Pagos/HistorialDentalink'
 import ModalAbonoTratamientos, { type TratamientoPorPagar, type PrestacionPorPagar, type MedioAbono } from '@/components/Pagos/ModalAbonoTratamientos'
+import { marca } from '@/lib/saas/marca'
 
 type MedioPago = {
     id: string;
@@ -1252,9 +1253,9 @@ export default function PagosPacientePage() {
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                  <img src="/logo.png" alt="Logo" style={{ height: '50px', width: 'auto' }} crossOrigin="anonymous" />
+                  <img src={marca().logo} alt="Logo" style={{ height: '50px', width: 'auto' }} crossOrigin="anonymous" />
                   <div>
-                     <h1 style={{ fontSize: '12px', fontWeight: 'bold', margin: '0 0 2px 0', textTransform: 'uppercase' }}>CENTRO MEDICO Y DENTAL DIGNIDAD SPA</h1>
+                     <h1 style={{ fontSize: '12px', fontWeight: 'bold', margin: '0 0 2px 0', textTransform: 'uppercase' }}>{marca().razonSocial.toUpperCase()}</h1>
                      <p style={{ fontSize: '10px', margin: '0 0 2px 0', color: '#555' }}>Fecha Impresión: {new Date().toLocaleDateString('es-CL')}</p>
                      <p style={{ fontSize: '10px', margin: '0', color: '#555' }}>ID: {pagoAImprimir?.rawPagos?.[0]?.id?.substring(0, 8).toUpperCase() || pagoAImprimir?.id?.substring(0, 8).toUpperCase() || 'S/N'}</p>
                   </div>
@@ -1356,8 +1357,8 @@ export default function PagosPacientePage() {
             </div>
 
             <div style={{ fontSize: '9px', color: '#666', textAlign: 'center', paddingTop: '20px' }}>
-               <p style={{ fontWeight: 'bold', margin: '0 0 2px 0', color: '#333' }}>CENTRO MEDICO Y DENTAL DIGNIDAD SPA</p>
-               <p style={{ margin: '0 0 2px 0' }}>Venancia Leiva 1871, Región Metropolitana, La Pintana</p>
+               <p style={{ fontWeight: 'bold', margin: '0 0 2px 0', color: '#333' }}>{marca().razonSocial.toUpperCase()}</p>
+               <p style={{ margin: '0 0 2px 0' }}>{marca().direccionLegal}</p>
                <p style={{ margin: '0 0 15px 0' }}>+56 9 6646 7641</p>
                <p style={{ margin: '0 0 10px 0' }}>Al iniciar este tratamiento declaro que acepto la Política de privacidad de la clínica.</p>
                <p style={{ margin: 0 }}>Página 1/1</p>

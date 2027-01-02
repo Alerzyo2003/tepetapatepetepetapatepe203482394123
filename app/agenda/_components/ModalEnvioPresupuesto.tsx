@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase'
 import { toast } from 'sonner'
 import { ChevronRight, FileText, MessageCircle, Send } from 'lucide-react'
 import ModalShell from './ModalShell'
-import { abrirWhatsApp, GOLD_LIGHT, nombrePaciente, URL_AGENDAR_ONLINE } from './utils'
+import { abrirWhatsApp, GOLD_LIGHT, nombrePaciente, ofrecerAgenda } from './utils'
 
 interface Props {
   cita: any | null;   // null = cerrado
@@ -56,7 +56,7 @@ export default function ModalEnvioPresupuesto({ cita, onClose }: Props) {
       t += `\n💰 *Total Plan:* $${total.toLocaleString('es-CL')}`;
       if (abonado > 0) t += `\n✅ *Abonado:* $${abonado.toLocaleString('es-CL')}`;
       if (total - abonado > 0) t += `\n🔴 *Saldo Pendiente:* $${(total - abonado).toLocaleString('es-CL')}`;
-      t += `\n\n🗓️ *Agenda tus próximas sesiones online aquí:*\n${URL_AGENDAR_ONLINE}`;
+      t += ofrecerAgenda('\n\n🗓️ *Agenda tus próximas sesiones online aquí:*\n');
       t += `\n\nCualquier consulta, estamos a tu disposición. ¡Saludos! 🦷`;
 
       setTexto(t);

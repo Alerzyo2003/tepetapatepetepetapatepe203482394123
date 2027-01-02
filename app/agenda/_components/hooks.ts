@@ -2,6 +2,7 @@
 // Hooks compartidos por la Agenda y la Vista Diaria
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import { marca } from '@/lib/saas/marca'
 
 /**
  * Escucha cambios en tiempo real y devuelve un contador que sube cada vez que algo cambia
@@ -83,7 +84,7 @@ function alertarPacienteEspera(nombre: string) {
   } catch { /* sin audio */ }
   try {
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.visibilityState !== 'visible') {
-      new Notification('Paciente en sala de espera', { body: nombre, icon: '/logo.png', tag: `espera-${nombre}` });
+      new Notification('Paciente en sala de espera', { body: nombre, icon: marca().logo, tag: `espera-${nombre}` });
     }
   } catch { /* sin notificaciones */ }
 }

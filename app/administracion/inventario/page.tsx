@@ -9,6 +9,7 @@ import {
   BadgeDollarSign, ShieldAlert
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { marca } from '@/lib/saas/marca'
 
 export default function InventarioPage() {
   const [productos, setProductos] = useState<any[]>([])
@@ -94,7 +95,7 @@ export default function InventarioPage() {
             </div>
             <div className="text-left">
               <h1 className="text-2xl md:text-3xl font-bold text-slate-800 leading-none text-left">Inventario</h1>
-              <p className="text-slate-400 text-[11px] font-bold tracking-wide mt-3 text-left">Bodega Central - Centro Médico Dignidad</p>
+              <p className="text-slate-400 text-[11px] font-bold tracking-wide mt-3 text-left">Bodega Central - {marca().nombre}</p>
             </div>
           </div>
           <div className="flex gap-4">

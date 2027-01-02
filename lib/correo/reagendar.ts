@@ -2,6 +2,7 @@
 // Quien llama ya comprobó permisos; aquí se valida que el enlace sea de esa cita y esté activo.
 import { createHash } from 'node:crypto'
 import { supabaseAdmin } from '@/lib/admin'
+import { marca } from '@/lib/saas/marca'
 import { destinoPermitido, emailValido, enviarCorreo } from './enviar'
 import { plantillaReagendarInasistencia, plantillaReagendarRechazada } from './plantillas'
 import { fechaChile, registrarCorreo } from './citas'
@@ -28,7 +29,9 @@ export async function enviarCorreoEnlace(citaId: string, token: string, motivoEn
   const doctor = prof ? `Dr(a). ${prof.nombre || ''} ${prof.apellido || ''}`.replace(/\s+/g, ' ').trim() : 'nuestro especialista'
   const n = String(pac?.nombre || '').trim().split(/\s+/)[0] || ''
   const nombre = n ? n.charAt(0).toUpperCase() + n.slice(1).toLowerCase() : 'paciente'
-  const url = `https://agendar.clinicadignidad.cl/reagendar/${token}`
+  const portal = marca().portal
+  if (!portal) return { enviado: false, motivo: 'error', error: 'La clínica no tiene página para reagendar' }
+  const url = `${portal}/reagendar/${token}`
   const datos = { id: cita.id, inicio: cita.inicio, doctor }
   const { asunto, html, texto } = motivoEnlace === 'inasistencia'
     ? plantillaReagendarInasistencia(nombre, datos, url)
@@ -56,6 +59,7 @@ export async function enviarCorreoEnlace(citaId: string, token: string, motivoEn
 // sin otra hora después, con correo válido y sin correo de inasistencia ya enviado para esa cita.
 // Si la cita ya tiene un enlace activo (p. ej. se lo mandaron por WhatsApp), no se envía.
 export async function enviarCorreosInasistencia(opciones: { max?: number; pausaMs?: number } = {}) {
+  if (!marca().portal) return { candidatos: 0, enviados: 0, yaEnviados: 0, conHora: 0, conEnlace: 0, omitidosPrueba: 0, errores: 0, pendientes: 0 }
   const max = opciones.max ?? 35
   const pausaMs = opciones.pausaMs ?? 6000
   const ahoraChile = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })

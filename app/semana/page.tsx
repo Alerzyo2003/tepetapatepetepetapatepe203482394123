@@ -2,6 +2,7 @@
 import { ChipsPrevision } from '@/app/agenda/_components/utils'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
+import { COLUMNAS_PACIENTE } from '@/lib/pacientes-columnas'
 import CamposServicio from '@/components/CamposServicio'
 import { SIN_SERVICIO, servicioParaGuardar, type DatosServicio } from '@/lib/convenios'
 import SelectorConvenio from '@/components/SelectorConvenio'
@@ -18,6 +19,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import Link from 'next/link'
+import { marca } from '@/lib/saas/marca'
 
 // 🎨 PALETA DE ESTADOS MODERNA
 const ESTADOS_CITA: Record<string, { label: string; bg: string; text: string; dot: string }> = {
@@ -563,7 +565,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
   const buscarPacientes = async (term: string) => {
     if (!term.trim()) { setPacientesEncontrados([]); return; }
     const palabras = term.trim().split(/\s+/);
-    let query = supabase.from('pacientes').select('*');
+    let query = supabase.from('pacientes').select(COLUMNAS_PACIENTE);
     // Sin importar tildes, diéresis ni ñ; búsqueda aproximada y RUT con o sin puntos
     palabras.forEach(palabra => {
       const filtro = filtroPalabraPaciente(palabra, { subsecuencia: true });
@@ -585,7 +587,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
 
   // Desde el aviso de RUT repetido: se deja de crear la ficha nueva y se usa la existente
   const usarPacienteDelRut = async (p: { id: string }) => {
-    const { data } = await supabase.from('pacientes').select('*').eq('id', p.id).single();
+    const { data } = await supabase.from('pacientes').select(COLUMNAS_PACIENTE).eq('id', p.id).single();
     if (!data) return;
     setModoNuevoPaciente(false);
     setNuevoPaciente(prev => ({ ...prev, nombre: '', apellido: '', rut: '', telefono: '' }));
@@ -1435,7 +1437,7 @@ const handleDrop = async (e: React.DragEvent, profId: string, fecha: string, hor
                       }
                       const fecha = new Date(citas[0].fecha + 'T00:00:00').toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' });
                       const hora = citas[0].hora;
-                      const mensaje = `Hola ${paciente}, hemos agendado tu cita para el día ${fecha} a las ${hora} hrs. ¡Te esperamos en Clínica Dignidad!`;
+                      const mensaje = `Hola ${paciente}, hemos agendado tu cita para el día ${fecha} a las ${hora} hrs. ¡Te esperamos en ${marca().nombre}!`;
                       const numLimpio = telefono.replace(/\D/g, '');
                       const numFinal = numLimpio.length === 9 ? `56${numLimpio}` : numLimpio;
                       window.open(`https://wa.me/${numFinal}?text=${encodeURIComponent(mensaje)}`, '_blank');

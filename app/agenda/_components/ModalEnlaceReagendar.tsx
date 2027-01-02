@@ -8,7 +8,7 @@ import ModalShell from './ModalShell'
 import { generarEnlaceReagendar, obtenerEnlaceActivo } from './data'
 import {
   abrirWhatsApp, capitalizar, construirMensajeReagendar, duracionMinutos, fechaISODeStr, fechaLarga, GOLD_LIGHT,
-  horaDeStr, nombrePaciente, URL_REAGENDAR,
+  horaDeStr, nombrePaciente, urlPortal,
 } from './utils'
 import type { Profesional } from './types'
 
@@ -39,7 +39,7 @@ export default function ModalEnlaceReagendar({ cita, onClose, profesionales }: P
   const generar = async () => {
     setEstado({ tipo: 'cargando' });
     const r = await generarEnlaceReagendar(cita.id);
-    if (r.ok) setEstado({ tipo: 'listo', url: `${URL_REAGENDAR}/${r.token}`, reemplazo: r.reemplazo_anterior });
+    if (r.ok) setEstado({ tipo: 'listo', url: urlPortal('reagendar', r.token)!, reemplazo: r.reemplazo_anterior });
     else setEstado({ tipo: 'error', mensaje: ERRORES[r.codigo] || 'No se pudo generar el enlace. Intenta de nuevo.' });
   };
 

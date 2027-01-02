@@ -15,6 +15,7 @@ import {
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { motion } from 'framer-motion'
+import { marca } from '@/lib/saas/marca'
 
 export default function NuevoPaciente() {
   const router = useRouter()
@@ -275,7 +276,7 @@ export default function NuevoPaciente() {
             </summary>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3">
               <div className="sm:col-span-2"><InputWithIcon icon={Map} label="Dirección" value={form.direccion} onChange={(v:any) => setForm({...form, direccion: v})} placeholder="Av. Principal 123" /></div>
-              <InputWithIcon icon={MapPin} label="Comuna" value={form.comuna} onChange={(v:any) => setForm({...form, comuna: v})} placeholder="La Pintana" />
+              <InputWithIcon icon={MapPin} label="Comuna" value={form.comuna} onChange={(v:any) => setForm({...form, comuna: v})} placeholder={marca().comuna || 'Comuna'} />
               <InputWithIcon icon={Building2} label="Ciudad" value={form.ciudad} onChange={(v:any) => setForm({...form, ciudad: v})} placeholder="Santiago" />
               <InputWithIcon icon={Phone} label="Teléfono fijo" value={form.telefono_fijo} onChange={(v:any) => setForm({...form, telefono_fijo: v})} placeholder="2 2345 6789" />
               <InputWithIcon icon={User} label="Nombre apoderado" value={form.apoderado_nombre} onChange={(v:any) => setForm({...form, apoderado_nombre: v})} placeholder="Nombre completo" />

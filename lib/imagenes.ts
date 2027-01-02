@@ -6,6 +6,9 @@ export const CONFIG_IMAGENES = {
   CALIDAD: 0.9,          // 0.9 = alta calidad, apta para radiografías
   MAX_LADO_MINI: 400,    // miniatura para la grilla
   CALIDAD_MINI: 0.7,
+  // Todo lo que no es radiografía ni foto clínica: logos, avatares, documentos, chat
+  MAX_LADO_GENERAL: 1200,
+  CALIDAD_GENERAL: 0.8,
 }
 
 export const ES_IMAGEN = (tipo: string) => ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'].includes(tipo)
@@ -123,6 +126,24 @@ export async function procesarImagen(file: File, opciones: { calidadOriginal?: b
     }
     if (esHeic) throw new Error('No se pudo convertir la foto HEIC.')
     return base
+  } finally {
+    if ('close' in (fuente.img as any)) (fuente.img as any).close?.()
+  }
+}
+
+// Logos, avatares, documentos e imágenes del chat: máx. 1200 px y calidad 0.8, en WebP (o JPEG en navegadores antiguos).
+// Las radiografías y fotos clínicas NO pasan por aquí: usan procesarImagen, con más detalle para poder diagnosticar.
+export async function comprimirImagen(file: File): Promise<File> {
+  const C = CONFIG_IMAGENES, tipo = tipoDeArchivo(file)
+  if (!ES_IMAGEN(tipo)) throw new Error('El archivo no es una imagen (JPG, PNG, WebP o HEIC).')
+  let fuente: { img: CanvasImageSource; ancho: number; alto: number }
+  try { fuente = await cargar(file) } catch { throw new Error('No se pudo abrir la imagen. Prueba guardándola como JPG o PNG.') }
+  try {
+    const r = await codificar(dibujar(fuente.img, fuente.ancho, fuente.alto, C.MAX_LADO_GENERAL), C.CALIDAD_GENERAL)
+    if (!r) throw new Error('No se pudo comprimir la imagen.')
+    const yaEraChica = Math.max(fuente.ancho, fuente.alto) <= C.MAX_LADO_GENERAL && file.size <= r.blob.size
+    if (yaEraChica && (tipo === 'image/webp' || tipo === 'image/jpeg' || tipo === 'image/png')) return new File([file], `imagen.${tipo.slice(6).replace('jpeg', 'jpg')}`, { type: tipo })
+    return new File([r.blob], `imagen.${r.extension}`, { type: r.tipo })
   } finally {
     if ('close' in (fuente.img as any)) (fuente.img as any).close?.()
   }

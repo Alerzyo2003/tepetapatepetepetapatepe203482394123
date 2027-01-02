@@ -11,6 +11,7 @@ import { ChevronLeft, Printer, Download, DollarSign, Loader2, CheckCircle2, Hist
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { motion, AnimatePresence } from 'framer-motion'
+import { marca } from '@/lib/saas/marca'
 
 // % de comisión: solo si está vacío se usa 40 (un 0% es válido)
 const pctComision = (v: any) => (v === null || v === undefined || v === '' ? 40 : Number(v))
@@ -690,8 +691,8 @@ export default function MiDetalleLiquidacionPage() {
         {/* Cabecera del Documento */}
         <div className="flex justify-between items-start border-b-2 border-slate-800 pb-6 mb-6">
           <div>
-            <h1 className="text-2xl font-bold uppercase tracking-tight text-[#071B39]">Centro Médico y Dental Dignidad SpA</h1>
-            <p className="text-xs text-slate-500 mt-1">Av. Venancia Leiva 1871, Región Metropolitana, La Pintana</p>
+            <h1 className="text-2xl font-bold uppercase tracking-tight text-[#071B39]">{marca().razonSocial}</h1>
+            <p className="text-xs text-slate-500 mt-1">{marca().direccionLegal}</p>
             <p className="text-xs text-slate-500">+56 9 6646 7641 / +56 9 9446 4662</p>
           </div>
           <div className="text-right">

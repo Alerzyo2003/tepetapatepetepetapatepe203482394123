@@ -1,15 +1,3 @@
-import { createClient } from '@supabase/supabase-js'
-
-// ¡PRECAUCIÓN! Este cliente tiene privilegios de administrador.
-// NUNCA debe ser expuesto o utilizado en el lado del cliente (en un componente con 'use client').
-
-// Asegúrate de que estas variables de entorno estén en tu archivo .env.local
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
-
-export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey, {
-  auth: {
-    autoRefreshToken: false,
-    persistSession: false
-  }
-})
+// ¡PRECAUCIÓN! Este cliente tiene privilegios de administrador y se salta RLS. Solo servidor.
+// Está limitado a la clínica del contexto (ver lib/saas/servidor.ts): fuera de él, las consultas fallan a propósito.
+export { supabaseAdmin } from '@/lib/saas/servidor'

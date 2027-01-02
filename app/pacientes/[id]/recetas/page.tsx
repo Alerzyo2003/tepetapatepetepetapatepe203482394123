@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
 import EnviarCorreoModal from '@/components/Correo/EnviarCorreoModal'
 import { pdfDeElementoOculto } from '@/lib/correo/pdfCliente'
+import { marca } from '@/lib/saas/marca'
 
 export default function RecetasPage() {
   const { id: paciente_id } = useParams()
@@ -461,11 +462,11 @@ export default function RecetasPage() {
                     {/* ENCABEZADO */}
                     <div className="text-left border-b-2 border-slate-900 pb-4 md:pb-5 mb-5 md:mb-6 flex flex-col sm:flex-row items-center sm:items-start gap-4 md:gap-6">
                       <img 
-                          src="/logo.png"
+                          src={marca().logo}
                           className="w-16 h-16 md:w-20 md:h-20 rounded-full object-cover shrink-0 mix-blend-multiply" 
                           alt="Logo" referrerPolicy="no-referrer" />
                       <div className="flex-1 text-center sm:text-left">
-                        <h1 className="text-sm sm:text-base md:text-lg font-bold text-slate-900 leading-tight">CENTRO MEDICO Y DENTAL DIGNIDAD SPA</h1>
+                        <h1 className="text-sm sm:text-base md:text-lg font-bold text-slate-900 leading-tight">{marca().razonSocial.toUpperCase()}</h1>
                         <p className="text-[11px] md:text-[13px] font-bold text-slate-800 mt-1">
                           Dr/a. {recetaSeleccionada.profesional_data?.nombre} {recetaSeleccionada.profesional_data?.apellido}
                         </p>
@@ -523,7 +524,7 @@ export default function RecetasPage() {
                     </div>
                     
                     <p className="mt-5 md:mt-6 text-center text-[11px] md:text-[11px] font-bold text-slate-400 tracking-wide md:tracking-wide">
-                      Venancia Leiva 1871, La Pintana • +569 6646 7641
+                      {[marca().direccion, marca().telefono].filter(Boolean).join(' • ')}
                     </p>
                   </div>
                 </div>

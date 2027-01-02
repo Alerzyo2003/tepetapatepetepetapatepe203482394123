@@ -6,6 +6,7 @@ import { ChevronLeft, Printer, Loader2, Download, FileText, UserCheck, ShieldChe
 import DOMPurify from 'isomorphic-dompurify'
 import { toast } from 'sonner'
 import { motion } from 'framer-motion'
+import { marca } from '@/lib/saas/marca'
 
 const escapar = (v: any) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
@@ -318,9 +319,9 @@ export default function DetalleConsentimientoPage() {
             {/* Cabecera del Documento Impreso */}
             <div className="no-cortar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderBottom: '2px solid #0f172a', paddingBottom: '16px', marginBottom: '22px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                <img src="/logo.png" alt="Logo" style={{ height: '75px', width: 'auto', borderRadius: '8px' }} crossOrigin="anonymous" />
+                <img src={marca().logo} alt="Logo" style={{ height: '75px', width: 'auto', borderRadius: '8px' }} crossOrigin="anonymous" />
                 <div style={{ textAlign: 'left' }}>
-                  <h1 style={{ fontSize: '16px', fontWeight: 'bold', textTransform: 'uppercase', color: '#0f172a', margin: 0, lineHeight: '1.2' }}>Centro Médico y Dental<br/>Dignidad</h1>
+                  <h1 style={{ fontSize: '16px', fontWeight: 'bold', textTransform: 'uppercase', color: '#0f172a', margin: 0, lineHeight: '1.2' }}>{marca().razonSocial}</h1>
                 </div>
               </div>
               <div style={{ textAlign: 'right' }}>

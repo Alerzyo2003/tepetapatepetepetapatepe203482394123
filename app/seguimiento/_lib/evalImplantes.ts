@@ -7,6 +7,7 @@ import { CONFIG, type IdLista } from './config'
 import type { Oportunidad, Tono } from './reglas'
 import { mensajePresupuesto } from '@/lib/mensajes'
 import { aFecha, fechaCorta, fechaEvolucion, fechaISO, fechaPlan, haceTexto, diasDesde, itemAnulado, itemIniciado, money, nombreItem, normalizar, primerNombre, sumarDias } from './util'
+import { marca } from '@/lib/saas/marca'
 
 const E = CONFIG.EVAL_IMPLANTES
 export const LISTA_EVAL = 'eval_implantes' as IdLista // así quedan anotados los contactos hechos desde esta página
@@ -230,7 +231,7 @@ export function aOportunidad(f: FilaEval, ahora: Date): Oportunidad {
   const cuando = p.estado === 'agendada' ? `${ESTADO.agendada} ${fechaCorta(p.fecha)}` : `${ESTADO[p.estado]} ${haceTexto(dias)} (${fechaCorta(p.fecha)})`
   const fechaTxt = p.fecha.toLocaleDateString('es-CL', { day: 'numeric', month: 'long' })
   const hola = (pac: any) => (primerNombre(pac) ? `Hola ${primerNombre(pac)}` : 'Hola')
-  const FIRMA = 'te saludamos de Clínica Dignidad'
+  const FIRMA = `te saludamos de ${marca().nombre}`
   const mensajes: Record<EtapaEval, (pac: any) => string> = {
     sin_presupuesto: pac => `${hola(pac)}, ${FIRMA}. Te escribimos para hacer seguimiento a tu evaluación de implantes del ${fechaTxt}. Es importante no postergar el tratamiento para cuidar tu salud oral. ¿Te acomoda que te busquemos una hora para ver los siguientes pasos?`,
     presupuestado: pac => mensajePresupuesto(primerNombre(pac), f.conImplante ? 'implantes' : f.tratamientos[0], dias),

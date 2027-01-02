@@ -1,11 +1,10 @@
 'use client'
 // Ventana para enviar un documento (presupuesto, receta o comprobante) al correo del paciente.
-// El PDF se genera en el navegador, se sube a un espacio temporal y el servidor lo envía con la casilla de la clínica.
+// El PDF se genera en el navegador y viaja directo al servidor (no se guarda en Storage), que lo envía con la casilla de la clínica.
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 import { Loader2, Mail, X } from 'lucide-react'
-import { supabase } from '@/lib/supabase'
 import { enviarArchivosPacientePorCorreo, enviarDocumentoPorCorreo } from '@/app/correo/actions'
 
 const emailValido = (e?: string | null) => !!e && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.trim())
@@ -50,11 +49,11 @@ export default function EnviarCorreoModal({ abierto, onClose, tipo, pacienteId, 
       }
       if (!generarPdf) throw new Error('Nada que enviar')
       const blob = await generarPdf()
-      const ruta = `${pacienteId}/${typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : Date.now()}.pdf`
-      const { error: errSubida } = await supabase.storage.from('correos_adjuntos').upload(ruta, blob, { contentType: 'application/pdf', upsert: false })
-      if (errSubida) throw new Error(`No se pudo subir el PDF: ${errSubida.message}`)
+      if (blob.size > 4 * 1024 * 1024) throw new Error('El PDF pesa más de 4 MB. Descárgalo y envíalo desde tu correo.')
+      const archivo = new FormData()
+      archivo.append('pdf', new Blob([blob], { type: 'application/pdf' }), 'documento.pdf')
       toast.loading('Enviando correo…', { id })
-      const r = await enviarDocumentoPorCorreo({ tipo, pacienteId, para: para.trim(), ruta, nombreArchivo: nombreArchivo || `${tipo}.pdf`, referenciaId, titulo, total, doctor, guardarEnFicha: !teniaEmail && guardar })
+      const r = await enviarDocumentoPorCorreo({ tipo, pacienteId, para: para.trim(), nombreArchivo: nombreArchivo || `${tipo}.pdf`, referenciaId, titulo, total, doctor, guardarEnFicha: !teniaEmail && guardar }, archivo)
       if (!r.ok) throw new Error(r.error || 'No se pudo enviar')
       toast.success(`${ETIQUETA[tipo].charAt(0).toUpperCase() + ETIQUETA[tipo].slice(1)} enviado a ${para.trim()}`, { id })
       onEnviado?.(); onClose()

@@ -10,6 +10,7 @@ import {
 
 import DOMPurify from 'isomorphic-dompurify'
 import dynamic from 'next/dynamic'
+import { marca } from '@/lib/saas/marca'
 const ReactQuill = dynamic(() => import('react-quill-new'), { 
   ssr: false,
   loading: () => <div className="h-64 bg-slate-50 animate-pulse rounded-[1.25rem]" />
@@ -136,9 +137,9 @@ export default function DetalleConsentimientoPage() {
         {/* ENCABEZADO */}
         {modoVistaPrevia && (
           <div className="flex justify-between items-start mb-10 border-b-2 border-slate-900 pb-6">
-            <img src="/logo.png" className="h-20 w-auto" alt="Logo" />
+            <img src={marca().logo} className="h-20 w-auto" alt="Logo" />
             <div className="text-right">
-              <h2 className="text-lg font-bold uppercase text-slate-900 leading-tight">Centro Médico y Dental Dignidad SpA</h2>
+              <h2 className="text-lg font-bold uppercase text-slate-900 leading-tight">{marca().razonSocial}</h2>
               <p className="text-[11px] font-bold text-slate-500 mt-1">Fecha: {new Date().toLocaleDateString('es-CL')}</p>
             </div>
           </div>

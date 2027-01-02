@@ -12,6 +12,7 @@ import { toast } from 'sonner'
 import { conveniosEnCuotas, esConvenioEnCuotas } from '@/lib/convenios'
 import { montoClinica, liquidacionEnCurso, ultimoCierre, pagosPosterioresAlCorte, fechasRealizacion, detalleDeCierres, honorariosDeAnuladas } from '@/lib/liquidacion'
 import { motion, AnimatePresence } from 'framer-motion'
+import { marca } from '@/lib/saas/marca'
 
 // Función para evitar que caracteres especiales rompan el formato del Excel
 const escapeXml = (unsafe: any) => (unsafe || '').toString().replace(/[<>&'"]/g, (c: string) => {
@@ -781,7 +782,7 @@ export default function MiDetalleLiquidacionPage() {
 
       <div className="hidden print:block bg-white text-black p-4 font-sans text-[11px] leading-tight max-w-[800px] mx-auto">
         <div className="text-center mb-6">
-          <h1 className="font-bold text-lg mb-1">CENTRO MEDICO Y DENTAL DIGNIDAD SPA</h1>
+          <h1 className="font-bold text-lg mb-1">{marca().razonSocial.toUpperCase()}</h1>
         </div>
         <div className="mb-4">
           <p>Fecha Finalización: {obtenerFechaFinalizacion()}, Fecha Impresión: {fechaEmision}</p>
@@ -789,7 +790,7 @@ export default function MiDetalleLiquidacionPage() {
         </div>
         <div className="mb-4">
           <p className="font-bold underline mb-1">Profesional:</p>
-          <p>Nombre: {profesional?.nombre} {profesional?.apellido} RUT: {profesional?.rut || ''} Sucursal: CENTRO MEDICO Y DENTAL DIGNIDAD</p>
+          <p>Nombre: {profesional?.nombre} {profesional?.apellido} RUT: {profesional?.rut || ''} Sucursal: {marca().nombre.toUpperCase()}</p>
         </div>
         <div className="mb-6">
           <p className="font-bold underline mb-1">Resumen de la Liquidación:</p>
@@ -859,8 +860,8 @@ export default function MiDetalleLiquidacionPage() {
           </div>
         )}
         <div className="mt-16 text-center border-t border-black pt-4 text-[11px]">
-          <p className="font-bold">CENTRO MEDICO Y DENTAL DIGNIDAD SPA</p>
-          <p>Venancia Leiva 1871, Región Metropolitana, La Pintana | +56966467641 / +56994464662</p>
+          <p className="font-bold">{marca().razonSocial.toUpperCase()}</p>
+          <p>{[marca().direccionLegal, marca().telefonos].filter(Boolean).join(' | ')}</p>
         </div>
       </div>
 

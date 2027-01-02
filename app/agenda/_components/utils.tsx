@@ -3,6 +3,7 @@ import { Clock, Phone, Timer, Activity, CheckCircle2, Ban, Trash2, RefreshCcw } 
 import { toast } from 'sonner'
 import type { Continuidad, Profesional, SinProximaHora } from './types'
 import { variarMensaje } from '@/lib/mensajes'
+import { lineaDireccion, marca } from '@/lib/saas/marca'
 
 // ─────────────────────────────────────────────────────────────
 // Colores de marca
@@ -34,11 +35,14 @@ export const SLOTS_HORARIOS = Array.from({ length: (21 - 8) * 4 + 1 }, (_, i) =>
 
 export const DURACIONES_DISPONIBLES = [15, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300];
 
-export const DIRECCION_CLINICA = 'Av. Venancia Leiva 1871, La Pintana';
-export const URL_CONFIRMAR = 'https://agendar.clinicadignidad.cl/confirmar';
-export const URL_AGENDAR_ONLINE = 'https://agendar.clinicadignidad.cl/agendar';
-export const URL_REAGENDAR = 'https://agendar.clinicadignidad.cl/reagendar';
-export const URL_RESENA_GOOGLE = 'https://g.page/r/CTmbdo9C4oVGEBM/review';
+// Página pública de la clínica (agendar, confirmar, reagendar). null si la clínica no tiene.
+export const urlPortal = (ruta: 'confirmar' | 'agendar' | 'reagendar', token?: string) => { const p = marca().portal; return p ? `${p}/${ruta}${token ? `/${token}` : ''}` : null };
+export const pedirConfirmacion = (citaId: string, comoConfirmar = 'en') => {
+  const u = urlPortal('confirmar', citaId);
+  return u ? `Por favor confirma tu asistencia ${comoConfirmar} el siguiente enlace:\n${u}?via=whatsapp` : 'Por favor confirma tu asistencia respondiendo este mensaje.';
+};
+// "… o agendar aquí: <enlace>", solo si hay agenda online
+export const ofrecerAgenda = (texto: string) => { const u = urlPortal('agendar'); return u ? `${texto}${u}` : '' };
 
 // ─────────────────────────────────────────────────────────────
 // Fechas y horas
@@ -175,7 +179,7 @@ export const construirMensajeRecordatorio = (citasPac: any[], profesionales: Pro
     ? `HOY ${fl}`
     : fechaISO === getLocalDateISO(manana) ? `MAÑANA ${fl}` : `el día ${capitalizar(fl)}`;
 
-  let m = `Hola ${nombrePaciente(c0.pacientes)}, te escribimos de Clínica Dignidad para recordar `;
+  let m = `Hola ${nombrePaciente(c0.pacientes)}, te escribimos de ${marca().nombre} para recordar `;
   if (citasPac.length === 1) {
     m += `tu cita con el/la ${nombreDoctorCompleto(profesionales, c0.profesional_id)} ${cuando} a las ${horaDeStr(c0.inicio)} hrs.\n\n`;
   } else {
@@ -183,17 +187,19 @@ export const construirMensajeRecordatorio = (citasPac: any[], profesionales: Pro
     citasPac.forEach(c => { m += `🕒 ${horaDeStr(c.inicio)} hrs con el/la ${nombreDoctorCompleto(profesionales, c.profesional_id)}\n`; });
     m += `\n`;
   }
-  m += `📍 Dirección: ${DIRECCION_CLINICA}.\n\n`;
+  m += lineaDireccion();
   if (opciones.yaConfirmado) {
     m += `¡Te esperamos! Si tienes algún inconveniente, avísanos por este medio.`;
     return variarMensaje(m);
   }
   m += `⚠️ Importante: Debido a la alta demanda de horas, si tu cita no es confirmada el bloque será asignado a otro paciente.\n\n`;
   if (citasPac.length === 1) {
-    m += `Por favor confirma tu asistencia en el siguiente enlace:\n${URL_CONFIRMAR}/${c0.id}?via=whatsapp`;
+    m += pedirConfirmacion(c0.id);
+  } else if (!urlPortal('confirmar')) {
+    m += 'Por favor confirma tu asistencia respondiendo este mensaje.';
   } else {
     m += `Por favor confirma tu asistencia en estos enlaces:\n`;
-    citasPac.forEach(c => { m += `${horaDeStr(c.inicio)} hrs: ${URL_CONFIRMAR}/${c.id}?via=whatsapp\n`; });
+    citasPac.forEach(c => { m += `${horaDeStr(c.inicio)} hrs: ${urlPortal('confirmar', c.id)}?via=whatsapp\n`; });
   }
   return variarMensaje(m);
 };
@@ -205,23 +211,24 @@ export const construirMensajeInasistencia = (cita: any, profesionales: Profesion
   const conEnlace = opciones.enlace
     ? `\n\nO si prefieres, puedes elegir tu nueva hora tú mismo en este enlace (dura 7 días):\n${opciones.enlace}`
     : '';
-  return variarMensaje(`Hola ${cita.pacientes?.nombre || ''}, te escribimos de Clínica Dignidad. ${cuando} te esperábamos a las ${horaDeStr(cita.inicio)} hrs para tu cita con el/la ${nombreDoctorCompleto(profesionales, cita.profesional_id)} y no pudiste asistir.\n\nEntendemos que pueden surgir imprevistos 🙂 ¿Te gustaría que te busquemos una nueva hora? Respóndenos este mensaje y te ayudamos a reagendar.${conEnlace}\n\n¡Saludos! 🦷`);
+  return variarMensaje(`Hola ${cita.pacientes?.nombre || ''}, te escribimos de ${marca().nombre}. ${cuando} te esperábamos a las ${horaDeStr(cita.inicio)} hrs para tu cita con el/la ${nombreDoctorCompleto(profesionales, cita.profesional_id)} y no pudiste asistir.\n\nEntendemos que pueden surgir imprevistos 🙂 ¿Te gustaría que te busquemos una nueva hora? Respóndenos este mensaje y te ayudamos a reagendar.${conEnlace}\n\n¡Saludos! 🦷`);
 };
 
 export const construirMensajeCambioHora = (cita: any, fecha: string, hora: string, profesionalId: string, profesionales: Profesional[]) =>
-  variarMensaje(`Hola ${cita.pacientes?.nombre || ''}, te escribimos de Clínica Dignidad para informarte que tu cita fue cambiada para el día ${capitalizar(fechaLarga(fecha))} a las ${hora} hrs con el/la ${nombreDoctorCompleto(profesionales, profesionalId)}.\n\n📍 Dirección: ${DIRECCION_CLINICA}.\n\nPor favor confirma tu asistencia en el siguiente enlace:\n${URL_CONFIRMAR}/${cita.id}?via=whatsapp`);
+  variarMensaje(`Hola ${cita.pacientes?.nombre || ''}, te escribimos de ${marca().nombre} para informarte que tu cita fue cambiada para el día ${capitalizar(fechaLarga(fecha))} a las ${hora} hrs con el/la ${nombreDoctorCompleto(profesionales, profesionalId)}.\n\n${lineaDireccion()}${pedirConfirmacion(cita.id)}`);
 
 export const construirMensajeReagendar = (cita: any, url: string, profesionales: Profesional[]) =>
-  variarMensaje(`Hola ${cita.pacientes?.nombre || ''}, te escribimos de Clínica Dignidad. Puedes elegir una nueva hora para tu cita con el/la ${nombreDoctorCompleto(profesionales, cita.profesional_id)} en este enlace:\n${url}\n\nEl enlace dura 7 días y sirve una sola vez. Si ningún horario te acomoda, respóndenos por aquí y te ayudamos.`);
+  variarMensaje(`Hola ${cita.pacientes?.nombre || ''}, te escribimos de ${marca().nombre}. Puedes elegir una nueva hora para tu cita con el/la ${nombreDoctorCompleto(profesionales, cita.profesional_id)} en este enlace:\n${url}\n\nEl enlace dura 7 días y sirve una sola vez. Si ningún horario te acomoda, respóndenos por aquí y te ayudamos.`);
 
 export const construirMensajeResena = (cita: any, profesionales?: Profesional[]) => {
   const nombre = cita.pacientes?.nombre || '';
   const doctor = profesionales ? buscarDoctor(profesionales, cita.profesional_id) : undefined;
   const conQuien = doctor ? ` con el/la Dr(a). ${doctor.nombre} ${doctor.apellido}` : '';
 
-  return `Hola ${nombre} ¡Gracias por atenderte${conQuien} en Clínica Dignidad!\n\n`
-    + `¿Nos regalas 30 segundos? Tu opinión en Google ayuda a que más vecinos de La Pintana encuentren un dentista de confianza:\n`
-    + `${URL_RESENA_GOOGLE}\n\n`
+  if (!marca().resena) return `Hola ${nombre} ¡Gracias por atenderte${conQuien} en ${marca().nombre}!\n\nSi algo no salió como esperabas, respóndenos este mensaje: queremos saberlo para mejorar.`;
+  return `Hola ${nombre} ¡Gracias por atenderte${conQuien} en ${marca().nombre}!\n\n`
+    + `¿Nos regalas 30 segundos? Tu opinión en Google ayuda a que más vecinos${marca().comuna ? ` de ${marca().comuna}` : ''} encuentren un dentista de confianza:\n`
+    + `${marca().resena}\n\n`
     + `Basta con tocar las estrellas y, si quieres, contar en una frase cómo te atendimos.\n\n`
     + `Si algo no salió como esperabas, respóndenos este mensaje: queremos saberlo para mejorar.\n\n`
     + `¡Gracias por confiar en nosotros!`;

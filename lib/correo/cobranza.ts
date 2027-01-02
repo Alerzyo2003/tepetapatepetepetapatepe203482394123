@@ -4,14 +4,17 @@ import { supabaseAdmin } from '@/lib/admin'
 import { destinoPermitido, emailValido, enviarCorreo } from './enviar'
 import { plantillaCobranza } from './plantillas'
 import { registrarCorreo } from './citas'
+import { soloDeMiClinica } from '@/lib/saas/servidor'
 
 export const cobranzaActiva = () => process.env.CORREOS_COBRANZA === '1'
 
 export async function enviarAvisosDeuda(opciones: { max?: number; pausaMs?: number } = {}) {
   const max = opciones.max ?? 25
   const pausaMs = opciones.pausaMs ?? 6000
-  const { data, error } = await supabaseAdmin.rpc('cobranza_candidatos', { p_minimo: 5000, p_dias_sin_pago: 30, p_dias_entre_avisos: 30 })
+  // La función de la base corre con la llave de servicio y mira todas las clínicas: aquí se deja solo la actual
+  const { data: todos, error } = await supabaseAdmin.rpc('cobranza_candidatos', { p_minimo: 5000, p_dias_sin_pago: 30, p_dias_entre_avisos: 30 })
   if (error) throw error
+  const data = await soloDeMiClinica((todos || []) as any[], c => c.paciente_id)
   const resumen = { candidatos: (data || []).length, enviados: 0, omitidosPrueba: 0, errores: 0, pendientes: 0 }
   let intentos = 0
   for (const c of (data || []) as any[]) {

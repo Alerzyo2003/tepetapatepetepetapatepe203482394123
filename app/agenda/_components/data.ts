@@ -1,9 +1,10 @@
 // Consultas a Supabase compartidas por la agenda
 import { supabase } from '@/lib/supabase'
+import { CITA_CON_PACIENTE } from '@/lib/pacientes-columnas'
 import { toast } from 'sonner'
 import {
   abrirWhatsApp, construirMensajeInasistencia, esWebPendiente, getLocalDateISO, horaLocalAhoraISO, MESES_INASISTENCIAS,
-  prepararVentanaWhatsApp, telefonoWA, URL_REAGENDAR,
+  prepararVentanaWhatsApp, telefonoWA, urlPortal,
 } from './utils'
 import type { Continuidad, FinanzasPaciente, Inasistencia, Profesional } from './types'
 
@@ -127,7 +128,7 @@ export async function obtenerInasistencias(diasAtras: number, profesionalId: str
   const desde = new Date(); desde.setDate(desde.getDate() - diasAtras);
   const desdeISO = `${getLocalDateISO(desde)}T00:00:00`;
 
-  let q = supabase.from('citas').select('*, pacientes(*)')
+  let q = supabase.from('citas').select(CITA_CON_PACIENTE)
     .eq('estado', 'no_asiste').gte('inicio', desdeISO).lte('inicio', horaLocalAhoraISO())
     .order('inicio', { ascending: false }).range(0, 1999);
   if (profesionalId) q = q.eq('profesional_id', profesionalId);
@@ -246,7 +247,7 @@ export async function enviarWhatsAppInasistencia(cita: any, profesionales: Profe
   if (conEnlace) {
     prepararVentanaWhatsApp();
     const r = await generarEnlaceReagendar(cita.id);
-    if (r.ok) enlace = `${URL_REAGENDAR}/${r.token}`;
+    if (r.ok) enlace = urlPortal('reagendar', r.token) || undefined;
     else toast.warning('No se pudo crear el enlace para reagendar: el mensaje va sin enlace.');
   }
   const mensaje = construirMensajeInasistencia(cita, profesionales, { enlace });

@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import { COLUMNAS_PACIENTE } from '@/lib/pacientes-columnas'
 import CamposServicio from '@/components/CamposServicio'
 import { SIN_SERVICIO, servicioParaGuardar } from '@/lib/convenios'
 import SelectorConvenio from '@/components/SelectorConvenio'
@@ -396,7 +397,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
   const buscarPacientes = async (term: string) => {
     if (!term.trim()) { setPacientesEncontrados([]); return; }
     const palabras = term.trim().split(/\s+/);
-    let query = supabase.from('pacientes').select('*');
+    let query = supabase.from('pacientes').select(COLUMNAS_PACIENTE);
     // Sin importar tildes, diéresis ni ñ; búsqueda aproximada y RUT con o sin puntos
     palabras.forEach(palabra => {
       const filtro = filtroPalabraPaciente(palabra, { subsecuencia: true });
@@ -418,7 +419,7 @@ if (estaOcupadoPorSeleccion) return toast.warning("El horario choca con otra sel
 
   // Desde el aviso de RUT repetido: se deja de crear la ficha nueva y se usa la existente
   const usarPacienteDelRut = async (p: { id: string }) => {
-    const { data } = await supabase.from('pacientes').select('*').eq('id', p.id).single();
+    const { data } = await supabase.from('pacientes').select(COLUMNAS_PACIENTE).eq('id', p.id).single();
     if (!data) return;
     setModoNuevoPaciente(false);
     setNuevoPaciente(prev => ({ ...prev, nombre: '', apellido: '', rut: '', telefono: '' }));

@@ -17,6 +17,7 @@ import BotonDictar from '@/components/Voz/BotonDictar'
 import { autorEvolucion, cargarDatosAutores, ESTILO_AUTOR, sinMarcaRegistrado } from '@/lib/autorEvolucion'
 import { firmarArchivos } from '@/lib/archivosPrivados'
 import { useRole } from '@/app/hooks/useRole'
+import { marca } from '@/lib/saas/marca'
 
 // El comentario de los pagos guarda en JSON qué prestaciones se pagaron: se muestra legible
 const textoPago = (comentario?: string | null) => {
@@ -504,7 +505,7 @@ export default function HistorialPage() {
                             {autorInfo.extra && <span className="text-[11px] font-medium text-slate-500">· {autorInfo.extra}</span>}
                           </>
                         ) : (
-                          <span className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500"><Building2 size={13} className="shrink-0 text-slate-400"/> Clínica Dignidad</span>
+                          <span className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500"><Building2 size={13} className="shrink-0 text-slate-400"/> {marca().nombre}</span>
                         )}
                         <span className="text-[11px] font-medium text-slate-400 ml-auto">{formatoHora(item.fecha)}</span>
                       </div>

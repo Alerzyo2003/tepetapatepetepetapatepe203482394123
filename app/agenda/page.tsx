@@ -3,6 +3,8 @@
 // Cada modal vive en ./_components y maneja su propio estado.
 import { Fragment, useState, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { supabase } from '@/lib/supabase'
+import { CITA_CON_PACIENTE, COLUMNAS_PACIENTE } from '@/lib/pacientes-columnas'
+import { marca } from '@/lib/saas/marca'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -155,7 +157,7 @@ export default function AgendaPage() {
     if (abrir === 'buscarHora') { setModal('buscarHora'); return; }
     if (!pacienteId) return;
     (async () => {
-      const { data: paciente, error } = await supabase.from('pacientes').select('*').eq('id', pacienteId).maybeSingle();
+      const { data: paciente, error } = await supabase.from('pacientes').select(COLUMNAS_PACIENTE).eq('id', pacienteId).maybeSingle();
       if (error || !paciente) { toast.error('No se encontró el paciente para agendar'); return; }
       const doctorActivo = doctor && profesionales.some(p => p.user_id === doctor) ? doctor : undefined;
       abrirAgendar({ paciente, motivo, profesionalId: doctorActivo });
@@ -192,7 +194,7 @@ export default function AgendaPage() {
   }
 
   async function fetchCitasOnlinePendientes() {
-    let q = supabase.from('citas').select('*, pacientes(*)')
+    let q = supabase.from('citas').select(CITA_CON_PACIENTE)
       .ilike('motivo', '%Online%').eq('estado_confirmacion', 'pendiente').neq('estado', 'cancelada')
       .gte('inicio', `${getLocalDateISO(new Date())}T00:00:00`)
       .order('inicio', { ascending: true });
@@ -210,7 +212,7 @@ export default function AgendaPage() {
       ? [getLocalDateISO(selectedDate), getLocalDateISO(selectedDate)]
       : [getLocalDateISO(dias[0]), getLocalDateISO(dias[5])];
 
-    let query = supabase.from('citas').select('*, pacientes(*)').gte('inicio', `${desde}T00:00:00`).lte('inicio', `${hasta}T23:59:59`);
+    let query = supabase.from('citas').select(CITA_CON_PACIENTE).gte('inicio', `${desde}T00:00:00`).lte('inicio', `${hasta}T23:59:59`);
     if (filtroEspecialista !== 'Todos') query = query.eq('profesional_id', filtroEspecialista);
 
     const { data, error } = await query.order('inicio', { ascending: true }).order('id', { ascending: true });
@@ -367,7 +369,7 @@ export default function AgendaPage() {
     const horas = hora ? [{ fecha: hora.fecha, hora: hora.hora, duracion: hora.duracion }] : undefined;
     const extra = hora ? { semanaInicio: hora.fecha, diaSugerido: hora.fecha, horas } : {};
     if (e.tipo === 'adelantar' && e.cita_actual_id) {
-      const { data: cita, error } = await supabase.from('citas').select('*, pacientes(*)').eq('id', e.cita_actual_id).maybeSingle();
+      const { data: cita, error } = await supabase.from('citas').select(CITA_CON_PACIENTE).eq('id', e.cita_actual_id).maybeSingle();
       if (!error && cita && !['cancelada', 'no_asiste', 'atendido'].includes(cita.estado)) {
         entradaAgendando.current = e;
         setVolverA('listaEspera'); setModal(null);
@@ -375,7 +377,7 @@ export default function AgendaPage() {
         return;
       }
     }
-    const { data: paciente, error } = await supabase.from('pacientes').select('*').eq('id', e.paciente_id).maybeSingle();
+    const { data: paciente, error } = await supabase.from('pacientes').select(COLUMNAS_PACIENTE).eq('id', e.paciente_id).maybeSingle();
     if (error || !paciente) { toast.error('No se encontró el paciente para agendar'); return; }
     entradaAgendando.current = e;
     setVolverA('listaEspera'); setModal(null);
@@ -490,7 +492,7 @@ export default function AgendaPage() {
                       <div className="my-1 border-t border-slate-100" />
                       <p className="px-3 pt-1.5 pb-1 text-xs font-semibold text-slate-400">Mensajes a pacientes</p>
                       {itemMas(() => setModal('recordatorios'), <BellRing size={16} className="text-[#66932D]" />, 'Recordatorios', 0, '')}
-                      {itemMas(() => setModal('resenas'), <Star size={16} className="text-[#FCB62C]" />, 'Pedir reseñas', 0, '')}
+                      {marca().resena && itemMas(() => setModal('resenas'), <Star size={16} className="text-[#FCB62C]" />, 'Pedir reseñas', 0, '')}
                     </>
                   )}
                   <div className="my-1 border-t border-slate-100" />

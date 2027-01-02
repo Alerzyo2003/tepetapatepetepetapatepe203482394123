@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom'
 import DOMPurify from 'isomorphic-dompurify'
 import { supabase } from '@/lib/supabase'
 import { toast } from 'sonner'
+import { marca } from '@/lib/saas/marca'
 
 const ROLES_FINANZAS = ['ADMIN', 'RECEPCIONISTA']
 const TZ = 'America/Santiago'
@@ -233,10 +234,10 @@ export default function ResumenFichaImpresion({ pacienteId, onTerminar }: { paci
     <div className="resumen-impresion">
       {/* ENCABEZADO */}
       <header className="rf-encabezado">
-        <img src="/logo.png" alt="Clínica Dignidad" />
+        <img src={marca().logo} alt={marca().nombre} />
         <div className="rf-clinica">
-          <strong>Centro Médico y Dental Dignidad SpA</strong>
-          <span>Av. Venancia Leiva 1871, La Pintana · +56 9 6646 7641</span>
+          <strong>{marca().razonSocial}</strong>
+          <span>{[marca().direccion, marca().telefono].filter(Boolean).join(' · ')}</span>
         </div>
         <div className="rf-titulo">
           <strong>Resumen de ficha clínica</strong>

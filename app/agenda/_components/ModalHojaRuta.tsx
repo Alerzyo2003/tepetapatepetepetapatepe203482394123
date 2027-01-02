@@ -12,6 +12,7 @@ import {
   fechaLarga, GOLD_LIGHT, horaDeStr,
 } from './utils'
 import type { FinanzasPaciente, Profesional } from './types'
+import { marca } from '@/lib/saas/marca'
 
 interface Fila {
   cita: any;
@@ -132,7 +133,7 @@ export default function ModalHojaRuta({ abierto, onClose, fechaInicial, especial
         small{color:#64748b}.alerta{color:#b91c1c;font-weight:bold}.otro{color:#475569}.tag{background:#dbeafe;color:#1d4ed8;font-size:9px;padding:1px 5px;border-radius:4px}
         tr{page-break-inside:avoid}
       </style></head><body>
-      <h1>Hoja de ruta · Clínica Dignidad</h1><div class="sub">${escapeHtml(fechaLarga(fecha, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</div>
+      <h1>Hoja de ruta · ${escapeHtml(marca().nombre)}</h1><div class="sub">${escapeHtml(fechaLarga(fecha, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</div>
       ${secciones || '<p>No hay citas para este día.</p>'}
       <script>window.onload=()=>{window.print()}</script>
       </body></html>`;

@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { CITA_CON_PACIENTE } from '@/lib/pacientes-columnas'
 import { toast } from 'sonner'
 import { BellRing, Calendar as CalendarIcon, CheckCircle2, ChevronLeft, ChevronRight, Clock, Loader2, MessageCircle, Phone, RefreshCcw, Send, User, X } from 'lucide-react'
 import ModalShell from './ModalShell'
@@ -89,7 +90,7 @@ export default function ModalRecordatorios({ abierto, onClose, profesionales, us
     if (!silencioso) setCargando(true);
     const deHoy = f === getLocalDateISO(new Date());
     try {
-      let q = supabase.from('citas').select('*, pacientes(*)')
+      let q = supabase.from('citas').select(CITA_CON_PACIENTE)
         .gte('inicio', `${f}T00:00:00`).lte('inicio', `${f}T23:59:59`)
         .not('estado', 'in', `(${ESTADOS_FUERA.map(e => `"${e}"`).join(',')})`)
         .order('inicio', { ascending: true });

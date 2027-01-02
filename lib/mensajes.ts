@@ -6,6 +6,8 @@
 // se elige al azar el saludo, el cuerpo y la despedida (unas 60 combinaciones por tipo de mensaje).
 // Todas las versiones dicen lo mismo con otras palabras.
 
+import { marca } from '@/lib/saas/marca'
+
 const alAzar = <T,>(opciones: T[]): T => opciones[Math.floor(Math.random() * opciones.length)]
 
 // Primer nombre con mayúscula inicial ("LUIS" → "Luis")
@@ -27,16 +29,16 @@ const apertura = (nombre?: string | null, conPregunta = true) => {
   const s = saludoSegunHora()
   return alAzar(n
     ? [
-        `Hola ${n}, te saludamos de Clínica Dignidad.`,
-        conPregunta ? `Hola ${n}, ¿cómo estás? Te saluda el equipo de Clínica Dignidad.` : `Hola ${n}, te saluda el equipo de Clínica Dignidad.`,
-        `${s} ${n}, te saluda el equipo de Clínica Dignidad.`,
-        `Hola ${n} 😊 Te saludamos desde Clínica Dignidad.`,
-        `${n}, ${s.toLowerCase()}. Te saluda el equipo de Clínica Dignidad.`,
+        `Hola ${n}, te saludamos de ${marca().nombre}.`,
+        conPregunta ? `Hola ${n}, ¿cómo estás? Te saluda el equipo de ${marca().nombre}.` : `Hola ${n}, te saluda el equipo de ${marca().nombre}.`,
+        `${s} ${n}, te saluda el equipo de ${marca().nombre}.`,
+        `Hola ${n} 😊 Te saludamos desde ${marca().nombre}.`,
+        `${n}, ${s.toLowerCase()}. Te saluda el equipo de ${marca().nombre}.`,
       ]
     : [
-        'Hola, te saludamos de Clínica Dignidad.',
-        `${s}, te saluda el equipo de Clínica Dignidad.`,
-        'Hola 😊 Te saludamos desde Clínica Dignidad.',
+        `Hola, te saludamos de ${marca().nombre}.`,
+        `${s}, te saluda el equipo de ${marca().nombre}.`,
+        `Hola 😊 Te saludamos desde ${marca().nombre}.`,
       ])
 }
 
@@ -94,21 +96,22 @@ export function variarMensaje(texto: string): string {
   if (!texto) return texto
   const s = saludoSegunHora()
   let m = texto
+  const clinica = marca().nombre, patron = clinica.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
   // "Hola Juan, te escribimos de Clínica Dignidad para recordar…" (la frase sigue después de "para")
-  const conPara = m.match(/^Hola ?([^,\n]*?), te escribimos de Clínica Dignidad para /)
+  const conPara = m.match(new RegExp(`^Hola ?([^,\\n]*?), te escribimos de ${patron} para `))
   if (conPara) {
     const n = conPara[1].trim()
     const con = n ? ` ${n}` : ''
     m = alAzar([
-      `Hola${con}, te escribimos de Clínica Dignidad para `,
-      `${s}${con}, te escribimos de Clínica Dignidad para `,
-      `Hola${con} 😊 Te escribimos desde Clínica Dignidad para `,
-      `Hola${con}, ¿cómo estás? Te escribimos de Clínica Dignidad para `,
+      `Hola${con}, te escribimos de ${clinica} para `,
+      `${s}${con}, te escribimos de ${clinica} para `,
+      `Hola${con} 😊 Te escribimos desde ${clinica} para `,
+      `Hola${con}, ¿cómo estás? Te escribimos de ${clinica} para `,
     ]) + m.slice(conPara[0].length)
   } else {
     // "Hola Juan, te saludamos de Clínica Dignidad." / "…te escribimos de Clínica Dignidad 😁."
-    const simple = m.match(/^Hola ?([^,\n]*?), te (?:saludamos|escribimos) de Clínica Dignidad(?: [^\s.]{1,4})?\. /)
+    const simple = m.match(new RegExp(`^Hola ?([^,\\n]*?), te (?:saludamos|escribimos) de ${patron}(?: [^\\s.]{1,4})?\\. `))
     if (simple) m = `${apertura(simple[1])} ${m.slice(simple[0].length)}`
   }
 

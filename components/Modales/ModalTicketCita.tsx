@@ -1,6 +1,8 @@
 import { motion } from 'framer-motion'
 import { CheckCircle2, MessageCircle } from 'lucide-react'
 import { toast } from 'sonner'
+import { lineaDireccion, marca } from '@/lib/saas/marca'
+import { pedirConfirmacion } from '@/app/agenda/_components/utils'
 
 export default function ModalTicketCita({ isOpen, data, onClose }: any) {
   if (!isOpen || !data) return null;
@@ -41,17 +43,17 @@ export default function ModalTicketCita({ isOpen, data, onClose }: any) {
     if (esHoy || esManana) {
         const textoDia = esHoy ? "HOY" : "MAÑANA";
         mensaje = `Hola ${paciente}, hemos agendado tu cita con el/la ${nombreDoctor} para ${textoDia} a las ${horaCita} hrs.\n\n`;
-        mensaje += `📍 Dirección: Av. Venancia Leiva 1871, La Pintana.\n\n`;
+        mensaje += lineaDireccion();
         
         if (citaId) {
             mensaje += `⚠️ Importante: Debido a la alta demanda de horas, si tu cita no es confirmada el bloque será asignado a otro paciente.\n\n`;
-            mensaje += `Por favor confirma tu asistencia en el siguiente enlace:\nhttps://confirmar-cita-dignidad.vercel.app/confirmar/${citaId}\n\n`;
+            mensaje += `${pedirConfirmacion(citaId)}\n\n`;
         }
-        mensaje += `¡Te esperamos en Clínica Dignidad!`;
+        mensaje += `¡Te esperamos en ${marca().nombre}!`;
     } else {
         mensaje = `Hola ${paciente}, hemos agendado exitosamente tu cita con el/la ${nombreDoctor} para el día ${fechaTexto} a las ${horaCita} hrs.\n\n`;
-        mensaje += `📍 Dirección: Av. Venancia Leiva 1871, La Pintana.\n\n`;
-        mensaje += `¡Te esperamos en Clínica Dignidad!`;
+        mensaje += lineaDireccion();
+        mensaje += `¡Te esperamos en ${marca().nombre}!`;
     }
 
     // Formateo del número de teléfono (+56)

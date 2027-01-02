@@ -3,6 +3,7 @@
 // (por ejemplo, porque se eliminó o cambió un bloque de horario), sin doctor o con un doctor desactivado.
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import { CITA_CON_PACIENTE } from '@/lib/pacientes-columnas'
 import { toast } from 'sonner'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -97,7 +98,7 @@ export default function ModalHuerfanas({ abierto, onClose, onCambio, filtroEspec
       const limiteStr = getLocalDateISO(limite);
       const filtrar = filtroEspecialista && filtroEspecialista !== 'Todos';
 
-      let qCitas = supabase.from('citas').select('*, pacientes(*)')
+      let qCitas = supabase.from('citas').select(CITA_CON_PACIENTE)
         .gte('inicio', `${hoyISO}T00:00:00`).lte('inicio', `${limiteStr}T23:59:59`)
         .not('estado', 'in', '("cancelada","atendido","no_asiste")')
         .order('inicio', { ascending: true });

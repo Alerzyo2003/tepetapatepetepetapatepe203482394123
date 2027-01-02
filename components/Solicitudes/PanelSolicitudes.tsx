@@ -10,6 +10,7 @@ import { toast } from 'sonner'
 import { CalendarPlus, CalendarX2, CalendarClock, ClipboardList, Loader2, Plus, Trash2, Search, X, Check, MessageSquare, Send } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useRole } from '@/app/hooks/useRole'
+import { marca } from '@/lib/saas/marca'
 
 type Categoria = 'abrir_agenda' | 'bloquear_agenda' | 'horario_especial' | 'general' | 'recepcion'
 type Estado = 'pendiente' | 'en_proceso' | 'listo' | 'rechazado'
@@ -103,7 +104,7 @@ export default function PanelSolicitudes({ modo }: { modo: 'agenda' | 'general' 
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
       <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold tracking-wide text-[#0596AF]">Centro Odontológico Dignidad</p>
+          <p className="text-[11px] font-bold tracking-wide text-[#0596AF]">{marca().nombre}</p>
           <h1 className="text-2xl md:text-3xl font-bold text-[#071B39] tracking-tight">
             {modo === 'agenda' ? 'Solicitudes de agenda' : modo === 'recepcion' ? 'Solicitudes a recepción' : 'Solicitudes a administración'}
           </h1>

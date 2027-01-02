@@ -13,6 +13,7 @@ import {
   getMinsFromDateStr, GOLD_LIGHT, horaDeStr, minsToT, nombrePaciente, tToMins,
 } from './utils'
 import type { Hueco, Profesional } from './types'
+import { marca } from '@/lib/saas/marca'
 
 const TRAMO_DIAS = 14;
 const MAX_TRAMOS = 8;            // ~4 meses
@@ -190,7 +191,7 @@ export default function ModalBuscarHora({ abierto, onClose, onElegir, profesiona
       : huecos.slice(0, limite).map(h => `• ${capitalizar(fechaLarga(h.fecha))} a las ${h.hora} hrs con Dr(a). ${h.doctor}`)
     ).join('\n');
     try {
-      await navigator.clipboard.writeText(`Estas son las próximas horas disponibles en Clínica Dignidad:\n\n${lista}\n\n¿Cuál te acomoda?`);
+      await navigator.clipboard.writeText(`Estas son las próximas horas disponibles en ${marca().nombre}:\n\n${lista}\n\n¿Cuál te acomoda?`);
       toast.success('Opciones copiadas, puedes pegarlas en WhatsApp');
     } catch { toast.error('No se pudo copiar'); }
   };

@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { CITA_CON_PACIENTE } from '@/lib/pacientes-columnas'
 import { toast } from 'sonner'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -140,7 +141,7 @@ export default function VistaDiariaPage() {
       }
 
       const [citasRes, dispoRes, bloqRes] = await Promise.all([
-        supabase.from('citas').select('*, pacientes(*)')
+        supabase.from('citas').select(CITA_CON_PACIENTE)
           .gte('inicio', `${fechaStr}T00:00:00`).lte('inicio', `${fechaStr}T23:59:59`)
           .neq('estado', 'cancelada'),
         supabase.from('disponibilidad_profesional').select('*').in('profesional_id', lista.map(p => p.user_id)),

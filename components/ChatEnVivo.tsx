@@ -7,6 +7,9 @@ import { toast } from 'sonner'
 import EmojiPicker, { Theme, EmojiStyle } from 'emoji-picker-react'
 import { sonidoEnviar, sonidoRecibir } from '@/lib/sonidos'
 import { firmarArchivos } from '@/lib/archivosPrivados'
+import { marca } from '@/lib/saas/marca'
+import { canalClinica, rutaClinica } from '@/lib/saas/navegador'
+import { comprimirImagen } from '@/lib/imagenes'
 
 // --- Función auxiliar para fechas amigables ---
 const formatFechaAmigable = (fechaIso: string) => {
@@ -33,6 +36,8 @@ function ImagenChat({ archivo, onCargada }: { archivo: string; onCargada: () => 
   return <img onLoad={onCargada} src={url} alt="Adjunto" className="max-w-full h-auto object-cover cursor-pointer transition-opacity duration-300 hover:opacity-90" onClick={() => window.open(url, '_blank')} />
 }
 
+const MENSAJES_INICIALES = 200
+
 export default function ChatGlobal({ session }: { session: any }) {
   const miUsuario = session?.user
   
@@ -43,6 +48,7 @@ export default function ChatGlobal({ session }: { session: any }) {
   const [contactos, setContactos] = useState<any[]>([])
   const [chatActivo, setChatActivo] = useState<any>(null)
   const [mensajes, setMensajes] = useState<any[]>([])
+  const [hayAnteriores, setHayAnteriores] = useState(false)
   
   const [usuariosConectados, setUsuariosConectados] = useState<string[]>([])
   
@@ -82,7 +88,7 @@ export default function ChatGlobal({ session }: { session: any }) {
     fetchConversaciones(miUsuario.id)
     revisarMensajesNoLeidosHistoricos(miUsuario.id)
     
-    const presenceChannel = supabase.channel('online-users', {
+    const presenceChannel = supabase.channel(canalClinica('online-users'), {
       config: { presence: { key: miUsuario.id } },
     })
 
@@ -97,7 +103,7 @@ export default function ChatGlobal({ session }: { session: any }) {
         }
       })
 
-    const msgChannel = supabase.channel('notificaciones_globales')
+    const msgChannel = supabase.channel(canalClinica('notificaciones_globales'))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'mensajes' }, (payload) => {
         if (payload.new.emisor_id === miUsuario.id) return;
         
@@ -171,10 +177,12 @@ export default function ChatGlobal({ session }: { session: any }) {
     return () => { supabase.removeChannel(channel) }
   }, [chatActivo?.id, miUsuario?.id])
 
-  async function fetchMensajes(cid: string) {
+  async function fetchMensajes(cid: string, cuantos = MENSAJES_INICIALES) {
     setLoading(true)
-    const { data } = await supabase.from('mensajes').select('*').eq('conversacion_id', cid).order('created_at', { ascending: true })
-    setMensajes(data || [])
+    // Los últimos 200 (y de a 200 más con "Ver mensajes anteriores"): una conversación de años no se descarga entera al abrirla
+    const { data } = await supabase.from('mensajes').select('*').eq('conversacion_id', cid).order('created_at', { ascending: false }).limit(cuantos)
+    setHayAnteriores((data?.length || 0) >= cuantos)
+    setMensajes((data || []).reverse())
     setTimeout(() => scrollRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
     setLoading(false)
   }
@@ -214,12 +222,11 @@ export default function ChatGlobal({ session }: { session: any }) {
       if (!file || !chatActivo) return;
 
       setUploadingImg(true);
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
-      const filePath = `adjuntos/${fileName}`;
 
       try {
-          const { error: uploadError } = await supabase.storage.from('chat').upload(filePath, file);
+          const imagen = await comprimirImagen(file);
+          const filePath = rutaClinica(`adjuntos/${crypto.randomUUID()}.${imagen.name.split('.').pop()}`);
+          const { error: uploadError } = await supabase.storage.from('chat').upload(filePath, imagen, { contentType: imagen.type, cacheControl: '31536000' });
           if (uploadError) throw uploadError;
 
           const { data, error: dbError } = await supabase.from('mensajes').insert([{ 
@@ -287,7 +294,7 @@ export default function ChatGlobal({ session }: { session: any }) {
                   {view === 'lista' ? (
                      <>
                         <span className="text-[11px] tracking-wide text-[#047C91] font-bold mb-0.5">Mensajería</span>
-                        <h3 className="text-[18px] leading-tight font-bold text-[#12294F]">Clínica Dignidad</h3>
+                        <h3 className="text-[18px] leading-tight font-bold text-[#12294F]">{marca().nombre}</h3>
                      </>
                   ) : view === 'contactos' ? (
                      <>
@@ -386,6 +393,7 @@ export default function ChatGlobal({ session }: { session: any }) {
 
               {view === 'chat' && (
                 <div className="space-y-5 pb-2 flex flex-col font-sans" onClick={() => setShowEmoji(false)}>
+                  {!loading && hayAnteriores && <button type="button" onClick={() => fetchMensajes(chatActivo.id, mensajes.length + MENSAJES_INICIALES)} className="self-center rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#047C91] shadow-sm hover:bg-slate-50">Ver mensajes anteriores</button>}
                   {loading ? <Loader2 className="animate-spin mx-auto mt-10 text-[#047C91]" /> : mensajes.map((m, i) => {
                     const isMe = m.emisor_id === miUsuario.id;
                     return (

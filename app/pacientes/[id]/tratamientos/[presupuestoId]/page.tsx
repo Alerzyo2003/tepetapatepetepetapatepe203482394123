@@ -20,6 +20,7 @@ import BotonDictar from '@/components/Voz/BotonDictar'
 import ModalAnular, { type ResultadoAnular } from '@/components/Tratamientos/ModalAnular'
 import ListaAnuladas, { FilaAnulada } from '@/components/Tratamientos/ListaAnuladas'
 import { numerarPaginas, pdfDeElementoAncho } from '@/lib/correo/pdfCliente'
+import { marca } from '@/lib/saas/marca'
 
 const Odontograma3D = dynamic(() => import('@/components/Boca3D/Odontograma3D'), { ssr: false })
 const esLesion3D = (h: string) => LESIONES_LISTA.some(l => l.toLowerCase() === h.toLowerCase()) || h.toLowerCase().includes('mal estado')
@@ -1680,7 +1681,7 @@ export default function DetalleTratamientoPage() {
               </p>
               <p className="text-[11px] font-bold text-slate-600 flex items-center gap-2">
                  <Building className="text-slate-400" size={12}/> 
-                 Centro Médico y Dental Dignidad SpA
+                 {marca().razonSocial}
               </p>
            </div>
 
@@ -1725,13 +1726,13 @@ export default function DetalleTratamientoPage() {
             {/* ENCABEZADO CON LOGO */}
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: 16 }}>
               <img 
-                src="/logo.png" 
+                src={marca().logo} 
                 alt="Logo Clínica" 
                 style={{ width: '50px', height: '50px', objectFit: 'contain' }} 
               />
               <div style={{ flex: 1, textAlign: 'center', paddingRight: '50px' }}>
                 <h1 style={{ fontSize: 14, fontWeight: 800, margin: '0 0 4px 0', textTransform: 'uppercase' }}>
-                  Centro Médico y Dental Dignidad SpA
+                  {marca().razonSocial}
                 </h1>
                 <h2 style={{ fontSize: 11, fontWeight: 700, margin: 0 }}>
                   Presupuesto N° {idURL.substring(0, 8).toUpperCase()}: {presupuestoData?.nombre_tratamiento || 'Tratamiento Integral'}
@@ -1826,8 +1827,8 @@ export default function DetalleTratamientoPage() {
               {/* PIE DE PÁGINA (A la izquierda) */}
               <div style={{ flex: 1, paddingRight: '40px', fontSize: 9, color: '#64748b' }}>
                 <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '10px' }}>
-                  <p style={{ fontWeight: 700, color: '#1e293b', fontSize: 10, margin: '0 0 2px 0' }}>Centro Médico y Dental Dignidad SpA</p>
-                  <p style={{ margin: '0 0 4px 0' }}>Ubicación: Av. Venancia Leiva 1871, La Pintana | Teléfono: +56 9 6646 7641</p>
+                  <p style={{ fontWeight: 700, color: '#1e293b', fontSize: 10, margin: '0 0 2px 0' }}>{marca().razonSocial}</p>
+                  <p style={{ margin: '0 0 4px 0' }}>{[marca().direccion && `Ubicación: ${marca().direccion}`, marca().telefono && `Teléfono: ${marca().telefono}`].filter(Boolean).join(' | ')}</p>
                   <p style={{ fontStyle: 'italic', fontWeight: 600, margin: 0 }}>
                     Al iniciar este tratamiento declaro que acepto la política de privacidad de la clínica y la plataforma establecida.
                   </p>
@@ -1891,7 +1892,7 @@ export default function DetalleTratamientoPage() {
               pacienteId={presupuestoData.paciente_id}
               emailPaciente={pacienteInfo?.email}
               nombrePaciente={pacienteInfo ? `${pacienteInfo.nombre} ${pacienteInfo.apellido}` : undefined}
-              nombreArchivo={`Presupuesto_${(presupuestoData?.nombre_tratamiento || 'Clinica_Dignidad').replace(/\s+/g, '_')}.pdf`}
+              nombreArchivo={`Presupuesto_${(presupuestoData?.nombre_tratamiento || marca().nombre).replace(/\s+/g, '_')}.pdf`}
               referenciaId={idURL}
               titulo={presupuestoData?.nombre_tratamiento || null}
               total={totalPlan || null}

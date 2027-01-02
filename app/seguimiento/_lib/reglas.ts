@@ -1,5 +1,5 @@
 // Reglas de cada lista del Panel de Seguimiento: a partir de los datos arma la lista de pacientes a contactar.
-import { URL_AGENDAR_ONLINE, URL_RESENA_GOOGLE } from '@/app/agenda/_components/utils'
+import { ofrecerAgenda } from '@/app/agenda/_components/utils'
 import { CONFIG, type IdLista } from './config'
 import type { DatosBase, DatosVivos } from './datos'
 import { mensajePresupuesto } from '@/lib/mensajes'
@@ -7,6 +7,7 @@ import {
   aFecha, coincide, DIA_MS, diasDesde, fechaEvolucion, fechaItem, fechaLargaTexto, fechaPlan, haceTexto, inicioDelDia,
   itemAnulado, itemIniciado, itemRealizado, money, nombreItemNorm, normalizar, pieza, primerNombre, saldoItem, sumarDias, sumarMeses, textoPiezas,
 } from './util'
+import { marca } from '@/lib/saas/marca'
 
 export type Tono = 'rojo' | 'ambar' | 'verde' | 'azul' | 'gris'
 
@@ -59,7 +60,7 @@ export const DATOS_DE_LISTA: Record<IdLista, string[]> = {
 
 const agregar = <K, V>(m: Map<K, V[]>, k: K, v: V) => { const a = m.get(k); if (a) a.push(v); else m.set(k, [v]) }
 const hola = (p: any) => (primerNombre(p) ? `Hola ${primerNombre(p)}` : 'Hola')
-const FIRMA = 'te saludamos de Clínica Dignidad'
+const firma = () => `te saludamos de ${marca().nombre}`
 const mismaPieza = (a: any, b: any) => pieza(a) !== null && pieza(a) === pieza(b)
 // La rehabilitación se hizo después del tratamiento (si alguna fecha es aproximada, se asume que sí)
 const despuesDe = (r: any, fecha: Date | null) => {
@@ -161,13 +162,13 @@ function implantes(c: Contexto): Oportunidad[] {
     let etapa: string, tono: Tono, prioridad: number, motivo: string, mensaje: (p: any) => string
     if (ref.dias <= cfg.diasControlPostOperatorio && !controlHecho) {
       etapa = 'Falta control post-operatorio'; tono = 'rojo'; prioridad = 100; motivo = 'CONTROL POST OPERATORIO IMPLANTE'
-      mensaje = p => `${hola(p)}, ${FIRMA} 🦷. ¿Cómo te has sentido después de la instalación de tu implante? Para asegurar una buena recuperación te corresponde tu control post-operatorio. ¿Te agendamos una hora esta semana?`
+      mensaje = p => `${hola(p)}, ${firma()} 🦷. ¿Cómo te has sentido después de la instalación de tu implante? Para asegurar una buena recuperación te corresponde tu control post-operatorio. ¿Te agendamos una hora esta semana?`
     } else if (ref.dias < cfg.diasParaCorona) {
       etapa = 'En oseointegración: dejar hora de corona'; tono = 'ambar'; prioridad = 60; motivo = 'CONTROL IMPLANTE'
-      mensaje = p => `${hola(p)}, ${FIRMA} 🦷. Tu implante está en la etapa de integración con el hueso. Para no perder los tiempos del tratamiento, te proponemos dejar agendada desde ya tu hora para la siguiente etapa (la corona). ¿Qué días y horarios te acomodan?`
+      mensaje = p => `${hola(p)}, ${firma()} 🦷. Tu implante está en la etapa de integración con el hueso. Para no perder los tiempos del tratamiento, te proponemos dejar agendada desde ya tu hora para la siguiente etapa (la corona). ¿Qué días y horarios te acomodan?`
     } else {
       etapa = 'Listo para corona'; tono = 'verde'; prioridad = 85; motivo = 'CORONA SOBRE IMPLANTE'
-      mensaje = p => `${hola(p)}, ${FIRMA} 🦷. Ya pasaron más de 3 meses desde la instalación de tu implante, así que estás en el momento ideal para la siguiente etapa: tu corona 😁. ¿Te agendamos una hora para continuar?`
+      mensaje = p => `${hola(p)}, ${firma()} 🦷. Ya pasaron más de 3 meses desde la instalación de tu implante, así que estás en el momento ideal para la siguiente etapa: tu corona 😁. ¿Te agendamos una hora para continuar?`
     }
     out.push({
       clave: `implantes:${pac}`, lista: 'implantes', pacienteId: pac,
@@ -234,8 +235,8 @@ function endodoncias(c: Contexto): Oportunidad[] {
       doctores: unicos(casos.map(x => x.item.profesional_id)),
       motivo: enCurso ? `CONTINUAR ENDODONCIA ${piezas.toUpperCase()}`.trim() : `RESTAURACION POST ENDODONCIA ${piezas.toUpperCase()}`.trim(),
       mensaje: enCurso
-        ? p => `${hola(p)}, ${FIRMA}. Tu tratamiento de conducto${textoPieza} quedó pendiente y es importante terminarlo pronto para evitar dolor o una infección. ¿Te agendamos una hora para continuarlo?`
-        : p => `${hola(p)}, ${FIRMA}. Tu tratamiento de conducto${textoPieza} ya está listo 👏, pero falta la restauración definitiva. Un diente con endodoncia sin su restauración o corona se puede fracturar, por eso es importante terminarlo. ¿Te agendamos una hora?`,
+        ? p => `${hola(p)}, ${firma()}. Tu tratamiento de conducto${textoPieza} quedó pendiente y es importante terminarlo pronto para evitar dolor o una infección. ¿Te agendamos una hora para continuarlo?`
+        : p => `${hola(p)}, ${firma()}. Tu tratamiento de conducto${textoPieza} ya está listo 👏, pero falta la restauración definitiva. Un diente con endodoncia sin su restauración o corona se puede fracturar, por eso es importante terminarlo. ¿Te agendamos una hora?`,
     })
   }
   return out
@@ -278,8 +279,8 @@ function extracciones(c: Contexto): Oportunidad[] {
       doctores: unicos(sinReponer.map(h => h.item.profesional_id)),
       motivo: monto > 0 ? 'INICIO REHABILITACION' : 'EVALUACION IMPLANTE / PROTESIS',
       mensaje: monto > 0
-        ? p => `${hola(p)}, ${FIRMA} 🦷. Te escribimos para hacer seguimiento al tratamiento para reponer la pieza que se extrajo. Es importante no postergarlo para cuidar tu salud oral. ¿Te acomoda que te busquemos una hora?`
-        : p => `${hola(p)}, ${FIRMA} 🦷. Han pasado unos meses desde tu extracción y queríamos contarte que ya puedes recuperar esa pieza con un implante o una prótesis. Reponerla te ayuda a masticar mejor y evita que los dientes vecinos se muevan. ¿Te agendamos una evaluación?`,
+        ? p => `${hola(p)}, ${firma()} 🦷. Te escribimos para hacer seguimiento al tratamiento para reponer la pieza que se extrajo. Es importante no postergarlo para cuidar tu salud oral. ¿Te acomoda que te busquemos una hora?`
+        : p => `${hola(p)}, ${firma()} 🦷. Han pasado unos meses desde tu extracción y queríamos contarte que ya puedes recuperar esa pieza con un implante o una prótesis. Reponerla te ayuda a masticar mejor y evita que los dientes vecinos se muevan. ¿Te agendamos una evaluación?`,
     })
   }
   return out
@@ -328,7 +329,7 @@ function ortodoncia(c: Contexto): Oportunidad[] {
       monto, montoTexto: monto ? 'saldo del tratamiento' : '',
       doctores: unicos([...iniciados.map(i => i.profesional_id), doctorDePlan(c, plan)]),
       motivo: 'CONTROL ORTODONCIA',
-      mensaje: p => `${hola(p)}, ${FIRMA} 😁. Te escribimos porque ya te corresponde tu control de ortodoncia. Mantener los controles al día hace que el tratamiento avance y termine a tiempo. ¿Te agendamos una hora?`,
+      mensaje: p => `${hola(p)}, ${firma()} 😁. Te escribimos porque ya te corresponde tu control de ortodoncia. Mantener los controles al día hace que el tratamiento avance y termine a tiempo. ¿Te agendamos una hora?`,
     })
   }
   return out
@@ -373,8 +374,8 @@ function higiene(c: Contexto): Oportunidad[] {
       doctores: unicos([ref.item.profesional_id]),
       motivo: esPerio ? 'MANTENCION PERIODONTAL' : 'LIMPIEZA Y CONTROL',
       mensaje: esPerio
-        ? p => `${hola(p)}, ${FIRMA} 🦷. Te corresponde tu mantención periodontal, que es clave para mantener tus encías sanas después del tratamiento. ¿Te agendamos una hora?`
-        : p => `${hola(p)}, ${FIRMA} 🦷✨. Ya pasaron ${mesesPasados} meses desde tu última limpieza y es un buen momento para tu control. Puedes responder este mensaje o agendar directamente aquí: ${URL_AGENDAR_ONLINE}`,
+        ? p => `${hola(p)}, ${firma()} 🦷. Te corresponde tu mantención periodontal, que es clave para mantener tus encías sanas después del tratamiento. ¿Te agendamos una hora?`
+        : p => `${hola(p)}, ${firma()} 🦷✨. Ya pasaron ${mesesPasados} meses desde tu última limpieza y es un buen momento para tu control. Puedes responder este mensaje${ofrecerAgenda(' o agendar directamente aquí: ')}`,
     })
   }
   return out
@@ -417,7 +418,7 @@ function detenidos(c: Contexto): Oportunidad[] {
       monto: saldo, montoTexto: pago ? `por cobrar · ya abonó ${money(abonado)}` : 'por cobrar al realizar', abonado,
       doctores: unicos([...planes.map(x => doctorDePlan(c, x.plan)), ...planes.flatMap(x => (x.plan.presupuesto_items || []).map((i: any) => i.profesional_id))]),
       motivo: `CONTINUAR ${primerPlan}`.trim().toUpperCase(),
-      mensaje: p => `${hola(p)}, ${FIRMA}. Te escribimos porque tu tratamiento${primerPlan ? ` de ${primerPlan.toLowerCase()}` : ''} tiene sesiones pendientes${pago ? ` y ya tienes ${money(abonado)} abonado para ellas` : ''}. Queremos ayudarte a terminarlo 😊. ¿Te agendamos tu próxima hora?`,
+      mensaje: p => `${hola(p)}, ${firma()}. Te escribimos porque tu tratamiento${primerPlan ? ` de ${primerPlan.toLowerCase()}` : ''} tiene sesiones pendientes${pago ? ` y ya tienes ${money(abonado)} abonado para ellas` : ''}. Queremos ayudarte a terminarlo 😊. ¿Te agendamos tu próxima hora?`,
     })
   }
   return out
@@ -495,7 +496,7 @@ function evaluados(c: Contexto): Oportunidad[] {
       monto: 0, montoTexto: '',
       doctores: unicos([ci.profesional_id]),
       motivo: 'PRESENTACION DE PRESUPUESTO',
-      mensaje: p => `${hola(p)}, ${FIRMA}. ¿Cómo has estado después de tu ${urgencia ? 'atención' : 'evaluación'} del ${fechaLargaTexto(f)}? Queremos ayudarte a continuar con tu tratamiento: podemos explicarte el presupuesto y agendar tu primera sesión. ¿Te acomoda que lo conversemos?`,
+      mensaje: p => `${hola(p)}, ${firma()}. ¿Cómo has estado después de tu ${urgencia ? 'atención' : 'evaluación'} del ${fechaLargaTexto(f)}? Queremos ayudarte a continuar con tu tratamiento: podemos explicarte el presupuesto y agendar tu primera sesión. ¿Te acomoda que lo conversemos?`,
     })
   }
   return out
@@ -511,7 +512,7 @@ function saldoAFavor(c: Contexto): Oportunidad[] {
       fechaTexto: visita ? `Última visita ${haceTexto(diasDesde(visita, c.ahora))}` : 'Sin visitas en 18 meses',
       monto: saldo, montoTexto: 'saldo a favor',
       doctores: [], motivo: 'CONTINUAR TRATAMIENTO',
-      mensaje: (pac: any) => `${hola(pac)}, ${FIRMA}. Te recordamos que tienes un saldo a favor de ${money(saldo)} en la clínica para usar en tus tratamientos 😊. ¿Te agendamos una hora para aprovecharlo?`,
+      mensaje: (pac: any) => `${hola(pac)}, ${firma()}. Te recordamos que tienes un saldo a favor de ${money(saldo)} en la clínica para usar en tus tratamientos 😊. ¿Te agendamos una hora para aprovecharlo?`,
     }
   })
 }
@@ -537,7 +538,7 @@ function porCobrar(c: Contexto): Oportunidad[] {
       monto: saldo, montoTexto: `de ${money(realizado)} realizado`,
       doctores: unicos([...filas.map(f => (f.especialista_id ? c.userDeProfesional.get(String(f.especialista_id)) : null)), ...filas.flatMap(f => f.items.map(i => i.profesional_id))]),
       motivo: 'PAGO DE SALDO PENDIENTE',
-      mensaje: p => `${hola(p)}, ${FIRMA}. Te recordamos que tu tratamiento tiene un saldo pendiente de ${money(saldo)}. Puedes pagarlo en tu próxima visita o coordinar con nosotros por este medio. ¡Gracias!`,
+      mensaje: p => `${hola(p)}, ${firma()}. Te recordamos que tu tratamiento tiene un saldo pendiente de ${money(saldo)}. Puedes pagarlo en tu próxima visita o coordinar con nosotros por este medio. ¡Gracias!`,
     })
   }
   return out
@@ -571,7 +572,7 @@ function noAsistio(c: Contexto): Oportunidad[] {
       monto: 0, montoTexto: '',
       doctores: unicos([ci.profesional_id]),
       motivo: ci.motivo || 'REAGENDAMIENTO',
-      mensaje: p => `${hola(p)}, ${FIRMA}. El ${fechaLargaTexto(f)} te esperábamos para tu cita y no pudiste asistir. Entendemos que pueden surgir imprevistos 🙂 ¿Te ayudamos a buscar una nueva hora?`,
+      mensaje: p => `${hola(p)}, ${firma()}. El ${fechaLargaTexto(f)} te esperábamos para tu cita y no pudiste asistir. Entendemos que pueden surgir imprevistos 🙂 ¿Te ayudamos a buscar una nueva hora?`,
     })
   }
   return out
@@ -599,7 +600,7 @@ function anulo(c: Contexto): Oportunidad[] {
       monto: 0, montoTexto: '',
       doctores: unicos([ci.profesional_id]),
       motivo: ci.motivo || 'REAGENDAMIENTO',
-      mensaje: p => `${hola(p)}, ${FIRMA}. Vimos que tu hora del ${fechaLargaTexto(f)} quedó anulada. ¿Te ayudamos a buscar una nueva? Puedes responder este mensaje o agendar aquí: ${URL_AGENDAR_ONLINE}`,
+      mensaje: p => `${hola(p)}, ${firma()}. Vimos que tu hora del ${fechaLargaTexto(f)} quedó anulada. ¿Te ayudamos a buscar una nueva? Puedes responder este mensaje${ofrecerAgenda(' o agendar aquí: ')}`,
     })
   }
   return out
@@ -621,7 +622,7 @@ function inactivos(c: Contexto): Oportunidad[] {
       monto: 0, montoTexto: '',
       doctores: unicos([a.profesional]),
       motivo: 'CONTROL Y LIMPIEZA',
-      mensaje: (p: any) => `${hola(p)}, ${FIRMA}. Ya pasaron unos meses desde tu última visita y es un buen momento para tu control y limpieza 🦷. ¿Te agendamos una hora? También puedes agendar aquí: ${URL_AGENDAR_ONLINE}`,
+      mensaje: (p: any) => `${hola(p)}, ${firma()}. Ya pasaron unos meses desde tu última visita y es un buen momento para tu control y limpieza 🦷. ¿Te agendamos una hora?${ofrecerAgenda(' También puedes agendar aquí: ')}`,
     })
   }
   return out
@@ -631,6 +632,7 @@ function inactivos(c: Contexto): Oportunidad[] {
 // Fidelización
 // ─────────────────────────────────────────────────────────────
 function resena(c: Contexto): Oportunidad[] {
+  if (!marca().resena) return [] // la clínica todavía no configura su enlace de Google
   const desde = sumarDias(inicioDelDia(c.ahora), -CONFIG.RESENA_DIAS)
   const ultima = new Map<string, any>()
   for (const ci of [...c.base.citasPasadas, ...c.vivos.citasFuturas]) {
@@ -647,7 +649,7 @@ function resena(c: Contexto): Oportunidad[] {
     monto: 0, montoTexto: '',
     doctores: unicos([ci.profesional_id]),
     motivo: 'CONTROL',
-    mensaje: (p: any) => `${hola(p)}, gracias por atenderte en Clínica Dignidad 💙. ¿Nos ayudarías dejando tu opinión en Google? Es solo un clic:\n${URL_RESENA_GOOGLE}\n\nY si conoces a alguien que necesite atención dental, ¡nos encantará recibirlo de tu parte! 🦷`,
+    mensaje: (p: any) => `${hola(p)}, gracias por atenderte en ${marca().nombre} 💙. ¿Nos ayudarías dejando tu opinión en Google? Es solo un clic:\n${marca().resena}\n\nY si conoces a alguien que necesite atención dental, ¡nos encantará recibirlo de tu parte! 🦷`,
   }))
 }
 
@@ -684,7 +686,7 @@ export function cumpleanos(c: Contexto, pacientes: Record<string, any>): Oportun
         tono: off === 0 ? 'verde' : off > 0 ? 'azul' : 'gris', prioridad: off === 0 ? 100 : off > 0 ? 90 - off : 50 + off,
         fechaTexto: d.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' }),
         monto: 0, montoTexto: '', doctores: [], motivo: 'CONTROL Y LIMPIEZA',
-        mensaje: (pac: any) => `¡${off < 0 ? 'Feliz cumpleaños atrasado' : 'Feliz cumpleaños'}${primerNombre(pac) ? `, ${primerNombre(pac)}` : ''}! 🎉🎂 Todo el equipo de Clínica Dignidad te desea un ${off < 0 ? 'muy feliz año' : 'día increíble'}. 💙${regalo ? `\n\n${regalo}` : ''}`,
+        mensaje: (pac: any) => `¡${off < 0 ? 'Feliz cumpleaños atrasado' : 'Feliz cumpleaños'}${primerNombre(pac) ? `, ${primerNombre(pac)}` : ''}! 🎉🎂 Todo el equipo de ${marca().nombre} te desea un ${off < 0 ? 'muy feliz año' : 'día increíble'}. 💙${regalo ? `\n\n${regalo}` : ''}`,
       })
       break
     }

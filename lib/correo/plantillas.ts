@@ -1,16 +1,26 @@
 // Plantillas de correo de la clínica. HTML con tablas y estilos en línea (así se ve bien en Gmail, Outlook y el celular).
-// Colores tomados del logo de Dignidad.
+// Colores de AureoDent.
+import { esPiloto, marca } from '@/lib/saas/marca'
+import { clinicaActual } from '@/lib/saas/servidor'
 import { LOGO_CID } from './logo'
 
+// Datos de la clínica del contexto (piloto si aún no hay multi-clínica). Son "get": se leen al armar cada correo.
 export const CLINICA = {
-  nombre: 'Clínica Dignidad',
-  lema: 'Que sonreír sea costumbre',
-  direccion: 'Av. Venancia Leiva 1871, La Pintana',
-  mapa: 'https://www.google.com/maps/search/?api=1&query=Av.+Venancia+Leiva+1871,+La+Pintana',
-  whatsapp: '+56 9 6646 7641',
-  whatsappLink: 'https://wa.me/56966467641',
-  urlConfirmar: 'https://agendar.clinicadignidad.cl/confirmar',
+  get nombre() { return marca().nombre },
+  get lema() { return marca().lema },
+  get direccion() { return marca().direccion },
+  get mapa() { return marca().mapa },
+  get whatsapp() { return marca().telefono },
+  get whatsappLink() { return marca().whatsappLink },
 }
+// Una clínica nueva puede no tener todavía WhatsApp, dirección o página para confirmar: el correo se arma igual.
+const wsp = (mensaje = '') => CLINICA.whatsappLink && `${CLINICA.whatsappLink}${mensaje ? `?text=${mensaje}` : ''}`
+const enlaceWsp = () => wsp() ? `<a href="${esc(wsp())}" style="color:${C.teal};font-weight:700;text-decoration:none">Escríbenos por WhatsApp</a>` : 'Responde este correo'
+const contacto = () => CLINICA.whatsapp ? `WhatsApp: ${CLINICA.whatsapp}` : 'Responde este correo si tienes dudas'
+const direccionYContacto = () => [CLINICA.direccion && `Dirección: ${CLINICA.direccion}`, contacto()].filter(Boolean).join('. ')
+const urlConfirmar = (citaId: string) => { const p = marca().portal; return p ? `${p}/confirmar/${citaId}?via=correo` : '' }
+const botonConfirmar = (texto: string, citaId: string) => urlConfirmar(citaId) ? boton(texto, urlConfirmar(citaId)) : boton(texto, wsp(encodeURIComponent('Hola, confirmo mi asistencia a mi cita.')))
+const confirmaTexto = (citaId: string) => urlConfirmar(citaId) ? ` Confirma aquí: ${urlConfirmar(citaId)}` : ''
 
 const C = {
   navy: '#182945', navy2: '#22365A', teal: '#1A9EB2', tealSuave: '#E6F5F7', amarillo: '#F7B932', amarilloSuave: '#FEF6E4',
@@ -31,6 +41,7 @@ const mesCorto = (iso: string) => fechaDe(iso).toLocaleDateString('es-CL', { mon
 
 // ---------- Piezas ----------
 function boton(texto: string, url: string, tipo: 'principal' | 'secundario' = 'principal') {
+  if (!url) return ''
   const bg = tipo === 'principal' ? C.amarillo : '#ffffff'
   const color = C.navy
   const borde = tipo === 'principal' ? C.amarillo : C.borde
@@ -67,11 +78,21 @@ function tarjetaCita(c: CitaCorreo) {
 }
 
 function bloqueDireccion() {
+  if (!CLINICA.direccion) return ''
   return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:6px 0 0;background:${C.fondo};border-radius:12px"><tr>
     <td style="padding:14px 18px;font-family:${FUENTE};font-size:14px;color:${C.texto}">
       📍 <b>${esc(CLINICA.direccion)}</b><br>
-      <a href="${CLINICA.mapa}" target="_blank" style="color:${C.teal};font-weight:700;text-decoration:none">Ver cómo llegar →</a>
+      <a href="${esc(CLINICA.mapa)}" target="_blank" style="color:${C.teal};font-weight:700;text-decoration:none">Ver cómo llegar →</a>
     </td></tr></table>`
+}
+
+// Logo: el de la piloto va incrustado; el de otra clínica se enlaza; si no tiene, su nombre
+function encabezado() {
+  const logo = marca().logo
+  if (esPiloto(clinicaActual()) && logo === '/logo.png') return `<img src="cid:${LOGO_CID}" width="190" alt="Dignidad · Centro Médico y Dental" style="display:block;width:190px;max-width:60%;height:auto;border:0">`
+  return logo.startsWith('https://')
+    ? `<img src="${esc(logo)}" width="120" alt="${esc(CLINICA.nombre)}" style="display:block;width:120px;max-width:50%;height:auto;border:0;border-radius:12px;color:#ffffff;font-family:${FUENTE};font-size:20px;font-weight:800">`
+    : `<div style="font-family:${FUENTE};font-size:24px;font-weight:800;color:#ffffff">${esc(CLINICA.nombre)}</div>`
 }
 
 function layout(etiqueta: string, cuerpo: string, preheader = '') {
@@ -82,7 +103,7 @@ function layout(etiqueta: string, cuerpo: string, preheader = '') {
     <tr><td align="center" style="padding:28px 12px">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:580px;background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 6px 24px rgba(24,41,69,.10)">
         <tr><td align="center" bgcolor="${C.navy}" style="background:${C.navy};padding:26px 24px 18px">
-          <img src="cid:${LOGO_CID}" width="190" alt="Dignidad · Centro Médico y Dental" style="display:block;width:190px;max-width:60%;height:auto;border:0">
+          ${encabezado()}
         </td></tr>
         <tr><td>${franjaColores()}</td></tr>
         <tr><td align="center" style="padding:26px 32px 0">
@@ -92,12 +113,12 @@ function layout(etiqueta: string, cuerpo: string, preheader = '') {
           ${cuerpo}
         </td></tr>
         <tr><td bgcolor="${C.navy}" style="background:${C.navy};padding:22px 32px;font-family:${FUENTE};font-size:12px;line-height:1.7;color:#C9D2E3" align="center">
-          <div style="font-size:15px;font-style:italic;color:#ffffff;margin-bottom:6px">${CLINICA.lema}</div>
-          ${esc(CLINICA.direccion)}<br>
-          WhatsApp <a href="${CLINICA.whatsappLink}" style="color:${C.amarillo};font-weight:700;text-decoration:none">${CLINICA.whatsapp}</a>
+          <div style="font-size:15px;font-style:italic;color:#ffffff;margin-bottom:6px">${esc(CLINICA.lema || CLINICA.nombre)}</div>
+          ${CLINICA.direccion ? `${esc(CLINICA.direccion)}<br>` : ''}
+          ${wsp() ? `WhatsApp <a href="${esc(wsp())}" style="color:${C.amarillo};font-weight:700;text-decoration:none">${esc(CLINICA.whatsapp)}</a>` : ''}
         </td></tr>
       </table>
-      <p style="margin:14px 0 0;font-family:${FUENTE};font-size:11px;color:${C.gris};max-width:560px">Este es un correo automático de ${CLINICA.nombre}. Si tienes dudas, escríbenos por WhatsApp.</p>
+      <p style="margin:14px 0 0;font-family:${FUENTE};font-size:11px;color:${C.gris};max-width:560px">Este es un correo automático de ${esc(CLINICA.nombre)}. Si tienes dudas, ${wsp() ? 'escríbenos por WhatsApp' : 'responde este correo'}.</p>
     </td></tr>
   </table>
 </body></html>`
@@ -113,8 +134,8 @@ export function plantillaRecordatorio(nombre: string, fechaISO: string, citas: C
   const dia = fechaLargaES(fechaISO)
   const asunto = `Recordatorio: tu cita en ${CLINICA.nombre} es mañana ${dia}`
   const botones = citas.length === 1
-    ? boton('✓ Confirmar mi asistencia', `${CLINICA.urlConfirmar}/${citas[0].id}?via=correo`)
-    : citas.map(c => `<div style="margin:0 0 10px">${boton(`✓ Confirmar cita de las ${horaHHMM(c.inicio)}`, `${CLINICA.urlConfirmar}/${c.id}?via=correo`)}</div>`).join('')
+    ? botonConfirmar('✓ Confirmar mi asistencia', citas[0].id)
+    : citas.map(c => `<div style="margin:0 0 10px">${botonConfirmar(`✓ Confirmar cita de las ${horaHHMM(c.inicio)}`, c.id)}</div>`).join('')
   const html = layout('Recordatorio de cita', `
     ${saludo(nombre)}
     ${parrafo(`Te esperamos <b>mañana</b>. Estos son los datos de tu ${citas.length === 1 ? 'cita' : 'citas'}:`)}
@@ -123,11 +144,11 @@ export function plantillaRecordatorio(nombre: string, fechaISO: string, citas: C
     <div style="height:22px;line-height:22px">&nbsp;</div>
     ${parrafo(`Por la alta demanda de horas, <b>te pedimos confirmar tu asistencia</b>. Si no puedes venir, avísanos para darle la hora a otro paciente.`, 'text-align:center')}
     ${botones}
-    <p style="margin:18px 0 0;text-align:center;font-size:13px;color:${C.gris}">¿Necesitas cambiar la hora? <a href="${CLINICA.whatsappLink}" style="color:${C.teal};font-weight:700;text-decoration:none">Escríbenos por WhatsApp</a></p>`,
+    <p style="margin:18px 0 0;text-align:center;font-size:13px;color:${C.gris}">¿Necesitas cambiar la hora? ${enlaceWsp()}</p>`,
     `Tu cita es mañana ${dia}. Confirma tu asistencia.`)
   const texto = `Hola ${nombre}, te recordamos tu cita en ${CLINICA.nombre} mañana ${dia}:\n` +
-    citas.map(c => `- ${horaHHMM(c.inicio)} hrs con ${c.doctor}. Confirma aquí: ${CLINICA.urlConfirmar}/${c.id}?via=correo`).join('\n') +
-    `\n\nDirección: ${CLINICA.direccion}. WhatsApp: ${CLINICA.whatsapp}`
+    citas.map(c => `- ${horaHHMM(c.inicio)} hrs con ${c.doctor}.${confirmaTexto(c.id)}`).join('\n') +
+    `\n\n${direccionYContacto()}`
   return { asunto, html, texto }
 }
 
@@ -144,13 +165,13 @@ export function plantillaConfirmacion(nombre: string, citas: CitaCorreo[]) {
     <div style="height:20px;line-height:20px">&nbsp;</div>
     ${parrafo(`Por favor <b>confirma tu asistencia</b>. Si no puedes venir, avísanos para darle la hora a otro paciente. Te recomendamos llegar 10 minutos antes.`, 'text-align:center')}
     ${citas.length === 1
-      ? boton('✓ Confirmar mi asistencia', `${CLINICA.urlConfirmar}/${citas[0].id}?via=correo`)
-      : citas.map(c => `<div style="margin:0 0 10px">${boton(`✓ Confirmar ${fechaLargaES(c.inicio).split(',')[0]} ${horaHHMM(c.inicio)}`, `${CLINICA.urlConfirmar}/${c.id}?via=correo`)}</div>`).join('')}
-    <p style="margin:18px 0 0;text-align:center;font-size:13px;color:${C.gris}">El día antes también te enviaremos un recordatorio. ¿Necesitas cambiar la hora? <a href="${CLINICA.whatsappLink}" style="color:${C.teal};font-weight:700;text-decoration:none">Escríbenos por WhatsApp</a></p>`,
+      ? botonConfirmar('✓ Confirmar mi asistencia', citas[0].id)
+      : citas.map(c => `<div style="margin:0 0 10px">${botonConfirmar(`✓ Confirmar ${fechaLargaES(c.inicio).split(',')[0]} ${horaHHMM(c.inicio)}`, c.id)}</div>`).join('')}
+    <p style="margin:18px 0 0;text-align:center;font-size:13px;color:${C.gris}">El día antes también te enviaremos un recordatorio. ¿Necesitas cambiar la hora? ${enlaceWsp()}</p>`,
     citas.length === 1 ? `${fechaLargaES(citas[0].inicio)} a las ${horaHHMM(citas[0].inicio)} hrs` : 'Tus horas quedaron agendadas')
   const texto = `Hola ${nombre}, tu hora en ${CLINICA.nombre} quedó agendada:\n` +
-    citas.map(c => `- ${fechaLargaES(c.inicio)} a las ${horaHHMM(c.inicio)} hrs con ${c.doctor}. Confirma aquí: ${CLINICA.urlConfirmar}/${c.id}?via=correo`).join('\n') +
-    `\n\nDirección: ${CLINICA.direccion}. WhatsApp: ${CLINICA.whatsapp}`
+    citas.map(c => `- ${fechaLargaES(c.inicio)} a las ${horaHHMM(c.inicio)} hrs con ${c.doctor}.${confirmaTexto(c.id)}`).join('\n') +
+    `\n\n${direccionYContacto()}`
   return { asunto, html, texto }
 }
 
@@ -219,9 +240,9 @@ export function plantillaDocumento(tipo: 'presupuesto' | 'receta' | 'comprobante
     ${parrafo(cfg.intro)}
     ${tarjeta}
     ${parrafo(cfg.cierre)}
-    ${boton(cfg.boton, CLINICA.whatsappLink, tipo === 'presupuesto' ? 'principal' : 'secundario')}`,
+    ${boton(cfg.boton, wsp(), tipo === 'presupuesto' ? 'principal' : 'secundario')}`,
     cfg.intro)
-  const texto = `Hola ${nombre}, ${cfg.intro} ${cfg.datoValor ? `${cfg.datoEtiqueta}: ${cfg.datoValor}. ` : ''}${cfg.cierre}\n\n${CLINICA.nombre} · WhatsApp ${CLINICA.whatsapp}`
+  const texto = `Hola ${nombre}, ${cfg.intro} ${cfg.datoValor ? `${cfg.datoEtiqueta}: ${cfg.datoValor}. ` : ''}${cfg.cierre}\n\n${CLINICA.nombre} · ${contacto().replace('WhatsApp:', 'WhatsApp')}`
   return { asunto: cfg.asunto, html, texto }
 }
 
@@ -243,12 +264,12 @@ export function plantillaCobranza(nombre: string, deuda: number, items: { presta
     </table>
     <div style="height:16px;line-height:16px">&nbsp;</div>
     ${parrafo(`Puedes pagarlo en tu próxima visita o escribirnos por WhatsApp para coordinar el pago por transferencia u otro medio. Si necesitas pagarlo en partes, conversemos.`)}
-    ${boton('Coordinar mi pago por WhatsApp', `${CLINICA.whatsappLink}?text=${textoWsp}`)}
+    ${boton('Coordinar mi pago por WhatsApp', wsp(textoWsp))}
     <p style="margin:18px 0 0;text-align:center;font-size:12px;color:${C.gris}">Si ya realizaste el pago, por favor ignora este mensaje y disculpa la molestia.</p>`,
     `Saldo pendiente de ${clp(deuda)} por tratamientos realizados.`)
   const texto = `Hola ${nombre}, en tu ficha de ${CLINICA.nombre} aparece un saldo pendiente de ${clp(deuda)} por tratamientos realizados:\n` +
     items.map(i => `- ${i.prestacion}: ${clp(i.saldo)}`).join('\n') +
-    `\n\nPuedes pagarlo en tu próxima visita o coordinarlo por WhatsApp ${CLINICA.whatsapp}. Si ya pagaste, ignora este mensaje.`
+    `\n\nPuedes pagarlo en tu próxima visita o coordinarlo ${CLINICA.whatsapp ? `por WhatsApp ${CLINICA.whatsapp}` : 'respondiendo este correo'}. Si ya pagaste, ignora este mensaje.`
   return { asunto, html, texto }
 }
 
@@ -261,10 +282,10 @@ export function plantillaReagendarRechazada(nombre: string, cita: CitaCorreo, ur
     ${tarjetaCita(cita)}
     ${parrafo(`Lo sentimos. Puedes elegir otra hora disponible directamente aquí, en menos de un minuto:`, 'text-align:center')}
     ${boton('Elegir otra hora', url)}
-    <p style="margin:18px 0 0;text-align:center;font-size:13px;color:${C.gris}">El enlace es válido por 7 días. ¿Prefieres que te ayudemos? <a href="${CLINICA.whatsappLink}" style="color:${C.teal};font-weight:700;text-decoration:none">Escríbenos por WhatsApp</a></p>`,
+    <p style="margin:18px 0 0;text-align:center;font-size:13px;color:${C.gris}">El enlace es válido por 7 días. ¿Prefieres que te ayudemos? ${enlaceWsp()}</p>`,
     'Tu solicitud de hora no se pudo reservar. Elige otra hora aquí.')
   const texto = `Hola ${nombre}, recibimos tu solicitud de hora por la web para el ${fechaLargaES(cita.inicio)} a las ${horaHHMM(cita.inicio)} hrs con ${cita.doctor}, pero esa hora no la pudimos reservar.\n\n` +
-    `Elige otra hora aquí (válido por 7 días): ${url}\n\nWhatsApp: ${CLINICA.whatsapp}`
+    `Elige otra hora aquí (válido por 7 días): ${url}\n\n${contacto()}`
   return { asunto, html, texto }
 }
 
@@ -276,10 +297,10 @@ export function plantillaReagendarInasistencia(nombre: string, cita: CitaCorreo,
     ${parrafo(`Te esperábamos el <b>${esc(fechaLargaES(cita.inicio))}</b> a las <b>${horaHHMM(cita.inicio)} hrs</b> con ${esc(cita.doctor)}, pero no pudiste venir. ¡No te preocupes, sabemos que pasan cosas!`)}
     ${parrafo(`Para que no pierdas tu tratamiento, puedes elegir una nueva hora directamente aquí, en menos de un minuto:`, 'text-align:center')}
     ${boton('Elegir nueva hora', url)}
-    <p style="margin:18px 0 0;text-align:center;font-size:13px;color:${C.gris}">El enlace es válido por 7 días. ¿Prefieres que te ayudemos? <a href="${CLINICA.whatsappLink}" style="color:${C.teal};font-weight:700;text-decoration:none">Escríbenos por WhatsApp</a></p>`,
+    <p style="margin:18px 0 0;text-align:center;font-size:13px;color:${C.gris}">El enlace es válido por 7 días. ¿Prefieres que te ayudemos? ${enlaceWsp()}</p>`,
     'Elige una nueva hora para tu atención en menos de un minuto.')
   const texto = `Hola ${nombre}, te esperábamos el ${fechaLargaES(cita.inicio)} a las ${horaHHMM(cita.inicio)} hrs con ${cita.doctor}, pero no pudiste venir.\n\n` +
-    `Elige una nueva hora aquí (válido por 7 días): ${url}\n\nWhatsApp: ${CLINICA.whatsapp}`
+    `Elige una nueva hora aquí (válido por 7 días): ${url}\n\n${contacto()}`
   return { asunto, html, texto }
 }
 
@@ -289,7 +310,7 @@ export function plantillaCumpleanos(nombre: string) {
   const html = layout('Feliz cumpleaños', `
     <p style="margin:0 0 10px;text-align:center;font-size:44px;line-height:52px">🎂</p>
     <p style="margin:0 0 14px;text-align:center;font-size:24px;font-weight:800;color:${C.navy}">¡Feliz cumpleaños, ${esc(nombre)}!</p>
-    ${parrafo(`Todo el equipo de <b>${CLINICA.nombre}</b> te desea un muy feliz cumpleaños. Que tengas un día lleno de alegría y muchas razones para sonreír.`, 'text-align:center')}
+    ${parrafo(`Todo el equipo de <b>${esc(CLINICA.nombre)}</b> te desea un muy feliz cumpleaños. Que tengas un día lleno de alegría y muchas razones para sonreír.`, 'text-align:center')}
     ${parrafo(`Gracias por confiar en nosotros. ¡Un abrazo grande!`, 'text-align:center')}`,
     `Todo el equipo de ${CLINICA.nombre} te desea un feliz cumpleaños.`)
   const texto = `¡Feliz cumpleaños, ${nombre}! Todo el equipo de ${CLINICA.nombre} te desea un muy feliz cumpleaños. Que tengas un día lleno de alegría y muchas razones para sonreír. ¡Un abrazo grande!`
@@ -302,7 +323,7 @@ export function plantillaNavidad(nombre: string) {
   const html = layout('Feliz Navidad', `
     <p style="margin:0 0 10px;text-align:center;font-size:44px;line-height:52px">🎄</p>
     <p style="margin:0 0 14px;text-align:center;font-size:24px;font-weight:800;color:${C.navy}">¡Feliz Navidad${nombre ? `, ${esc(nombre)}` : ''}!</p>
-    ${parrafo(`Todo el equipo de <b>${CLINICA.nombre}</b> te desea una muy feliz Navidad junto a tus seres queridos. Gracias por confiar en nosotros este año.`, 'text-align:center')}
+    ${parrafo(`Todo el equipo de <b>${esc(CLINICA.nombre)}</b> te desea una muy feliz Navidad junto a tus seres queridos. Gracias por confiar en nosotros este año.`, 'text-align:center')}
     ${parrafo('¡Un abrazo grande y felices fiestas!', 'text-align:center')}
     <p style="margin:0;text-align:center;font-size:12px;color:${C.gris}">Si no quieres recibir saludos, responde este correo y te sacamos de la lista.</p>`,
     `Todo el equipo de ${CLINICA.nombre} te desea una muy feliz Navidad.`)
@@ -390,12 +411,12 @@ export function plantillaIndicaciones(nombre: string, categorias: CategoriaIndic
     ${alarmas.length ? `<div style="margin:18px 0;padding:14px 16px;border-radius:14px;background:#FDECEF;border:1px solid #F5C2CD">
       <p style="margin:0 0 6px;font-weight:800;color:${C.magenta}">Escríbenos o llámanos si tienes:</p>${lista(alarmas)}</div>` : ''}
     <p style="margin:0 0 18px;font-size:13px;color:${C.gris}">Estas son recomendaciones generales: si tu doctor(a) te dio otras indicaciones, sigue las de tu doctor(a).</p>
-    ${boton('Tengo una consulta (WhatsApp)', `${CLINICA.whatsappLink}?text=${textoWsp}`)}`,
+    ${boton('Tengo una consulta (WhatsApp)', wsp(textoWsp))}`,
     'Cuidados para después de tu atención de hoy.')
   const texto = `Hola ${nombre}, gracias por atenderte en ${CLINICA.nombre}.` + (prestaciones.length ? ` Hoy te realizamos: ${prestaciones.slice(0, 4).join(', ')}.` : '') + '\n\n' +
     cats.map(c => `${INDICACIONES[c].titulo}:\n` + INDICACIONES[c].cuidados.map(x => `- ${x}`).join('\n')).join('\n\n') +
     (alarmas.length ? `\n\nEscríbenos o llámanos si tienes:\n${alarmas.map(x => `- ${x}`).join('\n')}` : '') +
-    `\n\nSi tu doctor(a) te dio otras indicaciones, sigue las de tu doctor(a). WhatsApp: ${CLINICA.whatsapp}`
+    `\n\nSi tu doctor(a) te dio otras indicaciones, sigue las de tu doctor(a). ${contacto()}`
   return { asunto, html, texto }
 }
 
@@ -421,18 +442,18 @@ export function plantillaRecordatorioPresupuesto(nombre: string, presupuestos: {
     </table>
     <div style="height:16px;line-height:16px">&nbsp;</div>
     ${parrafo(`Podemos ayudarte a ordenar el tratamiento por etapas y ver formas de pago. Escríbenos y te agendamos.`)}
-    ${boton('Quiero agendar / tengo dudas', `${CLINICA.whatsappLink}?text=${textoWsp}`)}
+    ${boton('Quiero agendar / tengo dudas', wsp(textoWsp))}
     <p style="margin:18px 0 0;text-align:center;font-size:12px;color:${C.gris}">Si ya agendaste o decidiste no hacerlo por ahora, ignora este mensaje.</p>`,
     etapa === 1 ? '¿Te quedó alguna duda sobre tu presupuesto?' : 'Tu plan de tratamiento te está esperando.')
   const texto = `Hola ${nombre}, ${intro}\n` + presupuestos.map(p => `- ${p.titulo}: ${clp(p.total)}`).join('\n') +
-    `\n\nPodemos ayudarte a ordenar el tratamiento por etapas y ver formas de pago. WhatsApp: ${CLINICA.whatsapp}. Si ya agendaste, ignora este mensaje.`
+    `\n\nPodemos ayudarte a ordenar el tratamiento por etapas y ver formas de pago. ${contacto()}. Si ya agendaste, ignora este mensaje.`
   return { asunto, html, texto }
 }
 
 export function plantillaPrueba() {
   return {
     asunto: `Prueba de correo · ${CLINICA.nombre}`,
-    html: layout('Correo de prueba', `${saludo('equipo')}${parrafo(`¡Funciona! Este es un correo de prueba enviado desde la app de ${CLINICA.nombre}.`)}${tarjetaCita({ id: 'prueba', inicio: new Date(Date.now() + 86400000).toISOString().slice(0, 10) + ' 10:30:00', doctor: 'Dr(a). Ejemplo' })}${bloqueDireccion()}`, 'Correo de prueba'),
+    html: layout('Correo de prueba', `${saludo('equipo')}${parrafo(`¡Funciona! Este es un correo de prueba enviado desde la app de ${esc(CLINICA.nombre)}.`)}${tarjetaCita({ id: 'prueba', inicio: new Date(Date.now() + 86400000).toISOString().slice(0, 10) + ' 10:30:00', doctor: 'Dr(a). Ejemplo' })}${bloqueDireccion()}`, 'Correo de prueba'),
     texto: `Funciona: correo de prueba de la app de ${CLINICA.nombre}.`,
   }
 }

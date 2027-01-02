@@ -3,6 +3,7 @@
 // Incluye el ticket "¡Cita lista!" con el envío por WhatsApp.
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import { COLUMNAS_PACIENTE } from '@/lib/pacientes-columnas'
 import CamposServicio from '@/components/CamposServicio'
 import { SIN_SERVICIO, servicioParaGuardar, type DatosServicio } from '@/lib/convenios'
 import SelectorConvenio from '@/components/SelectorConvenio'
@@ -18,11 +19,12 @@ import {
 import ModalShell from './ModalShell'
 import { contarInasistencias, obtenerFinanzasPacientes, registrarAuditoria } from './data'
 import {
-  abrirWhatsApp, capitalizar, DIRECCION_CLINICA, DURACIONES_DISPONIBLES, esWebPendiente, fechaLarga,
+  abrirWhatsApp, capitalizar, DURACIONES_DISPONIBLES, esWebPendiente, fechaLarga,
   formatearTelefonoParaGuardar, getDiasLunesSabado, getInitials, getLocalDateISO, horaDeStr,
-  limpiarParaFiltro, MESES_INASISTENCIAS, nombreDoctorCompleto, rangoCita, SLOTS_HORARIOS, telefonoWA, URL_CONFIRMAR,
+  limpiarParaFiltro, MESES_INASISTENCIAS, nombreDoctorCompleto, rangoCita, SLOTS_HORARIOS, telefonoWA, pedirConfirmacion,
 } from './utils'
 import type { AgendarConfig, HoraSeleccionada, Profesional } from './types'
+import { lineaDireccion, marca } from '@/lib/saas/marca'
 
 interface NuevoPaciente extends DatosServicio { nombre: string; apellido: string; rut: string; telefono: string; fecha_nacimiento: string; sexo: string; email: string; prevision: string; }
 const PACIENTE_VACIO: NuevoPaciente = { nombre: '', apellido: '', rut: '', telefono: '', fecha_nacimiento: '', sexo: '', email: '', prevision: '', ...SIN_SERVICIO };
@@ -257,7 +259,7 @@ function FormularioAgendar({
     const seq = ++busquedaSeq.current;
     const palabras = term.trim().split(/\s+/).map(limpiarParaFiltro).filter(Boolean);
     if (palabras.length === 0) { setPacientesEncontrados([]); return; }
-    let query = supabase.from('pacientes').select('*');
+    let query = supabase.from('pacientes').select(COLUMNAS_PACIENTE);
     // Sin importar tildes, diéresis ni ñ; las letras pueden ir separadas (búsqueda aproximada) y RUT con o sin puntos
     palabras.forEach(palabra => {
       const filtro = filtroPalabraPaciente(palabra, { subsecuencia: true });
@@ -306,7 +308,7 @@ function FormularioAgendar({
 
   // Desde el aviso de RUT repetido: se deja de crear la ficha nueva y se usa la existente
   const usarPacienteDelRut = async (p: { id: string }) => {
-    const { data } = await supabase.from('pacientes').select('*').eq('id', p.id).single();
+    const { data } = await supabase.from('pacientes').select(COLUMNAS_PACIENTE).eq('id', p.id).single();
     if (!data) return;
     setModoNuevoPaciente(false);
     setNuevoPaciente(PACIENTE_VACIO);
@@ -700,12 +702,12 @@ function TicketCitaLista({ ticket, profesionales, onFinalizar }: { ticket: Ticke
     let mensaje = '';
     if (esHoy || esManana) {
       mensaje = `Hola ${t.paciente}, hemos agendado tu cita con el/la ${doctor} para ${esHoy ? 'HOY' : 'MAÑANA'} a las ${primera.hora} hrs.\n\n`;
-      mensaje += `📍 Dirección: ${DIRECCION_CLINICA}.\n\n`;
+      mensaje += lineaDireccion();
       if (t.citaId) {
         mensaje += `⚠️ Importante: Debido a la alta demanda de horas, si tu cita no es confirmada el bloque será asignado a otro paciente.\n\n`;
-        mensaje += `Por favor confirma tu asistencia en el siguiente enlace:\n${URL_CONFIRMAR}/${t.citaId}?via=whatsapp\n\n`;
+        mensaje += `${pedirConfirmacion(t.citaId)}\n\n`;
       }
-      mensaje += `¡Te esperamos en Clínica Dignidad!`;
+      mensaje += `¡Te esperamos en ${marca().nombre}!`;
     } else {
       mensaje = `Hola ${t.paciente}, hemos agendado exitosamente tu cita con el/la ${doctor} para el día ${capitalizar(fechaLarga(primera.fecha))} a las ${primera.hora} hrs.\n\n`;
       if (t.citas.length > 1) {
@@ -713,7 +715,7 @@ function TicketCitaLista({ ticket, profesionales, onFinalizar }: { ticket: Ticke
         t.citas.slice(1).forEach(s => { mensaje += `🗓️ ${capitalizar(fechaLarga(s.fecha))} a las ${s.hora} hrs\n`; });
         mensaje += `\n`;
       }
-      mensaje += `📍 Dirección: ${DIRECCION_CLINICA}.\n\n¡Te esperamos en Clínica Dignidad!`;
+      mensaje += `${lineaDireccion()}¡Te esperamos en ${marca().nombre}!`;
     }
 
     abrirWhatsApp(t.telefono, mensaje);

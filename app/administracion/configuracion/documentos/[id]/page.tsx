@@ -2,6 +2,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import { comprimirImagen } from '@/lib/imagenes'
+import { rutaClinica } from '@/lib/saas/navegador'
 import DOMPurify from 'isomorphic-dompurify'
 import { 
   ArrowLeft, Type, AlignLeft, Image as ImageIcon, 
@@ -153,9 +155,9 @@ export default function ConstructorDocumentosPage() {
     if (!file) return;
     setSubiendoImagen(bloqueId);
     try {
-        const fileExt = file.name.split('.').pop();
-        const fileName = `${Math.random().toString(36).substring(2)}.${fileExt}`;
-        const { error: uploadError } = await supabase.storage.from('documentos_imagenes').upload(fileName, file);
+        const imagen = await comprimirImagen(file);
+        const fileName = rutaClinica(`${crypto.randomUUID()}.${imagen.name.split('.').pop()}`);
+        const { error: uploadError } = await supabase.storage.from('documentos_imagenes').upload(fileName, imagen, { contentType: imagen.type, cacheControl: '31536000' });
         if (uploadError) throw uploadError;
         
         const { data: signedUrlData } = await supabase.storage.from('documentos_imagenes').createSignedUrl(fileName, 3600);

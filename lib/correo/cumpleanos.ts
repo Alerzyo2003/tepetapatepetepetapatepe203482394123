@@ -4,12 +4,15 @@ import { supabaseAdmin } from '@/lib/admin'
 import { destinoPermitido, emailValido, enviarCorreo } from './enviar'
 import { plantillaCumpleanos } from './plantillas'
 import { fechaChile, registrarCorreo } from './citas'
+import { soloDeMiClinica } from '@/lib/saas/servidor'
 
 export async function enviarSaludosCumpleanos(fechaISO = fechaChile(0), opciones: { max?: number; pausaMs?: number } = {}) {
   const max = opciones.max ?? 35
   const pausaMs = opciones.pausaMs ?? 6000
-  const { data, error } = await supabaseAdmin.rpc('pacientes_cumpleanos', { p_fecha: fechaISO })
+  // La función de la base corre con la llave de servicio y mira todas las clínicas: aquí se deja solo la actual
+  const { data: todos, error } = await supabaseAdmin.rpc('pacientes_cumpleanos', { p_fecha: fechaISO })
   if (error) throw error
+  const data = await soloDeMiClinica((todos || []) as any[], p => p.id)
   const resumen = { fecha: fechaISO, candidatos: (data || []).length, enviados: 0, omitidosPrueba: 0, errores: 0, pendientes: 0 }
   let intentos = 0
   for (const p of (data || []) as any[]) {
