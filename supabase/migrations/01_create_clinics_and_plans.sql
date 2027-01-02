@@ -25,7 +25,7 @@ comment on table public.plans is 'Límites y funciones de cada plan. null = ilim
 
 insert into public.plans (id, nombre, max_profesionales, max_sucursales, funciones) values
   ('trial',      'Prueba gratis', 10,   3,    '{"recordatorios": true,  "reportes_avanzados": true,  "exportacion_masiva": false, "soporte_prioritario": false}'),
-  ('basic',      'Básico',        2,    1,    '{"recordatorios": false, "reportes_avanzados": false, "exportacion_masiva": false, "soporte_prioritario": false}'),
+  ('basic',      'Básico',        2,    1,    '{"recordatorios": true,  "reportes_avanzados": false, "exportacion_masiva": false, "soporte_prioritario": false}'),
   ('pro',        'Profesional',   10,   3,    '{"recordatorios": true,  "reportes_avanzados": true,  "exportacion_masiva": false, "soporte_prioritario": false}'),
   ('enterprise', 'Clínica',       null, null, '{"recordatorios": true,  "reportes_avanzados": true,  "exportacion_masiva": true,  "soporte_prioritario": true}')
 on conflict (id) do update

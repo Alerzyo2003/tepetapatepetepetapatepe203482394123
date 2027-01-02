@@ -23,8 +23,8 @@ test.describe('límites', () => {
     expect(impedimentosParaPlan('enterprise', { profesionales: 99, sucursales: 99 })).toEqual([])
   })
   test('funciones por plan', () => {
-    expect(planIncluye('basic', 'recordatorios')).toBe(false)
-    expect(planIncluye('pro', 'recordatorios')).toBe(true)
+    for (const p of Object.values(PLANES)) expect(planIncluye(p.id, 'recordatorios'), p.id).toBe(true) // Administración completa en todos
+    expect(planIncluye('basic', 'reportes_avanzados')).toBe(false)
     expect(planIncluye('pro', 'exportacion_masiva')).toBe(false)
     expect(planIncluye('enterprise', 'exportacion_masiva')).toBe(true)
   })

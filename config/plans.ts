@@ -1,5 +1,6 @@
 // Planes de AureoDent. Única fuente de límites y funciones para la app; la base tiene una copia en public.plans
 // (01_create_clinics_and_plans.sql) para aplicar los mismos límites aunque alguien se salte la app.
+// Scanner, IA y todo el menú Administración van en todos los planes: solo cambian las cantidades, los reportes y el Excel.
 // Si cambias un límite aquí, cámbialo también allá: tests/unit/planes.spec.ts avisa si no coinciden.
 
 export type PlanId = 'trial' | 'basic' | 'pro' | 'enterprise'
@@ -29,14 +30,14 @@ export const PLANES: Record<PlanId, Plan> = {
   basic: {
     id: 'basic', nombre: 'Básico', descripcion: 'Para consultas que están partiendo.',
     limites: { profesionales: 2, sucursales: 1 },
-    funciones: { recordatorios: false, reportes_avanzados: false, exportacion_masiva: false, soporte_prioritario: false },
-    puntos: ['Hasta 2 profesionales activos', '1 sucursal', 'Agenda y ficha clínica', 'Presupuestos, recetas y pagos', 'Soporte por correo'],
+    funciones: { recordatorios: true, reportes_avanzados: false, exportacion_masiva: false, soporte_prioritario: false },
+    puntos: ['Hasta 2 profesionales activos', '1 sucursal', 'Agenda y ficha clínica', 'Scanner 3D e IA en radiografías', 'Administración completa', 'Correos automáticos', 'Soporte por correo'],
   },
   pro: {
     id: 'pro', nombre: 'Profesional', descripcion: 'Para clínicas con equipo.',
     limites: { profesionales: 10, sucursales: 3 },
     funciones: { recordatorios: true, reportes_avanzados: true, exportacion_masiva: false, soporte_prioritario: false },
-    puntos: ['Hasta 10 profesionales activos', '3 sucursales', 'Todo lo del plan Básico', 'Recordatorios automáticos', 'Reportes financieros avanzados'],
+    puntos: ['Hasta 10 profesionales activos', '3 sucursales', 'Todo lo del plan Básico', 'Reportes financieros avanzados'],
   },
   enterprise: {
     id: 'enterprise', nombre: 'Clínica', descripcion: 'Sin límites, para clínicas grandes.',
