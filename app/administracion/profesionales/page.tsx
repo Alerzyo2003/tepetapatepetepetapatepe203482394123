@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toast } from 'sonner'
+import { usePlanLimits } from '@/lib/saas/usePlanLimits'
 
 export default function GestionStaffPage() {
   const [staff, setStaff] = useState<any[]>([])
@@ -20,6 +21,7 @@ export default function GestionStaffPage() {
   const [guardando, setGuardando] = useState(false)
   const [editandoUser, setEditandoUser] = useState<any>(null)
   const [busqueda, setBusqueda] = useState('')
+  const { verificar } = usePlanLimits()
 
   // 2. ESTADO PARA LOS PORTALS (Asegurar que carga en el cliente)
   const [isMounted, setIsMounted] = useState(false)
@@ -88,6 +90,9 @@ export default function GestionStaffPage() {
         }
     }
 
+    // Cada profesional ocupa un cupo del plan: si no queda, se abre la ventana para mejorarlo
+    if (form.rol === 'DENTISTA' && editandoUser?.rol !== 'DENTISTA' && !(await verificar('profesionales'))) return;
+
     setGuardando(true);
     const toastId = toast.loading(esNuevo ? "Generando credenciales..." : "Actualizando...");
 
@@ -103,7 +108,7 @@ export default function GestionStaffPage() {
       
       if (res.error) throw new Error(res.error);
 
-      toast.success(esNuevo ? "Acceso creado" : "Datos actualizados", { id: toastId });
+      toast.success(esNuevo ? "Acceso creado" : "Datos actualizados", { id: toastId, ...(esNuevo && 'usuario' in res && res.usuario ? { description: `Entra con el usuario ${res.usuario}`, duration: 15000 } : {}) });
       setModalAbierto(false); 
       fetchData(); 
       resetForm();
@@ -239,7 +244,7 @@ export default function GestionStaffPage() {
 
                           <div className="flex items-center gap-2.5 text-slate-500 text-xs font-medium">
                             <Mail size={12} className="text-slate-400 shrink-0"/>
-                            <span className="truncate">{persona.username || 'sin_usuario'}@clinicadignidad.cl</span>
+                            <span className="truncate">{persona.username || 'sin_usuario'}</span>
                           </div>
                           
                           <div className="flex items-center gap-2.5 text-slate-500 text-xs font-medium">

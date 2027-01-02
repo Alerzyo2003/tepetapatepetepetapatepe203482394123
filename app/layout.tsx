@@ -19,8 +19,15 @@ import './globals.css'
 import ChatGlobal from '@/components/ChatEnVivo'
 import AvisoSolicitudes from '@/components/Solicitudes/AvisoSolicitudes'
 import PuertaDosPasos, { useDosPasos } from '@/components/Seguridad/PuertaDosPasos'
+import { ClinicProvider, useClinica } from '@/components/Saas/ClinicContext'
+import { AccesoSegunPlan, BannerSuscripcion, EsperaClinica } from '@/components/Saas/Avisos'
+import { esPiloto, marca } from '@/lib/saas/marca'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <ClinicProvider><Estructura>{children}</Estructura></ClinicProvider>
+}
+
+function Estructura({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
   
@@ -29,6 +36,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const [session, setSession] = useState<any>(null)
   const [perfil, setPerfil] = useState<any>(null)
   const { estado: dosPasos, noDisponible: dosPasosNoDisponible } = useDosPasos(session, perfil?.rol)
+  const { estado: estadoClinica, clinica } = useClinica()
+  const clinicaLista = estadoClinica === 'legado' || estadoClinica === 'lista'
   const [solPend, setSolPend] = useState({ total: 0, general: 0, recepcion: 0 })
   const [mounted, setMounted] = useState(false)
   const [menuPerfil, setMenuPerfil] = useState(false)
@@ -192,6 +201,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     { href: '/perfil', label: 'Perfil', icon: <User size={20}/>, roles: ['ADMIN', 'RECEPCIONISTA', 'DENTISTA', 'ASISTENTE'] },
   ]
 
+  // Clínica recién registrada: la administración termina primero la configuración inicial
+  const faltaConfigurar = !!clinica && !clinica.onboarding_completed && perfil?.rol === 'ADMIN' && dosPasos === 'listo'
+  const enAsistente = pathname === '/bienvenida'
+  useEffect(() => { if (faltaConfigurar && !enAsistente) router.replace('/bienvenida') }, [faltaConfigurar, enAsistente, router])
+
+  const conSesion = !isAuthPage && session && dosPasos === 'listo' && clinicaLista
+
   if (!mounted) return <html lang="es"><body></body></html>
 
   return (
@@ -204,7 +220,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         {!isAuthPage && session && dosPasos !== 'listo' && <PuertaDosPasos estado={dosPasos} onNoDisponible={dosPasosNoDisponible} onSalir={handleSignOut} />}
         
-        {!isAuthPage && session && dosPasos === 'listo' && (
+        {!isAuthPage && session && dosPasos === 'listo' && !clinicaLista && <EsperaClinica estado={estadoClinica as 'cargando' | 'sin_clinica' | 'error'} onSalir={handleSignOut} />}
+        {conSesion && enAsistente && <main className="h-full flex-1 overflow-y-auto">{children}</main>}
+        
+        {conSesion && !enAsistente && !faltaConfigurar && (
           <>
             {/* --- SIDEBAR OSCURO --- */}
             <aside 
@@ -217,10 +236,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 {/* Logo Area */}
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }} className={`px-4 py-3.5 flex items-center justify-between ${colapsado ? 'md:px-0 md:justify-center' : 'md:justify-start'} gap-3 text-white shrink-0`}>
                   <Link href="/" title="Inicio" className="flex items-center gap-3 group transition-all" onClick={() => setMobileMenuOpen(false)}>
-                    <img src="/marca/simbolo.png" alt="Clínica Dignidad" className="shrink-0 w-9 h-9 object-contain group-hover:scale-105 transition-transform duration-300" />
-                    <div className={`flex flex-col ${oc}`}>
-                      <span className="text-lg font-extrabold tracking-wide leading-none text-white">DIGNIDAD</span>
-                      <span className="text-[9.5px] font-medium tracking-[0.12em] text-white/60 leading-none mt-1">CLÍNICA ODONTOLÓGICA</span>
+                    <img src={marca().simbolo} alt={marca().nombre} className="shrink-0 w-9 h-9 object-contain group-hover:scale-105 transition-transform duration-300" />
+                    <div className={`flex flex-col min-w-0 ${oc}`}>
+                      <span className={`${marca().bajada ? 'text-lg leading-none' : 'text-[15px] leading-tight line-clamp-2'} font-extrabold tracking-wide text-white`}>{marca().corto}</span>
+                      {marca().bajada && <span className="text-[9.5px] font-medium tracking-[0.12em] text-white/60 leading-none mt-1">{marca().bajada}</span>}
                     </div>
                   </Link>
                   <button className="md:hidden text-white/60 hover:text-white transition-colors p-1" onClick={() => setMobileMenuOpen(false)}><X size={24}/></button>
@@ -368,7 +387,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                               <SidebarSubLink href="/administracion/correos" label="Correos automáticos" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/administracion/importar-rx" label="Importar radiografías" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/administracion/importar-pagos" label="Importar pagos" onClick={() => setMobileMenuOpen(false)} />
-                              <SidebarSubLink href="/administracion/correos/navidad" label="Saludo de Navidad" onClick={() => setMobileMenuOpen(false)} />
+                              {esPiloto(clinica) && <SidebarSubLink href="/administracion/correos/navidad" label="Saludo de Navidad" onClick={() => setMobileMenuOpen(false)} />}
 
                               <GroupTitle title="Operaciones" />
                               <SidebarSubLink href="/administracion/laboratorios" label="Laboratorios" onClick={() => setMobileMenuOpen(false)} />
@@ -377,6 +396,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                               <SidebarSubLink href="/devoluciones" label="Devoluciones" onClick={() => setMobileMenuOpen(false)} />
 
                               <GroupTitle title="Configuración" />
+                              {clinica && <SidebarSubLink href="/administracion/configuracion/facturacion" label="Facturación y Suscripción" onClick={() => setMobileMenuOpen(false)} />}
+                              {clinica && <SidebarSubLink href="/administracion/configuracion/clinica" label="Datos y sucursales" onClick={() => setMobileMenuOpen(false)} />}
                               <SidebarSubLink href="/administracion/configuracion/aranceles" label="Aranceles Precios" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/administracion/configuracion/aranceles/plantillas" label="Plantillas" onClick={() => setMobileMenuOpen(false)} />
                               <SidebarSubLink href="/administracion/configuracion/bancos" label="Bancos" onClick={() => setMobileMenuOpen(false)} />
@@ -395,7 +416,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <button type="button" onClick={() => cambiarColapsado(!colapsado)} title={colapsado ? 'Expandir menú' : 'Contraer menú'} className={`hidden md:flex w-full items-center gap-3 py-2 ${colapsado ? 'justify-center px-0' : 'px-3'} rounded-lg text-[13px] font-medium text-[#A3AEBF] hover:text-white hover:bg-white/[0.06] transition-colors`}>
                     {colapsado ? <PanelLeftOpen size={18} /> : <><PanelLeftClose size={18} /> Contraer menú</>}
                   </button>
-                  <p className="md:hidden px-3 py-2 text-[11px] font-medium text-white/35">Que sonreír sea costumbre.</p>
+                  <p className="md:hidden px-3 py-2 text-[11px] font-medium text-white/35">{marca().lema && `${marca().lema}.`}</p>
                 </div>
               </div>
             </aside>
@@ -530,9 +551,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </div>
               </motion.header>
 
+              <BannerSuscripcion />
+
               {/* CONTENIDO PRINCIPAL DE LAS PÁGINAS */}
               <motion.main initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }} className="flex-1 w-full h-full overflow-y-auto overflow-x-hidden relative bg-[#F4F6F9] custom-scrollbar block">
-                {children}
+                <AccesoSegunPlan>{children}</AccesoSegunPlan>
               </motion.main>
 
             </div>
@@ -541,8 +564,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         {isAuthPage && <main className="flex-1 w-full bg-[#F4F6F9]">{children}</main>}
         
-        {!isAuthPage && session && dosPasos === 'listo' && <ChatGlobal session={session} />}
-        {!isAuthPage && session && dosPasos === 'listo' && perfil && <AvisoSolicitudes userId={session.user.id} rol={perfil.rol} onPendientes={(total, general, recepcion) => setSolPend({ total, general, recepcion })} />}
+        {conSesion && !enAsistente && !faltaConfigurar && <ChatGlobal session={session} />}
+        {conSesion && !enAsistente && !faltaConfigurar && perfil && <AvisoSolicitudes userId={session.user.id} rol={perfil.rol} onPendientes={(total, general, recepcion) => setSolPend({ total, general, recepcion })} />}
       </body>
     </html>
   )
@@ -593,6 +616,8 @@ const NOMBRES_RUTA: Record<string, [string, string]> = {
   '/administracion/configuracion/pagos-pendientes': ['Pagos pendientes', 'Administración'],
   '/administracion/configuracion/aranceles': ['Aranceles y precios', 'Configuración'],
   '/administracion/configuracion/aranceles/plantillas': ['Plantillas de aranceles', 'Configuración'],
+  '/administracion/configuracion/facturacion': ['Facturación y Suscripción', 'Configuración'],
+  '/administracion/configuracion/clinica': ['Datos y sucursales', 'Configuración'],
   '/administracion/configuracion/bancos': ['Bancos', 'Configuración'],
   '/administracion/configuracion/documentos': ['Documentos clínicos', 'Configuración'],
   '/administracion/configuracion/consentimientos': ['Consentimientos', 'Configuración'],
