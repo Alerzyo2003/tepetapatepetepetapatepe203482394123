@@ -1,6 +1,8 @@
 'use client'
 import { useState } from 'react'
+import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { correoDeIngreso } from '@/lib/saas/roles'
 import { User, UserCircle, Lock, Eye, EyeOff, ShieldCheck, CalendarDays, Users, BarChart3, ArrowRight, Loader2 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 
@@ -13,9 +15,6 @@ export default function LoginPage() {
   // Estado puramente visual
   const [showPassword, setShowPassword] = useState(false)
 
-  // Ruta del logo en Supabase
-  const LOGO_URL = "/logo.png";
-
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     if (cargando) return
@@ -24,18 +23,15 @@ export default function LoginPage() {
     setError('')
 
     try {
-      const cleanUsername = username.trim().toLowerCase().replace(/[^a-z0-9.]/g, "");
-
-      if (!cleanUsername) {
+      const email = correoDeIngreso(username)
+      if (!email) {
         setError('Ingrese un nombre de usuario válido')
         setCargando(false)
         return
       }
 
-      const virtualEmail = `${cleanUsername}@dentapro.com`;
-
       const { data, error: authError } = await supabase.auth.signInWithPassword({
-        email: virtualEmail,
+        email,
         password
       })
 
@@ -151,7 +147,7 @@ export default function LoginPage() {
             {/* Campo: Usuario */}
             <div className="space-y-2">
               <label htmlFor="username" className="flex items-center gap-2 text-sm font-bold text-[#071B39]">
-                <User size={18} strokeWidth={2.25} /> Usuario
+                <User size={18} strokeWidth={2.25} /> Usuario o correo
               </label>
               <div className="relative">
                 <UserCircle size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
@@ -229,6 +225,9 @@ export default function LoginPage() {
             </button>
           </form>
 
+          {process.env.NEXT_PUBLIC_REGISTRO_ABIERTO === '1' && (
+            <p className="mt-5 text-center text-sm text-slate-600">¿Tu clínica aún no usa AureoDent? <Link href="/register" className="font-bold text-[#047C91] hover:underline">Pruébalo 14 días gratis</Link></p>
+          )}
           <p className="mt-5 flex items-center justify-center gap-2 text-[13px] text-slate-500">
             <ShieldCheck size={18} className="text-[#0596AF]" /> Conexión segura · Solo personal autorizado
           </p>
